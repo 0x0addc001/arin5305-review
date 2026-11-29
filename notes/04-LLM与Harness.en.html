@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARIN5305</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="container">
+  <p class="small"><a href="../docs.html#notes">← Docs</a> <span class="muted">· English edition</span></p>
+  <div class="page-head"><div><h1>ARIN5305 Final review notes 04 — LLM for SE and Harness Engineering</h1><p>User/review-deck page ↔ original lecture page (the same slide has different numbers in the two decks):</p></div></div>
+  <article class="sheet">
+<h1>ARIN5305 Final review notes 04 — LLM for SE and Harness Engineering</h1>
+<blockquote>
+<p>Covers: <code>40-LLM.txt</code> (Is LLM a Dependable Coding Copilot?, 95 pages), <code>41-Harness.txt</code> (Foundations of Harness Programming &amp; Engineering, 103 pages), <code>30-Review.txt</code> p76–p98 (the review deck).
+Principle: <strong>the slides only</strong>. Inference that the slides do not give and that I added is always labelled <strong>【mine】</strong>; anything the slides never touch is labelled <strong>【not covered in slides】</strong>.
+Exam-format reminder: open hard-copy notes, 2 hours, <strong>handwritten</strong>. → These notes are deliberately built as "tables + skeleton sentences" so they are easy to hand-copy into a crib sheet; for essay questions memorise the six-part skeleton in §4.</p>
+</blockquote>
+<hr />
+<h2>0. Page cross-reference (so the two decks line up)</h2>
+<p>User/review-deck page ↔ original lecture page (the same slide has different numbers in the two decks):</p>
+<table>
+<thead>
+<tr>
+<th>Content</th>
+<th>Review deck <code>30-Review</code></th>
+<th>Lecture <code>41-Harness</code></th>
+<th>Lecture <code>40-LLM</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Findings / Advice table</td>
+<td>p81</td>
+<td>—</td>
+<td>p95</td>
+</tr>
+<tr>
+<td>Desirable vs Undesirable</td>
+<td>p89</td>
+<td>p54</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Loop / Graph / Harness three-way comparison</td>
+<td>p98</td>
+<td>p97</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Agent = LLM + Harness (the four elements)</td>
+<td>p82</td>
+<td>p13–15</td>
+<td>—</td>
+</tr>
+<tr>
+<td>The four CoALA memories</td>
+<td>p86–87</td>
+<td>p22–24</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AGENTS.md full text</td>
+<td>p90–91</td>
+<td>p60–61</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cordis / Fiber</td>
+<td>p95–96</td>
+<td>p78–79</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>One key fact: <strong>the Findings/Advice on review p81 is exactly p95 of 40-LLM</strong>; the two texts are identical. If an exam question says "p81", it means the review deck.</p>
+<hr />
+<h2>1. Exam map (read this first to decide what to memorise)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question type</th>
+<th>Typical wording</th>
+<th>Answer skeleton (copy this order when writing)</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Concept discrimination</strong></td>
+<td>"Difference between harness engineering / loop engineering / graph engineering?" "Boundary vs guardrail?" "Semantic vs procedural memory?"</td>
+<td>one-sentence definition → then "what it governs / what it does not" → finally one typical failure</td>
+<td>41 p13/35–36/95–97; 30 p82/98</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Given a scenario, say which harness component is missing</strong></td>
+<td>"An agent keeps editing the wrong file / loops forever / cannot see the test output — which component is missing?"</td>
+<td>symptom → missing component → what observation/limit that component should provide → which failure it prevents</td>
+<td>41 p20–21/39–50/54</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Given a bad prompt / bad harness design, find and fix the problem</strong></td>
+<td>"Evaluate this harness design" "Rewrite this prompt"</td>
+<td>walk the four desirable/undesirable items on p54 + the five misconceptions on p18 → give the rewritten prompt (with allowed files / current issue / return one action / attempt count)</td>
+<td>41 p18/54; 30 p89</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Essay: limitations of LLMs on SE tasks and how to cope</strong></td>
+<td>"Can an LLM replace a software engineer?" "Why can't we just let an LLM generate tests?"</td>
+<td>limitation (weak logical reasoning / long tail / hallucination / made-up properties / cannot judge correctness) → one remedy per limitation (Strategy 1/2 + SE validation) → conclusion: humans keep "what", LLMs do "how"</td>
+<td>40 p7/26/27/28/95</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Long tail / the two strategies</strong></td>
+<td>"What is the long tail? Give two examples of each strategy and compare their costs"</td>
+<td>the long-tail picture → Strategy 1 (task transformation) vs Strategy 2 (knowledge injection, 5 means) → when each applies and at what cost → often combined</td>
+<td>40 p27–28</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Classify artefacts into the four CoALA memories</strong></td>
+<td>"Classify these artefacts as working/semantic/procedural/episodic"</td>
+<td>apply three tests: "always-on? + lifetime + carrier"</td>
+<td>41 p22–24; 30 p86–87</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>AGENTS.md vs SKILL.md division of labour</strong></td>
+<td>"Why should this rule go into AGENTS.md rather than SKILL.md?"</td>
+<td>durable policy vs task-specific procedure → then the token argument for progressive loading</td>
+<td>41 p59–66/94; 30 p90–92</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>Design question (the most likely big question)</strong></td>
+<td>"Design a harness that makes an agent strengthen a weak assertion"</td>
+<td>see the six-part template in §4: components → policy → stop conditions → reporting → evaluating reliability</td>
+<td>41 p9–12/20–21/37–38/60–61</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>Platform / theory question</strong></td>
+<td>"What does the Agents SDK do?" "Cordis's temporal/spatial composability and confluence?" "Fiber lifecycle"</td>
+<td>memorise the three-step flow on p28, the three properties on p78, the five states + disposers on p79</td>
+<td>41 p28–30/76–79</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The topic in one sentence</strong>: LLMs are capable but unreliable (§2); the harness is the layer that engineers that unreliable model into a reliable agent (§3); the exam tests both "do you know the concepts" and "can you design one" (§4).</p>
+<hr />
+<h2>2. LLM for SE</h2>
+<h3>2.1 The SE tasks an LLM can do (memorise this one passage)</h3>
+<p>The sentence on slide p27: LLMs can facilitate various SE tasks:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>English</th>
+<th>Evidence / extension on the slides</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Code generation</td>
+<td>code generation</td>
+<td>RQ-1, 240 LeetCode problems (p81–85)</td>
+</tr>
+<tr>
+<td>Code summarisation</td>
+<td>code summarization</td>
+<td>RQ-3, Sc/Si similarity (p88–91)</td>
+</tr>
+<tr>
+<td>Code review</td>
+<td>code review</td>
+<td>only listed among the tasks (p27), <strong>【not covered in slides】</strong> experiments</td>
+</tr>
+<tr>
+<td>Code analysis</td>
+<td>code analysis</td>
+<td>only listed (p27)</td>
+</tr>
+<tr>
+<td>Test generation</td>
+<td>test generation</td>
+<td>Differential Prompting (p38–54)</td>
+</tr>
+<tr>
+<td>Fault localization</td>
+<td>fault localization</td>
+<td>only listed (p27)</td>
+</tr>
+<tr>
+<td>Code repair</td>
+<td>code repair</td>
+<td>RQ-2, Refactory (p86–87)</td>
+</tr>
+<tr>
+<td>Requirement analysis</td>
+<td>requirement analysis</td>
+<td>the SDLC figure on p9–19; the "refine requirements" loop</td>
+</tr>
+<tr>
+<td>(extension) Intention inference</td>
+<td>intention inference</td>
+<td><strong>this is the LLM's strength</strong>: p30/p36/p52 (100% correct inference on 30/40 questions)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The division-of-labour conclusion that runs through the whole lecture (p14)</strong>:</p>
+<blockquote>
+<p>Division of labor — <strong>Humans focus on "what"; LLMs focus on "how".</strong>
+And "In the foreseeable future, human will maintain a major role in LLM-based software development" (p13).</p>
+</blockquote>
+<h3>2.2 Core limitations (the most frequently examined point of this topic)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Limitation</th>
+<th>Slide wording / evidence</th>
+<th>Immediate consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td><strong>weak logical reasoning</strong></td>
+<td>"A fundamental limitation of LLM is that it is weak in logical reasoning. Answers that require logical reasoning are not necessarily correct." (p7)</td>
+<td>the generated program "looks right" but is semantically wrong</td>
+</tr>
+<tr>
+<td>L2</td>
+<td><strong>long tail of training data</strong></td>
+<td>"LLM training data has a very long tail"; every SE task t falls in some zone of the long tail (p27)</td>
+<td>good on common tasks, collapses on rare ones</td>
+</tr>
+<tr>
+<td>L3</td>
+<td><strong>hallucination / making up properties</strong></td>
+<td>"they often make up stories (or properties) based on the code that LLMs have learnt" (p95); "ChatGPT may make up a code summary based on training samples similar to the given buggy code" (p91)</td>
+<td>produces confident but invented "properties/evidence" (e.g. coverage implications, expected outputs)</td>
+</tr>
+<tr>
+<td>L4</td>
+<td><strong>cannot reliably judge program correctness</strong></td>
+<td>"Cannot reliably reason about if a program is correct" (p12); "LLM Chat cannot tell whether a program is correct or not" (p36)</td>
+<td>cannot serve as a test oracle, nor as the final arbiter in a review</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>cannot state the actual output / expected output</td>
+<td>the three challenges on p36</td>
+<td>cannot complete test judgement on its own</td>
+</tr>
+<tr>
+<td>L6</td>
+<td>generated tests are mostly false positives</td>
+<td>"More likely a false positive than a true positive" (p26); "test cases generated by LLMs can result in many false positives, even they generate many test cases achieving high code coverage" (p34)</td>
+<td>high coverage ≠ effective tests</td>
+</tr>
+<tr>
+<td>L7</td>
+<td>insensitive to small perturbations of familiar code</td>
+<td>"LLMs are relatively insensitive to small perturbation in the code that they have often seen" (p61)</td>
+<td>sees a "familiar shape" and reuses the remembered implementation</td>
+</tr>
+<tr>
+<td>L8</td>
+<td>ignores the given constraints</td>
+<td>in the gcd completion experiment "May ignore the given constraint" (p77–78)</td>
+<td>task constraints must be enforced by the harness/tests</td>
+</tr>
+<tr>
+<td>L9</td>
+<td>repair is not minimal</td>
+<td>"repaired programs may not exercise the minimal changes necessary" (p93)</td>
+<td>patches are hard to review and may bring unrelated changes</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Counterexample walk-through: <code>max_sublist_sum</code> (must memorise; use it as the example in essays)</h3>
+<p><strong>Requirement (p6)</strong>: given an integer list <code>nums</code>, return the maximum possible sum of any <strong>contiguous sub-list</strong>.</p>
+<p><strong>The code the LLM generated (p6, verbatim)</strong>:</p>
+<pre><code class="language-python">def max_sublist_sum(nums):
+    if not nums:
+        return 0
+    max_sum = nums[0]
+    for i in range(1, len(nums)):
+        if nums[i] &gt; nums[i-1]:
+            max_sum += nums[i]
+        else:
+            max_sum = nums[i]
+    return max_sum
+</code></pre>
+<p><strong>The fact given on the slides (p8)</strong>: Input <code>[4, -5, 2, 1, -1, 3]</code> → <strong>Output: 2</strong>, <strong>Expected output: 5</strong> (sublist <code>[2, 1, -1, 3]</code>).</p>
+<p><strong>【mine】Step-by-step hand computation (you can draw this table in the exam to show "why it is wrong")</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>i</th>
+<th><code>nums[i]</code></th>
+<th>Compare <code>nums[i] &gt; nums[i-1]</code></th>
+<th>Branch taken</th>
+<th><code>max_sum</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>initialise <code>max_sum = nums[0]</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>1</td>
+<td>-5</td>
+<td>-5 &gt; 4? no</td>
+<td>reset</td>
+<td><strong>-5</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>2 &gt; -5? yes</td>
+<td>accumulate</td>
+<td>-3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>1 &gt; 2? no</td>
+<td>reset</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>-1</td>
+<td>-1 &gt; 1? no</td>
+<td>reset</td>
+<td><strong>-1</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>3 &gt; -1? yes</td>
+<td>accumulate</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Returns 2 ≠ 5.</p>
+<p><strong>Why it is wrong (three layers; the exam marks them layer by layer)</strong>:</p>
+<ol>
+<li><strong>Algorithm layer</strong>: it misreads "maximum subarray sum" as the local pattern "<strong>accumulate whenever adjacent elements increase</strong>".
+   - it lacks the invariant over the two states (the correct version is Kadane's, on p22):
+     <code>cur_max = max(cur_max + num, num)</code>; <code>max_sum = max(max_sum, cur_max)</code>.
+   - it <strong>never maintains a global optimum</strong>: <code>max_sum</code> only keeps "the current run", and once a decrease appears all the accumulated value is thrown away, so the better subarray that crosses the negative number (<code>[2,1,-1,3]</code>, sum 5) can never be found.
+   - it uses <code>max_sum</code> both as "current run sum" and as "historical best", <strong>forcing two roles into one</strong> — that is the root of the bug.</li>
+<li><strong>Specification layer</strong>: the requirement "if all numbers are negative the maximum sum is 0" is not implemented. For <code>[-2, -4, -6, -5]</code> the same logic hand-computes to <strong>-11</strong> where <strong>0</strong> is expected (p15 Test 4). Likewise <code>[-1, 2]</code> hand-computes to 1 where 2 is expected (p15 Test 2) — exactly the two ✗ marks on p17.</li>
+<li><strong>LLM layer (the explanation the slides want)</strong>: this is not a "typo" but <strong>weak logical reasoning (p7)</strong>: the model retrieves from its training data the high-frequency code shape "loop + compare adjacent elements + accumulate" ("insensitive to small perturbation" p61 / "make up stories or properties" p95), and does <strong>surface pattern matching</strong> instead of deriving the invariant. That is why it passes common cases such as <code>[]</code>→0 (p15 Test 1) yet collapses on inputs that need real reasoning.</li>
+<li><strong>An important accompanying fact</strong>: another buggy version <code>mp1</code> actually outputs <strong>4</strong> on the same input (p32–35) where 5 is expected → on the same "simple" task the whole LLM family (ChatGPT / GPT-4 / Vicuna) <strong>exhibits the test oracle problem together</strong> (p32). So this is not an occasional slip of one model.</li>
+</ol>
+<p><strong>This one example supports four arguments at once in an answer</strong>: (1) weak logical reasoning; (2) cannot judge correctness; (3) tests are needed to expose it (p34); (4) SE techniques (differential testing) are needed to remedy it (p41–46).</p>
+<h3>2.4 The long-tail picture (p27, one sentence you must memorise)</h3>
+<blockquote>
+<p><strong>Horizontal axis = Amount of Training Data, vertical axis = Task. Every SE task t falls in some specific zones of the long tail, where LLM training is insufficient.</strong></p>
+</blockquote>
+<ul>
+<li>Corollary 1: <strong>there is a long tail even inside one task</strong> — "sorting" is very common, but "subarray sum where a tie must be resolved stably + all-negative returns 0" slides into the long tail. So "common task" is a matter of degree, not a binary property.</li>
+<li>Corollary 2: p27 states explicitly <strong>"We favor open models over closed models"</strong> — only open models can be fine-tuned / deployed locally, which is what the first item of Strategy 2 presupposes.</li>
+<li>Corollary 3: this explains why p57 says Differential Prompting only works when "similar code can be found in public repositories" — <strong>finding no similar code = sitting deep in the long tail</strong>, where the inferred intention will be "incomplete or contains errors" and no good reference version can be produced.</li>
+</ul>
+<h3>2.5 The two strategies (p28, table you must memorise)</h3>
+<p>p28 splits the "research view" into two questions and then gives two strategies:</p>
+<blockquote>
+<p><strong>Benchmarking</strong>: evaluate a model M's true performance on a specific task.
+<strong>Empirical studies</strong>: characterize the required/missing knowledge for a specific task by model M.
+<strong>Strategy 1</strong>: Develop an effective SE transformation from t to t1, t2, … where M is well trained on t1, t2, …
+<strong>Strategy 2</strong>: Develop effective SE techniques to enrich M's knowledge for t by embedding the missing knowledge.</p>
+</blockquote>
+<h4>Strategy 1 — task transformation t → t1, t2, … (move the task into the LLM's "comfort zone")</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Core idea</td>
+<td>do not change the model, change <strong>how the task is expressed</strong>: decompose/rewrite "task t that the LLM is bad at" into "t1, t2, … that it is good at", then use SE means to compose the sub-results into an answer for t</td>
+</tr>
+<tr>
+<td>Canonical instance in the slides</td>
+<td><strong>Differential Prompting</strong> (p37–47): instead of asking the LLM directly for a failing test (t, long tail), split it into:<br>t1 = "infer the program's intention" (p30/p36/p52, an LLM strength)<br>t2 = "generate a reference version from the intention" (p40, an LLM strength)<br>then use <strong>differential testing</strong> to compare the outputs of the PUT and the reference → obtain a failing test (p41)</td>
+</tr>
+<tr>
+<td>Other evidence of the same family</td>
+<td>the test oracle problem on p32–35 also "routes around the oracle"; p58–60 further use <strong>backward analysis + forward analysis + symbolic execution</strong> to scale a "unit-level failing test" up to a PUT-level failing test (s(y) abstraction + Symvalic Execution Builder); p23–25 <strong>failure-driven test generation</strong> (generate a failing test → feedback → repeat)</td>
+</tr>
+<tr>
+<td>When it applies</td>
+<td>the task itself needs reasoning/judgement the LLM lacks, but <strong>can be decomposed into sub-tasks it has seen plenty of</strong>; and an automatable "composer" exists (differential testing, symbolic execution, constraint solving)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>(1) requires <strong>extra design of the transformation and the composer</strong> (the engineering cost is on the SE side, not the model side); (2) depends on the premise that <strong>"similar code exists"</strong> (p57 is explicit: only works for common coding tasks; otherwise intention inference is incomplete/wrong and no reference can be generated); (3) the reference itself may be buggy → introduces <strong>false positives</strong> (p42–45: mr1 outputs 5 and mr2 outputs 5, yet on <code>[-1,2]</code> mr1 outputs 1 and mr2 outputs <code>-inf</code>, so the two references have different bugs); (4) the assumption that multiple references agree only means "likely to be correct", not a guarantee (p45)</td>
+</tr>
+</tbody>
+</table>
+<h4>Strategy 2 — knowledge injection (enrich M's knowledge for t)</h4>
+<p>p28 lists 5 means; for each we give "when it applies / cost":</p>
+<table>
+<thead>
+<tr>
+<th>Means</th>
+<th>How (slide basis)</th>
+<th>When it applies</th>
+<th>Cost / risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model fine-tuning</strong></td>
+<td>adapt the model with domain data</td>
+<td>the task is frequent, data is plentiful, domain rules must be "baked" into the model</td>
+<td>needs annotated/training data and compute; invalidated as soon as the model is updated; the reason p27 says "favor open models" is precisely that a closed model cannot do this step. <strong>【not covered in slides】</strong> concrete cost and effect data</td>
+</tr>
+<tr>
+<td><strong>Context in prompts</strong></td>
+<td>write the missing knowledge straight into the prompt</td>
+<td>the knowledge is small, the task is one-off, reproducibility is required</td>
+<td>limited by the context window; p70 points out that "giving too much context at once degrades reasoning, loses focus"; p18 points out that a prompt is not the whole agent</td>
+</tr>
+<tr>
+<td><strong>Prompt chaining (with additional feedback between prompts)</strong></td>
+<td>several prompt rounds with <strong>feedback</strong> (test results/failure messages) in between</td>
+<td>tasks needing "try—correct" (repair, test strengthening, debugging)</td>
+<td>rounds↑ → tokens and latency grow linearly; needs <strong>stop conditions</strong> or it loops forever (p97's typical failure for the loop dimension: "loops forever, or stops too early"); feedback quality decides success (bad feedback = going round in circles, see the p54 undesirable)</td>
+</tr>
+<tr>
+<td><strong>Retrieval-Augmented Generation (RAG)</strong></td>
+<td>retrieve from an external knowledge base and paste into the context</td>
+<td>the knowledge base is large, changes often, and should not go into the weights</td>
+<td>retrieval quality is the ceiling; retrieved results pollute the context; the recalled content itself may be wrong. <strong>【not covered in slides】</strong> evaluation details of RAG</td>
+</tr>
+<tr>
+<td><strong>Test-time compute / Test-time training (TTT)</strong></td>
+<td>sample more / try more / adapt online at inference time</td>
+<td>tasks where "a few tries are needed to get it right"</td>
+<td>compute cost grows with the number of attempts. Empirical support in the slides: p87 "Multiple attempts are often needed for finding a correct repair"; p84 5 attempts per problem; p50–54 each experiment repeated 10 times</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Strategy 1 vs Strategy 2 in one sentence (for the end of an essay)</strong>:</p>
+<blockquote>
+<p>Strategy 1 changes <strong>the shape of the task</strong> to accommodate the model; Strategy 2 changes <strong>the model's/context's knowledge</strong> to fit the task. The former stakes reliability on SE's automated composers, the latter on knowledge supply and multi-round feedback; <strong>real systems use both</strong> (Differential Prompting is at once a Strategy 1 transformation + a Strategy 2 prompt chaining with feedback).</p>
+</blockquote>
+<h3>2.6 Benchmarking vs Empirical study (easily confused, must be separated)</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Benchmarking</th>
+<th>Empirical study</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Definition on p28</td>
+<td>evaluate a model M's <strong>true performance</strong> on a specific task</td>
+<td><strong>characterize the required/missing knowledge</strong> for a specific task by model M</td>
+</tr>
+<tr>
+<td>The question it answers</td>
+<td>"how strong is it?" (a score)</td>
+<td>"why does it fail? what knowledge is missing?" (the mechanism)</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>pass rate, precision, repair rate</td>
+<td>failure modes, knowledge gaps, directions for improvement (→ fed straight into Strategy 1/2)</td>
+</tr>
+<tr>
+<td>Slide instances</td>
+<td>RQ-1 240 LeetCode problems (p81–85); RQ-2 1783 buggy Refactory programs (p86–87); RQ-4 7 CodeForces problems (p54)</td>
+<td>RQ-2 distribution of intention-inference success (p52); RQ-3 Sc vs Si similarity distribution (p88–91); the "anatomy" analysis on p57 (why it only works on common tasks)</td>
+</tr>
+<tr>
+<td>Relation</td>
+<td>first benchmarking tells you the gap, then empirical study tells you <strong>which knowledge is missing</strong>, finally Strategy 1/2 fills it</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<h3>2.7 Key empirical numbers (for a handwritten crib sheet; 2–3 are enough)</h3>
+<p><strong>RQ-1 code generation (p81/p84–85)</strong>
+- Benchmark: LeetCode <strong>240 = 2×4×3×10</strong> (2 periods 2016–2020 / 2022; 4 task classes Array/String/Hash table/Sorting; 3 difficulty levels; 10 problems per combination); <strong>5</strong> attempts per problem.
+- Reading "8 (0.66)": 8 of the 10 problems produced a correct program in some attempt; on average <strong>66%</strong> of the generated programs were correct.
+- Consistent with the OpenAI report (p85, GPT-4 vs GPT-3.5): LeetCode easy <strong>31/41 vs 12/41</strong>; medium <strong>21/80 vs 8/80</strong>; hard <strong>3/45 vs 0/45</strong> → the harder, the worse.
+- Three models (p83): ChatGPT (2022-11), Codex (2021-06), CodeGen (2022-03, <strong>open-source local</strong>).</p>
+<p><strong>RQ-2 program repair (p86–87, Refactory: 2442 correct + 1783 buggy, 5 common task classes)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Problems</th>
+<th>#LoC</th>
+<th>#Buggy</th>
+<th>GPT Top-5</th>
+<th>GPT AVG-5</th>
+<th>Dex Top-5</th>
+<th>Dex AVG-5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seq Search</td>
+<td>10</td>
+<td>575</td>
+<td>89.0%</td>
+<td>17.8%</td>
+<td>63.3%</td>
+<td>14.3%</td>
+</tr>
+<tr>
+<td>Uniq Dates</td>
+<td>28</td>
+<td>435</td>
+<td>74.0%</td>
+<td>14.9%</td>
+<td>61.4%</td>
+<td>12.5%</td>
+</tr>
+<tr>
+<td>Dup Elim</td>
+<td>7</td>
+<td>308</td>
+<td>97.7%</td>
+<td>19.5%</td>
+<td>83.8%</td>
+<td>17.9%</td>
+</tr>
+<tr>
+<td>Sorting Tup</td>
+<td>9</td>
+<td>357</td>
+<td>87.7%</td>
+<td>17.5%</td>
+<td>58.3%</td>
+<td>12.0%</td>
+</tr>
+<tr>
+<td>Top-k Elm</td>
+<td>11</td>
+<td>108</td>
+<td>97.2%</td>
+<td>19.3%</td>
+<td>50.0%</td>
+<td>15.7%</td>
+</tr>
+<tr>
+<td><strong>Overall</strong></td>
+<td>14</td>
+<td>1783</td>
+<td><strong>87.1%</strong></td>
+<td><strong>17.4%</strong></td>
+<td><strong>64.6%</strong></td>
+<td><strong>14.1%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The huge gap between Top-5 and AVG-5 (87.1% vs 17.4%) is <strong>the most persuasive number in the whole lecture</strong>: the LLM "can do it" but is <strong>extremely unstable</strong>. Quote it in an essay to argue "many attempts are mandatory + validation is mandatory".</li>
+<li>Reference: Refactory reaches overall <strong>90.8%</strong> with a 1 min budget (p86) → the LLM is "comparable to state-of-the-art" (p93), not crushing it.</li>
+<li>Extra: <strong>a high-quality test suite matters</strong> (p87); adding the problem description to the prompt gives only a "slight improvement" (p86).</li>
+</ul>
+<p><strong>RQ-3 code summarisation (p88–91)</strong>
+- Define Sc = similarity between the summary of a correct implementation and the original problem description; Si = similarity for an incorrect implementation; similarity is computed with <strong>BERT embeddings</strong>.
+- Intuition: if a summary reflected correctness, then distribution(Sc) ≠ distribution(Si).
+- Result (p91): <strong>for buggy implementations, ChatGPT's summary is equally similar to the original problem description</strong> → it "<strong>makes up</strong> a summary from similar buggy code in the training samples", i.e. a <strong>hallucinated summary</strong>, which cannot be used as a correctness signal.
+- Counterexample (p90): for a buggy implementation with "Missing return statement" the summary says "Does not return anything" (in that case the summary does point at the symptom), but <strong>over the whole distribution</strong> it still cannot serve as a correctness signal — <strong>do not</strong> use it as evidence that "the LLM can judge correctness".</p>
+<p><strong>The three Summary points for RQ-1/2/3 (p92–94, usable as the closing sentence of an essay)</strong>
+- Generation: ChatGPT beats the then-SOTA LLMs; it can generate (nearly) correct code for <strong>simple common tasks</strong>; <strong>the test suite is key to evaluating generation quality</strong>; a precise and concise problem description helps.
+- Repair: comparable to SOTA; many simple common tasks are fixed within 5 attempts; but <strong>the repair is not minimal</strong>; "ChatGPT is a helper to programmer, but <strong>not yet an autonomous, dependable coding assistant</strong>".
+- Summarisation: it cannot always give a complete summary; it can "hint" at the intended behaviour of a buggy program → a research opportunity: <strong>can this hint be leveraged to generate test oracles</strong>.</p>
+<h3>2.8 Findings / Advice table (review p81 = lecture p95, <strong>must memorise</strong>)</h3>
+<table>
+<thead>
+<tr>
+<th>Findings</th>
+<th>Advice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLMs can perform common coding tasks</td>
+<td><strong>Avoid using LLMs alone</strong></td>
+</tr>
+<tr>
+<td>However, they often <strong>make up stories (or properties)</strong> based on the code that LLMs have learnt</td>
+<td><strong>Use LLMs mainly on common tasks</strong></td>
+</tr>
+<tr>
+<td>Using LLMs alone to solve coding tasks (<strong>even the common ones</strong>) is not effective</td>
+<td><strong>Always validate (test) LLMs' answers</strong></td>
+</tr>
+<tr>
+<td>—</td>
+<td><strong>Augmenting LLMs with existing SE techniques can significantly boost its dependability</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Memory hook: <strong>"never alone / common only / always verify / add SE"</strong> (the 4 advices). Note "even the common ones" — even common tasks cannot be done alone; this is the most counter-intuitive point and the easiest to examine.</p>
+</blockquote>
+<h3>2.9 The full Differential Prompting flow (the only case study explained in depth)</h3>
+<ol>
+<li><strong>Observation</strong>: the naïve approach of asking directly for a failing test fails (p38). Example: the LLM gives <code>[1, -1, 2]</code> — "reaches the faulty statement, but cannot lead to an incorrect output" (actual output = expected output = 2). So "reaching the faulty statement" ≠ "exposing the fault".</li>
+<li><strong>Key insight</strong>: the LLM <strong>can infer intention</strong> (p30, p39).</li>
+<li><strong>Transformation</strong>: use the inferred intention to generate <strong>reference version(s)</strong> (p40 assumes a single correct version → but that is unreliable; p43–44 generate two buggy versions mr1 and mr2).</li>
+<li><strong>Differential</strong>: when the PUT and the reference differ, that input is a failing input; take the reference's output as the expected output (p41).</li>
+<li><strong>Hardening</strong>: use <strong>several</strong> reference versions and take the "<strong>consistent output</strong>" as expected (p45–46):<blockquote>
+<p>"Insight: <strong>Consistent outputs of the reference versions are likely to be correct</strong>."</p>
+</blockquote>
+</li>
+<li><strong>Evaluation</strong> (three RQs on p48): RQ1 how often a failing test is found; RQ2 intention-inference success rate; RQ3 rate of good reference generation.</li>
+</ol>
+<p><strong>Results (p50, 40 QuixBugs buggy programs, gpt-turbo-3.5, 10 runs)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>FT-IA</th>
+<th>FT-Ia</th>
+<th>FT-ia</th>
+<th>Passing</th>
+<th>Invalid</th>
+<th>No Soln</th>
+<th>Precision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pynguin (ASE22)</td>
+<td>8%</td>
+<td>2%</td>
+<td>0%</td>
+<td>32%</td>
+<td>56%</td>
+<td>0%</td>
+<td>NA</td>
+</tr>
+<tr>
+<td>Direct Prompting</td>
+<td>29%</td>
+<td>19%</td>
+<td>8%</td>
+<td>30%</td>
+<td>15%</td>
+<td>0%</td>
+<td>43.9%</td>
+</tr>
+<tr>
+<td><strong>Differential Prompting</strong></td>
+<td><strong>75%</strong></td>
+<td>2%</td>
+<td>0%</td>
+<td>0%</td>
+<td>0%</td>
+<td>23%</td>
+<td><strong>97%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The test classification on p49 (you must be able to explain it)</strong>: <code>FailingTest-IA</code> = causes a failure ✓ and the assertion is correct ✓; <code>-Ia</code> = causes a failure but the assertion is wrong; <code>-ia</code> = neither fails nor asserts correctly; <code>Passing/Invalid</code> = passes / throws.<blockquote>
+<p>"A test input is <strong>failing</strong> if it causes a failure in the incorrect version. An <strong>assertion is correct</strong> if the input does not cause failure for the correct version."</p>
+</blockquote>
+</li>
+<li>On correct programs (p51): Differential Prompting has 97% "No Soln" — <strong>not finding a failing test on a correct program is a good thing</strong> (no false alarms).</li>
+<li>Data after the training cutoff (p54, 7 CodeForces problems): FT-IA 41%, precision <strong>87%</strong> (Direct Prompting only 7% / 9%) → it still holds on unseen problems, but "No Soln" rises to 53% (a larger proportion found nothing = the long tail showing up).</li>
+<li>RQ2 (p52): <strong>30/40</strong> problems correct in all 10 runs (100%); <strong>7</strong> problems 70–90%; <strong>3</strong> problems only 10–30% → "intention is inferable" also has a long tail.</li>
+<li>RQ3 (p53): a good reference is defined as one that passes the bug-revealing tests shipped with the buggy program (p53/p57); Differential Prompting clearly produces more good references.</li>
+<li><strong>The five sentences of the p61 Summary</strong> (a template for the conclusion paragraph): naïve LLM generation of failing tests is <strong>ineffective</strong>; LLMs are pretrained on common coding tasks; they are <strong>insensitive to small perturbations</strong> of familiar code; they <strong>can infer intention</strong>; therefore <strong>differential testing</strong> can find failing tests effectively.</li>
+</ul>
+<hr />
+<h2>3. Harness Engineering</h2>
+<h3>3.1 Definition: Agent = LLM Model + Harness (p13, the core of the core)</h3>
+<p>The original text (p13):</p>
+<blockquote>
+<p>An agent harness contains <strong>four core elements</strong>. It is a <strong>runtime engineering layer</strong> that wraps one or more language models and turns them into an agent that can reliably complete tasks in an external environment. It <strong>transforms stateless, unreliable language models into a reliable, stateful agent that can use tools, detect mistakes, self-repair, and pursue long-running goals.</strong></p>
+</blockquote>
+<p>How to memorise it piecewise (use these points in the exam):</p>
+<table>
+<thead>
+<tr>
+<th>Half-sentence</th>
+<th>Keywords</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input side</td>
+<td>stateless, unreliable</td>
+</tr>
+<tr>
+<td>Output side</td>
+<td>reliable, <strong>stateful</strong>, use tools, <strong>detect mistakes</strong>, <strong>self-repair</strong>, pursue long-running goals</td>
+</tr>
+<tr>
+<td>Essence</td>
+<td>a runtime engineering layer — not a prompt, not the SDK itself</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why a harness is needed (p4–5)</strong>:
+- "Much of an agent's performance comes from its surrounding system"; "<strong>A harness decides what the agent can do next and what feedback it sees</strong>".
+- <strong>Decoupling</strong>: the harness decouples the backend LLM from the deployment runtime → users can keep the same sessions / workflows / rules / tools / scripts / guardrails / resources and only swap the underlying model.
+- Users can own the infrastructure: sandbox, storage, approval, credentials are all harness components.
+- The harness can be continuously improved as the environment evolves.
+- p93: the harness lets an agent do long tasks reliably and <strong>mitigates context rotting and "getting lost in the middle"</strong>.</p>
+<p><strong>The harness also has to start from the "test harness" (p6–9)</strong>:
+- Harness = execution control layer: prepare inputs and the environment (clean JVM, classpath, temp files) → invoke the PUT → collect outputs and observations → clean up side effects → may retry.
+- "<strong>Harness engineering includes loop engineering</strong>: the harness can run, observe, adjust, and retry" (p6).</p>
+<h3>3.2 Classical vs Agent Harness (p16, four lines you must memorise)</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Classical test harness</th>
+<th>Agent harness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input</td>
+<td>Fixed input</td>
+<td><strong>Dynamic task context</strong></td>
+</tr>
+<tr>
+<td>Flow</td>
+<td>Single sequence (setup→execute→assert→report→cleanup)</td>
+<td><strong>Repeated interaction loop</strong> (reason→act→observe)</td>
+</tr>
+<tr>
+<td>Feedback</td>
+<td>Pass/fail verdict</td>
+<td><strong>Detailed observations</strong> (compilation errors, test results…) for the next action</td>
+</tr>
+<tr>
+<td>Planning</td>
+<td>No planning</td>
+<td><strong>Planning and recovery</strong></td>
+</tr>
+<tr>
+<td>Positioning (p92)</td>
+<td><strong>verify</strong> (a verdict)</td>
+<td><strong>support problem solving</strong> (especially when the LLM has to generate/revise tests)</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 The four core elements (p13) + where Context/Loop/Graph/MCP sit</h3>
+<pre><code>                    ┌────────────── LANGUAGE MODEL ──────────────┐
+                    │                                            │
+  AGENT LOOP ───────┤  Loop: Reason - Act - Observe - Update      │◄── Loop Engineering
+  CONTEXT/MEMORY ───┤  Manages updates of context/memory         │◄── Context Engineering
+  TOOL INTERFACE ───┤  Acts and observes the environment          │◄── MCP connects external services
+  CONTROL/GUARD ────┤  Limits, verifies, constrains execution     │◄── Graph Engineering (workflow graph)
+                    └────────────────────────────────────────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Core element</th>
+<th>What it governs (p13/p14)</th>
+<th>Related concept</th>
+<th>Where that concept sits among the four</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent Loop</strong></td>
+<td>Reason→Act→Observe→Update (elaborated loop in the figure on p15)</td>
+<td><strong>Loop Engineering</strong></td>
+<td>only responsible for "turning one attempt into a better next attempt" (p14); it is part of the harness</td>
+</tr>
+<tr>
+<td><strong>Context / Memory Management</strong></td>
+<td>manages the updates of context and memory</td>
+<td><strong>Context Engineering</strong></td>
+<td>it is one of the four elements, specialised</td>
+</tr>
+<tr>
+<td><strong>Tool Interface</strong></td>
+<td>act and observe on the environment</td>
+<td><strong>MCP</strong></td>
+<td>MCP = the protocol layer that connects external services</td>
+</tr>
+<tr>
+<td><strong>Control / Guard Mechanisms</strong></td>
+<td>limit, verify, constrain execution</td>
+<td><strong>Graph Engineering</strong></td>
+<td>specify behaviour with a workflow graph (state/branch/retry/recovery)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Note: in the original p13 the four terms are <strong>marginal notes on a figure</strong>, and the positional information is lost when the text is extracted. The "where it sits" mapping in the table above is <strong>【mine】</strong> (the most natural pairing by meaning: Loop↔Agent Loop, Context↔Context/Memory, MCP↔Tool Interface, Graph↔behaviour specification of Control/Guard). If the exam only asks "what are the four elements", you need not write this mapping; if it asks "where do Context Engineering / Loop Engineering / Graph Engineering / MCP each sit", answering with the qualitative wording of p14/p95 is safer.</p>
+</blockquote>
+<p><strong>Four sentences that fix the relationships (p14 + p95)</strong>:
+- Loop engineering <strong>is the control-loop design inside harness engineering</strong>: it turns one attempt into the next better attempt.
+- Context engineering governs "what the model sees"; it is one of the four elements.
+- Graph engineering governs "how behaviour is modelled as a graph"; it is one <strong>orchestration technique</strong> of the harness (p97: a focused orchestration technique).
+- MCP governs "how the tool interface connects to external services".</p>
+<h3>3.4 The six components (p20–21) + "what happens without X"</h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role (slide wording)</th>
+<th>Key boundary (p43–52)</th>
+<th><strong>Without it → typical failure (【mine】, built from the symptoms on p54/p18/p56)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong></td>
+<td>implements <strong>loop control</strong>; decides whether to ask for another attempt after a weak or incorrect assertion</td>
+<td>decides "retry / stop"</td>
+<td>the agent stops after one round, or <strong>retries the same failure forever</strong> (p97's typical loop failure: "repeats the same mistake, loops forever, or stops too early"); no stop condition = burning tokens</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>bounded, executed by pre-defined tools (read file / edit test file / run tests); mid-level granularity (p41)</td>
+<td>expose only read/search/edit/run tests/inspect logs (p39)</td>
+<td>either it can do nothing (too fine: one token per change, noisy and inefficient); or a single coarse <code>repair()</code> hides "what was actually changed" (too coarse: brittle, hard to debug); <strong>arbitrary shell commands</strong> lead to edits of unrelated files (p39)</td>
+</tr>
+<tr>
+<td><strong>Sandbox</strong></td>
+<td>isolated execution so the agent can safely write/delete temporary files; controls the FS, controls the network, prevents destructive actions (p52)</td>
+<td>must not touch unrelated files/network, must not delete</td>
+<td>the agent edits the PUT or system files, leaks secrets/credentials, deletes the wrong report file (p52); no reproducibility (p39 reproducibility)</td>
+</tr>
+<tr>
+<td><strong>State / Memory</strong></td>
+<td>remembers the goal, the files already inspected, past actions and observations; <strong>a compact working memory, not the full transcript</strong> (p48–49)</td>
+<td>store summaries &amp; history, not full raw transcript</td>
+<td>every failure <strong>starts from scratch</strong> (p49 "State helps the backend LLM avoid starting over after every failure"); it forgets the attempt count and repeats the same assertion; the context blows up → context rotting</td>
+</tr>
+<tr>
+<td><strong>Observations</strong></td>
+<td>converts raw output into a <strong>structured short conclusion</strong> (Status / Summary / Next step); the observation space = file content / test output / compiler errors / exit codes (p44)</td>
+<td>raw output must be filtered into a short status message</td>
+<td>the agent drowns in <strong>hundreds of lines of build log / a long stack trace</strong> (p45); it only receives pass/fail → "a passing test can hide a bad patch" (p55), so it cannot see the crucial fact "the assertion is too weak" and cannot correct itself</td>
+</tr>
+<tr>
+<td><strong>Logger</strong></td>
+<td>records every action, every observation, timestamps, <strong>attempt counts</strong>; supports replay/debugging (p47)</td>
+<td><strong>logs are for replay/debug, not for the backend LLM to reason over directly</strong> (p47)</td>
+<td>it cannot compare the first and the second attempt; failures are unexplainable and cannot be replayed (p47); "does not record the attempt number" (p54 undesirable); dumping logs into the model pollutes the context instead</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Data flow between the components (p20–21 / p37; use this directly for a drawing question)</strong></p>
+<pre><code>Backend LLM ──recommends action──► Harness ──► Program under Test
+      ▲                              │  └──► Generated Test
+      │                              │  └──► Test Runner
+      │                              ▼
+   Prompt Builder ◄── State/Memory ◄── Observations (structured)
+        ▲                                   │
+        └──────────── Logger (side channel) ◄┘
+</code></pre>
+<p><strong>The three questions on p12 (a general mnemonic for "which component is missing")</strong>: the agent needs reliable tools to answer
+1. <strong>Which files matter?</strong> → State/Memory + the file scope of Actions
+2. <strong>What actions are allowed next?</strong> → Control/Guard + Actions
+3. <strong>How to log the attempt so the next try builds on what was learned?</strong> → Logger + Observations</p>
+<h3>3.5 Boundaries vs Guardrails (p35–36, extremely frequently examined)</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th><strong>Boundary</strong></th>
+<th><strong>Guardrail</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Essence</td>
+<td><strong>design limits</strong>: define what the harness exposes from the outset</td>
+<td><strong>runtime checks</strong>: check at runtime and <strong>block</strong> bad actions</td>
+</tr>
+<tr>
+<td>Implementation</td>
+<td>allowed-action list, file scope, execution permissions (the LLM cannot bypass them)</td>
+<td><code>input_guardrail</code> / <code>output_guardrail</code> / <code>tool_input_guardrail</code> / <code>tool_output_guardrail</code> (p31–32)</td>
+</tr>
+<tr>
+<td>When</td>
+<td>design time (before exposure)</td>
+<td>at runtime, on the input / tool / output boundaries</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>only allow read/search/edit/run-test on the target file; <strong>do not expose an arbitrary shell, do not expose unrelated paths</strong></td>
+<td>reject an edit that "changes the PUT although the task is to strengthen a test"</td>
+</tr>
+<tr>
+<td>Relation</td>
+<td><strong>boundaries define safety policies/guidelines; guardrails are runtime checks of boundaries customized to a task</strong> (p35)</td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why bounded actions matter (p39, four to memorise)</strong>:
+1. Prevent <strong>wrong-file edits</strong> (editing <code>ReportWriter.java</code> instead of the generated test)
+2. Prevent <strong>arbitrary commands</strong> (a shell command changing unrelated files)
+3. <strong>Reduce search space</strong> (only read/search/edit/run tests/inspect logs)
+4. <strong>Improve reproducibility</strong> (the test always uses a temporary output file; <strong>validate dependency of outputs on inputs</strong>)</p>
+<p><strong>Action granularity (p41)</strong>: too coarse → brittle/hard to debug; too fine → noisy/inefficient; <strong>mid-level is best</strong> (read file, edit file, run tests), "good harnesses mirror useful developer actions".</p>
+<h3>3.6 The four CoALA memories (the main battlefield of classification questions)</h3>
+<p>Source: <code>Sumers, Yao, Narasimhan, Griffiths (2024), Cognitive Architectures for Language Agents, TMLR</code>.
+CoALA = <strong>C</strong>ognitive <strong>A</strong>rchitectures for <strong>L</strong>anguage <strong>A</strong>gents; it provides a unified taxonomy of language-agent memory.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>CoALA analogy</th>
+<th>Definition / what it stores</th>
+<th>Typical carrier (as listed on the slides)</th>
+<th>always-on?</th>
+<th>Lifetime / updates</th>
+<th>Human analogy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Working Memory</strong></td>
+<td>~<strong>local variables</strong></td>
+<td>the agent's <strong>scratchpad</strong>: the active context of the current decision cycle — the current prompt, the <strong>latest observation</strong>, the next action, the <strong>context retrieved by RAG</strong></td>
+<td>the current prompt + state; "Prompt + State" in the context window (p66)</td>
+<td><strong>yes</strong> (but only for the current cycle)</td>
+<td><strong>short-term</strong>; refreshed on every observe/update in each decision cycle, never stored long-term</td>
+<td>the draft I am computing right now</td>
+</tr>
+<tr>
+<td><strong>Semantic Memory</strong></td>
+<td>~<strong>constants</strong></td>
+<td><strong>durable facts, concepts, borders(boundaries), domain rules</strong></td>
+<td>the various <code>.md</code> files: <strong>README.md, CLAUDE.md, AGENTS.md</strong>, knowledge base, <strong>RAG</strong></td>
+<td><strong>yes (always-on long-term)</strong></td>
+<td><strong>loaded when the agent starts</strong> and kept in durable memory for the whole run (p59); changes need humans/version control</td>
+<td><strong>What I know about the world</strong></td>
+</tr>
+<tr>
+<td><strong>Procedural Memory</strong></td>
+<td>~<strong>function parameters</strong></td>
+<td>the <strong>workflow, executable skills, tool usage rules, guardrails, templates</strong> the current task needs</td>
+<td>reusable <strong>SKILL.md</strong> (+ scripts/examples/resources)</td>
+<td><strong>no</strong> — <strong>progressively loaded</strong> (on demand)</td>
+<td>long-term memory but <strong>loaded on demand</strong>; "Skills do not always reside in memory; they are loaded on-demand" (p62); it can be unloaded after use</td>
+<td><strong>How I perform a specific task</strong></td>
+</tr>
+<tr>
+<td><strong>Episodic Memory</strong></td>
+<td>~<strong>global stacks or queues</strong></td>
+<td><strong>historical trajectories, logs, chain-of-thoughts, self-reflection notes</strong> (the record of past failures/successes)</td>
+<td>logs/trajectories (the Logger's output), state summaries</td>
+<td><strong>no</strong> (injected after compression)</td>
+<td><strong>long-term but continuously updated</strong>; limited by the context window, so <strong>the agent periodically compresses/summarises</strong>; <strong>it is the target of KV cache optimisation and memory compression</strong>; a new Google finding: <strong>memory compression can be driven by states</strong></td>
+<td><strong>What happened to me before</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Three tests for a classification question (you can hand-write this as a small procedure)</strong>:
+1. Is it valid only "for the current step"? → <strong>Working</strong>
+2. Is it "long-term, declarative, facts/rules, loaded at start-up"? → <strong>Semantic</strong> (the carrier is usually a <code>.md</code> policy/knowledge file)
+3. Is it "an executable procedure/skill, loaded on demand"? → <strong>Procedural</strong> (carrier SKILL.md)
+4. Is it "a record of what happened, which gets compressed"? → <strong>Episodic</strong> (logs/trajectories/reflection)</p>
+<p><strong>An important limitation on p24</strong>: <strong>"Not all agents require all four types of memories"</strong> (a simple reflex agent / a customer-support agent / a coding agent each need a different set) — <strong>【not covered in slides】</strong> which types each agent class uses, so do not invent it in the answer.</p>
+<p><strong>Easily confused pairs (the traps the exam likes best)</strong>:
+- <strong>AGENTS.md = Semantic</strong> (durable policy/rules/facts), <strong>SKILL.md = Procedural</strong> (procedure/workflow). Both are "long-term", but one is always-on and the other on-demand.
+- <strong>The Logger's logs</strong> feed two layers at once: <strong>Episodic</strong> (history for future decisions) and humans for replay; but <strong>logs do not enter the LLM's reasoning context directly</strong> (p47 boundary) — writing "logs belong to working memory" is wrong.
+- <strong>KV cache / memory compression</strong> targets <strong>Episodic</strong>, not Semantic.</p>
+<h3>3.7 AGENTS.md vs SKILL.md (p59–66, p94)</h3>
+<p><strong>The design principle of p65/p94 (one sentence you must memorise)</strong>:</p>
+<blockquote>
+<p>Use <strong>AGENTS.md</strong> for <strong>durable project policy and rules</strong>, <strong>SKILL.md</strong> for <strong>reusable procedures</strong>, and <strong>the harness</strong> to <strong>enforce control at runtime</strong>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th><strong>AGENTS.md</strong> (= agent/custom instructions)</th>
+<th><strong>SKILL.md</strong> (= skill)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it is</td>
+<td><strong>always-on (or default) instructions</strong> capturing project-level knowledge, coding guidelines, preferences</td>
+<td><strong>reusable capability</strong> (code reading / test writing / patch refinement)</td>
+</tr>
+<tr>
+<td>What it governs (p60–61)</td>
+<td><strong>durable policy</strong>: Mission, <strong>Validation Requirements</strong>, <strong>Scope Boundaries</strong>, <strong>Progress Control</strong>, <strong>Reporting Requirements</strong></td>
+<td><strong>task-specific procedure</strong>: workflow, state management, troubleshooting, when to use / when NOT to use</td>
+</tr>
+<tr>
+<td>When it is loaded</td>
+<td><strong>loaded when the agent starts</strong>, resident in durable memory for the whole run (p59)</td>
+<td><strong>loaded on-demand / progressively loaded</strong> (p62/p70)</td>
+</tr>
+<tr>
+<td>Belongs to</td>
+<td><strong>Semantic memory</strong></td>
+<td><strong>Procedural memory</strong></td>
+</tr>
+<tr>
+<td>Who enforces it</td>
+<td><strong>the harness enforces these rules at runtime</strong></td>
+<td>the harness still has to manage execution / cleanup / retries itself (p65)</td>
+</tr>
+<tr>
+<td>Writing tips</td>
+<td>policy-like and decidable ("Treat a test as strong only when a relevant incorrect behavior would cause it to fail")</td>
+<td>concrete steps + scripts + examples + references</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The section structure of AGENTS.md (p60–61; copy these six sections verbatim in a design answer)</strong></p>
+<ol>
+<li><strong>Mission</strong>: Improve a weak test/assertion to verify a stated, observable requirement. A strengthened check must be <strong>narrow, reproducible, and capable of distinguishing the intended behavior from a relevant incorrect behavior</strong>.</li>
+<li><strong>Role of This File</strong>: this file defines <strong>durable policy</strong> (evidence standards, scope boundaries, progress rules, reporting requirements); <strong>the task-specific <code>SKILL.md</code> provides the concrete procedure / inputs / examples</strong>; <strong>the harness enforces these rules at runtime</strong>. (This section is itself often examined as the source wording for the "division of labour".)</li>
+<li><strong>Validation Requirements</strong>: read the requirements/PUT/existing tests → state which requirement the assertion is supposed to verify → explain why the existing check is weak/incomplete/overly broad → the oracle must rest on <strong>observable behavior</strong>, not on implementation details or unsupported assumptions → <strong>run and record command/result/observation</strong> → <strong>a test counts as strong only when a relevant incorrect behavior would make it fail</strong> → "Program outputs should depend on inputs".</li>
+<li><strong>Scope Boundaries</strong>: change only the target test/assertion/harness artifact you are authorised to touch; <strong>when the task is only to strengthen a test you must not modify the PUT</strong>; do not modify the spec, expand the task, or fake a pass with unrelated files; use only relevant files/tools/execution targets.</li>
+<li><strong>Progress Control</strong>: keep the target / requirement / proposed assertion / latest observation / next action explicit; <strong>every iteration must add new evidence</strong> (a newly checked requirement or file, a more discriminating assertion, a changed execution result, a smaller and clearer test case); <strong>do not rerun the same assertion with the same expected observation</strong>; <strong>stop conditions: a requirement-backed check passes / no supported strengthening remains / the iteration or time budget is exhausted</strong>.</li>
+<li><strong>Reporting Requirements</strong>: report the requirement, the original check, the strengthened check, the observed result; explain why it is stronger and in scope; <strong>distinguish a genuine verification gap from an invalid input / unsupported expectation / unrelated failure</strong>.</li>
+</ol>
+<p><strong>The structure of SKILL.md (p62–64)</strong></p>
+<pre><code class="language-markdown">---
+name: test-debugging
+description: Use when diagnosing failing tests or flaky behavior.
+---
+# Test Debugging Skill
+When asked to debug a test failure:
+1. Read the failing test and the implementation.
+2. Identify the smallest reproducible check.
+3. Run the narrowest relevant test command.
+4. If the failure is caused by an assertion mismatch, explain the exact expectation gap.
+5. If the failure is caused by missing setup, list the setup steps needed.
+Use supporting files in this folder when needed:
+- [test template](./templates/test-template.py)
+- [common failure patterns](./knowledge/failure-patterns.md)
+</code></pre>
+<ul>
+<li><strong>The YAML header has exactly two fields: <code>name</code> + <code>description</code></strong>. The job of <code>description</code> is to <strong>state "what it does + when to use it"</strong> (p62).</li>
+<li>The body typically has three blocks (p64): <strong>Workflow</strong> (read the target code → check existing conventions → generate tests → run the check → <strong>strengthen the assertion so the requirement is fully checked</strong>), <strong>State management</strong> (record actions and observations, <strong>count the number of attempts</strong>), <strong>Troubleshooting</strong> (on failure, first decide whether the assertion itself is wrong).</li>
+<li>Also write <strong>When to Use This Skill</strong> and <strong>When NOT to Use</strong> (pointing at other skills such as run-tests / migration / writing-mstest-tests) to avoid false triggering.</li>
+<li>File layout (p63): <code>my-repo/AGENTS.md</code> + <code>skills/&lt;skill-name&gt;/{SKILL.md, templates/, knowledge/, references/, scripts/, examples/, resources/}</code>.</li>
+<li>Why <strong>progressive loading / on-demand loading</strong> (p70): keep the main SKILL.md under <strong>500 lines / ~5,000 tokens</strong> and put details in <code>references/</code> for <strong>progressive disclosure</strong>; "Too much context at a time <strong>degrades the model's overall reasoning ability</strong>, causing it to lose focus and attention".</li>
+<li>How it is implemented (p66): load the relevant skill instructions <strong>silently into the context</strong>; the usual organisation of the context window (outside→in): <strong>Agent instructions → Tool descriptions → Active Skills → Prompt + State</strong>.</li>
+</ul>
+<p><strong>The 5 Skill Best Practices (p68–72, usable as a short-answer question)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Principle</th>
+<th>Key point</th>
+<th>Counterexample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>The description is the trigger</strong></td>
+<td>write a <strong>clear, detailed, slightly pushy</strong> description: what it does + when to run it</td>
+<td>writing only "generates reports" → the agent uses its base knowledge and <strong>does not load the skill</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Build from Expertise</strong></td>
+<td>comes from real runbooks / real artifacts / project experience</td>
+<td>generic platitudes ("validate inputs", "handle errors appropriately") do not enrich knowledge</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Spend Context Wisely</strong></td>
+<td>&lt; 500 lines / 5k tokens; details go into <code>references/</code> (progressive disclosure)</td>
+<td>too much context → degraded reasoning, loss of focus</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Make Use of Scripts</strong></td>
+<td>give deterministic steps to scripts/tools</td>
+<td>letting the LLM do arithmetic on the fly → arithmetic errors (column totals ≠ row totals), inconsistent results across runs; a tiny rewording of the prompt changes the procedural logic and breaks the pipeline</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Vet a Skill before running it</strong></td>
+<td>audit third-party skills, scripts and directory structure before installing/executing them</td>
+<td><strong>&gt;35% of public skills have security flaws, 13% contain critical threats (prompt injection / malware)</strong>; an unvetted script can read the local FS, expose env vars, and steal API keys (data exfiltration)</td>
+</tr>
+</tbody>
+</table>
+<h3>3.8 Desirable vs Undesirable harness behaviour (review p89 = lecture p54, must memorise)</h3>
+<table>
+<thead>
+<tr>
+<th>Desirable</th>
+<th>Undesirable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Limits the agent to relevant files</strong></td>
+<td><strong>Let the agent edit arbitrary files</strong></td>
+</tr>
+<tr>
+<td><strong>Returns a compact failure summary</strong></td>
+<td><strong>Gives a huge wall of log text</strong></td>
+</tr>
+<tr>
+<td><strong>Records every action</strong></td>
+<td><strong>Does not record the attempt number</strong></td>
+</tr>
+<tr>
+<td><strong>Suggests the next allowed step</strong></td>
+<td><strong>Fails to tell the agent what to do next</strong></td>
+</tr>
+<tr>
+<td><strong>Prompt with clear instructions</strong> (example below)</td>
+<td><strong>Bad prompt example: "Fix everything."</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>A good prompt example (p54 / p20 / p53 combined; memorise this version for the exam)</strong>:</p>
+<pre><code>You are helping strengthen a generated test.
+Goal: verify that ReportWriter writes the expected content.
+Attempt: 1
+Allowed: you may only edit the generated test file. Do not modify the PUT. Do not delete files.
+Current issue / latest observation: the file exists, but the content assertion is weak (content not checked).
+Return one safe action from the bounded action set (READ_FILE | SEARCH | EDIT | RUN_TESTS).
+</code></pre>
+<p><strong>The four diseases of a bad prompt</strong>: no scope, no current issue, no attempt count, no next-step constraint ("Fix everything." commits all four at once).</p>
+<p><strong>What a harness should not do (p56)</strong>: Solve the task silently; Hide important errors; Let the agent operate without bounds; Overwrite the developer's judgment.</p>
+<p><strong>Why pass/fail is not enough (p55)</strong>: A passing test <strong>can hide a bad patch</strong>; a failing test <strong>can still provide useful progress</strong>; the harness should <strong>preserve intermediate evidence</strong>; the agent needs more than one verdict.</p>
+<p><strong>What should be recorded (p57)</strong>: which files were opened / which actions were tried / which outputs were useful / which failures recur / <strong>which summary is enough to continue</strong>.</p>
+<p><strong>Degrees of freedom (p58)</strong>: too few → blocks progress; too many → increases risk; <strong>the best harness balances control and flexibility</strong>; mid-level tools are usually best.</p>
+<h3>3.9 Loop / Graph / Harness Engineering three-way comparison (review p98 = lecture p97, <strong>most likely to be asked directly</strong>)</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th><strong>Harness Engineering</strong></th>
+<th><strong>Loop Engineering</strong></th>
+<th><strong>Graph Engineering</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Make the agent <strong>safe, reliable, observable, and effective</strong></td>
+<td><strong>Improve the agent's next attempt</strong> with iteration and feedback</td>
+<td><strong>Model the agent's workflow in a graph</strong> like a UML activity diagram: nodes operate on the agent context, edges control routing</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td><strong>Framework</strong>: environment, tools, permissions, prompts, actions, observations, state, validation, logging, evaluation, sandboxing</td>
+<td><strong>A focused part of the harness</strong> concerned with iteration and feedback</td>
+<td><strong>A focused orchestration technique</strong> for representing workflow control</td>
+</tr>
+<tr>
+<td><strong>What it adds</strong></td>
+<td>Makes model behaviors <strong>executable, constrained, measurable, and recoverable</strong></td>
+<td>Turns a <strong>one-shot action into an adaptive process</strong></td>
+<td>Makes <strong>branching, persistence, recovery, and long workflows explicit</strong></td>
+</tr>
+<tr>
+<td><strong>What it does NOT mandate</strong></td>
+<td><strong>It does not require repeated agent reasoning</strong>; a classical test harness can be <strong>one-shot</strong></td>
+<td><strong>It does not require a graph framework</strong>; a simple <strong>while loop</strong> may be enough</td>
+<td><strong>It does not automatically provide good feedback, validation, or safety</strong>; those must be engineered separately</td>
+</tr>
+<tr>
+<td><strong>Typical failure</strong></td>
+<td>The model has tools but <strong>poor observations, unsafe permissions, weak validation, or no useful state</strong></td>
+<td>The agent <strong>repeats the same mistake, loops forever, or stops too early</strong></td>
+<td>The workflow has <strong>many branches but unclear state, poor transitions, or unhandled failure paths</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The three accompanying definitions (p95; write these three sentences first in an answer)</strong>
+- Harness Engineering: How to make an AI agent <strong>safe, observable, controllable, and effective</strong>?
+- Loop Engineering: How to <strong>improve the next attempt</strong> or make the agent progress through iterations and feedback?
+- Graph Engineering: How to <strong>model agentic behaviors in states, branches, retries, and recovery</strong>? Graphs are often used to specify complex flows involving <strong>several agents</strong>.
+- Relation: "The three concepts are <strong>not disjoint</strong>, but offer <strong>different focuses</strong> (e.g., software engineering vs. requirements engineering)." And <strong>"Agent terminology is fast evolving; there is often no universal standardized definition"</strong> (p95) — that sentence alone scores, because it shows you know the terminology is not standardised.</p>
+<p><strong>The three illustrations (p98–100, for explaining a diagram)</strong>
+- <strong>Harness</strong>: create a temporary/sandboxed workspace → give bounded actions (read/edit/run_tests) → let the agent look at ReportWriter → run the generated test → turn the raw output into a structured observation → record action/result/state → decide whether the result is acceptable → clean up and evaluate the final artifact. → "This is the whole system surrounding the model."
+- <strong>Loop</strong>: Generate test → Run test → Collect feedback ("the file exists, but its content was not checked") → Revise test (strengthen the assertion) → Run → … <strong>The key: specify how the observation changes the next action.</strong>
+- <strong>Graph</strong>: Inspect source file → Generate test → Run test → Evaluate the result, then branch by edge label: <code>[invalid test]</code>→Revise test setup statements; <code>[failing test]</code>→Locate faulty assertion→Repair assertion; <code>[correct]</code>→Report result &amp; finish. <strong>With the warning attached</strong>: "A graph framework does <strong>not</strong> automatically make a workflow reliable. The graph still needs good <strong>observations, validation, state design, and stopping policies</strong> from harness and loop engineering."
+- <strong>The kitchen analogy (p101, very memorable)</strong>: Harness = the kitchen, ingredients, tools, safety rules, recipe, timer, quality check; Loop = taste it, adjust the salt, taste again; Graph = the branches of the recipe (too salty → dilute, undercooked → keep cooking, fine → serve).</p>
+<h3>3.10 The role of the Agents SDK (p28–34)</h3>
+<p><strong>The three-step flow (p28, must memorise)</strong>:
+1. <strong>Register harness components</strong>
+2. <strong>SDK controls the agent lifecycle</strong>
+3. <strong>SDK invokes callback methods at predefined points</strong></p>
+<p><strong>What the SDK defines (the p28 list)</strong>: how agents are created, how runs are started, how guardrails are registered, what the callback signatures are, <strong>when</strong> callbacks are invoked, <strong>how tripwires stop execution</strong>, and how tools/handoffs/context/output validation work.</p>
+<p><strong>The four guardrail types (p31; pick the right type for a scenario question)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Guardrail</th>
+<th>Signature</th>
+<th>When</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input_guardrail</code></td>
+<td>(context, agent, input_data)</td>
+<td>when the agent receives a task (<strong>pre-check</strong>)</td>
+<td>validate the user/request input</td>
+</tr>
+<tr>
+<td><code>output_guardrail</code></td>
+<td>(context, agent, agent_output)</td>
+<td>when the agent produces its final response (<strong>post-check</strong>)</td>
+<td><strong>prevent the agent from claiming success while the bar is not met</strong></td>
+</tr>
+<tr>
+<td><code>tool_input_guardrail</code></td>
+<td>(context, agent, tool_input)</td>
+<td><strong>before</strong> the tool executes</td>
+<td>may <strong>skip</strong> that tool call</td>
+</tr>
+<tr>
+<td><code>tool_output_guardrail</code></td>
+<td>(context, agent, tool_output)</td>
+<td><strong>after</strong> the tool executes</td>
+<td>validate the tool output</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The p31 example (bounded actions in code)</strong>:</p>
+<pre><code class="language-python">ALLOWED_TARGETS = {&quot;ReportWriterTest.java&quot;, &quot;ReportWriter.java&quot;}
+ALLOWED_ACTIONS = {&quot;READ_FILE&quot;, &quot;SEARCH&quot;, &quot;EDIT&quot;, &quot;RUN_TESTS&quot;}
+@tool_input_guardrail
+def action_guardrail(action_type: str, target: str) -&gt; bool:
+    if action_type not in ALLOWED_ACTIONS: return False
+    if action_type == &quot;EDIT&quot; and target not in ALLOWED_TARGETS: return False
+    return True
+</code></pre>
+<p><strong>Tripwire</strong>: the guardrail returns <code>tripwire_triggered=True</code> → the SDK raises <code>InputGuardrailTripwireTriggered</code> / <code>OutputGuardrailTripwireTriggered</code> → <strong>execution stops</strong> (p11, p33).</p>
+<p><strong>The tri-SDK comparison (p30, may appear as a multiple-choice/comparison question)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Vercel AI SDK (TS)</th>
+<th>OpenAI Agents SDK (Python)</th>
+<th>LangGraph (Python)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary Structural Unit</td>
+<td>Session / Sandbox Abstraction</td>
+<td><strong>Agent / Guardrail Runner Loop</strong></td>
+<td>Cyclic State Graph &amp; Checkpointer</td>
+</tr>
+<tr>
+<td>Guardrail Strategy</td>
+<td>Execution permission hooks &amp; sandbox boundary</td>
+<td><strong>Tripwire exceptions (Input/Output/Tool)</strong></td>
+<td>Conditional edges &amp; node interrupt checkpoints</td>
+</tr>
+<tr>
+<td>Observation / Tracing</td>
+<td>UI stream mapping (<code>toUIMessageStream</code>)</td>
+<td><strong>Automatic OpenTelemetry span generation</strong></td>
+<td>Graph step snapshots &amp; LangSmith</td>
+</tr>
+<tr>
+<td>State Persistence</td>
+<td>Session workspace mount / unmount</td>
+<td><strong>In-memory runner context</strong></td>
+<td>Durable DB checkpointer (Postgres/SQLite)</td>
+</tr>
+<tr>
+<td>Application Scenario</td>
+<td>UI / prototyping / human interaction</td>
+<td><strong>Enterprise apps requiring rigorous guardrails</strong></td>
+<td>Fine control of loops and harnesses</td>
+</tr>
+</tbody>
+</table>
+<p>Why this SDK (p29): clear harness primitives, maturity, free, <strong>agent-agnostic</strong>, wide adoption; install with <code>python -m pip install openai-agents</code>.
+<strong>Note (p28)</strong>: "Each major lab defines its <strong>own</strong> harness hooks despite sharing similar infrastructure and harness concepts" — so harness concepts are portable, APIs are not.</p>
+<h3>3.11 Cordis / DeepSeek Harness (p73–84)</h3>
+<p><strong>The governing principle (p76)</strong>: <strong>"Everything is a Plugin"</strong> — model adapters, tool registries, sandboxes, session storage, even the UI are all plugins. The reason: <strong>"Agents are long-running. They cannot tell all required capabilities in advance. They need to adapt and reconfigure harnesses on the fly."</strong>
+(An equivalent sentence on p73: every capability is a plugin that can be <strong>swapped or recomposed</strong>: models, tools, skills, sessions, sandboxes, storage, loops, scheduling, and the UI.)</p>
+<p><strong>The two modes</strong>:
+- <strong>Creator Mode (Self-Expanding)</strong> (p76): facing a task that lacks a tool → <strong>generate a temporary plugin</strong> → ask the user to approve execution → finish the task with the new tool → <strong>safely tear it down</strong>. The significance: "The agent searches over the <strong>composition of the worker</strong> rather than just searching for a solution with static tools."
+- <strong>Programmatic Tool Calling / Code mode (PTC)</strong> (p77): the agent generates a <strong>TypeScript program</strong> to orchestrate several operations instead of letting the LLM execute them one by one → <strong>a small deterministic process</strong> offloads inflated tokens; the execution trajectory makes the output more <strong>interpretable</strong>.</p>
+<p><strong>The three properties (p78, definitions you must memorise)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Definition (key wording)</th>
+<th>What goes wrong without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Temporal Composability</strong></td>
+<td><strong>Every capability addition has an inverse</strong> (e.g. unregister listeners and cancel timers on teardown). Remove it, and <strong>all of its effects unwind</strong></td>
+<td>install without uninstall → listener/timer leaks, polluted state</td>
+</tr>
+<tr>
+<td><strong>Spatial Composability</strong></td>
+<td><strong>Declare what each capability depends on</strong>; orderly teardowns prevent broken dependencies when services unmount</td>
+<td>unmounting a service that others still depend on → broken dependencies/dangling references</td>
+</tr>
+<tr>
+<td><strong>Confluence</strong></td>
+<td>Guarantees system state remains <strong>clean and deterministic regardless of temporary experiments</strong></td>
+<td>experimental residue leaves the system non-deterministic and non-reproducible</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fiber (p79)</strong>: Cordis is the <strong>kernel</strong> of DeepSeek Harness and manages plugin composability. <strong>A Fiber = a state machine attached to a plugin instance</strong>, managing its lifecycle from load onwards. A Fiber records three things:
+- <strong>Dependencies</strong>: the services the plugin needs before it runs (via <strong>inject</strong>)
+- <strong>Provided Capabilities</strong>: the services / tools / event listeners registered into the global framework
+- <strong>State/Status</strong>: the phase it is currently in</p>
+<p><strong>Lifecycle (memorise this chain)</strong>:</p>
+<pre><code>Pending → Loading → (Active | Failed) → Unloading → Disposed
+</code></pre>
+<p><strong>Disposers</strong>: <strong>a set of cleanup functions (revertible effects)</strong> registered while the plugin runs.
+<strong>Concluding sentence</strong>: "A Fiber is <strong>spatiotemporal composable</strong> so that unloading its attached plugin instance will <strong>roll back everything (including effects and co-effects)</strong> induced by the plugin instance."</p>
+<p><strong>Effect vs Co-effect (p81)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Direction</th>
+<th>Purpose</th>
+<th>Cordis abstraction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effect</strong></td>
+<td>Inside → Outside (Output)</td>
+<td>what the plugin does to the external environment (mutations, listeners, API calls, dynamic tool additions)</td>
+<td><code>ctx.effect()</code>, <code>ctx.on()</code>, <strong>disposers</strong></td>
+</tr>
+<tr>
+<td><strong>Co-effect</strong></td>
+<td>Outside → Inside (Input)</td>
+<td>what the plugin <strong>requires</strong> from the runtime in order to run (dependencies, model tokens, context state, runtime environment)</td>
+<td><strong>inject</strong>, <code>ctx.get()</code>, Context scope</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The honest caveat (p91, easily turned into a bonus point)</strong>:</p>
+<blockquote>
+<p>"However, <strong>full compliance with the three properties can result in substantial overhead, stale routes, and even deadlocks or livelocks</strong>."
+→ Writing that sentence shows you are not just reciting dogma.</p>
+</blockquote>
+<p><strong>The three stages of harness evolution on p2 (new terminology worth remembering)</strong>:
+- <strong>human-harness</strong>: the agent's harness needs manual revision
+- <strong>meta-harness</strong>: an external agent guides the improvement of a weaker target agent's harness
+- <strong>self-harness</strong>: the agent improves its own harness</p>
+<p><strong>The two disclaimers on p2 (usable as a limitation paragraph)</strong>: the lecture only covers the concepts of <strong>static agent harnesses</strong> (implementation details vary by platform); it does not cover harness script programming (the code is illustrative only); "Agentic software-engineering terminology is evolving… a <strong>practical working vocabulary, not universal consensus</strong>".</p>
+<h3>3.12 Common misconceptions and boundaries (p18 + p56, ammunition for discrimination questions)</h3>
+<table>
+<thead>
+<tr>
+<th>Misconception</th>
+<th>The correct statement (p18)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"An agent is just a prompt"</td>
+<td><strong>An agent is not just a prompt</strong>; the backend LLM still needs a harness to control what it sees and what it can do</td>
+</tr>
+<tr>
+<td>"A harness is just a test runner"</td>
+<td><strong>A harness is not only a test runner</strong>; it also manages the loop, memory and cleanup, and <strong>revises weak generated tests</strong></td>
+</tr>
+<tr>
+<td>"the more tools the better"</td>
+<td><strong>More tool freedom does not always help</strong>; when the action space is too open the LLM makes worse choices (p58: too much freedom increases risk)</td>
+</tr>
+<tr>
+<td>"if the tests pass the patch is right"</td>
+<td><strong>Passing tests does not always mean the patch is correct</strong>; it may just be a weak or incomplete solution (p55: a passing test can hide a bad patch)</td>
+</tr>
+<tr>
+<td>"freedom can replace validation"</td>
+<td>Boundary: <strong>more tool freedom does not replace the need for validation and cleanup</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>System complexity on p51 (a paragraph to lift an essay)</strong>: AI makes writing code faster but <strong>does not eliminate system complexity</strong>; large systems carry hidden dependencies and technical debt; <strong>local edits can have non-local effects</strong>; the harness makes those effects <strong>visible and controllable</strong>. <strong>Essential complexity</strong> comes from the problem domain (AI cannot remove it); <strong>accidental complexity</strong> comes from architecture/tools/legacy choices (AI can reduce part of it).</p>
+<p><strong>The scenario hooks on p9–10 (often cited in design questions)</strong>: the classical harness only does <code>assertTrue(Files.exists(tempFile))</code> (it checks existence, not content) → a <strong>weak assertion</strong>; an agent also makes the same mistake in its first round; but the difference is that the agent <strong>gets feedback at every step</strong>, so it can deploy tools to look at the file, adjust the check and retry; at the same time <strong>agents can take invalid actions</strong> (test the wrong file, assert the wrong behaviour).</p>
+<hr />
+<h2>4. Essay template: design a harness that "strengthens a weak assertion"</h2>
+<blockquote>
+<p>Prototype question: <em>The ReportWriter test only asserts <code>Files.exists(tempFile)</code>. Design an agent harness that automatically strengthens the assertion into a check of "title + body content", and explain how to assess whether that harness is reliable.</em></p>
+</blockquote>
+<h3>4.1 The six-part skeleton (3–6 lines each, about 1.5 handwritten pages)</h3>
+<p><strong>① Goal and success criterion (1 paragraph)</strong>
+- Goal: strengthen the weak assertion into a <strong>requirement-backed</strong> assertion; the success criterion is not "the test passes" but <strong>"a relevant incorrect behavior would cause it to fail"</strong> (p60).
+- State explicitly what is out of scope: <strong>the PUT must not be modified</strong> (p60 scope boundaries, p38).</p>
+<p><strong>② Components (six of them, each written as "what it provides / what it prevents")</strong></p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Concrete design for this scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong></td>
+<td>reason–act–observe–update loop; decides whether the assertion is already strong enough; decides retry / stop</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>expose only mid-level actions: <code>READ_FILE</code>, <code>SEARCH</code>, <code>EDIT</code> (only <code>ReportWriterTest.java</code>), <code>RUN_TESTS</code>, <code>INSPECT_LOGS</code> (p39/p41)</td>
+</tr>
+<tr>
+<td><strong>Sandbox</strong></td>
+<td>temporary workspace + temporary output file; no network; no deleting non-temporary files; protect credentials (p52)</td>
+</tr>
+<tr>
+<td><strong>State/Memory</strong></td>
+<td>goal, files read, attempt count, latest observation, compact history (e.g. <code>READ_FILE:SUCCESS \| EDIT_TEST:WEAK_ASSERTION</code>) (p48–49)</td>
+</tr>
+<tr>
+<td><strong>Observations</strong></td>
+<td>three structured lines: <code>Status / Summary / Next step</code>, e.g. <code>FAILURE — the test checked only file existence, not content — strengthen the content assertion</code> (p43–46)</td>
+</tr>
+<tr>
+<td><strong>Logger</strong></td>
+<td>per action + per observation + timestamp + attempt number; replay support; <strong>logs do not go into the prompt directly</strong> (p47)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>③ Policy (the AGENTS.md sections, named one by one)</strong>
+- <strong>Validation Requirements</strong>: read the requirement/PUT/existing test first; state which requirement the assertion checks and why it is weak (it only checks existence); the oracle rests on <strong>observable behavior</strong> (file content = <code>"# " + title + "\n" + body</code>); run and record command/result.
+- <strong>Scope Boundaries</strong>: change the target test only; do not change the PUT/spec; do not fake a pass with unrelated files.
+- <strong>Progress Control</strong>: every round must add evidence; do not repeat the same assertion with the same expectation; <strong>stop conditions</strong> in ④.
+- <strong>Reporting Requirements</strong>: report requirement / original check / strengthened check / observed result; distinguish a genuine verification gap from an invalid input.
+- <strong>SKILL.md (Procedural)</strong>: the concrete workflow (read the code → check existing conventions → generate/rewrite the assertion → run → strengthen), state management (record action/observation, count attempts), troubleshooting (on failure, first decide whether the assertion or the setup is wrong).
+- <strong>Progressive loading</strong>: the main SKILL.md stays under 500 lines / 5k tokens, details go into <code>references/</code> (p70).
+- <strong>Guardrails (runtime enforcement)</strong>: <code>tool_input_guardrail</code> checks <code>action_type ∈ ALLOWED_ACTIONS</code> and, for <code>EDIT</code>, <code>target ∈ ALLOWED_TARGETS</code>; <code>output_guardrail</code> <strong>prevents the agent from claiming success while the assertion is still weak</strong>; triggering the tripwire stops execution (p31–33).</p>
+<p><strong>④ Stop conditions (all three must be written + one safety valve)</strong>
+1. a requirement-backed check passes (and that check would make a relevant incorrect behaviour fail);
+2. <strong>no supported strengthening remains</strong> (no compliant strengthening left);
+3. <strong>the iteration / time budget is exhausted</strong> (p61 progress control);
+4. safety valve: N consecutive rounds with no change in the observation → declare it stuck, stop and report (p61 "do not repeat an unchanged assertion"; p97's typical loop failure "loops forever").</p>
+<p><strong>⑤ Report content (Report template, copy it)</strong></p>
+<pre><code>Requirement: ReportWriter must write a file whose content is &quot;# &lt;title&gt;\n&lt;body&gt;\n&quot;
+Original check: assertTrue(Files.exists(tempFile))        ← weak: existence only
+Strengthened check: assertEquals(&quot;# Module 1 Report\nGenerated by the program.\n&quot;, Files.readString(tempFile))
+Observed result: PASS on correct PUT; FAIL on seeded-bug PUT (body omitted)   ← discriminating
+Why stronger / in scope: asserts observable content required by the task; touches only the test file
+Evidence gap classification: genuine verification gap (not invalid input / unsupported expectation / unrelated failure)
+Attempts: 2 | Commands &amp; outputs: &lt;recorded&gt;
+</code></pre>
+<p><strong>⑥ How to assess whether this harness is reliable (this is where marks are most easily lost; the first 4 are mandatory, the last 2 are bonus)</strong>
+1. <strong>Discriminating power (core)</strong>: run the strengthened assertion on a <strong>correct PUT</strong> and on a <strong>PUT injected with a relevant bug</strong> (body omitted, wrong separator, only <code>writeText(title)</code>) → it must <strong>pass on correct, fail on buggy</strong>. This is the p60 criterion and also corresponds to p49's <strong>FailingTest-IA</strong> (it really causes a failure and the assertion is correct).
+2. <strong>False-positive rate</strong>: does it fail on the correct PUT (a false positive)? → this is the risk behind p26's "more likely a false positive than a true positive"; on p51, "97% No Soln on correct programs" counts as a good sign.
+3. <strong>Reproducibility</strong>: fixed seed / temporary files / no network → identical results across runs (p39 reproducibility, p52 sandbox).
+4. <strong>Cost and trajectory metrics</strong>: number of attempts, tokens, wall-clock; logs replayable; whether each iteration <strong>adds evidence</strong> (p61); whether failures can be explained (p47 "make failures explainable").
+5. <strong>Bonus</strong>: compare with baselines — (a) direct prompting without a harness; (b) the classical harness (pass/fail only); compare the proportion of cases where "the strengthened assertion really kills the bug" (a mutation-kill style proportion; <strong>【mine】</strong>: the slides express the same idea as "a relevant incorrect behavior would cause it to fail" without using mutation terminology).
+6. <strong>Counterexample check</strong>: does the harness commit the four undesirables of p54 (open arbitrary files / dump logs / not record the attempt / not say the next step) and the four prohibitions of p56 (silently solve / hide errors / unbounded / overwrite developer judgment)?</p>
+<h3>4.2 What if the question asks "now make it span several files / several agents"</h3>
+<p>→ Switch to <strong>Graph Engineering</strong>: build Inspect → Generate → Run → Evaluate as a graph, with edge labels <code>[invalid test] / [failing test] / [correct]</code> routing to Revise setup / Locate+Repair assertion / Report (p100). <strong>Always add one sentence</strong>: a graph does not automatically bring good observations/validation/state/stopping policy; that still depends on harness and loop engineering (p97 "does not mandate", the p100 warning).</p>
+<hr />
+<h2>5. Pitfalls (≥8; check them one by one in the exam)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Pitfall</th>
+<th>Correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>conflating <strong>semantic</strong> and <strong>procedural memory</strong> ("AGENTS.md and SKILL.md are both rule files")</td>
+<td>Semantic = <strong>durable facts/rules, always-on, loaded at start-up</strong> (AGENTS.md, README.md, CLAUDE.md, knowledge base, RAG); Procedural = <strong>workflow/skills, progressively loaded, on demand</strong> (SKILL.md). The test is "always-on vs on-demand", not "is it a .md file"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>classifying <strong>logs/trajectories</strong> as working memory</td>
+<td>logs/trajectories = <strong>Episodic</strong> (history, CoT, self-reflection); working memory is only the scratchpad of the <strong>current cycle</strong>. And <strong>logs are not fed to the LLM for reasoning directly</strong> (p47 boundary)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>saying <strong>KV cache / memory compression optimise semantic memory</strong></td>
+<td>the slides say explicitly that <strong>Episodic memory is the target of KV cache optimization and memory compression</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>equating <strong>harness engineering</strong> with <strong>loop engineering</strong></td>
+<td>loop engineering is <strong>"a focused part of the harness"</strong>, responsible only for iteration &amp; feedback; the harness also covers environment/tools/permissions/validation/logging/sandboxing. And <strong>the harness does not require repeated reasoning</strong> (a classical harness can be one-shot)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>saying <strong>graph engineering must use a graph framework (LangGraph etc.)</strong></td>
+<td>the original text: <strong>"It does not require a graph framework; a simple while loop may be enough"</strong>; and a graph does not provide feedback/validation/safety automatically</td>
+</tr>
+<tr>
+<td>6</td>
+<td>confusing <strong>boundary and guardrail</strong></td>
+<td>Boundary = the exposure scope at <strong>design time</strong> (allowed actions / file scope / permissions, cannot be bypassed); Guardrail = <strong>runtime</strong> checks that block out-of-bounds actions (tripwire). A boundary is policy, a guardrail is enforcement</td>
+</tr>
+<tr>
+<td>7</td>
+<td>treating <strong>"the tests pass" as "the patch is correct"</strong></td>
+<td><strong>Passing tests does not always mean the patch is correct</strong> (p18); <strong>a passing test can hide a bad patch</strong> (p55). The criterion should be "a relevant incorrect behaviour would make it fail"</td>
+</tr>
+<tr>
+<td>8</td>
+<td>believing <strong>the more tool freedom the stronger the agent</strong></td>
+<td><strong>More tool freedom does not always help</strong>; with too open an action space the LLM makes worse choices; mid-level actions are the best balance (p18/p41/p58)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>describing <strong>Strategy 1</strong> as "fine-tuning"</td>
+<td>Strategy 1 = <strong>task transformation t → t1,t2,…</strong> (moving into the LLM's comfort zone); fine-tuning belongs to <strong>Strategy 2</strong> (enrich knowledge) and is the first of its 5 items</td>
+</tr>
+<tr>
+<td>10</td>
+<td>confusing <strong>Benchmarking with Empirical study</strong></td>
+<td>Benchmarking = measure <strong>true performance</strong> (a score); Empirical study = characterise the <strong>missing/required knowledge</strong> (the mechanism). Benchmarking first to locate the gap, then empirical study to find the knowledge gap</td>
+</tr>
+<tr>
+<td>11</td>
+<td>thinking an LLM <strong>can judge program correctness</strong>, or that it <strong>cannot infer intention</strong></td>
+<td>it is the other way round: it <strong>cannot</strong> judge correctness/state the actual &amp; expected output; it <strong>can</strong> infer program intention (p36, p52 100% on 30/40 questions)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>saying "an LLM can be used alone on common tasks"</td>
+<td>the slide says <strong>"Using LLMs alone … (even the common ones) is not effective"</strong> + <strong>"Avoid using LLMs alone"</strong> (p95)</td>
+</tr>
+<tr>
+<td>13</td>
+<td>taking <strong>a Differential Prompting reference output as the "correct output"</strong></td>
+<td>it is only <strong>likely correct</strong>: expected is the <strong>consistent output</strong> of several references (p45); a single reference may be buggy → <strong>false positive</strong> (p42–44: mr1/mr2 have different bugs)</td>
+</tr>
+<tr>
+<td>14</td>
+<td>writing the <strong>Cordis Fiber lifecycle</strong> in the wrong order, or omitting disposers</td>
+<td><code>Pending → Loading → (Active \| Failed) → Unloading → Disposed</code>; unloading rolls back <strong>effects and co-effects</strong> via <strong>disposers</strong>; the three properties are temporal / spatial composability + <strong>confluence</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td>describing the harness only as "sandbox + tools"</td>
+<td>the six components are <strong>Controller, Actions, Sandbox, State/Memory, Observations, Logger</strong>; without a Controller it loops forever or stops too early, without Observations it only gets pass/fail (a passing test can hide a bad patch)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. Mock questions (5: 3 concept/classification + 2 design/essay)</h2>
+<h3>Q1 (concept discrimination + comparison, 10 marks)</h3>
+<p><strong>Distinguish Harness Engineering, Loop Engineering and Graph Engineering in one table</strong>, each row containing at least objective / scope / what it adds / what it does <strong>not</strong> mandate / typical failure, plus one concrete manifestation of each in the ReportWriter scenario.</p>
+<p><strong>Model answer</strong>: see the full table in §3.9 (copy it). Manifestations in the ReportWriter scenario:
+- Harness: create a temporary workspace, expose only read/edit/run_tests, turn the raw output into <code>FAILURE — content not checked</code>, record state, clean up.
+- Loop: Generate test → Run → collect feedback ("file exists but content not checked") → <strong>strengthen assertion</strong> → Run …
+- Graph: Inspect source → Generate test → Run → Evaluate, routing by <code>[invalid test]</code>/<code>[failing test]</code>/<code>[correct]</code> to Revise setup / Locate+Repair assertion / Report &amp; finish.</p>
+<p><strong>Marking points (2 each)</strong>: (1) the three objective sentences are accurate; (2) graph's "nodes operate on context / edges control routing" + the UML activity diagram analogy; (3) the three "does not mandate" statements are all right (harness does not require repeated reasoning / loop does not require a graph framework / graph does not automatically provide feedback-validation-safety); (4) the three typical failures are right; (5) point out that the three are <strong>not disjoint, they have different focuses</strong>, and that the terminology has <strong>no universal standard definition</strong>.</p>
+<hr />
+<h3>Q2 (CoALA classification, 10 marks)</h3>
+<p>Classify the following 8 items as working / semantic / procedural / episodic, and give one criterion sentence for each:
+(a) the "Do not edit the PUT when the task is to strengthen a test" rule in <code>AGENTS.md</code>
+(b) the latest observation "assertion too weak: content not checked" in the current prompt
+(c) the 5-step workflow in <code>skills/test-debugging/SKILL.md</code>
+(d) the trajectory and self-reflection note of the last attempt in <code>logs/</code>
+(e) a project convention in <code>README.md</code>
+(f) the attempt count and compact history in <code>state</code>
+(g) a domain document fragment retrieved by RAG
+(h) history kept after compression/summarisation (the KV cache optimisation target)</p>
+<p><strong>Model answer</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Classification</th>
+<th>Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td><strong>Semantic</strong></td>
+<td>durable policy/rule, always-on, loaded at start-up (AGENTS.md is the typical semantic carrier)</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td><strong>Working</strong></td>
+<td>the active context of the current decision cycle (latest observation)</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td><strong>Procedural</strong></td>
+<td>an executable workflow, SKILL.md carrier, <strong>loaded on demand</strong></td>
+</tr>
+<tr>
+<td>(d)</td>
+<td><strong>Episodic</strong></td>
+<td>historical trajectory / self-reflection, long-term, continuously updated</td>
+</tr>
+<tr>
+<td>(e)</td>
+<td><strong>Semantic</strong></td>
+<td>project facts/conventions, always-on</td>
+</tr>
+<tr>
+<td>(f)</td>
+<td><strong>Working</strong></td>
+<td>scratchpad-level state (used in the current cycle); if persisted as a long-term trajectory, its <strong>excerpt</strong> goes to episodic</td>
+</tr>
+<tr>
+<td>(g)</td>
+<td><strong>Working</strong> (it enters the current context as retrieved context); its <strong>source knowledge base</strong> is Semantic</td>
+<td>slide wording: working memory holds "the retrieved context from RAG"; the semantic carriers include "RAG / knowledge base"</td>
+</tr>
+<tr>
+<td>(h)</td>
+<td><strong>Episodic</strong></td>
+<td>the slides state explicitly "Episodic memory is the target of KV cache optimization and memory compression"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Marking points</strong>: 1 per item (extra 0.5 for (g) if you separate source from injection point); <strong>bonus</strong>: write "Not all agents require all four types" (p24) and note that episodic memory is limited by the context window and needs periodic compression.</p>
+<hr />
+<h3>Q3 (concept discrimination: LLM limitations + counterexample, 12 marks)</h3>
+<p>Read the LLM-generated <code>max_sublist_sum</code> below (p6) and answer: (a) what does it return for <code>[4,-5,2,1,-1,3]</code> and what is expected? (b) explain round by round why it is wrong; (c) which fundamental LLM limitations does this example show? (d) what remedy do the slides give?</p>
+<pre><code class="language-python">def max_sublist_sum(nums):
+    if not nums: return 0
+    max_sum = nums[0]
+    for i in range(1, len(nums)):
+        if nums[i] &gt; nums[i-1]: max_sum += nums[i]
+        else: max_sum = nums[i]
+    return max_sum
+</code></pre>
+<p><strong>Model answer</strong>
+(a) returns <strong>2</strong>; expected <strong>5</strong> (sublist <code>[2,1,-1,3]</code>) (p8).
+(b) ← the table (see §2.3): <code>4 → -5 (reset) → -3 (accumulate) → 1 (reset) → -1 (reset) → 2 (accumulate)</code>. Root cause: it only has the local pattern "accumulate while adjacent elements increase", <strong>it lacks the two-state invariant over <code>cur_max</code>/<code>max_sum</code></strong>, never maintains a global optimum, discards the better subarray that crosses a negative number; and on all-negative input it returns -11 instead of the 0 the specification requires (p15 Test 4).
+(c) limitations: <strong>weak logical reasoning</strong> (p7); <strong>cannot judge program correctness</strong> (p12/p36, the test oracle problem, shared by ChatGPT/GPT-4/Vicuna, p32); <strong>insensitive to small perturbations of familiar code</strong>, relying on surface pattern matching (p61); <strong>makes up properties/stories</strong> (p95) — it can write this code "plausibly"; and high coverage does not mean effective (p34).
+(d) remedy: <strong>do not use the LLM alone</strong>; <strong>use it only on common tasks</strong>; <strong>always validate (test)</strong>; <strong>augment it with SE techniques</strong> (p95). Concretely, differential prompting (p41–46): infer the intention first (an LLM strength), then generate several references, take the <strong>consistent output</strong> as expected, and run differential testing to find a failing input.</p>
+<p><strong>Marking points</strong>: 2 / 4 (a round-by-round trace is required) / 3 / 3.</p>
+<hr />
+<h3>Q4 (design question, 18 marks)</h3>
+<p>The JUnit harness for ReportWriter only asserts <code>assertTrue(Files.exists(tempFile))</code>. Design an agent harness that <strong>automatically strengthens that assertion into a check of the report title and body content</strong>, and give: (a) how the six components land; (b) the policy points to write into AGENTS.md; (c) the stop conditions; (d) the fields of the final report; (e) how to assess whether the harness is reliable (at least 4 dimensions).</p>
+<p><strong>Model answer</strong>: apply the six-part template of §4.1 directly.
+(a) six components + "what each provides / prevents" (Controller loop and the retry decision; Actions exposing only READ/SEARCH/EDIT(test only)/RUN_TESTS/INSPECT_LOGS; Sandbox temporary area, no network, no deletion; State target/attempt/latest observation/compact history; Observations three structured lines; Logger all actions+timestamps+attempts, for replay).
+(b) AGENTS.md policy (Mission / Role of This File / Validation Requirements / Scope Boundaries / Progress Control / Reporting Requirements): Validation Requirements (read requirement/PUT/tests, say what is weak, oracle on observable behavior, <strong>strong only when a relevant incorrect behaviour would fail</strong>), Scope Boundaries (change the test only, never the PUT), Progress Control (new evidence each round, no repeated assertion, <strong>three stop conditions</strong>), Reporting Requirements (four elements + distinguish a verification gap from an invalid input). Add a SKILL.md for workflow/state management/troubleshooting, &lt;500 lines + <code>references/</code> progressive disclosure. Guardrails: <code>tool_input_guardrail</code> restricting targets/actions, <code>output_guardrail</code> preventing "claiming success while the assertion is still weak", tripwire stops execution.
+(c) passes / no supported strengthening / budget exhausted / N consecutive rounds with no change → stuck.
+(d) requirement, original check, strengthened check (<code>assertEquals("# title\nbody\n", Files.readString(...))</code>), observed result, why stronger &amp; in scope, gap classification, attempts + commands and outputs.
+(e) (1) discriminating power: passes on the correct PUT, fails on the bug-injected PUT (corresponds to FailingTest-IA, p49/p60); (2) false positives: it must not fail on the correct PUT; (3) reproducibility: fixed environment + temporary files, identical across runs; (4) cost and trajectory: attempts/tokens/time, replayable logs, new evidence each round, explainable failures; (5) comparison with baselines (direct prompting, the classical pass/fail harness); (6) self-check against the four p54 undesirables and the four p56 prohibitions.</p>
+<p><strong>Marking points</strong>: all six components with "what it prevents" 6 marks; each policy section 4 marks; stop conditions ≥3 2 marks; report fields 2 marks; evaluation ≥4 dimensions including "discriminating power" 3 marks; naming <strong>do not modify the PUT</strong> and <strong>only-strong-if-wrong-behavior-fails</strong> 1 mark each.</p>
+<hr />
+<h3>Q5 (essay, 15 marks)</h3>
+<p>"With a strong LLM, there is no need for a harness anymore." Discuss, and using the long tail and the limitations of LLMs, explain why a harness is necessary in LLM-based software development.</p>
+<p><strong>Model answer points (structure: thesis — antithesis — synthesis)</strong>
+1. <strong>Thesis (grant the LLM's capability)</strong>: an LLM can do code generation / summarization / review / test generation / fault localization / repair / requirement analysis (p27); it performs well on common tasks (RQ-1 matches the OpenAI report, p85; repair Top-5 87.1%).
+2. <strong>Antithesis (but there are fundamental limitations)</strong>: weak logical reasoning (p7, the max_sublist_sum counterexample); cannot judge correctness and cannot state actual/expected output (p36); hallucination/made-up properties (p91/p95); tests are mostly false positives (p26/p34); the <strong>long tail</strong>: every SE task has zones of insufficient training (p27), and "No Soln" rises markedly on problems after the training cutoff (p54 vs p50).
+3. <strong>Synthesis (the necessity of a harness)</strong>: the harness is a runtime engineering layer that turns a <strong>stateless, unreliable</strong> model into an agent that is <strong>reliable, stateful, uses tools, detects mistakes and self-repairs, and can pursue long-running goals</strong> (p13). It provides: (1) a small action set + boundaries (prevents wrong-file edits/arbitrary commands, reduces the search space, improves reproducibility, p39); (2) structured observations (pass/fail is not enough, p55); (3) state/memory (avoids starting from zero every time, p49); (4) a logger (replayable, explainable, p47); (5) a sandbox (safe, p52); (6) loop control (turns one attempt into iterative improvement, p14/p26).
+4. <strong>Antithesis again (the harness is not omnipotent)</strong>: harness concepts have <strong>no universal standard definition</strong> (p95), tri-SDK APIs differ (p28/p30); excessive freedom is harmful (p18); a graph framework does not automatically bring reliability (p100); full compliance with the three properties brings overhead, stale routes, deadlock/livelock (p91); AI reduces accidental complexity but does not remove essential complexity (p51).
+5. <strong>Conclusion</strong>: the correct division of labour is <strong>humans own "what", the LLM owns "how"</strong> (p14); <strong>Avoid using LLMs alone; Always validate; Augment with SE techniques</strong> (p95). The strength of the harness sets the ceiling on how well the backend LLM can test/repair software (p92: <strong>"Harness design is critical because it determines how well the backend LLM can test and repair software."</strong>)</p>
+<p><strong>Marking points</strong>: acknowledging the capability 2 marks; limitations 4 marks (must name weak logical reasoning + long tail + cannot judge correctness, with ≥1 counterexample); the harness definition and ≥4 concrete functions 5 marks; harness limitations 2 marks; conclusion back to Findings/Advice 2 marks.</p>
+<hr />
+<h2>7. The "not covered in slides" list (do not fabricate; do not force it into an answer)</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Slide status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Concrete cost, data volume, effect comparisons</strong> of fine-tuning / RAG / TTT</td>
+<td>only listed among the 5 items on p28, <strong>no experimental data</strong></td>
+</tr>
+<tr>
+<td><strong>LLM experiments</strong> on code review / fault localization</td>
+<td>only the task list on p27, <strong>no results</strong></td>
+</tr>
+<tr>
+<td><strong>Full per-model result tables</strong> for the 240 LeetCode problems and Refactory</td>
+<td>p82–87 only give partial charts/table text; the concrete matrix on p84 is a figure on the slide and its text was not preserved</td>
+</tr>
+<tr>
+<td>Which memories the three agent classes (simple reflex / customer support / coding) need on p22–24</td>
+<td>p24 has "Not all agents require all four types", but <strong>the concrete mapping is not given</strong></td>
+</tr>
+<tr>
+<td><strong>Quantitative evaluation metrics for harnesses</strong> (success rate, token savings, etc.)</td>
+<td>not given; only the qualitative boundaries and the reporting elements on p61</td>
+</tr>
+<tr>
+<td><strong>Code-level Cordis API</strong> (usage beyond <code>ctx.effect()</code>, the Fiber implementation)</td>
+<td>conceptual level only (p79/p81)</td>
+</tr>
+<tr>
+<td><strong>The concrete algorithms of meta-harness / self-harness</strong></td>
+<td>p2 gives only the three-stage definitions + an invitation to explore</td>
+</tr>
+<tr>
+<td><strong>Complete Agents SDK example code</strong></td>
+<td>p11/p32–34 are illustrative fragments; p2 states "code snippets are solely for illustration"</td>
+</tr>
+<tr>
+<td><strong>The concrete numeric curve for RQ3 of Differential Prompting</strong></td>
+<td>p53 is a figure; the numbers were not preserved in the text</td>
+</tr>
+<tr>
+<td><strong>Mutation-kill style evaluation</strong> (mentioned in §4)</td>
+<td><strong>【mine】</strong> the slides express the same idea as "relevant incorrect behavior would cause it to fail", but <strong>do not use mutation terminology</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8. One-page cram sheet (read this 10 minutes before the exam)</h2>
+<p><strong>LLM</strong>
+- Tasks: code gen / summarization / review / analysis / test gen / fault localization / repair / requirement analysis (p27)
+- Limitations: <strong>weak logical reasoning</strong> (p7) · long tail (p27) · hallucination &amp; <strong>make up properties</strong> (p91/p95) · <strong>cannot judge correctness / oracle problem</strong> (p12/p32)
+- Counterexample: <code>[4,-5,2,1,-1,3]</code> → the LLM gives <strong>2</strong>, expected <strong>5</strong> (p8); <code>mp1</code> → <strong>4</strong> (p32)
+- Two strategies: <strong>S1 task transformation</strong> (t→t1,t2,…; instance = differential prompting) · <strong>S2 knowledge injection</strong> (fine-tune / context in prompt / prompt chaining + feedback / RAG / TTT) (p28)
+- Bench vs Empirical: performance score vs missing knowledge (p28)
+- Advice: <strong>never alone / common only / always verify / add SE</strong> (p95)
+- Differential Prompting numbers: FT-IA 75%, precision <strong>97%</strong> (p50); intention inference 30/40 perfect (p52); post-cutoff CodeForces FT-IA 41%, precision 87% (p54)
+- repair: GPT Top-5 <strong>87.1%</strong> vs AVG-5 <strong>17.4%</strong> (p86) → capable but extremely unstable</p>
+<p><strong>Harness</strong>
+- <strong>Agent = LLM Model + Harness</strong> (p13): turns stateless/unreliable into reliable/stateful/tool-using/self-repairing
+- Four elements: Agent Loop (Loop Eng) · Context/Memory (Context Eng) · Tool Interface (MCP) · Control/Guard (Graph Eng)
+- Six components: <strong>Controller · Actions · Sandbox · State/Memory · Observations · Logger</strong> (p20–21)
+- Four benefits of bounded actions: prevent wrong-file edits / prevent arbitrary commands / reduce the search space / reproducibility (p39)
+- <strong>Boundary (design limit) vs Guardrail (runtime check + tripwire)</strong> (p35–36)
+- CoALA: Working(local vars) · Semantic(constants, always-on, AGENTS.md/README/RAG) · Procedural(function params, on-demand, SKILL.md) · Episodic(global stack, logs/CoT, <strong>the target of KV cache &amp; compression</strong>) (p22–23)
+- AGENTS.md = durable policy (Validation / Scope / Progress / Reporting); SKILL.md = procedure (YAML: name+description; Workflow / State mgmt / Troubleshooting; &lt;500 lines + references)
+- Desirable: limit files · compact failure summary · record every action · give the next step · a clear prompt; Undesirable: edit any file · a wall of logs · no attempt number · no next step · <strong>"Fix everything."</strong> (p54)
+- Three-way table (p97): Harness=framework/the whole set; Loop=a focused part, iteration &amp; feedback, <strong>does not require a graph framework</strong>; Graph=orchestration, nodes↔context, edges↔routing, <strong>does not automatically provide feedback/validation/safety</strong>; the failure modes are respectively "tools but poor observations/insecure permissions/weak validation/no state", "repeats the same mistake/loops forever/stops too early", "many branches but unclear state/poor transitions/unhandled failure paths"
+- SDK: <strong>register components → the SDK controls the lifecycle → invoke callbacks at predefined points</strong>; four guardrails: input / output / tool_input / tool_output; <strong>a tripwire stops execution</strong> (p28/p31)
+- Cordis: Everything is a Plugin; Creator Mode; PTC/code mode; <strong>Temporal Composability (every addition has an inverse) · Spatial Composability (declare dependencies, ordered teardown) · Confluence (clean deterministic state)</strong>; <strong>Fiber: Pending→Loading→(Active|Failed)→Unloading→Disposed</strong>; <strong>Disposers</strong> roll back effects &amp; co-effects; costs: overhead / stale routes / deadlock·livelock (p91)
+- Kitchen analogy: Harness = the kitchen and the recipe; Loop = tasting and adjusting; Graph = the branching recipe (p101)</p>
+  </article>
+</main>
+</body>
+</html>

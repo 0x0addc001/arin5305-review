@@ -232,6 +232,18 @@
     }).catch(() => { /* offline: keep as is */ });
   }
 
+  // Bilingual content: prefer the *En field when the UI is English.
+  function tr(obj, field) {
+    if (!obj) return '';
+    const en = field + 'En';
+    return (window.I18N && window.I18N.lang === 'en' && obj[en] != null && obj[en] !== '') ? obj[en] : obj[field];
+  }
+  function trArr(obj, field) {
+    if (!obj) return [];
+    const en = field + 'En';
+    return (window.I18N && window.I18N.lang === 'en' && Array.isArray(obj[en]) && obj[en].length) ? obj[en] : (obj[field] || []);
+  }
+
   function toast(msg) {
     let el = $('.toast');
     if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
@@ -336,6 +348,6 @@
   window.Store = Store;
   window.U = {
     $, $$, escapeHtml, inlineMd, todayISO, fmtDuration, daysUntil, toast,
-    shuffle, topicLabel, applyTheme, renderChrome, renderCode, checkAvailable
+    shuffle, topicLabel, applyTheme, renderChrome, renderCode, checkAvailable, tr, trArr
   };
 })();

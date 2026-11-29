@@ -1,8 +1,11 @@
 /* Cheat sheet search */
 (function () {
   const { $ } = window.U;
-  const sheet = $('#sheetContent');
-  const sections = Array.from(sheet.querySelectorAll('section.sheet-sec'));
+  function activeSheet() {
+    const zhEl = document.getElementById('sheetContent');
+    const enEl = document.getElementById('sheetContentEn');
+    return (zhEl && !zhEl.hidden) ? zhEl : (enEl || zhEl);
+  }
 
   function clearMarks(root) {
     root.querySelectorAll('mark').forEach((m) => {
@@ -39,6 +42,7 @@
     clearTimeout(timer);
     const term = e.target.value.trim().toLowerCase();
     timer = setTimeout(() => {
+      const sections = Array.from(activeSheet().querySelectorAll('section.sheet-sec'));
       sections.forEach((sec) => {
         clearMarks(sec);
         if (!term) { sec.hidden = false; sec.querySelectorAll('[data-hid]').forEach((el) => { el.hidden = false; el.removeAttribute('data-hid'); }); return; }
@@ -53,7 +57,11 @@
         if (hits) mark(sec, term);
       });
       const visible = sections.filter((s) => !s.hidden).length;
-      $('#searchInfo').textContent = term ? ('命中 ' + visible + ' 个小节' + (visible === 0 ? ' · 换个关键词试试' : '')) : '';
+      const zh = !window.I18N || window.I18N.lang === 'zh';
+      $('#searchInfo').textContent = term
+        ? (zh ? ('命中 ' + visible + ' 个小节' + (visible === 0 ? ' · 换个关键词试试' : ''))
+              : (visible + ' sections matched' + (visible === 0 ? ' · try another keyword' : '')))
+        : '';
     }, 130);
   });
 

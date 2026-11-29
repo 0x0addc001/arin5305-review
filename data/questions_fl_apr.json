@@ -7,7 +7,9 @@
       "type": "numeric",
       "difficulty": 2,
       "stem": "下表是某程序 8 个测试对 5 条语句的覆盖矩阵（● 表示该测试执行了该语句），t1–t5 通过、t6–t8 失败。用 Tarantula 计算语句 S2 的 suspiciousness，保留 3 位小数。",
+      "stemEn": "The table below is the coverage matrix of 8 tests over 5 statements of a program (● means that the test executed the statement); t1–t5 pass and t6–t8 fail. Use Tarantula to compute the suspiciousness of statement S2, rounded to 3 decimal places.",
       "code": "| 语句 | t1 | t2 | t3 | t4 | t5 | t6 | t7 | t8 |\n|---|---|---|---|---|---|---|---|---|\n| S1 | ● | ● | ● | ● | ● | ● | ● | ● |\n| S2 |  | ● |  |  | ● | ● |  | ● |\n| S3 | ● |  |  |  |  | ● | ● | ● |\n| S4 |  |  | ● | ● |  |  | ● |  |\n| S5 |  | ● | ● |  |  |  |  |  |\n\n测试结果：t1–t5 通过（pass），t6–t8 失败（fail）",
+      "codeEn": "| Statement | t1 | t2 | t3 | t4 | t5 | t6 | t7 | t8 |\n|---|---|---|---|---|---|---|---|---|\n| S1 | ● | ● | ● | ● | ● | ● | ● | ● |\n| S2 |  | ● |  |  | ● | ● |  | ● |\n| S3 | ● |  |  |  |  | ● | ● | ● |\n| S4 |  |  | ● | ● |  |  | ● |  |\n| S5 |  | ● | ● |  |  |  |  |  |\n\nResults: t1–t5 pass, t6–t8 fail",
       "answer": "0.625",
       "accept": [
         "0.625",
@@ -15,6 +17,7 @@
         "0.63"
       ],
       "explain": "NF=3（t6–t8）、NS=5（t1–t5）是全矩阵常量。S2 被 t2、t5 两个通过测试和 t6、t8 两个失败测试覆盖，所以 NEF=2、NES=2；X=NEF/NF=2/3=0.667，Y=NES/NS=2/5=0.400，T=X/(X+Y)=0.667/1.067=0.625。若把 S2 的 4 个覆盖测试全算成 NES（Y=0.800），或把 Y 写成 NES/NF=0.667，就会得到错误分数。",
+      "explainEn": "NF=3 (t6–t8) and NS=5 (t1–t5) are constants for the whole matrix. S2 is covered by the two passing tests t2 and t5 and by the two failing tests t6 and t8, so NEF=2 and NES=2; X=NEF/NF=2/3=0.667, Y=NES/NS=2/5=0.400, T=X/(X+Y)=0.667/1.067=0.625. Counting all 4 tests that cover S2 as NES (Y=0.800), or writing Y as NES/NF=0.667, gives a wrong score.",
       "tags": [
         "tarantula",
         "sbfl",
@@ -28,8 +31,16 @@
       "type": "single",
       "difficulty": 2,
       "stem": "下表是另一个程序 8 个测试对 6 条语句的覆盖矩阵（● 表示执行），t1–t6 通过、t7–t8 失败。用 Tarantula 计算各语句分数，哪条语句排在 rank 1？",
+      "stemEn": "The table below is the coverage matrix of 8 tests over 6 statements of another program (● means executed); t1–t6 pass and t7–t8 fail. Use Tarantula to score each statement: which statement ranks 1?",
       "code": "| 语句 | t1 | t2 | t3 | t4 | t5 | t6 | t7 | t8 |\n|---|---|---|---|---|---|---|---|---|\n| S1 | ● | ● |  |  |  |  | ● |  |\n| S2 |  |  | ● |  |  |  | ● | ● |\n| S3 | ● | ● | ● | ● | ● | ● | ● | ● |\n| S4 |  |  |  | ● | ● | ● |  |  |\n| S5 |  | ● |  |  | ● |  | ● | ● |\n| S6 | ● |  | ● |  |  |  |  | ● |\n\n测试结果：t1–t6 通过（pass），t7–t8 失败（fail）",
+      "codeEn": "| Statement | t1 | t2 | t3 | t4 | t5 | t6 | t7 | t8 |\n|---|---|---|---|---|---|---|---|---|\n| S1 | ● | ● |  |  |  |  | ● |  |\n| S2 |  |  | ● |  |  |  | ● | ● |\n| S3 | ● | ● | ● | ● | ● | ● | ● | ● |\n| S4 |  |  |  | ● | ● | ● |  |  |\n| S5 |  | ● |  |  | ● |  | ● | ● |\n| S6 | ● |  | ● |  |  |  |  | ● |\n\nResults: t1–t6 pass, t7–t8 fail",
       "options": [
+        "S1",
+        "S2",
+        "S5",
+        "S6"
+      ],
+      "optionsEn": [
         "S1",
         "S2",
         "S5",
@@ -39,6 +50,7 @@
         1
       ],
       "explain": "NF=2、NS=6。S2：NEF=2、NES=1，X=1.000、Y=1/6=0.167，T=1/(1+0.167)=0.857；S5：NEF=2、NES=2，Y=0.333，T=0.750；S1 与 S6 都是 NEF=1、NES=2，T=0.600；S3 被全部 8 个测试覆盖，T=0.500；S4 的 NEF=0，T=0.000。因此 rank 1 是 S2，其余选项都低于它。",
+      "explainEn": "NF=2, NS=6. S2: NEF=2, NES=1, X=1.000, Y=1/6=0.167, T=1/(1+0.167)=0.857; S5: NEF=2, NES=2, Y=0.333, T=0.750; S1 and S6 both have NEF=1, NES=2, T=0.600; S3 is covered by all 8 tests, T=0.500; S4 has NEF=0, T=0.000. So rank 1 is S2, and every other option scores lower.",
       "tags": [
         "tarantula",
         "ranking",
@@ -52,7 +64,9 @@
       "type": "numeric",
       "difficulty": 3,
       "stem": "仍用下面这张覆盖矩阵（t1–t5 通过、t6–t8 失败）。用 Ochiai 计算语句 S3 的 suspiciousness，保留 3 位小数。",
+      "stemEn": "Still using the coverage matrix below (t1–t5 pass, t6–t8 fail), use Ochiai to compute the suspiciousness of statement S3, rounded to 3 decimal places.",
       "code": "| 语句 | t1 | t2 | t3 | t4 | t5 | t6 | t7 | t8 |\n|---|---|---|---|---|---|---|---|---|\n| S1 | ● | ● | ● | ● | ● | ● | ● | ● |\n| S2 |  | ● |  |  | ● | ● |  | ● |\n| S3 | ● |  |  |  |  | ● | ● | ● |\n| S4 |  |  | ● | ● |  |  | ● |  |\n| S5 |  | ● | ● |  |  |  |  |  |\n\n测试结果：t1–t5 通过（pass），t6–t8 失败（fail）",
+      "codeEn": "| Statement | t1 | t2 | t3 | t4 | t5 | t6 | t7 | t8 |\n|---|---|---|---|---|---|---|---|---|\n| S1 | ● | ● | ● | ● | ● | ● | ● | ● |\n| S2 |  | ● |  |  | ● | ● |  | ● |\n| S3 | ● |  |  |  |  | ● | ● | ● |\n| S4 |  |  | ● | ● |  |  | ● |  |\n| S5 |  | ● | ● |  |  |  |  |  |\n\nResults: t1–t5 pass, t6–t8 fail",
       "answer": "0.866",
       "accept": [
         "0.866",
@@ -60,6 +74,7 @@
         "0.87"
       ],
       "explain": "NF=3、NS=5。S3 被失败测试 t6、t7、t8 覆盖，所以 NEF=3；只被 t1 覆盖，所以 NES=1。分母为 sqrt(NF*(NEF+NES))=sqrt(3*4)=3.464，Ochiai=3/3.464=0.866。常见错误是漏掉平方根写成 3/4=0.750，或把分母直接写成 NF*(NEF+NES)=12 得 0.250；Ochiai 公式不含 NS。",
+      "explainEn": "NF=3, NS=5. S3 is covered by the failing tests t6, t7 and t8, so NEF=3; it is covered only by t1, so NES=1. The denominator is sqrt(NF*(NEF+NES))=sqrt(3*4)=3.464, hence Ochiai=3/3.464=0.866. A common mistake is dropping the square root and writing 3/4=0.750, or using NF*(NEF+NES)=12 as the denominator to get 0.250; the Ochiai formula contains no NS.",
       "tags": [
         "ochiai",
         "sbfl",
@@ -73,6 +88,7 @@
       "type": "numeric",
       "difficulty": 1,
       "stem": "某语句在 5 个失败测试中被 3 个执行，在 12 个通过测试中被 4 个执行。用 Tarantula 计算其 suspiciousness，保留 3 位小数。",
+      "stemEn": "A statement is executed by 3 of 5 failing tests and by 4 of 12 passing tests. Use Tarantula to compute its suspiciousness, rounded to 3 decimal places.",
       "answer": "0.643",
       "accept": [
         "0.643",
@@ -80,6 +96,7 @@
         "0.64"
       ],
       "explain": "NEF=3、NF=5，NES=4、NS=12；X=NEF/NF=3/5=0.600，Y=NES/NS=4/12=0.333；T=X/(X+Y)=0.600/0.933=0.643。NS 是全部通过测试数 12，不是 NES=4；把 Y 写成 NES/NF 或 NES/(NEF+NES) 都会失分。",
+      "explainEn": "NEF=3, NF=5, NES=4, NS=12; X=NEF/NF=3/5=0.600, Y=NES/NS=4/12=0.333; T=X/(X+Y)=0.600/0.933=0.643. NS is the total number of passing tests, 12, not NES=4; writing Y as NES/NF or NES/(NEF+NES) loses marks.",
       "tags": [
         "tarantula",
         "nes-ns"
@@ -92,16 +109,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "在 SBFL 记号中，下列哪组定义完全正确？",
+      "stemEn": "In SBFL notation, which of the following sets of definitions is completely correct?",
       "options": [
         "NEF = 执行该语句的失败测试数；NES = 执行该语句的通过测试数；NF、NS = 失败、通过测试的总数",
         "NES = 全部通过测试数（即 NS）",
         "NEF = 失败测试总数（即 NF），NES = 通过测试总数",
         "NF 和 NS 随语句变化，NEF 和 NES 是全矩阵常量"
       ],
+      "optionsEn": [
+        "NEF = number of failing tests that execute the statement; NES = number of passing tests that execute the statement; NF, NS = total numbers of failing and passing tests",
+        "NES = the total number of passing tests (i.e., NS)",
+        "NEF = the total number of failing tests (i.e., NF), NES = the total number of passing tests",
+        "NF and NS vary from statement to statement, while NEF and NES are constants for the whole matrix"
+      ],
       "answer": [
         0
       ],
       "explain": "NEF/NES 是逐语句统计的覆盖计数（分子），NF/NS 是整个测试集的常量（分母），所以第一项正确。把 NES 与 NS 混用、或把 NF/NS 当成逐行变量，是这类题最常见的失分点。",
+      "explainEn": "NEF/NES are per-statement coverage counts (the numerators) and NF/NS are constants of the whole test suite (the denominators), so the first item is correct. Confusing NES with NS, or treating NF/NS as per-row variables, is the most common way to lose marks on this kind of question.",
       "tags": [
         "sbfl",
         "记号"
@@ -114,6 +139,7 @@
       "type": "multi",
       "difficulty": 2,
       "stem": "关于 SBFL（基于频谱的故障定位）的局限，下列哪些说法正确？（多选）",
+      "stemEn": "Which of the following statements about the limitations of SBFL (spectrum-based fault localization) are correct? (multiple choice)",
       "options": [
         "coincidental correctness：bug 语句被执行但未导致失败，会让该语句的 NES 虚高、分数被压低",
         "多缺陷（multi-fault）时，不同 bug 的失败路径互相干扰，一条语句也会在别的 bug 的失败中累计 NEF，排名变差",
@@ -121,12 +147,20 @@
         "按语句粒度统计，对“漏写一条语句”这类 omission bug 无能为力，因为缺失语句不在覆盖矩阵中",
         "flaky test 只会影响 APR 的补丁验证，不会影响 SBFL 的覆盖和结果矩阵"
       ],
+      "optionsEn": [
+        "coincidental correctness: the buggy statement is executed but does not cause a failure, which inflates its NES and pushes its score down",
+        "with multiple faults, the failure paths of different bugs interfere, so a statement also accumulates NEF from the failures of other bugs and its rank gets worse",
+        "as long as a statement has the highest Tarantula score, we can conclude that it is the buggy statement",
+        "at statement granularity it cannot handle omission bugs such as a missing statement, because the missing statement is not in the coverage matrix",
+        "a flaky test only affects patch validation in APR and never affects SBFL coverage or the result matrix"
+      ],
       "answer": [
         0,
         1,
         3
       ],
       "explain": "coincidental correctness 抬高 NES（即 Y），多缺陷让 NF 混入别的 bug 的失败，omission bug 根本没有对应矩阵行，这三条都是本课明确列出的局限。分数最高不等于一定是 bug：SBFL 只给排名、不给原因，NEF=NF 且 NES=0 时还会饱和到 1.000；flaky test 会让 pass/fail 标签本身带噪声，直接污染 NF/NS 与覆盖矩阵。",
+      "explainEn": "coincidental correctness raises NES (i.e., Y), multiple faults mix the failures of other bugs into NF, and an omission bug has no corresponding matrix row at all; these three are exactly the limitations listed in the course. The highest score does not mean it is the bug: SBFL only gives a ranking, not a cause, and the score even saturates at 1.000 when NEF=NF and NES=0; flaky tests put noise into the pass/fail labels themselves and directly pollute NF/NS and the coverage matrix.",
       "tags": [
         "sbfl",
         "limitations",
@@ -140,16 +174,24 @@
       "type": "single",
       "difficulty": 2,
       "stem": "关于 Tarantula 与 Ochiai 的差别，下列哪项正确？",
+      "stemEn": "Which of the following is correct about the difference between Tarantula and Ochiai?",
       "options": [
         "Ochiai 的公式包含 NS，所以对通过测试总数敏感",
         "Ochiai 不含 NS（忽略通过测试总数），且实证上在 top 排名比 Tarantula 更准",
         "当 NES=0 时，两种公式都只能得 0.000",
         "Tarantula 忽略总通过测试数，Ochiai 才使用 NS"
       ],
+      "optionsEn": [
+        "The Ochiai formula contains NS, so it is sensitive to the total number of passing tests",
+        "Ochiai contains no NS (it ignores the total number of passing tests), and empirically it is more accurate in the top rankings than Tarantula",
+        "When NES=0, both formulas can only give 0.000",
+        "Tarantula ignores the total number of passing tests; only Ochiai uses NS"
+      ],
       "answer": [
         1
       ],
       "explain": "Tarantula = (NEF/NF)/((NEF/NF)+(NES/NS))，依赖 NS；Ochiai = NEF/sqrt(NF*(NEF+NES))，不含 NS，并对覆盖总数做次线性惩罚。NES=0 时 Tarantula 饱和到 1.000、Ochiai 为 1/sqrt(NF)，所以“都得 0”错误；两者对全员覆盖语句分别呈 0.5 平台与平滑下降。",
+      "explainEn": "Tarantula = (NEF/NF)/((NEF/NF)+(NES/NS)), which depends on NS; Ochiai = NEF/sqrt(NF*(NEF+NES)), which contains no NS and penalizes the total amount of coverage sublinearly. When NES=0, Tarantula saturates at 1.000 and Ochiai gives 1/sqrt(NF), so 'both give 0' is wrong; for a statement covered by every test, the two produce a 0.5 plateau and a smooth decline respectively.",
       "tags": [
         "tarantula",
         "ochiai"
@@ -162,12 +204,19 @@
       "type": "short",
       "difficulty": 3,
       "stem": "某语句满足 NEF=NF 且 NES=0，Tarantula 得 1.000（理论上限）。请说明这个 1.000 是怎么来的、它为什么可能是误报，并给出两种缓解这种饱和/误报的手段。",
+      "stemEn": "A statement satisfies NEF=NF and NES=0, so Tarantula gives 1.000 (the theoretical maximum). Explain how this 1.000 arises, why it may be a false positive, and give two ways to mitigate this saturation/false positive.",
       "answer": [
         "计算上：X=NEF/NF=1.000，Y=NES/NS=0，T=X/(X+Y)=1/(1+0)=1.000；这只说明“所有失败测试都执行了它、没有任何通过测试执行它”，是覆盖结构造成的饱和，不是 bug 的证据。",
         "风险：只被失败测试覆盖的语句可能很多（尤其只用 failing tests 做 FL 时），它们并列 1.000、排名无法区分；而真正的 bug 若存在 coincidental correctness（NES>0），分数反而被压低，可能排在这些噪声语句之后。",
         "缓解：删除与失败测试覆盖谱相同的通过测试，或只保留与失败最相似的通过测试；改用 Ochiai 等不含 NS、对覆盖总数次线性惩罚的公式；并结合 top-k 人工检查/切片，或分离多缺陷、清理 flaky tests。"
       ],
+      "answerEn": [
+        "Computationally: X=NEF/NF=1.000, Y=NES/NS=0, T=X/(X+Y)=1/(1+0)=1.000; this only says that 'all failing tests executed it and no passing test executed it', a saturation caused by the coverage structure rather than evidence of a bug.",
+        "Risk: there may be many statements covered only by failing tests (especially when FL uses failing tests only); they tie at 1.000 and cannot be separated by rank, while a real bug that suffers coincidental correctness (NES>0) is pushed down and may rank below these noisy statements.",
+        "Mitigation: delete passing tests whose coverage spectra equal those of the failing tests, or keep only the passing tests most similar to the failing ones; switch to a formula such as Ochiai that contains no NS and penalizes total coverage sublinearly; and combine it with top-k manual inspection/slicing, or separate multiple faults and clean up flaky tests."
+      ],
       "explain": "评分点：写出 X=1、Y=0 的代入（1 分）；指出饱和来自覆盖结构而非因果、会制造并列误报（1 分）；两种缓解手段各 1 分，需说明机制而不是只写名词。",
+      "explainEn": "Marking points: substituting X=1 and Y=0 (1 point); pointing out that the saturation comes from the coverage structure rather than from causality and creates tied false positives (1 point); the two mitigations at 1 point each, where the mechanism must be explained rather than just named.",
       "tags": [
         "tarantula",
         "coincidental correctness",
@@ -181,7 +230,9 @@
       "type": "numeric",
       "difficulty": 2,
       "stem": "程序 maxOf 与三个测试如下，测试在原程序上全部通过。M2 删除 return 后无法编译；M6 已证明与原程序语义等价。请根据 kill 矩阵计算 mutation score（保留 3 位小数）。",
+      "stemEn": "The program maxOf and three tests are shown below; all tests pass on the original program. M2 fails to compile after deleting return; M6 has been proven semantically equivalent to the original program. Compute the mutation score from the kill matrix (rounded to 3 decimal places).",
       "code": "```java\npublic static int maxOf(int[] a) {\n  int m = a[0];\n  for (int i = 1; i < a.length; i++) {\n    if (a[i] > m) {\n      m = a[i];\n    }\n  }\n  return m;\n}\n```\n测试：t1 = [3,1,2] → 3；t2 = [2,7,4] → 7；t3 = [5,4,1] → 5（原程序全部通过）\n\n| Mutant | 改动 | t1 | t2 | t3 | 结论 |\n|---|---|---|---|---|---|\n| M1 | if (a[i] > m) 改为 if (a[i] < m) | 杀 | 杀 | 杀 | killed |\n| M2 | 删除 return m;（方法缺少返回值） | — | — | — | 编译失败（stillborn） |\n| M3 | if (a[i] > m) 改为 if (a[i] > a[0]) | 活 | 杀 | 活 | killed |\n| M4 | m = a[i]; 改为 m = i; | 活 | 杀 | 活 | killed |\n| M5 | i < a.length 改为 i < a.length - 1 | 活 | 活 | 活 | surviving |\n| M6 | 循环初值 i = 1 改为 i = 0 | E | E | E | equivalent |\n| M7 | m = a[i]; 改为 m = m + a[i]; | 活 | 杀 | 活 | killed |\n| M8 | if (a[i] > m) 改为 if (a[i] != m) | 杀 | 杀 | 杀 | killed |",
+      "codeEn": "```java\npublic static int maxOf(int[] a) {\n  int m = a[0];\n  for (int i = 1; i < a.length; i++) {\n    if (a[i] > m) {\n      m = a[i];\n    }\n  }\n  return m;\n}\n```\nTests: t1 = [3,1,2] → 3; t2 = [2,7,4] → 7; t3 = [5,4,1] → 5 (all pass on the original program)\n\n| Mutant | Change | t1 | t2 | t3 | Verdict |\n|---|---|---|---|---|---|\n| M1 | if (a[i] > m) changed to if (a[i] < m) | killed | killed | killed | killed |\n| M2 | Delete return m; (method has no return value) | — | — | — | compilation failure (stillborn) |\n| M3 | if (a[i] > m) changed to if (a[i] > a[0]) | alive | killed | alive | killed |\n| M4 | m = a[i]; changed to m = i; | alive | killed | alive | killed |\n| M5 | i < a.length changed to i < a.length - 1 | alive | alive | alive | surviving |\n| M6 | loop init i = 1 changed to i = 0 | E | E | E | equivalent |\n| M7 | m = a[i]; changed to m = m + a[i]; | alive | killed | alive | killed |\n| M8 | if (a[i] > m) changed to if (a[i] != m) | killed | killed | killed | killed |",
       "answer": "0.833",
       "accept": [
         "0.833",
@@ -189,6 +240,7 @@
         "0.83"
       ],
       "explain": "killed 为 M1、M3、M4、M7、M8，共 5 个（每行只要有一个“杀”即算 killed，不能按列相加）；M5 是 surviving，M6 是 equivalent（从 i=0 开始只会多比较一次 a[0] 与自身，恒为假），M2 是 stillborn。分母 = 8 − 1（equivalent）− 1（stillborn）= 6，所以 MS = 5/6 = 0.833。若把 M2 计入分母得 5/7=0.714，若连 M6 也不剔除得 5/8=0.625；等价体永远杀不死，留在分母会让 100% 不可达。要杀 M5 需补“最大值在末位”的测试，如 [1,2,9]，mutant 只比较到 a[1] 会返回 2。",
+      "explainEn": "The killed mutants are M1, M3, M4, M7 and M8, 5 in total (a row counts as killed if any test kills it; the columns cannot simply be added up); M5 is surviving, M6 is equivalent (starting from i=0 only compares a[0] with itself one extra time, which is always false), and M2 is stillborn. The denominator = 8 − 1 (equivalent) − 1 (stillborn) = 6, so MS = 5/6 = 0.833. Counting M2 in the denominator gives 5/7=0.714, and not excluding M6 either gives 5/8=0.625; an equivalent mutant can never be killed, so leaving it in the denominator makes 100% unreachable. To kill M5 you need a test with the maximum in the last position, such as [1,2,9]; the mutant stops comparing at a[1] and returns 2.",
       "tags": [
         "mutation score",
         "equivalent mutant",
@@ -202,6 +254,7 @@
       "type": "single",
       "difficulty": 2,
       "stem": "对下面的 sign 程序，下列哪个 mutant 是 equivalent mutant（任何测试都杀不死）？",
+      "stemEn": "For the sign program below, which mutant is an equivalent mutant (one that no test can kill)?",
       "code": "```java\nint sign(int x) {\n  if (x > 0) return 1;\n  if (x < 0) return -1;\n  return 0;\n}\n```",
       "options": [
         "把条件 x > 0 替换为 x >= 0",
@@ -209,10 +262,17 @@
         "把 return 1 替换为 return -1",
         "把条件 x > 0 替换为 x > 1"
       ],
+      "optionsEn": [
+        "Replacing the condition x > 0 with x >= 0",
+        "Replacing the condition x < 0 with x <= -1",
+        "Replacing return 1 with return -1",
+        "Replacing the condition x > 0 with x > 1"
+      ],
       "answer": [
         1
       ],
       "explain": "整数域上 x<0 与 x<=-1 完全等价，所以把条件改成 x<=-1 不改变任何输入的行为。x>=0 会被 x=0 杀死（原程序返回 0，mutant 返回 1）；return -1 会被任意 x>0 杀死；x>1 会被 x=1 杀死（原程序返回 1，mutant 返回 0）。",
+      "explainEn": "Over the integer domain x<0 and x<=-1 are exactly equivalent, so changing the condition to x<=-1 does not change the behaviour for any input. x>=0 is killed by x=0 (the original returns 0, the mutant returns 1); return -1 is killed by any x>0; x>1 is killed by x=1 (the original returns 1, the mutant returns 0).",
       "tags": [
         "equivalent mutant",
         "ROR"
@@ -225,16 +285,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "某个 mutant 修改后无法通过编译（stillborn mutant）。在计算 mutation score 时应当如何处理？",
+      "stemEn": "A mutant fails to compile after modification (a stillborn mutant). How should it be handled when computing the mutation score?",
       "options": [
         "记为 killed，因为它无法运行",
         "计入分母，但不计入分子",
         "从 total 中剔除：既不算 killed，也不进分母",
         "记为 equivalent mutant，从分母剔除"
       ],
+      "optionsEn": [
+        "Count it as killed, because it cannot run",
+        "Count it in the denominator but not in the numerator",
+        "Remove it from the total: neither count it as killed nor keep it in the denominator",
+        "Treat it as an equivalent mutant and remove it from the denominator"
+      ],
       "answer": [
         2
       ],
       "explain": "stillborn 是句法非法、编译不过的 mutant，它既没有可执行语义，也不可能被测试“杀死”，标准做法是直接丢弃、不计入统计。把它记 killed 会虚高分数，计入分母会无端压低分数；equivalent 则是能编译但语义与原程序相同，二者不能混为一谈。",
+      "explainEn": "A stillborn mutant is syntactically invalid and does not compile; it has no executable semantics and can never be 'killed' by a test, so the standard practice is to discard it and leave it out of the statistics. Counting it as killed inflates the score, and keeping it in the denominator needlessly deflates it; an equivalent mutant, by contrast, compiles but has the same semantics as the original, and the two must not be conflated.",
       "tags": [
         "stillborn",
         "mutation score"
@@ -247,6 +315,7 @@
       "type": "multi",
       "difficulty": 2,
       "stem": "关于 strong mutation 与 weak mutation，下列哪些说法正确？（多选）",
+      "stemEn": "Which of the following statements about strong and weak mutation are correct? (multiple choice)",
       "options": [
         "strongly kill 要求输出不同（R+I+P 全满足）；weakly kill 只要求在改动点之后立刻观察到状态不同（R+I）",
         "weak mutation 通常更容易杀死 mutant，所需分析也更少",
@@ -254,12 +323,20 @@
         "对 isEven 的 mutant 4（X = 0 - X 改为 X = 0），X=-6 既能 weakly kill 也能 strongly kill，因为执行后的状态 -6 与 0 不同",
         "weak mutation 要求最终输出不同，因此比 strong mutation 更难杀死 mutant"
       ],
+      "optionsEn": [
+        "strongly kill requires a different output (R+I+P all satisfied); weakly kill only requires observing a different state immediately after the mutation point (R+I)",
+        "weak mutation usually kills mutants more easily and needs less analysis",
+        "For the Min program, the input (A=5, B=3) can weakly kill mutant 1 (minVal = B) but cannot strongly kill it",
+        "For mutant 4 of isEven (X = 0 - X changed to X = 0), X=-6 both weakly and strongly kills it, because the state after execution, -6, differs from 0",
+        "weak mutation requires the final output to differ, so it is harder to kill mutants than strong mutation"
+      ],
       "answer": [
         0,
         1,
         2
       ],
       "explain": "strong = RIP，weak 只到 RI；mutant 1 在改动点后的状态差异被后续 if 又赋回 B，无法传播到输出，所以 (5,3) 只弱杀不强杀。X=-6 被改成 0 后仍为偶数、返回值仍为 true，因此同样只弱杀；第四项把“状态不同”误当成“输出不同”，最后一项把 strong 与 weak 说反了。",
+      "explainEn": "strong = RIP, while weak only reaches RI; for mutant 1 the state difference after the mutation point is assigned back to B by the following if and cannot propagate to the output, so (5,3) only weakly kills it. After X=-6 becomes 0 the value is still even and the return value is still true, so it likewise only weakly kills the mutant; the fourth item mistakes 'state differs' for 'output differs', and the last item reverses strong and weak.",
       "tags": [
         "strong mutation",
         "weak mutation",
@@ -273,6 +350,7 @@
       "type": "single",
       "difficulty": 2,
       "stem": "对下面的代码片段，下列算子与改动的对应哪项正确？",
+      "stemEn": "For the code fragment below, which correspondence between mutation operator and modification is correct?",
       "code": "```java\nif (a > b && c != 0) {\n  total += a;\n}\n```",
       "options": [
         "`&&` 改为 `||` 属于 AOR（算术算子替换）",
@@ -280,10 +358,17 @@
         "`total += a` 改为 `total -= a` 属于 ROR",
         "把 `a > b` 中的 `a` 改为 `b` 属于 BSR（Bomb 语句替换）"
       ],
+      "optionsEn": [
+        "Changing `&&` to `||` is AOR (arithmetic operator replacement)",
+        "Changing `a > b` to `a >= b` is ROR (relational operator replacement)",
+        "Changing `total += a` to `total -= a` is ROR",
+        "Changing `a` to `b` in `a > b` is BSR (bomb statement replacement)"
+      ],
       "answer": [
         1
       ],
       "explain": "ROR 负责 <、<=、>、>=、==、!= 之间的替换，所以 > 改 >= 是 ROR；&& 改 || 是 COR（条件算子替换），+= 改 -= 是 ASR（赋值算子替换），变量 a 换成同类型的 b 是 SVR（标量变量替换），BSR 是把整条语句换成 Bomb()。",
+      "explainEn": "ROR handles replacements among <, <=, >, >=, == and !=, so changing > to >= is ROR; changing && to || is COR (conditional operator replacement), changing += to -= is ASR (assignment operator replacement), replacing variable a with a variable of the same type, b, is SVR (scalar variable replacement), and BSR replaces a whole statement with Bomb().",
       "tags": [
         "mutation operator",
         "ROR",
@@ -297,12 +382,19 @@
       "type": "short",
       "difficulty": 3,
       "stem": "mutation testing 被称为最强的测试准则，但工业界难以大规模使用。请说明两个成本来源，并给出两种降本手段及各自的代价。",
+      "stemEn": "Mutation testing is called the strongest test criterion, yet industry struggles to use it at scale. Explain two sources of cost, and give two cost-reduction techniques together with their respective prices.",
       "answer": [
         "成本来源一：mutant 数量随程序规模与算子集合增长，每个 mutant 都要单独编译并跑完整测试集；成本来源二：等价 mutant 的判定在一般情况下不可判定（undecidable），需要人工或工具筛查，且测试要求（kill 每个 mutant）数量巨大。",
         "selective mutation：只保留实验证明有效的算子子集，显著减少 mutant 数；代价是覆盖能力不再可证地 subsumes 其它准则，可能漏掉某类故障。",
         "weak mutation：只检查改动点之后的状态差异（R+I），不要求传播到输出，分析更便宜；代价是不保证检出无传播差异的 mutant，且实证上 strong mutation 与故障检测相关性更高。也可用 mutant sampling 随机抽样估计 MS，代价是估计有方差、无法保证 100% 判定。"
       ],
+      "answerEn": [
+        "Cost source one: the number of mutants grows with program size and with the operator set, and every mutant must be compiled separately and run against the whole test suite; cost source two: deciding whether a mutant is equivalent is undecidable in general, so manual or tool-based screening is required, and the testing requirement (kill every mutant) is enormous.",
+        "selective mutation: keep only the subset of operators shown experimentally to be effective, which greatly reduces the number of mutants; the price is that its coverage can no longer be proven to subsume other criteria, so some class of faults may be missed.",
+        "weak mutation: only check the state difference after the mutation point (R+I) without requiring propagation to the output, which is cheaper to analyse; the price is that it does not guarantee detecting mutants with no propagating difference, and empirically strong mutation correlates better with fault detection. Mutant sampling can also be used to estimate MS, at the price of estimation variance and no guarantee of a 100% verdict."
+      ],
       "explain": "评分点：两个成本来源（编译执行量、等价体/需求数量）各 1 分；两种手段及代价各 1 分。只写“用工具优化/并行”不构成准则层面的降本手段，不得分。",
+      "explainEn": "Marking points: the two cost sources (the volume of compile-and-run work, and equivalent mutants/number of requirements) at 1 point each; the two techniques with their prices at 1 point each. Merely writing 'optimize with tools/parallelize' is not a criterion-level cost reduction and earns no marks.",
       "tags": [
         "mutation testing",
         "cost",
@@ -316,6 +408,7 @@
       "type": "numeric",
       "difficulty": 3,
       "stem": "某项目用 12 个 mutant 评估测试集：其中 2 个已被证明与原程序等价，1 个编译失败（stillborn）；运行测试后 8 个被杀死。请计算 mutation score，保留 3 位小数。",
+      "stemEn": "A project evaluates a test suite with 12 mutants: 2 have been proven equivalent to the original program, 1 fails to compile (stillborn), and after running the tests 8 are killed. Compute the mutation score, rounded to 3 decimal places.",
       "answer": "0.889",
       "accept": [
         "0.889",
@@ -323,6 +416,7 @@
         "0.89"
       ],
       "explain": "有效 mutant 数 = 12 − 2（equivalent）− 1（stillborn）= 9，其中 8 个 killed、1 个 surviving；MS = 8/9 = 0.889。错误答案：8/12=0.667（等价体与 stillborn 都没剔除）、8/10=0.800（只剔除等价体），这两种都会把不可杀或不可运行的 mutant 算进分母。",
+      "explainEn": "The number of valid mutants = 12 − 2 (equivalent) − 1 (stillborn) = 9, of which 8 are killed and 1 survives; MS = 8/9 = 0.889. Wrong answers: 8/12=0.667 (excluding neither the equivalent nor the stillborn mutants) and 8/10=0.800 (excluding only the equivalent ones); both count unkillable or unrunnable mutants in the denominator.",
       "tags": [
         "mutation score",
         "denominator"
@@ -335,6 +429,7 @@
       "type": "single",
       "difficulty": 1,
       "stem": "关于 mutation score 的计算规则，下列哪项正确？",
+      "stemEn": "Which of the following is correct about the rules for computing the mutation score?",
       "options": [
         "一个 mutant 必须被测试集中所有测试杀死，才计为 killed",
         "只要至少一个测试在 mutant 上的输出与原程序不同（或抛异常/超时），该 mutant 就计为 killed",
@@ -342,10 +437,18 @@
         "被测试覆盖到、但输出与原程序相同的 mutant 计为 killed",
         "计算 MS 时直接用 killed/total，不需要扣除 equivalent mutant"
       ],
+      "optionsEn": [
+        "A mutant counts as killed only if every test in the suite kills it",
+        "As soon as at least one test produces an output on the mutant that differs from the original program (or throws an exception/times out), the mutant counts as killed",
+        "Every surviving mutant is necessarily an equivalent mutant",
+        "A mutant that the tests cover but whose output equals the original program's counts as killed",
+        "When computing MS you simply divide killed/total, without excluding equivalent mutants"
+      ],
       "answer": [
         1
       ],
       "explain": "killed 是行内 OR：一个测试杀死即可，不是所有测试都要杀，也不是“覆盖到就算”。surviving 只说明现有测试杀不死，可能是 equivalent，也可能只是测试不够强，等价性需要单独证明；覆盖但输出相同说明没有感染/传播，不能算 killed。分母必须扣除 equivalent（以及不参与统计的 stillborn），否则 100% 永远不可达。",
+      "explainEn": "killed is an OR across the row: one test killing the mutant is enough; it is not that all tests must kill it, and being covered does not count either. surviving only means the current tests cannot kill it: it may be equivalent, or the tests may simply be too weak, and equivalence has to be proven separately. Being covered but producing the same output means there is no infection/propagation, so it cannot count as killed. The denominator must exclude equivalent mutants (and the stillborn, which take no part in the statistics), otherwise 100% is never reachable.",
       "tags": [
         "mutation score",
         "killed"
@@ -358,7 +461,14 @@
       "type": "single",
       "difficulty": 1,
       "stem": "21-APR 给出的通用 generate-and-validate 修复流水线，三个步骤的正确顺序是？",
+      "stemEn": "What is the correct order of the three steps in the generic generate-and-validate repair pipeline given in 21-APR?",
       "options": [
+        "Localization → Modify Program → Fix Selection",
+        "Modify Program → Localization → Fix Selection",
+        "Fix Selection → Modify Program → Localization",
+        "Localization → Fix Selection → Modify Program"
+      ],
+      "optionsEn": [
         "Localization → Modify Program → Fix Selection",
         "Modify Program → Localization → Fix Selection",
         "Fix Selection → Modify Program → Localization",
@@ -368,6 +478,7 @@
         0
       ],
       "explain": "先用 SBFL/变异分析定位可疑语句（Step 1），再用变异算子或约束求解生成候选补丁（Step 2），最后用测试验证并按启发式排序、挑出 plausible fix（Step 3）。顺序颠倒会把“定位”放到生成之后，逻辑上不成立。",
+      "explainEn": "First use SBFL/mutation analysis to locate suspicious statements (Step 1), then generate candidate patches with mutation operators or constraint solving (Step 2), and finally validate them with tests, rank them by heuristics and pick out a plausible fix (Step 3). Swapping the order puts 'localization' after generation, which makes no logical sense.",
       "tags": [
         "apr pipeline",
         "generate-and-validate"
@@ -380,6 +491,7 @@
       "type": "multi",
       "difficulty": 2,
       "stem": "关于 plausible fix 与 correct fix，下列哪些说法正确？（多选）",
+      "stemEn": "Which of the following statements about plausible fix and correct fix are correct? (multiple choice)",
       "options": [
         "plausible fix 指通过全部现有测试；correct fix 指与真实修复语义等价",
         "correct 蕴含 plausible，但 plausible 不一定 correct",
@@ -387,12 +499,20 @@
         "GenProg 号称修复 55/105 个 bug，但后来只有 2 个被认定为 correct",
         "一个补丁只要通过了全部测试，就可以判定它是 correct"
       ],
+      "optionsEn": [
+        "A plausible fix passes all existing tests; a correct fix is semantically equivalent to the real repair",
+        "correct implies plausible, but plausible does not necessarily imply correct",
+        "The number of plausible fixes is usually several orders of magnitude smaller than the number of correct fixes",
+        "GenProg claimed to fix 55/105 bugs, but only 2 were later judged correct",
+        "As long as a patch passes all the tests, we can declare it correct"
+      ],
       "answer": [
         0,
         1,
         3
       ],
       "explain": "定义与包含关系来自 21-APR p73：correct 是 plausible 的子集，反过来不成立；plausible 集合通常比 correct 大几个数量级，因为测试集有限且弱。GenProg 的 55→2 正是“plausible 冒充 correct”的著名案例，所以“通过全部测试即 correct”错误。",
+      "explainEn": "The definitions and the containment relation come from 21-APR p73: correct is a subset of plausible and the converse does not hold; the plausible set is usually several orders of magnitude larger than the correct set, because test suites are finite and weak. GenProg's 55→2 is exactly the famous case of 'a plausible fix passing itself off as correct', so 'passes all tests therefore correct' is wrong.",
       "tags": [
         "plausible",
         "correct",
@@ -406,16 +526,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "关于 GenProg，下列哪项正确？",
+      "stemEn": "Which of the following is correct about GenProg?",
       "options": [
         "只用 Insert、Replace、Delete 三类算子，并用 crossover 组合候选，本质是遗传编程",
         "fitness 越小越好，即通过的测试越少越好",
         "属于 semantics-driven，用约束求解合成补丁，不需要测试验证",
         "用 777 个人工修复训练排序模型，再输出补丁列表"
       ],
+      "optionsEn": [
+        "It uses only three kinds of operators, Insert, Replace and Delete, and combines candidates with crossover; in essence it is genetic programming",
+        "A smaller fitness is better, i.e., the fewer tests it passes the better",
+        "It is semantics-driven and synthesizes patches with constraint solving, so no test validation is needed",
+        "It trains a ranking model on 777 human repairs and then outputs a patch list"
+      ],
       "answer": [
         0
       ],
       "explain": "GenProg 是 mutation-driven 的代表：Insert/Replace/Delete + crossover，按 fitness 选择，fitness 中通过测试越多、失败越少越高（负权重项惩罚失败）。它必须用测试验证（generate-and-validate）；约束求解是 SemFix，777 个修复训练排序是 Prophet。",
+      "explainEn": "GenProg is the representative of mutation-driven APR: Insert/Replace/Delete plus crossover, selection by fitness, where a higher fitness means more passing and fewer failing tests (a negatively weighted term penalizes failures). It must validate with tests (generate-and-validate); constraint solving is SemFix, and training a ranking model on 777 human repairs is Prophet.",
       "tags": [
         "genprog",
         "fitness",
@@ -429,16 +557,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "SPR 相对 GenProg 的关键改进与实证结果是？",
+      "stemEn": "What is SPR's key improvement over GenProg, and what was the empirical result?",
       "options": [
         "用符号执行 + 约束求解合成赋值 RHS，修好 38/69",
         "把修改限制在条件模板（tighten/loosen、if-guard、guarded control statement），修好 38/69，而 GenProg 16、AE 25",
         "用 777 个人工修复训练排序模型，修好 38/69",
         "用 revert 回滚引入 bug 的 diff，修好 38/69"
       ],
+      "optionsEn": [
+        "It uses symbolic execution + constraint solving to synthesize the assignment RHS, fixing 38/69",
+        "It restricts modifications to condition templates (tighten/loosen, if-guard, guarded control statement), fixing 38/69, whereas GenProg fixes 16 and AE 25",
+        "It trains a ranking model on 777 human repairs, fixing 38/69",
+        "It reverts the diff that introduced the bug, fixing 38/69"
+      ],
       "answer": [
         1
       ],
       "explain": "SPR 的论点是“收紧搜索空间比通用变异更有效”：只生成条件类模板补丁，用抽象条件 _abst_cond() 记录变量取值再合成具体条件，修好 38/69，高于 GenProg 的 16 与 AE 的 25。符号执行合成 RHS 是 SemFix，学习排序是 Prophet，revert 是 SapFix 的兜底策略。",
+      "explainEn": "SPR's argument is that 'tightening the search space is more effective than generic mutation': it generates only condition-type template patches, records variable values with the abstract condition _abst_cond() and then synthesizes a concrete condition, fixing 38/69, above GenProg's 16 and AE's 25. Symbolic execution to synthesize the RHS is SemFix, learning to rank is Prophet, and revert is SapFix's fallback strategy.",
       "tags": [
         "spr",
         "condition repair"
@@ -451,7 +587,14 @@
       "type": "single",
       "difficulty": 1,
       "stem": "SapFix 的补丁生成策略按偏好从高到低排列是？",
+      "stemEn": "What is SapFix's patch generation strategy, ordered from most to least preferred?",
       "options": [
+        "Mutation fix → Template fix → Revert partial diff → Revert full diff",
+        "Template fix → Mutation fix → Revert full diff → Revert partial diff",
+        "Revert full diff → Template fix → Mutation fix → Revert partial diff",
+        "Template fix → Revert full diff → Mutation fix → Revert partial diff"
+      ],
+      "optionsEn": [
         "Mutation fix → Template fix → Revert partial diff → Revert full diff",
         "Template fix → Mutation fix → Revert full diff → Revert partial diff",
         "Revert full diff → Template fix → Mutation fix → Revert partial diff",
@@ -461,6 +604,7 @@
         1
       ],
       "explain": "SapFix 把修复模式限制在 null-dereference，按 Template fix、Mutation fix、Revert full diff、Revert partial diff 的顺序降级尝试；模板来自历史修复挖掘，revert 是最后兜底。实践中对 18 个只能 revert 的崩溃，18 个 diff 全部被开发者拒绝，说明 revert 优先级最低是有原因的。",
+      "explainEn": "SapFix restricts the repair mode to null-dereference and degrades through Template fix, Mutation fix, Revert full diff and Revert partial diff in that order; templates are mined from historical fixes, and revert is the last resort. In practice, for 18 crashes that could only be fixed by revert, all 18 diffs were rejected by the developers, which shows why revert has the lowest priority.",
       "tags": [
         "sapfix",
         "patch priority"
@@ -473,16 +617,24 @@
       "type": "single",
       "difficulty": 2,
       "stem": "关于 Repairnator，下列哪项正确？",
+      "stemEn": "Which of the following is correct about Repairnator?",
       "options": [
         "它是 Facebook 的端到端修复系统，只修 null-dereference",
         "它是运行在 GitHub/Travis CI 上的 bot，自动修复有测试失败的 Java 构建；曾以 Luc Esape 的假身份提交 PR，2018 年上半年有 5 个补丁被采纳",
         "它用符号执行与约束求解生成补丁，因此不需要跑测试",
         "它的补丁从不 overfit，因此被开发者全部接受"
       ],
+      "optionsEn": [
+        "It is Facebook's end-to-end repair system and fixes only null-dereference",
+        "It is a bot running on GitHub/Travis CI that automatically repairs Java builds with failing tests; it once submitted PRs under the fake identity Luc Esape, and 5 patches were accepted in the first half of 2018",
+        "It uses symbolic execution and constraint solving to generate patches, so it does not need to run tests",
+        "Its patches never overfit, so the developers accepted them all"
+      ],
       "answer": [
         1
       ],
       "explain": "Repairnator 是 CI 上的修复机器人：约 30% 的失败构建可复现，常见失败是 AssertionError 与 NullPointerException，产出过 this.equals(this)、this instanceof Object 这类典型 overfit 补丁；2018 年 1–6 月仅 5 个被采纳。只修 null-deref 的是 SapFix，符号执行合成的是 SemFix。",
+      "explainEn": "Repairnator is a repair bot on CI: about 30% of failing builds are reproducible, the common failures are AssertionError and NullPointerException, and it has produced typical overfitting patches such as this.equals(this) and this instanceof Object; only 5 were accepted between January and June 2018. The system that fixes only null-deref is SapFix, and the one that synthesizes with symbolic execution is SemFix.",
       "tags": [
         "repairnator",
         "ci",
@@ -496,16 +648,24 @@
       "type": "single",
       "difficulty": 2,
       "stem": "SemFix 修复可疑表达式时的核心机制是？",
+      "stemEn": "What is the core mechanism of SemFix when repairing a suspicious expression?",
       "options": [
         "用 SBFL 定位后随机替换变量，靠测试筛选出通过全部测试的补丁",
         "把可疑表达式视为函数 F（所有可访问变量），用符号执行收集路径约束，再按模板层级做约束求解合成 F",
         "用遗传编程和 crossover 搜索补丁，fitness 取通过的测试数",
         "用 777 个人工修复训练模型，对候选补丁排序"
       ],
+      "optionsEn": [
+        "After localizing with SBFL it replaces variables at random and relies on the tests to filter out patches that pass all tests",
+        "It treats the suspicious expression as a function F (over all accessible variables), collects path constraints by symbolic execution, and then synthesizes F by constraint solving over a hierarchy of templates",
+        "It searches for patches with genetic programming and crossover, using the number of passing tests as the fitness",
+        "It trains a model on 777 human repairs and ranks the candidate patches"
+      ],
       "answer": [
         1
       ],
       "explain": "SemFix 属于 semantics-driven：把 x=F_buggy(...) 改成 x=F_fixed(...)，沿可疑语句做符号执行得到 F 与输出的约束，再按常量→比较→算术等模板层级求解。bias 例子中合成出 F=b+100；它声称不需要 test validation，而遗传编程是 GenProg、学习排序是 Prophet。",
+      "explainEn": "SemFix is semantics-driven: it rewrites x=F_buggy(...) into x=F_fixed(...), performs symbolic execution along the suspicious statement to obtain constraints between F and the output, and then solves them over a template hierarchy such as constant → comparison → arithmetic. In the bias example it synthesizes F=b+100; it claims not to need test validation, whereas genetic programming is GenProg and learning to rank is Prophet.",
       "tags": [
         "semfix",
         "symbolic execution",
@@ -519,16 +679,24 @@
       "type": "single",
       "difficulty": 2,
       "stem": "Prophet 在 APR 流水线中的作用是？",
+      "stemEn": "What is the role of Prophet in the APR pipeline?",
       "options": [
         "提供一套变异算子，用来生成候选补丁",
         "用 777 个人工修复训练模型，基于 modification features 与 program value features 对 plausible fixes 排序",
         "用符号执行合成 if 条件，替代测试验证",
         "在模板修复失败后回滚引入 bug 的整个 diff"
       ],
+      "optionsEn": [
+        "It provides a set of mutation operators used to generate candidate patches",
+        "It trains a model on 777 human repairs and ranks plausible fixes based on modification features and program value features",
+        "It synthesizes if conditions with symbolic execution, replacing test validation",
+        "It rolls back the whole diff that introduced the bug after template repair fails"
+      ],
       "answer": [
         1
       ],
       "explain": "Prophet 是 fix selection 环节的机器学习排序器：从 777 个人工修复学习“正确修复”的通用特征（补丁怎么改 + 运行时的值特征），输出候选补丁的 ranked list，理由是正确修复更接近人类修复风格。生成算子是 GenProg，条件合成是 SPR/SemFix，revert 是 SapFix。",
+      "explainEn": "Prophet is the machine-learning ranker in the fix selection stage: from 777 human repairs it learns general features of 'correct repairs' (how the patch modifies the code plus runtime value features) and outputs a ranked list of candidate patches, on the rationale that correct repairs are closer to human repair style. The generation operators belong to GenProg, condition synthesis to SPR/SemFix, and revert to SapFix.",
       "tags": [
         "prophet",
         "fix selection",
@@ -542,6 +710,7 @@
       "type": "multi",
       "difficulty": 3,
       "stem": "下列哪些属于本课给出的补丁优先级（fix selection）启发式，且理由正确？（多选）",
+      "stemEn": "Which of the following are fix selection heuristics given in this course, with correct justifications? (multiple choice)",
       "options": [
         "偏好修改条件的补丁而非修改语句的补丁：真实修复中 if 条件错误占比高，且条件改动局部可控",
         "正确修复前后，passing tests 的 code coverage 应当相似；差异大说明补丁可能改变了通过测试的行为，只是弱 oracle 没拒绝它",
@@ -549,12 +718,20 @@
         "补丁越短越可能 correct，因此只按补丁行数排序即可",
         "因为 plausible fix 已通过全部测试，所以生成后不需要任何排序"
       ],
+      "optionsEn": [
+        "Prefer patches that modify conditions over patches that modify statements: in real repairs, wrong if conditions account for a high share, and condition changes are local and controllable",
+        "Before and after a correct fix, the code coverage of passing tests should be similar; a large difference suggests that the patch may have changed the behaviour of passing tests and that only a weak oracle failed to reject it",
+        "Before and after a correct fix, the program state at the modification point when a passing test reaches it should be similar",
+        "The shorter the patch, the more likely it is correct, so ranking by patch line count alone is enough",
+        "Because plausible fixes already pass all tests, no ranking is needed after generation"
+      ],
       "answer": [
         0,
         1,
         2
       ],
       "explain": "前三条分别对应 SPR 的条件偏好、passing tests 覆盖率相似、改动点状态相似；后两条都错：补丁长度不是本课给出的判据，plausible 数量比 correct 大几个数量级，正需要排序/人工审查来挑出更可能正确的补丁（Prophet 就是用特征学习排序）。",
+      "explainEn": "The first three correspond respectively to SPR's preference for conditions, the similarity of passing-test coverage, and the similarity of the state at the modification point; the last two are both wrong: patch length is not a criterion given in this course, and there are orders of magnitude more plausible than correct fixes, which is exactly why ranking/manual review is needed to pick out the patches more likely to be correct (Prophet ranks with learned features).",
       "tags": [
         "fix selection",
         "heuristics",
@@ -568,12 +745,19 @@
       "type": "short",
       "difficulty": 3,
       "stem": "解释 APR 中的 test overfitting，并用本课的例子说明为什么“测试集弱”必然导致 overfitting，最后给出一种缓解思路。",
+      "stemEn": "Explain test overfitting in APR, use an example from this course to show why a 'weak test suite' necessarily leads to overfitting, and finally give one mitigation idea.",
       "answer": [
         "overfitting 指补丁只对测试集中出现的输入有效、不能泛化：它能通过全部现有测试（plausible），却与真实修复语义不同（not correct），因为测试集是有限且欠约束的规格。",
         "例子：square 的 product=x+x，测试只有 x=2 与 x=3，补丁写成 if (x==3) return 9; 即可全过测试但显然错误；Repairnator 的 this.equals(this)、this instanceof Object 也是只为通过测试的恒真式；GenProg 大量产生“删功能”式补丁。",
         "机制：|T| 越小、oracle 越弱，满足所有测试的程序集合越大，而 correct fix 在搜索空间中很稀疏，所以 plausible 会比 correct 大几个数量级；缓解要靠加强 oracle（有效断言、回归测试、真实修复作 ground truth）、对补丁排序（coverage/state 相似性、Prophet 特征）并辅以人工审查。"
       ],
+      "answerEn": [
+        "overfitting means that the patch works only for the inputs that appear in the test suite and does not generalize: it passes all existing tests (plausible) yet differs semantically from the real repair (not correct), because the test suite is a finite and under-constraining specification.",
+        "Example: for square with product=x+x and tests only at x=2 and x=3, the patch if (x==3) return 9; passes all tests yet is obviously wrong; Repairnator's this.equals(this) and this instanceof Object are likewise tautologies that only serve to pass the tests; GenProg often produces 'feature-deleting' patches.",
+        "Mechanism: the smaller |T| is and the weaker the oracle, the larger the set of programs that satisfy all tests, while the correct fix is very sparse in the search space, so plausible outnumbers correct by orders of magnitude; mitigation relies on strengthening the oracle (effective assertions, regression tests, real repairs as ground truth), ranking patches (coverage/state similarity, Prophet features) and adding manual review."
+      ],
       "explain": "评分点：定义（plausible 通过测试 vs correct 语义等价）1 分；一个本课例子（square 硬编码 / Repairnator 恒真式 / GenProg 删功能）1 分；弱测试导致欠约束、plausible 集合膨胀的机制 1 分；缓解手段（强 oracle、排序、人工/形式化验证）1 分。",
+      "explainEn": "Marking points: the definition (plausible = passes the tests vs correct = semantically equivalent) 1 point; one example from the course (square hard-coding / Repairnator tautologies / GenProg feature deletion) 1 point; the mechanism by which weak tests under-constrain the problem and inflate the plausible set 1 point; a mitigation (strong oracle, ranking, manual/formal verification) 1 point.",
       "tags": [
         "overfitting",
         "plausible",

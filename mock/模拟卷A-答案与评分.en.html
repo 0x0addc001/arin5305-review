@@ -1,0 +1,2231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARIN5305</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="container">
+  <p class="small"><a href="../tests.html#mock">← Tests</a> <span class="muted">· English edition</span></p>
+  <div class="page-head"><div><h1>ARIN5305 Mock Paper A · Answers and Marking Scheme</h1><p>At the moment L1 has finished executing and L2 has not yet been executed, the state is</p></div></div>
+  <article class="sheet">
+<h1>ARIN5305 Mock Paper A · Answers and Marking Scheme</h1>
+<blockquote>
+<p>How to use
+1. Each question first gives the <strong>model answer</strong> (with all intermediate values), then the <strong>marking-point breakdown</strong>, and finally the <strong>common mistakes</strong>.
+2. The marks for calculation questions are awarded for the <strong>intermediate values</strong>: writing only the final number earns at most half of that part's marks.
+3. All values use 3 decimal places; percentages 1 decimal place. If a student rounds to 2 places with correct working, <strong>no marks are deducted</strong>.
+4. Anything marked <code>[Key point]</code> is a sentence that "earns nothing if it is missing".</p>
+</blockquote>
+<hr />
+<h2>Q1 (10 marks) Basic concepts</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (3 marks)</strong></p>
+<ul>
+<li><strong>Fault</strong>: <code>int m = 0;</code> on L1. The initial value is 0 instead of the first element of the array (it should be <code>int m = x[0];</code>). Consequence: when <strong>all elements are ≤ 0</strong>, 0 "wins" and the returned value is wrong.</li>
+<li><strong>First error state</strong> (given test x = [-5, -2, -9]):</li>
+</ul>
+<p>At the moment <strong>L1 has finished executing and L2 has not yet been executed</strong>, the state is</p>
+<p>(x = [-5,-2,-9], m = 0, i not yet defined, PC = L2)</p>
+<p>whereas the <strong>correct</strong> state should be</p>
+<p>(x = [-5,-2,-9], m = -5, i not yet defined, PC = L2)</p>
+<p>The two already differ in m ⇒ the infection happens at this moment.</p>
+<blockquote>
+<p>If you write "the first complete observable iteration state" as (x = [-5,-2,-9], m = 0, i = 0, PC = L3) (correct would be m = -5), you also get full marks.</p>
+</blockquote>
+<ul>
+<li><strong>Failure</strong>: it <strong>does occur</strong>. It returns <code>0</code> while <code>-2</code> is expected. The cause is not "the loop never ran" but that m was never updated by any element (no element is &gt; 0).</li>
+</ul>
+<p><strong>(b) (2 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Test input</th>
+<th>Verdict</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i) executes the fault but <strong>no</strong> error</td>
+<td><code>x = [0, 3]</code></td>
+<td>no error</td>
+<td>L1 gives m = 0, while the correct initial value is m = x[0] = 0 — <strong>the two states are completely identical</strong> ⇒ no infection. Afterwards 3 &gt; 0 updates m to 3 and it returns 3 ✓</td>
+</tr>
+<tr>
+<td>(ii) has an error but <strong>no</strong> failure</td>
+<td><code>x = [7, 3]</code></td>
+<td>error, no failure</td>
+<td>At L1, m = 0 ≠ 7 ⇒ <strong>already infected</strong>; but on the first loop iteration 7 &gt; 0 immediately changes m to 7, so the erroneous state is <strong>repaired by a later assignment</strong> and it returns 7 = the maximum ✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(c) (2 marks)</strong> For the given test x = [-5,-2,-9]:</p>
+<table>
+<thead>
+<tr>
+<th>RIP</th>
+<th>Fact in this test</th>
+<th>Satisfied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R</strong>eachability</td>
+<td>L1 is the first statement of the method, so it is always executed</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>I</strong>nfection</td>
+<td>m = 0, whereas it should be m = -5 (-5 ≠ 0) ⇒ the internal state is wrong</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>P</strong>ropagation</td>
+<td>All three elements are ≤ 0, so <code>x[i] &gt; m</code> is always false ⇒ the wrong m = 0 propagates all the way to <code>return</code> and the output 0 ≠ -2</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ all three conditions hold ⇒ <strong>failure</strong>.</p>
+<p>The test <code>[7,3]</code> from (b)(ii) violates <strong>Propagation</strong>: the erroneous state is produced, but it is overwritten/repaired by later statements and never propagates to the output. (This also shows that <strong>an error does not necessarily lead to a failure</strong>.)</p>
+<p><strong>(d) (3 marks)</strong></p>
+<ol>
+<li><strong>Static vs dynamic</strong>: static analysis <strong>does not execute</strong> the program (code review, data-flow analysis, abstract interpretation, type checking); dynamic analysis <strong>executes it with real inputs</strong> (testing). For this program: static analysis can infer from <code>m = 0</code> and the loop body <code>if (x[i] &gt; m)</code> that "an all-negative input returns 0" (without running anything); dynamic analysis runs <code>[-5,-2,-9]</code> and actually gets <code>0</code>, giving direct <strong>evidence</strong> of the failure. Static analysis may report false positives/negatives and gives no concrete input; dynamic analysis is only responsible for the inputs it actually executed.</li>
+<li><strong>Testing vs debugging</strong>: <strong>testing = finding inputs that make the program fail</strong> (this test <code>[-5,-2,-9]</code>); <strong>debugging = starting from one failure and searching for the fault</strong> (from the returned value 0 back to "m was never assigned", and then back to the initial value on L1).</li>
+<li><strong>Oracle</strong>: an oracle is the mechanism that decides "is the result of this execution correct". The oracle here is <strong>the expected value <code>-2</code></strong>, which comes from the <strong>specification</strong> (<code>// Effects: ... return the largest element of x</code>), <strong>not</strong> from the program output. Without that specification, the returned value 0 "looks perfectly normal" and the test could only detect crashes/exceptions, not this bug.</li>
+</ol>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>3</td>
+<td>fault located at L1 and stating "should take x[0]" <strong>1</strong>; first error state writes m = 0 and <strong>also gives the correct m = -5</strong> and <strong>the PC</strong> <strong>1.5</strong> (missing PC −0.5, missing "correct state" −0.5); failure judged as "occurs" <strong>0.5</strong></td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>2</td>
+<td><strong>1</strong> per test: verdict 0.5 + reason 0.5. The reason must mention "the states are identical" (i) or "repaired by a later assignment" (ii)</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>2</td>
+<td>0.5 each for R/I/P (must use the concrete numbers of this test); pointing out that (b)(ii) violates <strong>P</strong> <strong>0.5</strong></td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>3</td>
+<td>1 mark each. The third must mention that <strong>the oracle comes from the specification</strong>; saying only "the expected value is -2" earns 0.5</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Calling the fault an error</strong>: "<code>m = 0</code> is an error" — wrong. A fault is a <strong>static defect in the code</strong>; an error is an <strong>erroneous runtime state</strong>.</li>
+<li><strong>Writing the error state without the PC</strong> (or just "m is wrong"). The question explicitly asks for the "complete state"; this is a fixed marking point for Ex-Test1-style questions, and omitting the PC loses marks outright.</li>
+<li>Believing (b)(ii) <strong>does not exist</strong>. As soon as you think of "the error is overwritten by a later assignment/branch", such a test exists; that is exactly the value of Propagation in RIP.</li>
+</ol>
+<hr />
+<h2>Q2(a) (10 marks) Graph coverage</h2>
+<h3>Model answer</h3>
+<p><strong>(i) (2 marks)</strong></p>
+<ul>
+<li><strong>NC</strong>: TR_NC = {0, 1, 2, 3, 4, 5, 6, 7} (8 requirements).</li>
+<li><strong>EC</strong>: TR_EC = {(0,1), (1,2), (2,3), (2,5), (3,4), (4,2), (5,6), (5,7)} (8 requirements).</li>
+<li><strong>EC ⇒ NC holds</strong>: touring an edge necessarily visits both of its endpoints; this graph has no isolated node, so covering all edges ⇒ covering all nodes.</li>
+<li><strong>NC ⇒ EC does not hold in general</strong>: the counterexample is a graph for "<code>if (c) S;</code> with no else" — walking only the false branch already covers every node, but the edge of the true branch is never toured.</li>
+<li><strong>But for this particular graph</strong>: covering nodes 3 and 4 requires (2,3), (3,4), (4,2); covering 6 and 7 requires (5,6), (5,7); and reaching 5 requires (2,5), while reaching 2 requires (1,2) and (0,1). Hence <strong>covering all nodes necessarily covers all 8 edges</strong>, and on this graph NC and EC are <strong>equivalent</strong> (this is a degenerate case, not a general rule).</li>
+</ul>
+<p><strong>(ii) (2 marks)</strong> There are <strong>9</strong> subpaths of length 2:</p>
+<p>[0,1,2], [1,2,3], [1,2,5], [2,3,4], [2,5,6], [2,5,7], [3,4,2], [4,2,3], [4,2,5]</p>
+<ul>
+<li><strong>EPC subsumes EC</strong>: holds. Every edge is contained in at least one edge-pair, and touring an edge-pair necessarily tours its two edges.</li>
+<li><strong>PPC subsumes EPC</strong>: holds. Every edge-pair is a subpath of some simple path, and any simple path is contained in some prime path; touring a prime path tours all of its subpaths (slides: PPC subsumes NC, EC, EPC).</li>
+</ul>
+<p><strong>(iii) (3 marks)</strong> <strong>8 prime paths in total</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Prime path</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>[0,1,2,3,4]</td>
+<td>4→2 would revisit 2, so it cannot be extended ⇒ terminates</td>
+</tr>
+<tr>
+<td>2</td>
+<td>[0,1,2,5,6]</td>
+<td>reaches final node 6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>[0,1,2,5,7]</td>
+<td>reaches final node 7</td>
+</tr>
+<tr>
+<td>4</td>
+<td>[2,3,4,2]</td>
+<td>loop (executed at least once)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>[3,4,2,3]</td>
+<td>rotation of the loop</td>
+</tr>
+<tr>
+<td>6</td>
+<td>[4,2,3,4]</td>
+<td>rotation of the loop</td>
+</tr>
+<tr>
+<td>7</td>
+<td>[3,4,2,5,6]</td>
+<td>after one round, exit from 3 to 6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>[3,4,2,5,7]</td>
+<td>after one round, exit from 3 to 7</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Derivation: first enumerate all simple paths (length ≤ 8), then delete those that are a proper subpath of another. All paths of length ≤ 3 (such as [2,3,4], [4,2], [5,6], [2,5,6]) are contained in one of the 8 above, so none is prime.
+Note that the three <strong>rotations</strong> of the loop all count as different prime paths (just as the slides list [4,5,4] and [5,4,5] together).</p>
+</blockquote>
+<p><strong>(iv) (2 marks)</strong> Test paths for PPC (<strong>need not be simple</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Test path</th>
+<th>Input <code>a</code></th>
+<th>Expected return</th>
+<th>Prime paths toured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t_1</td>
+<td>[0,1,2,5,7]</td>
+<td><code>[]</code></td>
+<td>0</td>
+<td>#3</td>
+</tr>
+<tr>
+<td>t_2</td>
+<td>[0,1,2,3,4,2,3,4,2,5,7]</td>
+<td><code>[3,4]</code> (s = 7 ≤ 10)</td>
+<td>0</td>
+<td>#1, #4, #5, #6, #8</td>
+</tr>
+<tr>
+<td>t_3</td>
+<td>[0,1,2,3,4,2,5,6]</td>
+<td><code>[15]</code> (s = 15 &gt; 10)</td>
+<td>15</td>
+<td>#1, #7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(v) (1 mark)</strong> <strong>No.</strong> The one that cannot be toured is <strong>[0,1,2,5,6]</strong> (#2 in the table). Reason: touring it requires the subpath [0,1,2,5], i.e. taking edge (2,5) (the loop executes <strong>zero</strong> times); but zero iterations means s is still its initial value 0, whereas edge (5,6) requires s &gt; 10 — a contradiction. It is therefore an <strong>infeasible test requirement</strong>.</p>
+<blockquote>
+<p>Conclusion: PPC cannot be satisfied 100% on this graph; the standard treatment is to mark that TR as infeasible and ensure the other 7 are toured (t_1, t_2, t_3 above achieve this). "Whether all TRs are feasible" is in general <strong>undecidable</strong>; you can only argue for a specific TR.</p>
+</blockquote>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i)</td>
+<td>2</td>
+<td>NC set 0.5; EC set 0.5; the two directions 0.5 each ("EC⇒NC holds" + "NC⇒EC does not hold"). <strong>Listing only the sets without answering the directions earns at most 1</strong></td>
+</tr>
+<tr>
+<td>(ii)</td>
+<td>2</td>
+<td>the 9 edge-pairs <strong>1.5</strong> (missing 1–2 −0.5; missing entry edge-pairs such as [1,2,5] or [1,2,3] −1); the two subsumption judgements 0.25 each</td>
+</tr>
+<tr>
+<td>(iii)</td>
+<td>3</td>
+<td>the 8 prime paths <strong>2.5</strong> (one missing −0.4, a missing loop rotation −0.5); the total "8" <strong>0.5</strong>; <strong>writing "8 in total" without listing them all earns nothing</strong></td>
+</tr>
+<tr>
+<td>(iv)</td>
+<td>2</td>
+<td>the three test paths 0.5 each (the node sequence must match the graph); the corresponding inputs + expected return values 0.5</td>
+</tr>
+<tr>
+<td>(v)</td>
+<td>1</td>
+<td>pointing out [0,1,2,5,6] <strong>0.5</strong>; giving "zero iterations ⇒ s = 0, contradicting s &gt; 10" <strong>0.5</strong>. Saying only "infeasible" without explanation earns 0</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>EPC missing [1,2,3] and [1,2,5]</strong>: these two are the "loop entry" edge-pairs; many people list only from node 2 and forget node 1.</li>
+<li><strong>Confusing prime paths with simple paths</strong>: [2,3,4] and [0,1,2] are simple but <strong>not prime</strong> (they are contained in a longer path).</li>
+<li><strong>Using only simple paths as PPC test paths</strong>: something like [0,1,2,3,4,2,5,7] necessarily repeats node 2 — a test path <strong>may visit a node several times</strong>, which is one of the points tested here.</li>
+<li>Forcing an "input" for the infeasible [0,1,2,5,6] (e.g. claiming <code>a=[15]</code> takes [0,1,2,5,6]) — <code>a=[15]</code> first goes through nodes 3 and 4, so the path is [0,1,2,3,4,2,5,6].</li>
+</ol>
+<hr />
+<h2>Q2(b) (8 marks) Data-flow coverage</h2>
+<h3>Model answer</h3>
+<p><strong>(i) (1.5 marks)</strong></p>
+<p>def(r) = {0, 4},  use(r) = {4, 6}</p>
+<p>DU pairs (r): (0,4), (0,6), (4,4), (4,6) — <strong>4</strong> pairs in total.</p>
+<blockquote>
+<p>Note: (4,4) is a legitimate DU pair (defined in one round, used at 4 in the next round); (0,4) exists only when "the first round goes 3→4".</p>
+</blockquote>
+<p><strong>(ii) (2.5 marks)</strong> The variable r has <strong>6 du-paths</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>DU pair</th>
+<th>du-paths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(0,4)</td>
+<td>[0,1,2,3,4]</td>
+</tr>
+<tr>
+<td>(0,6)</td>
+<td>[0,1,2,6]; [0,1,2,3,6]</td>
+</tr>
+<tr>
+<td>(4,4)</td>
+<td>[4,5,2,3,4]</td>
+</tr>
+<tr>
+<td>(4,6)</td>
+<td>[4,5,2,6]; [4,5,2,3,6]</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Why (0,6) has two: from 0 to 6 there are two <strong>def-clear</strong> (not redefining r) simple paths — the loop running zero times (2→6), and "break on the first round" (2→3→6, where 3 is the true branch of <code>x[i] &lt; 0</code>).
+Why (4,4) has only one: starting from 4, not passing through 6 (6 is the final node — once you leave you cannot come back), and staying simple until returning to 4, the only way is 4→5→2→3→4; if you leave 4 via 5→2 straight out (→6) you can never reach 4 again. [4,5,2,3,4] is both simple and def-clear.
+Why [0,1,2,3,4] cannot be extended to 6: going on 4→5→2 revisits 2 and breaks simplicity.</p>
+</blockquote>
+<p><strong>(iii) (3 marks)</strong></p>
+<p><strong>ADC</strong> (2 defs: 0 and 4) — <strong>1 test path</strong> suffices:</p>
+<table>
+<thead>
+<tr>
+<th>Test path</th>
+<th>Input</th>
+<th>Return</th>
+<th>def → some use covered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[0,1,2,3,4,5,2,6]</td>
+<td><code>[2]</code></td>
+<td>2</td>
+<td>def 0 → use 4 (via [0,1,2,3,4]); def 4 → use 6 (via [4,5,2,6])</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AUC</strong> (4 DU pairs) — <strong>2 test paths</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Test path</th>
+<th>Input</th>
+<th>Return</th>
+<th>DU pairs covered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p_1 = [0,1,2,6]</td>
+<td><code>[]</code></td>
+<td>0</td>
+<td>(0,6)</td>
+</tr>
+<tr>
+<td>p_2 = [0,1,2,3,4,5,2,3,4,5,2,6]</td>
+<td><code>[2,4]</code></td>
+<td>6</td>
+<td>(0,4), (4,4), (4,6)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ADUP</strong> (all 6 du-paths must be toured) — <strong>4 test paths</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Test path</th>
+<th>Input</th>
+<th>Return</th>
+<th>du-paths toured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>q_1 = [0,1,2,6]</td>
+<td><code>[]</code></td>
+<td>0</td>
+<td>[0,1,2,6]</td>
+</tr>
+<tr>
+<td>q_2 = [0,1,2,3,6]</td>
+<td><code>[-5]</code></td>
+<td>0</td>
+<td>[0,1,2,3,6]</td>
+</tr>
+<tr>
+<td>q_3 = [0,1,2,3,4,5,2,3,4,5,2,6]</td>
+<td><code>[2,4]</code></td>
+<td>6</td>
+<td>[0,1,2,3,4], [4,5,2,3,4], [4,5,2,6] (exits after the second 4)</td>
+</tr>
+<tr>
+<td>q_4 = [0,1,2,3,4,5,2,3,6]</td>
+<td><code>[2,-5]</code></td>
+<td>2</td>
+<td>[4,5,2,3,6]</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The walk for q_4: x[0] = 2 ≥ 0 → r = 2, i = 1; x[1] = -5 &lt; 0 → <strong>break</strong> → straight to 6.</p>
+</blockquote>
+<p><strong>(iv) (1 mark)</strong></p>
+<p>ADUP ⟹ AUC ⟹ ADC</p>
+<p>(ADUP implies AUC implies ADC; none of the reverse implications holds.) The numbers of test paths 1 &lt; 2 &lt; 4 are <strong>consistent</strong> with this: the stronger the criterion, the more requirements there are and the more test paths are needed.</p>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(i)</td>
+<td>1.5</td>
+<td>def and use sets 0.25 each; the 4 DU pairs 1 in total (one missing/extra −0.25)</td>
+</tr>
+<tr>
+<td>(ii)</td>
+<td>2.5</td>
+<td>0.4 per du-path for the 6; the other 0.1 for "noting which DU pair each belongs to". <strong>Writing [0,1,2,3,4] but missing the two (0,6) variants caps this part at 1.5</strong></td>
+</tr>
+<tr>
+<td>(iii)</td>
+<td>3</td>
+<td>ADC 1 (path + stating def 0 and def 4 are covered); AUC 1 (must include p_1, otherwise (0,6) is missing); ADUP 1 (must include all 4; missing q_2 or q_4 loses all of it)</td>
+</tr>
+<tr>
+<td>(iv)</td>
+<td>1</td>
+<td>the double arrow 0.5; "the path counts are consistent" 0.5 (saying only "consistent" without why earns 0.5)</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Treating a non-def-clear path as a du-path</strong>: e.g. using [0,1,2,3,4,5,2,6] for (0,6) — it passes through 4, where r is redefined, so it is <strong>not</strong> def-clear and does not count as a du-path for (0,6).</li>
+<li><strong>Giving only the 2 AUC paths for ADUP</strong>: missing the other variants of (0,6) and (4,6) shows you have not really distinguished AUC from ADUP.</li>
+<li><strong>Forgetting that a test path may repeat nodes</strong>: node 2 appearing 3 times in q_3 is allowed (du-paths must be simple, test paths need not be).</li>
+</ol>
+<hr />
+<h2>Q3 (7 marks) JUnit and coverage</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (5 marks)</strong></p>
+<p><strong>1. Statement coverage</strong></p>
+<p>Executable statements: s_1 (<code>if</code>), s_2 (<code>return true</code>), s_3 (<code>return false</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>t_1</th>
+<th>t_2</th>
+<th>t_3</th>
+<th>Covered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s_1</td>
+<td>✓</td>
+<td>✓</td>
+<td>✓</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>s_2</td>
+<td>✓</td>
+<td>—</td>
+<td>✓</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>s_3</td>
+<td>—</td>
+<td>✓</td>
+<td>—</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>statement coverage = 3/3 = 100.0%</p>
+<p><strong>2. Branch (decision) coverage</strong>: there is only 1 decision (the <code>if</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>Taken by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>true</td>
+<td>t_1, t_3</td>
+</tr>
+<tr>
+<td>false</td>
+<td>t_2</td>
+</tr>
+</tbody>
+</table>
+<p>branch coverage = 2/2 = 100.0%</p>
+<p><strong>3. Condition coverage</strong> (three atomic clauses, ignoring short-circuit, each counted once by the input's truth value)</p>
+<table>
+<thead>
+<tr>
+<th>Clause</th>
+<th>t_1</th>
+<th>t_2</th>
+<th>t_3</th>
+<th>Values taken</th>
+<th>2/2?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>c_1: <code>age &gt;= 18</code></td>
+<td>T</td>
+<td>F</td>
+<td>T</td>
+<td>{T, F}</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>c_2: <code>member</code></td>
+<td>T</td>
+<td>T</td>
+<td>T</td>
+<td>{T}</td>
+<td>❌ F missing</td>
+</tr>
+<tr>
+<td>c_3: <code>books &lt; 3</code></td>
+<td>T</td>
+<td>F</td>
+<td>T</td>
+<td>{T, F}</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>condition coverage = 5/6 = 83.3%</p>
+<p><strong>(b) (1 mark)</strong></p>
+<ul>
+<li><strong>Branch coverage only looks at the truth value of the whole predicate</strong>: it only requires the <code>if</code> to be true once and false once. <strong>A compound predicate can still be true overall and false overall while some clause never takes one of its values</strong>, so branch coverage <strong>does not subsume</strong> condition coverage.</li>
+<li>What is missing here is <strong>false</strong> for c_2 = <code>member</code>: in t_1–t_3 <code>member</code> is always <code>true</code>.</li>
+<li>How to fix: add <code>canBorrow(20, false, 2)</code> (c_1 = T, c_2 = F, c_3 = T, the predicate is false ⇒ it still takes <code>return false</code>, so statement/branch stay at 100%), and condition reaches 6/6 = 100%.</li>
+</ul>
+<p><strong>(c) (1 mark)</strong></p>
+<ul>
+<li>The argument of <code>assertNotNull(canBorrow(...))</code> is a <strong><code>boolean</code></strong>, which is <strong>autoboxed into <code>Boolean</code></strong> when passed to the assertion. <code>canBorrow</code> can only return <code>true</code> or <code>false</code>, and the boxed result is <strong>never null</strong> ⇒ the assertion is <strong>always true</strong>, so writing it is equivalent to not writing it. It is <strong>completely blind</strong> to faults of the "wrong return value" kind (e.g. writing <code>books &lt; 3</code> as <code>books &lt;= 3</code>).</li>
+<li>Strong assertion: <code>assertEquals(true, canBorrow(20, true, 1));</code> or <code>assertTrue(canBorrow(20, true, 1));</code> (the former is better: it pins down the expected value explicitly).</li>
+</ul>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)-1</td>
+<td>1.5</td>
+<td>coverage table of the three statements 0.75; fraction and percentage 0.75 (writing "3/3" without converting to a percentage is not penalised)</td>
+</tr>
+<tr>
+<td>(a)-2</td>
+<td>1.5</td>
+<td>who takes the true/false branches 0.75; 2/2 = 100% 0.75</td>
+</tr>
+<tr>
+<td>(a)-3</td>
+<td>2</td>
+<td>the value table of the three clauses 1.25 (about 0.4 per row); 5/6, 83.3% 0.75</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>1</td>
+<td>"branch only looks at the truth value of the whole predicate" <strong>0.5</strong>; pointing out that c_2's <strong>F</strong> is missing <strong>0.5</strong> (answering "the false of membership is missing" is enough)</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>1</td>
+<td>pointing out "a boxed boolean is never null / the assertion is always true" <strong>0.5</strong>; rewriting it as <code>assertEquals(true, …)</code> or <code>assertTrue(…)</code> <strong>0.5</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Computing condition coverage as 6/6</strong>: thinking "in t_2 <code>member</code> took part in short-circuiting so it counts as F". Under the question's convention (ignore short-circuit, count each by the input truth value), the input value of <code>member</code> in t_2 is <code>true</code>, so it is still T.</li>
+<li><strong>Claiming that condition coverage implies branch coverage</strong>: the actual relation is <strong>condition ⇏ branch</strong> (all clauses may have taken T/F while the whole still takes only one value, e.g. <code>a &amp;&amp; !a</code>), and <strong>branch ⇏ condition</strong> (this question is the counterexample: branch 100%, condition 83.3%). Neither implies the other.</li>
+<li>Thinking <code>assertNotNull</code> can detect a null return — this method returns <code>boolean</code>, which <strong>cannot</strong> be null; that assertion is a "fake test".</li>
+</ol>
+<hr />
+<h2>Q4 (8 marks) Randoop</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (3 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Sequence</th>
+<th>Class</th>
+<th>Reason</th>
+<th>Randoop's handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s_1 <code>new Interval(0,10)</code></td>
+<td><strong>legal</strong></td>
+<td>satisfies the implicit precondition lo ≤ hi</td>
+<td>the new object enters the pool C; regression assertions are generated</td>
+</tr>
+<tr>
+<td>s_2 <code>new Interval(7,3)</code></td>
+<td><strong>illegal</strong></td>
+<td>violates the implicit precondition lo ≤ hi (7 &gt; 3)</td>
+<td><strong>discarded</strong> (pruned), otherwise it would produce a <strong>spurious failure</strong> (a false positive: treating a "legal but undocumented" call as a bug)</td>
+</tr>
+<tr>
+<td>s_3 <code>i1.shift(4)</code> → <code>[4,14]</code></td>
+<td><strong>legal</strong></td>
+<td>4 ≤ 14, and it is not equivalent to an existing object</td>
+<td>enters C; the sequence can be extended further</td>
+</tr>
+<tr>
+<td>s_4 <code>i3.shift(-4)</code> → <code>[0,10]</code></td>
+<td><strong>redundant</strong></td>
+<td>the result is <strong><code>equals</code></strong> to the existing i1 (<code>[0,10]</code>) in C</td>
+<td><strong>discarded</strong> (equality pruning), avoiding a mass of duplicate tests</td>
+</tr>
+<tr>
+<td>s_5 <code>i1.intersect(new Interval(2,6))</code> → <code>[2,6]</code></td>
+<td><strong>legal</strong></td>
+<td>max(0,2) = 2 ≤ min(10,6) = 6</td>
+<td>enters C</td>
+</tr>
+</tbody>
+</table>
+<p>Summary of the three mechanisms: <strong>legal → enters the pool and is used for further incremental composition</strong>; <strong>illegal → discarded after a precondition check</strong>; <strong>redundant → discarded after an <code>equals</code> comparison</strong>. This is the source of the "feedback" in "feedback-directed": the result of execution (whether an exception is thrown, whether the object is equivalent to one in the pool) decides whether a candidate term may enter the pool.</p>
+<p><strong>(b) (2 marks)</strong></p>
+<ul>
+<li><strong>Implicit oracles</strong>: crash / throwing an exception (no assertion needed).</li>
+<li><strong>Explicit oracles — generic contracts</strong>: <code>equals</code> (reflexive, symmetric, transitive, <code>equals(null)=false</code>, does not throw), <code>hashCode</code> (consistent with equals, does not throw), <code>toString</code> (does not return null, does not throw), <code>clone</code> (does not throw <code>CloneNotSupportedException</code>), <code>compareTo</code> (reflexive/antisymmetric/transitive/consistent with equals). <strong>5 built-in contracts</strong> in total.</li>
+<li><strong>Explicit oracles — regression</strong>: freezing the current actual output as an <code>assertEquals</code>.</li>
+</ul>
+<p><strong><code>equals</code>'s dual role (the easily confused point)</strong>:
+1. <strong>Pruning tool</strong>: deciding whether a new object is "equivalent" to an existing object in the pool, and discarding the sequence if so (s_4 belongs to this class);
+2. <strong>The contract being checked (oracle)</strong>: checking whether the implementation satisfies the mathematical properties of equals (reflexive/symmetric/transitive/consistent with hashCode).</p>
+<blockquote>
+<p>The two are <strong>different uses</strong>: the former is "simplifying the equivalence classes of inputs", only the latter is "deciding right or wrong".</p>
+</blockquote>
+<p><strong>(c) (2 marks)</strong></p>
+<ul>
+<li><strong>Value for this run</strong>: <code>assertEquals("[2,6]", i5.toString())</code> records "the behaviour of the current version", i.e. a <strong>change-detection baseline</strong> (snapshot). If <code>toString</code> or <code>intersect</code> behaves differently after an upgrade, this assertion fails ⇒ it catches <strong>regressions</strong>.</li>
+<li><strong>Risk for future regression</strong>: the oracle comes from <strong>the output of the current program</strong>, not from the specification. If <code>intersect</code> is already wrong today (e.g. <code>max</code> written as <code>min</code>, giving <code>[0,6]</code>), the assertion <strong>freezes the bug as "correct behaviour"</strong> ("turning an error into a specification"); when someone later fixes it, <strong>this test fails</strong>. Moreover it cannot decide at all whether "[2,6] is the correct intersection" ⇒ a <strong>functional oracle</strong> (an expected value derived from the specification) or manual judgement is needed.</li>
+</ul>
+<p><strong>(d) (1 mark)</strong> Example:</p>
+<pre><code class="language-java">assertEquals(new Interval(2, 6), i1.intersect(new Interval(2, 6)));
+// or assert the specification directly:
+assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
+</code></pre>
+<p>Why it is stronger: the expected value is derived from the <strong>specification</strong> intersect([l_1,h_1],[l_2,h_2]) = [max(l_1,l_2), min(h_1,h_2)], not copied from the current output; so when the implementation writes <code>Math.max</code> wrongly, or mishandles the boundary (l_2 &gt; h_1, empty intersection), this assertion fails, whereas the regression assertion does not.</p>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>3</td>
+<td>0.4 each for the 5 (class 0.2 + reason 0.2); the handling mechanisms of the three classes 1 (0.33 each)</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>2</td>
+<td>the 5 built-in contracts 1 (4–5 of them earn full marks); <strong><code>equals</code>'s dual role 1</strong> (saying only "used for equality" earns 0.5; missing the "contract checking" half loses 0.5)</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>2</td>
+<td>the value of the regression baseline 0.75; the risk of "freezing the bug as a specification" 1.25 (writing only "the assertion may be wrong" earns 0.5)</td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>1</td>
+<td>the assertion based on the specification 0.5; explaining "why it is stronger" (it can kill the wrong implementation / the boundary) 0.5</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Confusing redundant with illegal</strong>: s_4 is <strong>legal but redundant</strong> (<code>equals</code> equality), s_2 <strong>violates the precondition</strong> (illegal). The pruning criteria differ (<code>equals</code> vs precondition).</li>
+<li><strong>Treating <code>equals</code> pruning as an oracle</strong>: when <code>equals</code> is used to "deduplicate", it does not decide "whether the program is correct"; only <strong>contract checking</strong> (reflexive/symmetric/transitive…) is an oracle.</li>
+<li>Believing a regression assertion "verifies correctness": it only freezes the status quo and can do nothing about <strong>existing bugs</strong>.</li>
+</ol>
+<hr />
+<h2>Q5 (12 marks) Symbolic execution and concolic</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (3 marks)</strong> Concrete execution of <code>bar(5, 2)</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Variable / predicate</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x, y</td>
+<td>5, 2</td>
+</tr>
+<tr>
+<td>w = f(5) = 25 - 20</td>
+<td><strong>5</strong></td>
+</tr>
+<tr>
+<td>w &gt; 0</td>
+<td><strong>true</strong></td>
+</tr>
+<tr>
+<td>y ≠ 3</td>
+<td><strong>true</strong> (2 ≠ 3)</td>
+</tr>
+<tr>
+<td>y · x = 2 · 5 = 10 &gt; 100</td>
+<td><strong>false</strong></td>
+</tr>
+<tr>
+<td>enters <code>assert false</code>?</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>returns w + y</td>
+<td>5 + 2 = <strong>7</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Symbolic path condition</strong> (a conjunction of atoms, each taken as true/negated according to the branch actually taken):</p>
+<p>PC = ⟨ f(X) &gt; 0,  Y ≠ 3,  ¬(Y · X &gt; 100) ⟩</p>
+<p>At (X,Y) = (5,2) it evaluates to ⟨T, T, F⟩; it is equivalent to the single formula ¬(f(X) &gt; 0 ∧ Y ≠ 3 ∧ Y · X &gt; 100).</p>
+<p><strong>(b) (3 marks)</strong></p>
+<ul>
+<li><strong>Which one to negate</strong>: negate <strong>the last branch decision that was evaluated</strong>, i.e. ¬(Y · X &gt; 100) ⟶ (Y · X &gt; 100), and <strong>keep the prefix</strong> f(X) &gt; 0 ∧ Y ≠ 3.</li>
+<li>Why: ① the prefix <strong>shares a long prefix</strong> with the seed execution's path, so the prefix is already satisfied by a concrete input and the new path is <strong>most likely feasible</strong>; ② negating a later decision only changes the last branch, so the search cost is the smallest. (If you negate an earlier decision, all constraints outside the prefix are invalidated and the new path is often unreachable.)</li>
+<li><strong>Why X can stay 5</strong>: f(X) is a <strong>non-linear / external function</strong> and a linear solver cannot handle it; but this concrete execution has already <strong>proved</strong> that f(5) = 5 &gt; 0 is true. Concolic's approach is <strong>concretisation</strong>: replace this subexpression with the <strong>actual return value</strong> from this execution, so f(X) degrades to the constant 5 and the prefix constraint is satisfied automatically.</li>
+<li><strong>Remaining constraint and solution</strong>:</li>
+</ul>
+<p>5 · Y &gt; 100 ⟹ Y &gt; 20 ⟹ Y_min = 21</p>
+<p><strong>(c) (2 marks)</strong> The new input is <strong><code>bar(5, 21)</code></strong>; step-by-step replay:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Computation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>w = f(5)</td>
+<td>25 - 20</td>
+<td>5</td>
+</tr>
+<tr>
+<td>w &gt; 0</td>
+<td>5 &gt; 0</td>
+<td>T</td>
+</tr>
+<tr>
+<td>y ≠ 3</td>
+<td>21 ≠ 3</td>
+<td>T</td>
+</tr>
+<tr>
+<td>y · x</td>
+<td>21 × 5 = 105</td>
+<td>105 &gt; 100 ⇒ <strong>T</strong></td>
+</tr>
+<tr>
+<td>enters <code>if</code></td>
+<td></td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ <code>assert false</code> <strong>is executed ⇒ the assertion fails</strong>, and two tests (<code>(5,2)</code>, <code>(5,21)</code>) already catch this bug.</p>
+<p><strong>(d) (4 marks)</strong></p>
+<p><strong>1. Negate the first atomic condition</strong> (requiring f(X) ≤ 0):</p>
+<p>X² - 4X ≤ 0  ⟺  X(X - 4) ≤ 0  ⟺  0 ≤ X ≤ 4</p>
+<p>Take X = 2 (Y arbitrary, e.g. 2): w = f(2) = 4 - 8 = -4 ≤ 0 ⇒ the outer <code>if</code> is false ⇒ it directly <code>return -4+2 = -2</code>, and <strong>the assertion can never be triggered</strong>.</p>
+<p>The properties this illustrates:
+- <strong>A feasible path obtained by negation is not necessarily a useful path</strong>: the new input executes, but it does not lead to the target; concolic only guarantees "covers a new path", not "covers the target statement".
+- Hence you need a heuristic for <strong>choosing which branch to negate</strong> (usually trying from the last decision backwards), and you need to combine target-directed search (fitness / coverage) with concolic.
+- It also shows that negating an earlier decision requires solving harder constraints (here a quadratic constraint; if f were an external API it would be <strong>impossible to solve at all</strong>).</p>
+<p><strong>2. Four main limitations</strong> (1 mark each, any four):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Limitation</th>
+<th>Illustration with this example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td><strong>Path explosion</strong></td>
+<td>every extra branch doubles the number of paths; <code>bar</code> already has 8 paths for 3 predicates, and real programs cannot be exhausted</td>
+</tr>
+<tr>
+<td>L2</td>
+<td><strong>Non-linear / external calls</strong></td>
+<td>f(X) = X² - 4X cannot be solved by a linear solver, and if f were an external API you could not get inside it at all ⇒ only concretisation is possible, <strong>sacrificing completeness</strong> (a concretised degree of freedom can never be flipped back)</td>
+</tr>
+<tr>
+<td>L3</td>
+<td><strong>Cannot prove "there is no bug"</strong></td>
+<td>concolic only covers the paths it reaches; about the paths it does not reach (especially suspicious branches that are unsat) it says nothing. Symbolic execution must solve the whole tree to claim "unreachable", and that cost is usually prohibitive</td>
+</tr>
+<tr>
+<td>L4</td>
+<td><strong>Depends on a good initial seed / the solver may time out</strong></td>
+<td>the seed (5,2) here happens to be "just a little short" (only y is not large enough), which is why it is useful; if the seed were (0,0), w = 0 cannot even get past the first level</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>(optional) <strong>Concretisation distorts the constraints</strong></td>
+<td>after replacing with f(5) = 5 we only explore around X = 5, and other values of X are frozen</td>
+</tr>
+</tbody>
+</table>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>3</td>
+<td>the concrete execution table (w, the 3 predicates, the return value) <strong>1.5</strong>; the three atoms of PC <strong>1.5</strong> (writing it as one big <code>!(...)</code> −0.5; missing Y ≠ 3 −0.5)</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>3</td>
+<td><strong>pointing out that the "last" one is negated</strong> (and stating the prefix is kept) <strong>1</strong>; <strong>the reason for concretisation</strong> (non-linear/external function + the prefix is already satisfied) <strong>1</strong>; solving Y &gt; 20, Y_min = 21 <strong>1</strong></td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>2</td>
+<td>the new input (5,21) 0.5; the step-by-step replay 1.5 (must show 105 &gt; 100)</td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>4</td>
+<td>question 1 = 2 (solving 0 ≤ X ≤ 4 <strong>1</strong>, verifying it does not trigger <strong>0.5</strong>, stating the property <strong>0.5</strong>); question 2: 0.5 for each of the four limitations</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Negating the three atomic conditions as a whole</strong> (negating ¬(f(X) &gt; 0 ∧ Y ≠ 3 ∧ YX &gt; 100) directly) — that gives the complement of the original path, which is almost unreachable. Concolic negates <strong>one</strong> decision only and keeps the prefix.</li>
+<li><strong>Negating the wrong condition</strong>: negating f(X) &gt; 0 (the first one) gives X ∈ [0,4], and this path cannot reach the assertion at all — the correct answer here is to negate the last one.</li>
+<li><strong>Giving a solution that violates the prefix</strong>: e.g. solving only Y · X &gt; 100 to get X = 1, Y = 101 (w = -3 ≤ 0, still cannot get in). <strong>The prefix must be satisfied as well.</strong></li>
+<li><strong>Omitting "why X can still be 5"</strong>: this is concolic's <strong>entire selling point</strong> (concretisation); omitting it means you have not answered the second half of part (b).</li>
+</ol>
+<hr />
+<h2>Q6 (6 marks) Search-based generation</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (3 marks)</strong></p>
+<p>For T (a = 12, b = 1, c = 40):</p>
+<table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>d(b_k, t_1)</th>
+<th>v = d/(d+1)</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b_1: <code>a&gt;10</code></td>
+<td>already covered (12 &gt; 10)</td>
+<td>d = 0, v = 0.000</td>
+<td>covered ⇒ d = 0</td>
+</tr>
+<tr>
+<td>b_2: <code>b&gt;=5</code></td>
+<td>5 - 1 + 0.1 = 4.1</td>
+<td>4.1/5.1 = 0.80392</td>
+<td>off by 4 plus crossing the boundary</td>
+</tr>
+<tr>
+<td>b_3: <code>c&lt;0</code></td>
+<td>40 - 0 + 0.1 = 40.1</td>
+<td>40.1/41.1 = 0.97567</td>
+<td>off by 40, almost "hopeless"</td>
+</tr>
+</tbody>
+</table>
+<p>f_B(T) = (5 - 2) + (0 + 0.80392 + 0.97567) = 3 + 1.77959 = <strong>4.77959 ≈ 4.780</strong></p>
+<p>For S (a = 9, b = 4, c = 1):</p>
+<table>
+<thead>
+<tr>
+<th>Branch</th>
+<th>d(b_k, s_1)</th>
+<th>v</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>b_1: <code>a&gt;10</code></td>
+<td>10 - 9 + 0.1 = 1.1</td>
+<td>1.1/2.1 = 0.52381</td>
+</tr>
+<tr>
+<td>b_2: <code>b&gt;=5</code></td>
+<td>5 - 4 + 0.1 = 1.1</td>
+<td>0.52381</td>
+</tr>
+<tr>
+<td>b_3: <code>c&lt;0</code></td>
+<td>1 - 0 + 0.1 = 1.1</td>
+<td>0.52381</td>
+</tr>
+</tbody>
+</table>
+<p>f_B(S) = (5 - 2) + 3 × 0.52381 = 3 + 1.57143 = <strong>4.57143 ≈ 4.571</strong></p>
+<p><strong>(b) (1.5 marks)</strong></p>
+<ul>
+<li><strong>S is fitter</strong> (4.571 &lt; 4.780).</li>
+<li><strong>S covers 0 branches, T covers 1 branch</strong> — S covers <strong>fewer</strong> yet is fitter. This is <strong>entirely consistent</strong> with the intuition that "<strong>everyone a little bit off</strong> beats 'one perfect score with the rest hopelessly far'": T is distance 40 away on b_3 (v = 0.976) and provides almost no gradient; all three of S's branches are only 1 away (each v ≈ 0.524).</li>
+<li>What does the work is <strong>the distance term Σ_{b_k} d(b_k, T)</strong>: T's distance sum 1.780 &gt; S's 1.571. The method-coverage term |F| - |F_T| is <strong>the same on both sides (both = 3)</strong> here, so it does not take part in the comparison.</li>
+</ul>
+<p><strong>(c) (1.5 marks)</strong></p>
+<ul>
+<li><strong>What is delivered is the test suite with the highest coverage, not the one with the smallest fitness.</strong> The original text says explicitly: <em>Select among these test suites the one with the highest coverage (not smallest fitness value)</em>.</li>
+<li>Reason: the fitness contains a <strong>distance term</strong> in order to give the search a <strong>gradient</strong> (hill climbing); it is a <strong>guidance signal</strong>, not the delivery objective. The delivery objective is coverage (branch by default).</li>
+<li><strong>Mutation-based oracle</strong>: generate mutants → generate/optimise tests with "can it kill the mutant" as the objective → generate and <strong>minimise the assertion set</strong> from the mutants. It turns "is the assertion strong enough", a question that cannot be decided automatically, into "can this assertion distinguish the mutant from the original", which is decidable, thereby solving both "where do the tests come from" and "where do the asserts come from".</li>
+</ul>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>3</td>
+<td>f_B(T) 1.5 (0.25 per d, 0.15 per v, 0.3 for the sum); f_B(S) 1.5 (same structure). **Omitting the</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>1.5</td>
+<td>judging S fitter 0.5; pointing out "covers fewer yet is fitter" and explaining "the distance term provides the gradient" 1</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>1.5</td>
+<td>"select the highest coverage" 0.5; "fitness is only a guidance signal" 0.5; the role of the mutation-based oracle 0.5</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Getting the direction of fitness backwards</strong>: f_B <strong>smaller is fitter</strong>.</li>
+<li><strong>Forgetting the |F| - |F_T| term</strong> (comparing Σ d directly). Here both sides are 3, so the conclusion is unchanged, but <strong>no marks are given</strong> — completeness of the formula is a marking point.</li>
+<li><strong>Answering "select the smallest fitness" in (c)</strong>. This is the trap the slides explicitly warn about.</li>
+<li><strong>Adding 0.1 to an already covered branch</strong>: the convention is "covered ⇒ d = 0", not 0 + 0.1 = 0.1. If T's b_1 were computed as v = 0.091, f_B(T) would become 4.871; it is still greater than S, but all the intermediate values are wrong.</li>
+</ol>
+<hr />
+<h2>Q7 (8 marks) Tarantula</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (2 marks)</strong> NF = 3 (T_1, T_2, T_3), NS = 7 (T_4, …, T_10).</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Tests covering it</th>
+<th>NEF</th>
+<th>NES</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S_1</td>
+<td>T_1–T_10</td>
+<td>3</td>
+<td>7</td>
+</tr>
+<tr>
+<td>S_2</td>
+<td>T_1–T_8</td>
+<td>3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>S_3</td>
+<td>T_1–T_10</td>
+<td>3</td>
+<td>7</td>
+</tr>
+<tr>
+<td>S_4</td>
+<td>T_1, T_2, T_3, T_4, T_5, T_6, T_7</td>
+<td>3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>S_5</td>
+<td>T_1, T_2, T_3, T_5</td>
+<td><strong>3</strong></td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>S_6</td>
+<td>T_1, T_2, T_4, T_5, T_6, T_7</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>S_7</td>
+<td>T_4, T_8, T_9</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>S_8</td>
+<td>T_9, T_10</td>
+<td>0</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(b) (3 marks)</strong> X = NEF/3, Y = NES/7:</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>NEF</th>
+<th>NES</th>
+<th>X = NEF/NF</th>
+<th>Y = NES/NS</th>
+<th>X + Y</th>
+<th>Tarantula = X/(X + Y)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S_1</td>
+<td>3</td>
+<td>7</td>
+<td>3/3 = 1.000</td>
+<td>7/7 = 1.000</td>
+<td>2.000</td>
+<td>1/2 = <strong>0.500</strong></td>
+</tr>
+<tr>
+<td>S_2</td>
+<td>3</td>
+<td>5</td>
+<td>1.000</td>
+<td>5/7 = 0.714</td>
+<td>1.714</td>
+<td>1/1.714 = <strong>0.583</strong></td>
+</tr>
+<tr>
+<td>S_3</td>
+<td>3</td>
+<td>7</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>2.000</td>
+<td><strong>0.500</strong></td>
+</tr>
+<tr>
+<td>S_4</td>
+<td>3</td>
+<td>4</td>
+<td>1.000</td>
+<td>4/7 = 0.571</td>
+<td>1.571</td>
+<td>1/1.571 = <strong>0.636</strong></td>
+</tr>
+<tr>
+<td>S_5</td>
+<td>3</td>
+<td>1</td>
+<td>1.000</td>
+<td>1/7 = 0.143</td>
+<td>1.143</td>
+<td>1/1.143 = <strong>0.875</strong></td>
+</tr>
+<tr>
+<td>S_6</td>
+<td>2</td>
+<td>4</td>
+<td>2/3 = 0.667</td>
+<td>0.571</td>
+<td>1.238</td>
+<td>0.667/1.238 = <strong>0.538</strong></td>
+</tr>
+<tr>
+<td>S_7</td>
+<td>0</td>
+<td>3</td>
+<td>0.000</td>
+<td>0.429</td>
+<td>0.429</td>
+<td><strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S_8</td>
+<td>0</td>
+<td>2</td>
+<td>0.000</td>
+<td>0.286</td>
+<td>0.286</td>
+<td><strong>0.000</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Handling of 0/0</strong>: no statement here has NEF = NES = 0; if it occurs (a statement that is never executed), by convention record <strong>0.0</strong> (the approach in the slides).</p>
+<p><strong>(c) (1.5 marks)</strong> Ranking (<strong>tie rule: equal scores share a rank; ranks follow competition ranking, so the next rank skips the used ones</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Statement</th>
+<th>Tarantula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>S_5</td>
+<td><strong>0.875</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>S_4</td>
+<td>0.636</td>
+</tr>
+<tr>
+<td>3</td>
+<td>S_2</td>
+<td>0.583</td>
+</tr>
+<tr>
+<td>4</td>
+<td>S_6</td>
+<td>0.538</td>
+</tr>
+<tr>
+<td><strong>5 (tied)</strong></td>
+<td>S_1, S_3</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td><strong>7 (tied)</strong></td>
+<td>S_7, S_8</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(d) (0.5 mark)</strong> rank 1 = <strong>S_5</strong>. Because <strong>X = 1.000</strong> (<strong>all</strong> 3 failing tests executed it, so its failing participation is already at the maximum and there is no room for deduction) while <strong>Y = 0.143</strong> (only T_5 among the 7 passing tests executed it, so it is rarely "just passing through"), hence the denominator X + Y = 1.143 is small ⇒ the score is pushed to 0.875. <strong>"Appearing only in failures and rarely in passes" is the most suspicious shape.</strong></p>
+<p><strong>(e) (1 mark)</strong></p>
+<ul>
+<li><strong>T_5 is the passing test with coincidental correctness</strong>: its coverage spectrum is {S_1, S_2, S_3, S_4, S_5, S_6}, <strong>exactly the same</strong> as the failing test T_1 (which also covers {S_1, …, S_6}) — it executed S_5 and still passed.</li>
+<li>After deleting T_5: NS: 7 → 6, and S_5's NES: 1 → 0 ⇒ Y = 0,</li>
+</ul>
+<p>T(S_5) = (1/3) / (1/3 + 0) = <strong>1.000</strong></p>
+<p>(At the same time S_4 → 0.667, S_2 → 0.600, S_6 → 0.571 — the relative advantage of the real bug is increased overall; this is the same phenomenon as 0.833 → 1.0 in the slides.)</p>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>2</td>
+<td>NF = 3, NS = 7 <strong>0.5</strong>; the 8 rows of NEF/NES <strong>1.5</strong> (each wrong row −0.2; if S_5's NES = 1 is wrong, the whole row is lost)</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>3</td>
+<td>X, Y and the final value for the 8 rows, 3 marks in total (about 0.375 per row; 1–2 wrong rows only −0.4, a wrong S_5 row −0.6); <strong>giving only the final values without X, Y caps this part at 1.5</strong></td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>1.5</td>
+<td>correct order 1 (S_5 must be first); ties stated clearly 0.5 (not stating the tie rule while giving two different ranks −0.5)</td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>0.5</td>
+<td>pointing out S_5 + explaining with X = 1, Y = 1/7</td>
+</tr>
+<tr>
+<td>(e)</td>
+<td>1</td>
+<td>pointing out T_5 (coverage spectrum identical to T_1) 0.5; computing 1.000 0.5</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Mixing up NES and NS</strong>: writing Y as NES/NF or NES/(NEF + NES) makes the whole question wrong. Y = NES/NS, the denominator is <strong>the total number of passing tests (the constant 7)</strong>.</li>
+<li><strong>Recomputing NF, NS row by row</strong>: NF and NS are <strong>constants of the whole matrix</strong>; only NEF, NES vary with the statement.</li>
+<li><strong>Not stating the tie rule</strong>: S_1 and S_3 have the same score 0.500; if you write "5th, 6th" you must say you break the tie by line number, otherwise marks are deducted.</li>
+<li>Placing S_2 (0.583) before S_4 (0.636) — both have X = 1, so you should compare Y: the smaller Y, the more suspicious.</li>
+</ol>
+<hr />
+<h2>Q8 (8 marks) Mutation testing</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (2 marks)</strong></p>
+<p>First compute the <strong>actual outputs</strong> of the original program and each mutant on the 4 inputs:</p>
+<table>
+<thead>
+<tr>
+<th>Input v</th>
+<th>Original</th>
+<th>M_1</th>
+<th>M_2</th>
+<th>M_3</th>
+<th>M_4</th>
+<th>M_5</th>
+<th>M_6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>-3</td>
+<td>0</td>
+<td>0</td>
+<td><strong>-1</strong></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><strong>-1</strong></td>
+<td>0</td>
+<td>0</td>
+<td><strong>-1</strong></td>
+<td>0</td>
+</tr>
+<tr>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+<td><strong>5</strong></td>
+<td>6</td>
+</tr>
+<tr>
+<td>20</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td><strong>9</strong></td>
+<td>10</td>
+<td><strong>20</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Kill matrix ("killed" = output differs from the original program):</p>
+<table>
+<thead>
+<tr>
+<th>Mutant</th>
+<th>T_1(-3)</th>
+<th>T_2(0)</th>
+<th>T_3(6)</th>
+<th>T_4(20)</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M_1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>surviving (in fact equivalent)</strong></td>
+</tr>
+<tr>
+<td>M_2</td>
+<td><strong>killed</strong></td>
+<td><strong>killed</strong></td>
+<td></td>
+<td></td>
+<td>killed</td>
+</tr>
+<tr>
+<td>M_3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>surviving</strong></td>
+</tr>
+<tr>
+<td>M_4</td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>killed</strong></td>
+<td>killed</td>
+</tr>
+<tr>
+<td>M_5</td>
+<td></td>
+<td><strong>killed</strong></td>
+<td><strong>killed</strong></td>
+<td></td>
+<td>killed</td>
+</tr>
+<tr>
+<td>M_6</td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>killed</strong></td>
+<td>killed</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule for deciding "killed"</strong>: take an <strong>OR</strong> over the <strong>row</strong> of that mutant — <strong>at least one</strong> test whose output differs from the mutant's means killed (it is not "different on all tests", nor "covered counts as killed"). Strongly kill requires <strong>R + I + P</strong> all to hold (the output really differs).</p>
+<p><strong>(b) (2 marks)</strong> <strong>M_1 is an equivalent mutant.</strong> Proof (three cases for v):</p>
+<ul>
+<li>v &lt; 0: in the original <code>v&lt;0</code> is true ⇒ r = 0; in M_1 <code>v&lt;=0</code> is also true ⇒ r = 0. <strong>Same.</strong></li>
+<li>v = 0: in the original <code>v&lt;0</code> is false and <code>v&gt;10</code> is false ⇒ else branch, r = v = 0; in M_1 <code>v&lt;=0</code> is true ⇒ r = 0. <strong>Same.</strong></li>
+<li>v &gt; 0: in the original <code>v&lt;0</code> is false; in M_1 <code>v&lt;=0</code> is also false ⇒ from then on both execute <strong>exactly the same</strong> code. <strong>Same.</strong></li>
+</ul>
+<p>⇒ for <strong>every</strong> v the two outputs are the same ⇒ no test can kill it ⇒ <strong>equivalent</strong>, and it must be removed from the MS denominator.</p>
+<blockquote>
+<p>Key point: at v = 0 both routes give r = 0 (the boundary value is "additionally covered" but the result is unchanged); this is exactly why "the tests fail to kill it" is <strong>not the same</strong> as "equivalent", and equivalence needs an <strong>argument</strong>.</p>
+</blockquote>
+<p><strong>(c) (2 marks)</strong></p>
+<ul>
+<li>killed = {M_2, M_4, M_5, M_6} = <strong>4</strong>.</li>
+<li>Total mutants = 6; equivalent = 1 (M_1).</li>
+</ul>
+<p>MS = #killed / (#total - #equivalent) = 4 / (6 - 1) = 4/5 = <strong>0.800 = 80.0%</strong></p>
+<ul>
+<li>Reason: an equivalent mutant <strong>can never be killed</strong> mathematically, and leaving it in the denominator makes 100% unreachable forever.</li>
+<li><strong>M_7 (Deletion, <code>r = v;</code> removed ⇒ javac reports "variable r might not have been initialized") is a stillborn mutant</strong>: it is syntactically/semantically illegal and <strong>does not compile</strong>, therefore</li>
+<li>it is <strong>not counted in the numerator</strong> (it is not killed);</li>
+<li>it is <strong>not counted in the denominator</strong> (it is not a legal mutant, being neither killed nor alive).</li>
+<li>MS then remains 4/(6-1) = <strong>80.0%</strong> (M_7 does not participate in the computation at all). Wrongly putting M_7 in the denominator gives 4/6 = 66.7%, which <strong>underestimates</strong> the test set.</li>
+</ul>
+<p><strong>(d) (2 marks)</strong></p>
+<p><strong>(i)</strong> Killing M_3 (<code>v &gt; 11</code>) requires v = 11:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td>11 &lt; 0 false, 11 &gt; 10 <strong>true</strong> ⇒ r = 10</td>
+</tr>
+<tr>
+<td>M_3</td>
+<td>11 &lt; 0 false, 11 &gt; 11 <strong>false</strong> ⇒ else branch, r = v = 11</td>
+</tr>
+</tbody>
+</table>
+<p>10 ≠ 11 ⇒ <strong>killed</strong>. Principle: M_3 moves the threshold from 10 to 11, and only the <strong>new boundary value 11</strong> exposes it — the classic example of "mutation testing forces out boundary-value tests".</p>
+<p><strong>(ii)</strong> Operator classification:</p>
+<table>
+<thead>
+<tr>
+<th>Mutant</th>
+<th>Course's AST-level operator</th>
+<th>Traditional abbreviation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M_1: <code>&lt;</code> → <code>&lt;=</code></td>
+<td><strong>Replacement</strong></td>
+<td><strong>ROR</strong> (Relational Operator Replacement)</td>
+</tr>
+<tr>
+<td>M_3: <code>v &gt; 10</code> → <code>v &gt; 11</code></td>
+<td><strong>Replacement</strong> (replacing the whole InfixExpression / constant)</td>
+<td>the constant variant of <strong>ROR</strong> (CRP, constant replacement, is also acceptable)</td>
+</tr>
+<tr>
+<td>M_6: <code>v &gt; 10</code> → <code>v &gt; 10 &amp;&amp; v &lt; 15</code></td>
+<td><strong>Tightening Condition</strong></td>
+<td>— (tightening the condition; Loosening would be replacing <code>&amp;&amp;</code> with <code>\|\|</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>2</td>
+<td>output table 1 (6 mutants × 4 inputs; up to 2 wrong cells not penalised); kill matrix 0.75; the decision rule "OR within a row / at least one" 0.25</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>2</td>
+<td>pointing out M_1 <strong>0.5</strong>; arguing in three cases (&lt;0, =0, &gt;0) <strong>1.5</strong>. Writing only "the tests cannot kill it" <strong>earns 0</strong> (explicitly forbidden by the question)</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>2</td>
+<td>MS = 4/5 = 80% with numerator and denominator <strong>1.5</strong> (failing to remove the equivalent earns 0.5); M_7 is stillborn and <strong>counted in neither</strong> <strong>0.5</strong></td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>2</td>
+<td>(i) v = 11 + verifying both outputs <strong>1</strong>; (ii) 0.33 per operator (answering ROR/Replacement for both M_1 and M_3 is fine)</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Marking M_1 as surviving and stopping there</strong>: surviving means "the existing tests cannot kill it"; <strong>equivalent</strong> means "no test can kill it" and requires a <strong>proof</strong>. Conversely, treating every surviving mutant as equivalent is also wrong.</li>
+<li><strong>Not removing the equivalent from the MS denominator</strong>: gives 4/6 = 66.7%, and the upper bound can never reach 100%.</li>
+<li><strong>Counting stillborn mutants</strong>: M_7 does not compile, so it is neither killed nor alive and <strong>does not enter the denominator</strong>.</li>
+<li><strong>Writing that M_5 is killed only by T_3</strong>: T_2 (v = 0) kills it too (r = v - 1 = -1). It is an OR within the row, so omitting it does not change the verdict, but the output table is wrong if you compute M_5(0) as 0.</li>
+</ol>
+<hr />
+<h2>Q9 (8 marks) Automated program repair</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (2 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Patch</th>
+<th>Plausible?</th>
+<th>Correct?</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P_1 <code>return (double) s / a.length;</code></td>
+<td>✅ (t_1: 6/2 = 3.0; t_2: 3/2.0 = 1.5)</td>
+<td>❌</td>
+<td>fixes the integer division, but an <strong>empty array</strong> gives 0/0 and throws <code>ArithmeticException</code>, violating "return 0.0 for an empty array" ⇒ <strong>incomplete (latent bug)</strong></td>
+</tr>
+<tr>
+<td>P_2 <code>return s / 2.0;</code></td>
+<td>✅ (6/2.0 = 3.0; 3/2.0 = 1.5)</td>
+<td>❌</td>
+<td><strong>hard-codes the "length" as 2</strong>; for <code>[1,2,4]</code> it gives 7/2.0 = 3.5 while 2.333 is expected ⇒ <strong>overfitting</strong></td>
+</tr>
+<tr>
+<td>P_3 <code>if (a.length == 2) return s / 2.0; return s / a.length;</code></td>
+<td>✅ (both tests have length 2)</td>
+<td>❌</td>
+<td>floating point only for length 2; other lengths still use integer division (truncation); an empty array still throws</td>
+</tr>
+<tr>
+<td>P_4 <code>if (a.length == 0) return 0.0; return (double) s / a.length;</code></td>
+<td>✅</td>
+<td>✅ (assuming no <code>int</code> overflow)</td>
+<td>handles the empty array and eliminates the integer division</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>One sentence on the logical relation is required: <strong>correct ⇒ plausible, but not conversely</strong>; the plausible set is usually <strong>several orders of magnitude larger</strong> than the correct set.</p>
+</blockquote>
+<p><strong>(b) (2 marks)</strong> Take</p>
+<p>avg(new int[]{1,2,4})   expected = 7/3 = 2.333</p>
+<table>
+<thead>
+<tr>
+<th>Patch</th>
+<th>Actual output</th>
+<th>Fails?</th>
+<th>What is wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P_1</td>
+<td>7/3.0 = 2.333</td>
+<td>passes</td>
+<td>—</td>
+</tr>
+<tr>
+<td>P_2</td>
+<td>7/2.0 = <strong>3.500</strong></td>
+<td><strong>fails</strong></td>
+<td>the denominator uses the constant 2.0 (treating the length as 2)</td>
+</tr>
+<tr>
+<td>P_3</td>
+<td>length 3 ≠ 2 ⇒ takes <code>s / a.length</code> = 7/3 = <code>2</code> (<strong>integer truncation</strong>) ⇒ <strong>2.000</strong></td>
+<td><strong>fails</strong></td>
+<td>floating point only when the length is 2; other lengths are still truncated</td>
+</tr>
+<tr>
+<td>P_4</td>
+<td>2.333</td>
+<td>passes</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Trap</strong>: if you choose <code>[1,2,3]</code> (s = 6, length 3), P_3 returns 6/3 = 2, which happens to equal the expected 2.0 ⇒ <strong>it cannot kill P_3</strong>. You must choose an array whose <strong>sum is not divisible by its length</strong> (here 7/3 does not divide evenly).</p>
+</blockquote>
+<p><strong>(c) (2 marks)</strong></p>
+<ul>
+<li><strong>P_1 = incomplete (incomplete / latent bug)</strong>: it <strong>fixes the main symptom</strong> correctly (integer division), but does not handle the <strong>boundary case</strong> of an empty array — it is "not fixed enough", not "fixed in the wrong direction".</li>
+<li><strong>P_2 = overfitting</strong>: the patch <strong>only works for the inputs that appear in the test set</strong>. It pins the <strong>free variable</strong> "length" to 2, which happens to match both tests (both length 2), so it passes; any other length is wrong.</li>
+<li><strong>Premise on which overfitting rests</strong>: <em>"passing all tests ⇒ behaviour is correct"</em>, i.e. <strong>the test set is a sufficient proxy for correctness</strong>. When the test set is <strong>weak</strong> (incomplete coverage, or too weak an oracle — here t_1 uses <code>[2,4]</code>, where integer division 6/2 = 3 happens to equal the correct value, so not even the "integer division" bug is exposed), the set of plausible patches is far larger than the set of correct patches, and the search lands on solutions like P_2.</li>
+<li>Another premise: the <code>redundancy assumption</code> (the repair ingredients already exist elsewhere in the code) — P_2's <code>2.0</code> is "a constant copied from the test", not something that comes from the program semantics.</li>
+</ul>
+<p><strong>(d) (2 marks)</strong> Two fix-selection heuristics (any two):</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Heuristic</th>
+<th>Applied here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1</td>
+<td><strong>Prefer patches that "change a condition / add a guard" over patches that "change a pure expression"</strong> (real bugs are mostly related to if conditions)</td>
+<td>P_4 introduces the guard <code>if (a.length == 0)</code> (a condition-type repair, the shape SPR/Prophet prefer); P_2 merely replaces an expression with a constant</td>
+</tr>
+<tr>
+<td>H2</td>
+<td><strong>Before and after a correct fix, the coverage (structural or data-flow) of the passing tests should be similar</strong></td>
+<td>P_2 turns <code>a.length</code> from "used" into "not used at all" (one use is removed from the def-use data flow), so the coverage spectrum of passing tests near the change site <strong>changes a lot</strong>; P_4 still uses <code>a.length</code>, so the spectrum barely changes ⇒ P_4 is more credible</td>
+</tr>
+<tr>
+<td>H3</td>
+<td><strong>Before and after a correct fix, the program state (value features) of the passing tests at the change site should be similar</strong>; and the patch had better consist of <strong>state-dependent expressions</strong></td>
+<td>P_2's <code>2.0</code> is <strong>unrelated</strong> to the runtime state (it outputs s/2 for any input) ⇒ an anomalous value feature; P_4's condition <code>a.length == 0</code> is directly determined by the state</td>
+</tr>
+<tr>
+<td>H4</td>
+<td><strong>Machine-learning ranking (Prophet)</strong>: trained on 777 human fixes, learning modification features + program value features</td>
+<td>P_2's "magic constant" rarely appears in human fixes; P_4's "empty check + cast" is a common human repair style ⇒ P_4 ranks higher</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ combining H1 + H3 (or Prophet's modification features), P_4 is ranked before P_2.</p>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>2</td>
+<td>the 4 plausible verdicts 0.75 (you must actually substitute t_1, t_2; writing only "passes the tests" earns 0.25); the 4 correct verdicts 0.75; the sentence "correct ⇒ plausible" 0.5</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>2</td>
+<td>choosing the right input and computing the expected value correctly 1 (choosing an input such as <code>[1,2,3]</code> that <strong>cannot kill P_3</strong> earns 0 for this part); the two failing outputs 0.5; the two "what is wrong" 0.5</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>2</td>
+<td>naming P_1 "incomplete / missing boundary" 0.5; naming P_2 "overfitting" 0.5; <strong>the premise</strong> (the test set is a proxy for correctness / the tests are weak) 1</td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>2</td>
+<td>the two heuristics 0.75 each; applying them concretely to compare P_4 with P_2 0.5. Naming them without applying them to this example caps it at 1</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Taking plausible for correct</strong>: judging P_1 correct because it passes the two tests. It is plausible but <strong>incomplete</strong> (it crashes on an empty array).</li>
+<li><strong>Saying only "add more tests"</strong>: the question wants a <strong>concrete input</strong> + <strong>why it kills</strong>. Answering "add an array of length 3" without verifying whether P_3 really fails (with <code>[1,2,3]</code> it does not) earns nothing.</li>
+<li><strong>Confusing overfitting with "incomplete"</strong>: P_2 "fits the tests too closely", P_1 is "not fixed enough". Both need a stronger oracle / more tests, but the <strong>mechanisms differ</strong>.</li>
+</ol>
+<hr />
+<h2>Q10 (7 marks) LLM for SE</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (2 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Actual output</th>
+<th>Expected output</th>
+<th>Difference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[1,2,2,3]</code></td>
+<td>i = 0: 1 ≠ 2 ⇒ c = 1; i = 1: 2 = 2 ⇒ c = 1; i = 2: 2 ≠ 3 ⇒ c = 2 ⇒ <strong>2</strong></td>
+<td><strong>3</strong></td>
+<td>one short</td>
+</tr>
+<tr>
+<td><code>[5]</code></td>
+<td><code>range(0)</code> does not loop ⇒ <strong>0</strong></td>
+<td><strong>1</strong></td>
+<td>one short</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fault</strong>: c starts counting from <code>0</code>, while <code>range(len(nums)-1)</code> compares only len - 1 adjacent pairs ⇒ <strong>the last run of elements is never counted</strong> (equivalently: c should be initialised to 1, or the loop should go to the last element and handle it separately). This is the classic <strong>off-by-one</strong>.</p>
+<p><strong>(b) (2 marks)</strong></p>
+<ul>
+<li><strong>Name of the limitation</strong>: <strong>weak logical reasoning</strong>. You may also write <em>insensitive to small perturbation / pattern matching</em> (as a supplement).</li>
+<li><strong>Mechanism</strong>: the <strong>shape</strong> of this code is the extremely frequent "iterate + compare adjacent elements + count" template in the training corpus, and the model <strong>reproduced it verbatim</strong>; but the correct solution needs the invariant
+  number of distinct values = 1 + #{i : nums[i] ≠ nums[i-1]}
+  (the first element itself contributes one run), and the model <strong>did not derive this invariant</strong>, so it is "right shape, semantics off by one".</li>
+<li><strong>Why passing <code>[]</code> does not count</strong>: <code>[]</code> hits the <strong>boundary special case</strong> <code>if not nums: return 0</code>, which has <strong>nothing to do with</strong> the loop logic. It only proves "the empty list is handled correctly", not "the count is correct". This precisely illustrates <strong>reachability ≠ correctness</strong>: the code being reachable and the result looking "reasonable" do not mean it is correct; without an oracle it cannot be decided.</li>
+</ul>
+<p><strong>(c) (2 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Strategy</th>
+<th>Name and core idea</th>
+<th>Concrete use on this task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Strategy 1</strong></td>
+<td><strong>Task transformation</strong> t → t_1, t_2, …: do not change the model, change <strong>the way the task is expressed</strong>, splitting what the LLM is bad at into what it is good at, and then composing with SE techniques</td>
+<td>see the three steps below</td>
+</tr>
+<tr>
+<td><strong>Strategy 2</strong></td>
+<td><strong>Knowledge injection</strong>: fine-tuning / context in the prompt / prompt chaining (with feedback) / RAG / test-time compute</td>
+<td>write a "boundary checklist (empty, single element, all equal, all distinct, with duplicates)" into the prompt; or retrieve similar solutions with RAG; or use test feedback for multi-round chaining</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The three steps of Strategy 1 on this task (differential prompting)</strong>:</p>
+<ol>
+<li><strong>Infer the intent (t_1)</strong>: let the LLM write the specification of <code>count_distinct</code> in its own words — "for a <strong>non-decreasing</strong> list, return the number of distinct values; return 0 for an empty list". This is a strength of the LLM.</li>
+<li><strong>Generate a reference version (t_2)</strong>: generate a <strong>reference implementation</strong> from that intent, e.g.</li>
+</ol>
+<p><code>python
+   def ref(nums):
+       if not nums: return 0
+       return 1 + sum(1 for i in range(1, len(nums)) if nums[i] != nums[i-1])</code>
+3. <strong>Differential testing</strong>: run the PUT and the reference on a batch of inputs; a differing output is a failing test, and the reference's output is taken as the expected value. Take <code>nums=[5]</code>: the PUT gives 0 and the reference gives 1 ⇒ the failing test <code>count_distinct([5]) == 1</code> is found.</p>
+<blockquote>
+<p>Hardening: generate <strong>several</strong> references and take the "consistent output" as expected ("Consistent outputs of the reference versions are likely to be correct"), to reduce the risk that a single reference is itself buggy.</p>
+</blockquote>
+<p><strong>(d) (1 mark)</strong></p>
+<ul>
+<li>The advice: <strong>"Always validate (test) LLMs' answers"</strong>.</li>
+<li>How to carry it out here: do not take the LLM's self-assessment "my code is correct" at face value; instead (i) use <strong>differential testing</strong> against the reference to find counterexamples such as <code>[5]</code> and <code>[1,2,2,3]</code>; (ii) decide with an <strong>independent specification/oracle</strong> (the three examples given in the question + the boundary checklist); (iii) actually run the tests and record the commands and results.</li>
+<li>A sentence for extra credit: the other three pieces of advice are "<strong>do not use</strong> the LLM <strong>alone</strong> / use it <strong>only on common tasks</strong> / <strong>augment it with SE techniques</strong>"; this example is a textbook case of "using the LLM alone to generate code directly" failing.</li>
+</ul>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>2</td>
+<td>the actual outputs of the two inputs <strong>1</strong> (0.5 each, must show the intermediate c); pointing out "the last run is not counted / off-by-one" <strong>1</strong></td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>2</td>
+<td>the name of the limitation (weak logical reasoning) <strong>0.5</strong>; the mechanism (reproducing a frequent shape, not deriving the +1 invariant) <strong>1</strong>; "<code>[]</code> only covers the boundary special case, reachability ≠ correctness" <strong>0.5</strong></td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>2</td>
+<td>the names and core ideas of the two strategies <strong>1</strong> (0.5 each); the three steps of Strategy 1 (infer intent → reference → differential) <strong>1</strong> (any missing step −0.4)</td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>1</td>
+<td>writing "Always validate" <strong>0.5</strong>; explaining how to carry it out here (differential testing / independent oracle / really running) <strong>0.5</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Treating "the LLM can infer the intent" as "the LLM can judge correctness"</strong>: being able to write the specification ≠ being able to decide reliably whether an output is right. The course says explicitly that the LLM <em>cannot reliably reason about if a program is correct</em> and cannot serve as an oracle.</li>
+<li><strong>Saying only "the LLM hallucinates"</strong> without explaining the mechanism with this example: the question wants the "<strong>pattern matching vs invariant derivation</strong>" layer.</li>
+<li><strong>Writing Strategy 1 as "let the LLM think a few more steps"</strong>: that is not task transformation but prompt chaining (one of the means of Strategy 2).</li>
+</ol>
+<hr />
+<h2>Q11 (8 marks) Harness Engineering</h2>
+<h3>Model answer</h3>
+<p><strong>(a) (2.5 marks)</strong></p>
+<p>Agent = LLM Model + Harness</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Core element</th>
+<th>Responsibility</th>
+<th>Corresponding engineering / protocol</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Agent Loop</strong></td>
+<td>Reason → Act → Observe → Update, turning one attempt into a better next attempt</td>
+<td><strong>Loop Engineering</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Context / Memory Management</strong></td>
+<td>managing the updating of context and memory (working memory, retrievable long-term memory)</td>
+<td><strong>Context Engineering</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Tool Interface</strong></td>
+<td>act on and observe the environment (read files, modify tests, run tests)</td>
+<td><strong>MCP</strong> (the protocol layer for connecting external services)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Control / Guard Mechanisms</strong></td>
+<td>limiting, validating and constraining execution (allowed actions, file scope, permissions, stopping conditions)</td>
+<td><strong>Graph Engineering</strong> (using a workflow graph to specify states/branches/retries/recovery)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The essence in one sentence</strong>: a harness is a <strong>runtime engineering layer</strong> that turns a <strong>stateless, unreliable</strong> language model into an agent that is <strong>reliable, stateful</strong>, can use tools, can find errors and repair itself, and can pursue long-term goals.</p>
+<p><strong>(b) (2 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Component missing/failing</th>
+<th>Concrete fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. repeatedly submits the same assertion with the same expectation, no new evidence</td>
+<td><strong>State / Memory</strong> (working memory, plus the attempt records of the <strong>Logger</strong>)</td>
+<td>explicitly store in State the <code>target / requirement / assertions already tried / latest observation / next action</code> and an <strong>attempt count</strong>; a rule requires "each iteration must add evidence (a newly looked-up requirement or file, a more discriminating assertion, a changed execution result, a smaller test case)", otherwise a re-run is not allowed; the Logger records every action for replay</td>
+</tr>
+<tr>
+<td>2. modifies <code>ReportWriter.java</code> to make the tests pass</td>
+<td><strong>Control / Guard</strong> (boundary + guardrail; the file scope of Actions)</td>
+<td>design-time <strong>boundary</strong>: expose only <code>READ_FILE / SEARCH / EDIT / RUN_TESTS</code>, and the target whitelist of <code>EDIT</code> contains only the generated test file; a runtime <strong>guardrail</strong> (<code>tool_input_guardrail</code>) checks the target before EDIT and a violation trips the <strong>tripwire</strong> and aborts; also state in the prompt "You may only edit the generated test file"</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Also creditable: answering "<strong>Observations</strong> return only pass/fail (they do not tell the agent 'the file exists but its content was not checked'), so it believes it has succeeded" — this explains the other half of symptom 1, but the main cause of symptom 2 is still the guard.</p>
+</blockquote>
+<p><strong>(c) (1.5 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>artifact</th>
+<th>Category</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>the current prompt + the observation of the latest <code>RUN_TESTS</code></td>
+<td><strong>Working Memory</strong> (~local variables)</td>
+<td>valid only for the <strong>current decision cycle</strong>; it is the agent's scratchpad (current prompt, latest observation, next action, context retrieved by RAG), refreshed by observe/update, i.e. <strong>short-term</strong> memory</td>
+</tr>
+<tr>
+<td>②</td>
+<td>the Scope Boundaries of <code>AGENTS.md</code></td>
+<td><strong>Semantic Memory</strong> (~constants)</td>
+<td><strong>durable policy / facts / boundaries</strong>, loaded <strong>at startup</strong> and resident throughout (always-on long-term memory), carried by <code>AGENTS.md</code></td>
+</tr>
+<tr>
+<td>③</td>
+<td>the 5-step workflow of <code>SKILL.md</code></td>
+<td><strong>Procedural Memory</strong> (~function parameters)</td>
+<td><strong>reusable procedures / skills / tool-usage rules / templates</strong>, <strong>loaded on demand</strong> (progressive loading); "skills do not always reside in memory; they are loaded on-demand"</td>
+</tr>
+<tr>
+<td>④</td>
+<td>the failure traces and self-reflection of the first 3 attempts</td>
+<td><strong>Episodic Memory</strong> (~global stacks or queues)</td>
+<td><strong>historical traces / logs / chain-of-thought / self-reflection</strong>, long-term but <strong>continuously updated</strong>, and <strong>compressed/summarised</strong> under the context-window limit (also the target of KV-cache optimisation and memory compression)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The two key differences between AGENTS.md and SKILL.md</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th><code>AGENTS.md</code></th>
+<th><code>SKILL.md</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Loading time</strong></td>
+<td><strong>always-on</strong>: loaded at startup, resident in durable memory during execution</td>
+<td><strong>on-demand / progressively loaded</strong>: loaded when its description matches, and can be unloaded after use</td>
+</tr>
+<tr>
+<td><strong>Memory category</strong></td>
+<td><strong>Semantic</strong> (durable policy: mission, validation requirements, scope boundaries, progress control, reporting)</td>
+<td><strong>Procedural</strong> (task-specific procedure: workflow, state management, troubleshooting, when to use / when NOT to use)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>One more complete sentence: <code>AGENTS.md</code> sets <strong>policy</strong>, <code>SKILL.md</code> gives the <strong>procedure</strong>, and <strong>the harness enforces</strong> these policies at runtime ("Use AGENTS.md for durable project policy and rules, SKILL.md for reusable procedures, and the harness to enforce control at runtime").</p>
+</blockquote>
+<p><strong>(d) (2 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th><strong>Harness Engineering</strong></th>
+<th><strong>Loop Engineering</strong></th>
+<th><strong>Graph Engineering</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Objective</strong></td>
+<td>make the agent <strong>safe, reliable, observable and effective</strong></td>
+<td>improve the agent's <strong>next attempt</strong> with <strong>iteration and feedback</strong></td>
+<td><strong>model the agent's workflow as a graph</strong> (nodes manipulate context, edges control routing)</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td>the <strong>framework</strong>: environment, tools, permissions, prompts, actions, observations, state, validation, logging, evaluation, sandboxing</td>
+<td>the part of the harness <strong>focused on iteration and feedback</strong></td>
+<td>a technique <strong>focused on orchestration</strong> (representing workflow control)</td>
+</tr>
+<tr>
+<td><strong>What it does NOT mandate</strong></td>
+<td>it does <strong>not require repeated agent reasoning</strong> (a classic test harness can be one-shot)</td>
+<td>it does <strong>not require a graph framework</strong> (a single <code>while</code> loop is enough)</td>
+<td>it does <strong>not automatically provide good feedback / validation / safety</strong>; those must be engineered separately</td>
+</tr>
+<tr>
+<td><strong>Typical failure</strong></td>
+<td>tools exist but <strong>observations are poor, permissions are unsafe, validation is weak, no usable state</strong></td>
+<td>the agent <strong>repeats the same mistake, loops forever, or stops too early</strong></td>
+<td>many branches but <strong>unclear state, poor transition conditions, unhandled failure paths</strong></td>
+</tr>
+</tbody>
+</table>
+<p>(An extra row for credit: <strong>What it adds</strong> — harness: makes model behaviour <strong>executable, constrainable, measurable, recoverable</strong>; loop: turns <strong>one-off actions</strong> into an <strong>adaptive process</strong>; graph: makes <strong>branching, persistence, recovery and long flows</strong> explicit.)</p>
+<p><strong>Why "just drawing a graph" is not enough (2–3 sentences + a counterexample)</strong>: a graph only specifies the <strong>shape of the control flow</strong> (who can reach whom); it <strong>does not provide</strong> the quality of observations, the strength of validation, the design of state, or a <strong>stopping policy</strong>. Counterexample (strengthening weak assertions): on the <code>Run test → Evaluate result</code> edge of the graph, if the Observation is only <code>pass/fail</code> and does not say "<strong>the file exists, but the content assertion is missing</strong>", the agent judges "the test passed" as <code>[correct]</code> and <strong>wraps up early</strong> (the classic loop failure: "stops too early"); conversely, if the <code>[failing test]</code> edge has no <strong>stopping condition / evidence-increment rule</strong>, the agent <strong>retries the same assertion forever</strong> ("loops forever"). So the graph must be backed by the harness's observations/validation and the loop's stopping condition; the three are <strong>complementary, not substitutes</strong> (and the terminology is itself not yet standardised — different labs' harness hooks differ).</p>
+<h3>Marking breakdown</h3>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Marks</th>
+<th>Marking points</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td>2.5</td>
+<td>0.4 per element (name + responsibility); the four engineering/protocol correspondences 0.5 (all correct only); the "essence" sentence 0.4 (must contain <strong>stateless/unreliable → reliable/stateful</strong>)</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td>2</td>
+<td>symptom 1 → State/Memory (+Logger) <strong>0.5</strong> + fix <strong>0.5</strong>; symptom 2 → Control/Guard (boundary + guardrail) <strong>0.5</strong> + fix <strong>0.5</strong></td>
+</tr>
+<tr>
+<td>(c)</td>
+<td>1.5</td>
+<td>the 4 categories 0.25 each (1 in total); the two differences between AGENTS.md and SKILL.md 0.5 (<strong>"one is policy, one is procedure" is not enough</strong>; you must mention "loading time" or "Semantic vs Procedural")</td>
+</tr>
+<tr>
+<td>(d)</td>
+<td>2</td>
+<td>the table 4 rows × 3 columns <strong>1.5</strong> (0.375 per row); the argument that "the graph is not enough" <strong>0.5</strong> (it must contain a <strong>concrete counterexample from this task</strong>; a generic answer earns 0.2)</td>
+</tr>
+</tbody>
+</table>
+<h3>Common mistakes</h3>
+<ol>
+<li><strong>Taking Loop/Graph to be the whole harness</strong>: the three layers have <strong>different focuses</strong>, and the harness has the largest scope (environment, permissions, prompt, observation, state, validation, logging, sandbox); loop and graph are its two focus points "iteration" and "orchestration".</li>
+<li><strong>Confusing boundary with guardrail</strong>: boundary is the <strong>exposure scope at design time</strong> (allowed-action list, file scope, permission), while a guardrail is the <strong>runtime check and blocking</strong> (tripwire). "Only the test file may be edited" is the design of the boundary, but <strong>enforcing</strong> it relies on the guardrail.</li>
+<li><strong>Getting the CoALA category wrong</strong>: <code>AGENTS.md</code> = <strong>Semantic</strong> (always-on durable policy), <code>SKILL.md</code> = <strong>Procedural</strong> (procedure loaded on demand); the Logger's logs → <strong>Episodic</strong> (compressible/summarisable), <strong>not</strong> Working Memory; <code>CLAUDE.md</code>/<code>README.md</code> loaded at startup are Semantic too.</li>
+</ol>
+<hr />
+<h1>Self-scoring sheet</h1>
+<blockquote>
+<p>How to use: after finishing, go through the marking points question by question and fill in "my score"; for the reason for lost marks write only <strong>the single most important one</strong> (to help rank your second-round revision).</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Topic</th>
+<th>Full marks</th>
+<th>My score</th>
+<th>Reason for lost marks (one sentence)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>Basic concepts: fault/error/failure, RIP, static vs dynamic, testing vs debugging, oracle</td>
+<td>10</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q2(a)</td>
+<td>Graph coverage: NC/EC/EPC/PPC, prime path, infeasible TR</td>
+<td>10</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q2(b)</td>
+<td>Data-flow coverage: DU pair, du-path, ADC/AUC/ADUP, subsumption</td>
+<td>8</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>JUnit and coverage: statement / branch / condition, assertion strength</td>
+<td>7</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>Randoop: feedback-directed, contracts, illegal/redundant, regression tests</td>
+<td>8</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>Symbolic execution / concolic: PC, negation, solving, concretisation, limitations</td>
+<td>12</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>EvoSuite: GA process, hand-computed fitness, mutation-based oracle</td>
+<td>6</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>Fault localisation: hand-computed Tarantula and ranking, coincidental correctness</td>
+<td>8</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q8</td>
+<td>Mutation testing: kill matrix, equivalent mutant, mutation score, operators</td>
+<td>8</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q9</td>
+<td>APR: plausible vs correct, overfitting, fix selection</td>
+<td>8</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q10</td>
+<td>LLM for SE: long tail, the two strategies, limitations, validation</td>
+<td>7</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Q11</td>
+<td>Harness: four elements, six components, CoALA, the Loop/Graph/Harness three layers</td>
+<td>8</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>100</strong></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>Summary by topic (for finding weak spots)</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Questions</th>
+<th>Full marks</th>
+<th>My score</th>
+<th>Target (≥ 80%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. Basic concepts</td>
+<td>Q1</td>
+<td>10</td>
+<td></td>
+<td>8</td>
+</tr>
+<tr>
+<td>2. Graph coverage + data-flow coverage</td>
+<td>Q2</td>
+<td>18</td>
+<td></td>
+<td>14.4</td>
+</tr>
+<tr>
+<td>3. JUnit and coverage</td>
+<td>Q3</td>
+<td>7</td>
+<td></td>
+<td>5.6</td>
+</tr>
+<tr>
+<td>4. Random / feedback-directed test generation</td>
+<td>Q4</td>
+<td>8</td>
+<td></td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>5. Symbolic execution / concolic</td>
+<td>Q5</td>
+<td>12</td>
+<td></td>
+<td>9.6</td>
+</tr>
+<tr>
+<td>6. Search-based generation</td>
+<td>Q6</td>
+<td>6</td>
+<td></td>
+<td>4.8</td>
+</tr>
+<tr>
+<td>7. Fault localisation</td>
+<td>Q7</td>
+<td>8</td>
+<td></td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>8. Mutation testing</td>
+<td>Q8</td>
+<td>8</td>
+<td></td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>9. Automated program repair</td>
+<td>Q9</td>
+<td>8</td>
+<td></td>
+<td>6.4</td>
+</tr>
+<tr>
+<td>10. LLM for SE</td>
+<td>Q10</td>
+<td>7</td>
+<td></td>
+<td>5.6</td>
+</tr>
+<tr>
+<td>11. Harness Engineering</td>
+<td>Q11</td>
+<td>8</td>
+<td></td>
+<td>6.4</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>100</strong></td>
+<td></td>
+<td><strong>80</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>Second-round revision advice (match your lost marks)</h2>
+<table>
+<thead>
+<tr>
+<th>If you lost marks in</th>
+<th>Go back to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q2(a)(iii)(v)</td>
+<td>the algorithm for generating prime paths ("extend while you can; when you cannot, it is prime"), the definition of an infeasible TR</td>
+</tr>
+<tr>
+<td>Q2(b)(ii)</td>
+<td>the definition of <strong>def-clear</strong>: any intermediate node that redefines the variable kills it; the differing simple-path requirements of test paths and du-paths</td>
+</tr>
+<tr>
+<td>Q3(a)3</td>
+<td>condition coverage and branch coverage <strong>do not imply each other</strong> (be able to give an example for both directions)</td>
+</tr>
+<tr>
+<td>Q5(b)</td>
+<td>concolic's 5-step loop; <strong>why the prefix is kept</strong>, <strong>why concretisation</strong></td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>NF, NS are constants; Y = NES/NS; the tie rule</td>
+</tr>
+<tr>
+<td>Q8(c)</td>
+<td>MS = killed / (total - equivalent); stillborn mutants are excluded from both</td>
+</tr>
+<tr>
+<td>Q9</td>
+<td>the logical relation between plausible/correct; "adding tests" ≠ "strengthening the oracle"</td>
+</tr>
+<tr>
+<td>Q11</td>
+<td>the <strong>What it does NOT mandate</strong> column of the three-layer comparison table (the easiest one to forget when revising)</td>
+</tr>
+</tbody>
+</table>
+  </article>
+</main>
+</body>
+</html>

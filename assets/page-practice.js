@@ -2,7 +2,7 @@
 window.mountPractice = function (root) {
   const $ = (s, r) => (r || root).querySelector(s);
   const $$ = (s, r) => Array.from((r || root).querySelectorAll(s));
-  const { escapeHtml, inlineMd, shuffle, topicLabel, toast } = window.U;
+  const { escapeHtml, inlineMd, shuffle, topicLabel, toast, tr, trArr } = window.U;
   const Store = window.Store;
   const QS = (window.QUESTIONS || []);
 
@@ -164,8 +164,8 @@ window.mountPractice = function (root) {
       '<span class="tag">' + escapeHtml(q.id) + '</span>' +
       (q.refs ? '<span class="tiny">' + escapeHtml(q.refs) + '</span>' : '');
 
-    $('#qStem').innerHTML = inlineMd(q.stem || '');
-    $('#qCode').innerHTML = q.code ? window.U.renderCode(q.code) : '';
+    $('#qStem').innerHTML = inlineMd(tr(q, 'stem'));
+    $('#qCode').innerHTML = tr(q, 'code') ? window.U.renderCode(tr(q, 'code')) : '';
     $('#qFeedback').innerHTML = '';
     $('#qActions').innerHTML = '';
 
@@ -176,7 +176,7 @@ window.mountPractice = function (root) {
       const wrap = document.createElement('div');
       wrap.className = 'opts';
       const kind = q.type === 'single' ? 'radio' : 'checkbox';
-      (q.options || []).forEach((opt, idx) => {
+      trArr(q, 'options').forEach((opt, idx) => {
         const label = document.createElement('label');
         label.className = 'opt';
         label.innerHTML = '<input type="' + kind + '" name="opt" value="' + idx + '">' +
@@ -312,9 +312,9 @@ window.mountPractice = function (root) {
 
   function revealShort(q, raw) {
     const box = $('#qFeedback');
-    const points = (q.answer || []).map((p) => '<li>' + inlineMd(p) + '</li>').join('');
+    const points = trArr(q, 'answer').map((p) => '<li>' + inlineMd(p) + '</li>').join('');
     box.innerHTML = '<div class="feedback ok"><div class="head">参考答案要点</div><ul style="margin:6px 0 0 18px">' + points + '</ul>' +
-      (q.explain ? '<p class="small" style="margin:10px 0 0">' + inlineMd(q.explain) + '</p>' : '') +
+      (q.explain ? '<p class="small" style="margin:10px 0 0">' + inlineMd(tr(q, 'explain')) + '</p>' : '') +
       '<p class="small" style="margin:10px 0 0"><b>对照一下：你答到了几点？</b></p>' +
       '<div class="row" style="margin-top:8px"><button class="btn small good" id="selfRight">答对了</button>' +
       '<button class="btn small bad" id="selfWrong">没答对</button></div></div>';
@@ -346,14 +346,15 @@ window.mountPractice = function (root) {
     const box = $('#qFeedback');
     const ok = st.correct;
     const ans = q.type === 'numeric' ? String(q.answer) : null;
+    const opts = trArr(q, 'options');
     const correctIdx = Array.isArray(q.answer)
-      ? q.answer.map((i) => (q.options || [])[i]).filter(Boolean).map((t) => inlineMd(t)).join('<br>')
+      ? q.answer.map((i) => opts[i]).filter(Boolean).map((t) => inlineMd(t)).join('<br>')
       : '';
     box.innerHTML = '<div class="feedback ' + (ok ? 'ok' : 'no') + '">' +
       '<div class="head">' + (ok ? '✓ 正确' : '✗ 不正确') +
       (ans ? '　<span class="small">正确答案：<code>' + escapeHtml(ans) + '</code></span>' : '') + '</div>' +
       (!ok && correctIdx ? '<div class="small" style="margin-bottom:6px"><b>应选：</b><br>' + correctIdx + '</div>' : '') +
-      '<div class="small">' + inlineMd(q.explain || '') + '</div>' +
+      '<div class="small">' + inlineMd(tr(q, 'explain')) + '</div>' +
       '</div>';
 
     const actions = $('#qActions');

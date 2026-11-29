@@ -2,7 +2,7 @@
 window.mountExam = function (root) {
   const $ = (s, r) => (r || root).querySelector(s);
   const $$ = (s, r) => Array.from((r || root).querySelectorAll(s));
-  const { escapeHtml, inlineMd, shuffle, topicLabel, fmtDuration, toast } = window.U;
+  const { escapeHtml, inlineMd, shuffle, topicLabel, fmtDuration, toast, tr, trArr } = window.U;
   const Store = window.Store;
   const QS = (window.QUESTIONS || []);
 
@@ -124,15 +124,15 @@ window.mountExam = function (root) {
     $('#qMeta').innerHTML = '<span class="tag">' + (TYPE_LABEL[q.type] || q.type) + '</span>' +
       '<span class="tag">' + escapeHtml(q.id) + '</span>' +
       (q.type === 'short' ? '<span class="tag">简答 · 交卷后自评</span>' : '');
-    $('#qStem').innerHTML = inlineMd(q.stem || '');
-    $('#qCode').innerHTML = q.code ? window.U.renderCode(q.code) : '';
+    $('#qStem').innerHTML = inlineMd(tr(q, 'stem'));
+    $('#qCode').innerHTML = tr(q, 'code') ? window.U.renderCode(tr(q, 'code')) : '';
 
     const body = $('#qBody');
     body.innerHTML = '';
     if (q.type === 'single' || q.type === 'multi') {
       const wrap = document.createElement('div');
       wrap.className = 'opts';
-      (q.options || []).forEach((opt, idx) => {
+      trArr(q, 'options').forEach((opt, idx) => {
         const label = document.createElement('label');
         label.className = 'opt' + (st && st.picked && st.picked.includes(idx) ? ' sel' : '');
         label.innerHTML = '<input type="' + (q.type === 'single' ? 'radio' : 'checkbox') + '" name="opt" value="' + idx + '">' +
@@ -272,11 +272,11 @@ window.mountExam = function (root) {
       shortList.map((q, i) =>
         '<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">' +
         '<div class="small"><b>' + escapeHtml(q.id) + '</b> · ' + escapeHtml(topicLabel(q.topic)) + '</div>' +
-        '<div class="small" style="margin:6px 0">' + inlineMd(q.stem) + '</div>' +
+        '<div class="small" style="margin:6px 0">' + inlineMd(tr(q, 'stem')) + '</div>' +
         (q.code ? window.U.renderCode(q.code) : '') +
         '<div class="small muted" style="margin:6px 0">你的答案：' + escapeHtml(((exam.answers[q.id] || {}).raw) || '（空）') + '</div>' +
         '<div class="feedback ok" style="margin:8px 0"><div class="head">参考答案要点</div><ul style="margin:4px 0 0 18px">' +
-        (q.answer || []).map((p) => '<li>' + inlineMd(p) + '</li>').join('') + '</ul></div>' +
+        trArr(q, 'answer').map((p) => '<li>' + inlineMd(p) + '</li>').join('') + '</ul></div>' +
         '<div class="row"><button class="btn small good" data-self="1" data-id="' + q.id + '">这题算我对</button>' +
         '<button class="btn small bad" data-self="0" data-id="' + q.id + '">没答对</button></div></div>'
       ).join('') + '</div>' : '';
@@ -290,12 +290,12 @@ window.mountExam = function (root) {
           '<div class="row small" style="margin-bottom:6px">' + badge + '<b>' + (i + 1) + '.</b>' + badge +
           '<span class="tag topic">' + escapeHtml(topicLabel(q.topic)) + '</span>' +
           '<span class="tiny muted">' + escapeHtml(q.id) + '</span></div>' +
-          '<div class="small">' + inlineMd(q.stem) + '</div>' +
+          '<div class="small">' + inlineMd(tr(q, 'stem')) + '</div>' +
           (q.code ? window.U.renderCode(q.code) : '') +
-          (q.options ? '<div class="small muted" style="margin-top:6px">' + (q.answer || []).map((k) => '✓ ' + inlineMd(q.options[k] || '')).join('<br>') + '</div>' : '') +
+          (q.options ? '<div class="small muted" style="margin-top:6px">' + (q.answer || []).map((k) => '✓ ' + inlineMd(trArr(q, 'options')[k] || '')).join('<br>') + '</div>' : '') +
           (q.type === 'numeric' ? '<div class="small muted" style="margin-top:6px">正确答案：<code>' + escapeHtml(String(q.answer)) + '</code>　你的答案：<code>' + escapeHtml((a || {}).raw || '空') + '</code></div>' : '') +
           (q.type === 'short' ? '<div class="small muted" style="margin-top:6px">你的答案：' + escapeHtml((a || {}).raw || '空') + '</div>' : '') +
-          '<div class="small" style="margin-top:6px"><b>解析：</b>' + inlineMd(q.explain || '') + '</div>' +
+          '<div class="small" style="margin-top:6px"><b>' + (window.I18N && window.I18N.lang === 'zh' ? '解析：' : 'Why: ') + '</b>' + inlineMd(tr(q, 'explain')) + '</div>' +
           '</div>';
       }).join('') + '</div>';
 

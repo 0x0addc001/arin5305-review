@@ -1,0 +1,2319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARIN5305</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="container">
+  <p class="small"><a href="../docs.html#notes">← Docs</a> <span class="muted">· English edition</span></p>
+  <div class="page-head"><div><h1>03 · Fault Localization · Mutation Testing · Automated Program Repair (APR)</h1><p>The deck's main thread is a software maintenance pipeline (18-FaultLocalization p5):</p></div></div>
+  <article class="sheet">
+<h1>03 · Fault Localization · Mutation Testing · Automated Program Repair (APR)</h1>
+<blockquote>
+<p>ARIN5305 Final review notes (open hard-copy notes, 2h, handwritten answers)
+Based on: <code>18-FaultLocalization.txt</code>, <code>19-Mutation.txt</code>, <code>21-APR.txt</code>, <code>30-Review.txt</code> p56–p75
+Label convention: <strong>【slides】</strong> = given explicitly in slide text/figure; <strong>【mine】</strong> = derived for exam purposes, not written on the slides; <strong>【not covered in slides】</strong> = mentioned on the slides but no details given</p>
+</blockquote>
+<hr />
+<h2>0. Exam map (read this table first: it decides how you spend the 2 hours)</h2>
+<p>The deck's main thread is a <strong>software maintenance pipeline</strong> (18-FaultLocalization p5):</p>
+<pre><code>Testing  →  Fault Localization  →  Patching
+(find fault)  (locate fault)        (fix fault)
+   ↑ lectures 12/13/14/16/17   ↑ lecture 18 / 21 Step 1   ↑ lecture 19 + 21 Step 2/3
+</code></pre>
+<p>So the three blocks are <strong>one and the same chain</strong>: SBFL produces a ranking → the top-ranked statements become the modification targets of APR (suspicious statement) → mutation operators generate candidate repairs → tests validate. <strong>Say this chain out loud in the exam and your essay answer instantly moves up a grade.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Question type</th>
+<th>Where it appears</th>
+<th>Essential formula/template</th>
+<th>Suggested time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(a) Coverage matrix + test results → hand-compute Tarantula/Ochiai and rank</strong></td>
+<td>lecture 18 p9–p22; 30-Review p56–p62; 21-APR p24–p26</td>
+<td><code>T=(NEF/NF)/((NEF/NF)+(NES/NS))</code>, <code>O=NEF/sqrt(NF(NEF+NES))</code></td>
+<td>15–20 min</td>
+</tr>
+<tr>
+<td><strong>(b) Program + test set + mutant kill matrix → hand-compute mutation score</strong></td>
+<td>lecture 19 p4–p12, p31–p34; 30-Review p64–p66</td>
+<td><code>MS=killed/(total−equivalent)</code></td>
+<td>15–20 min</td>
+</tr>
+<tr>
+<td><strong>(c) Essay: assumptions and limits of SBFL / overfitting and plausible vs correct in APR</strong></td>
+<td>18 p13, p17–p19, p24; 19 p35–p37; 21 p39–p40, p51–p52, p54–p56, p73</td>
+<td>Three parts: mechanism → assumption → counterexample</td>
+<td>12–15 min</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Three iron rules for hand computation</strong>
+1. First draw the matrix as a table, write NF, NS into the header (the denominators), then fill NEF, NES row by row.
+2. Write out every intermediate value (X=1/1=1.000, Y=1/5=0.200, T=1/1.2=0.833) — that is where the marks are.
+3. The ranking table must be written, and you must <strong>handle ties explicitly</strong>, otherwise you lose marks.</p>
+<hr />
+<h2>1. Fault Localization (Spectrum-Based Fault Localization, SBFL)</h2>
+<h3>1.1 Basic premise (the very first sentence of an essay answer)</h3>
+<p><strong>【slides】</strong> lecture 18 p13: <em>Premise — Bugs participate more often in failing tests than in passing tests.</em></p>
+<p>Explain why the premise holds using the <strong>RIP model</strong> (also from p13; the same model as mutation coverage on lecture 19 p7):</p>
+<table>
+<thead>
+<tr>
+<th>RIP</th>
+<th>Meaning</th>
+<th>How it appears in SBFL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R</strong>eachability</td>
+<td>the test must execute the faulty statement</td>
+<td>the statement is covered by that run (● in the matrix)</td>
+</tr>
+<tr>
+<td><strong>I</strong>nfection</td>
+<td>after execution an erroneous state must be produced</td>
+<td>the statement "participates" in that failure</td>
+</tr>
+<tr>
+<td><strong>P</strong>ropagation</td>
+<td>the erroneous state must propagate to a visible output</td>
+<td>the test's assert can observe the difference</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Corollary</strong>: a faulty statement necessarily satisfies R+I+P ⇒ it is certainly in the covered set of the failing run; conversely, a correct statement may also happen to execute in a failing run (that is the noise). All the difficulty of SBFL lives in the word "conversely".</p>
+<p><strong>SBFL input/output</strong> 【slides】21-APR p24:
+- Input: program profiling information (covered/not covered for every statement × every test) + test outcomes (pass/fail)
+- Output: one suspiciousness score per statement, then a ranking function produces a <strong>ranked list</strong>
+- <strong>It gives only a ranking, not a reason, and does not guarantee that rank 1 is the bug</strong></p>
+<h3>1.2 Notation (you must know both sets)</h3>
+<table>
+<thead>
+<tr>
+<th>Lecture 18 notation</th>
+<th>21-APR notation</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NEF</td>
+<td>NFS</td>
+<td>number of <strong>failing</strong> tests that executed the statement</td>
+</tr>
+<tr>
+<td>NES</td>
+<td>NSS</td>
+<td>number of <strong>passing</strong> tests that executed the statement</td>
+</tr>
+<tr>
+<td>NF</td>
+<td>NF</td>
+<td>number of <strong>all</strong> failing tests (independent of the statement: a whole-matrix constant)</td>
+</tr>
+<tr>
+<td>NS</td>
+<td>NS</td>
+<td>number of <strong>all</strong> passing tests (likewise a constant)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Trap: NES is "the <strong>number</strong> of passing tests that executed the statement", NS is "the <strong>total number</strong> of passing tests". NES/NS is the ratio. Get this step wrong and the whole question is wrong.</p>
+</blockquote>
+<h3>1.3 Tarantula formula</h3>
+<p><strong>【slides】</strong> lecture 18 p14 / 30-Review p61:</p>
+<p><code>X = NEF/NF,   Y = NES/NS,   Tarantula = X/(X+Y) = (NEF/NF) / ((NEF/NF) + (NES/NS))</code></p>
+<ul>
+<li>X = <em>participation in failing tests</em> (how much the statement "takes part" in failures)</li>
+<li>Y = <em>participation in passing tests</em> (how much it takes part in successes)</li>
+<li>Intuition: X high, Y low ⇒ the statement "shows up specifically alongside the bug" ⇒ suspicious.</li>
+</ul>
+<h3>1.4 【core】The mid() example, computed line by line (30-Review p56–p62 / lecture 18 p9–p22)</h3>
+<p><strong>Program and run set 【slides】</strong></p>
+<pre><code class="language-java">1  mid( ) {                      // middle of three numbers
+2    int x, y, z, m;             //   declaration line: no coverage data, not scored
+3    read(&quot;Enter 3 numbers:&quot;, x, y, z);
+4    m = z;
+5    if (y &lt; z) {
+6      if (x &lt; y)   m = y;
+7      else if (x &lt; z)  m = y;   //   *** BUG *** (should be m = x)
+8    } else {
+9      if (x &gt; y)   m = y;
+10     else if (x &gt; z)  m = x;
+11   }
+12   print(&quot;Middle number is:&quot;, m);
+13 }
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Run</th>
+<th>Input (x,y,z)</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1</td>
+<td>(1,1,2)</td>
+<td>✓ pass</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>(0,1,2)</td>
+<td>✓ pass</td>
+</tr>
+<tr>
+<td>R3</td>
+<td>(2,1,0)</td>
+<td>✓ pass</td>
+</tr>
+<tr>
+<td>R4</td>
+<td>(0,2,1)</td>
+<td>✓ pass</td>
+</tr>
+<tr>
+<td>R5</td>
+<td>(1,0,2)</td>
+<td>✗ <strong>fail</strong></td>
+</tr>
+<tr>
+<td>R6</td>
+<td>(2,0,1)</td>
+<td>✓ pass</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ <strong>NF=1, NS=5</strong> (p15/p62 states <code>NF : 1, NS : 5</code> explicitly).</p>
+<p><strong>Step 1: walk the path run by run to obtain the coverage matrix</strong> (the only source of all the scores)</p>
+<ul>
+<li>R1 (1,1,2): y=1&lt;z=2 ✅ → x=1&lt;y=1 ❌ → x=1&lt;z=2 ✅ → executes the bug line <code>m=y</code> ⇒ m=1, middle value=1 ✓</li>
+<li>R2 (0,1,2): y&lt;z ✅ → x=0&lt;y=1 ✅ → <code>m=y</code> (line 6, not the bug line) ⇒ m=1 ✓</li>
+<li>R3 (2,1,0): y=1<z=0 ❌ → else → x=2>y=1 ✅ → line 9 <code>m=y</code> ⇒ m=1 ✓</li>
+<li>R4 (0,2,1): y<z ❌ → else → x>y ❌ → x&gt;z ❌ → m unchanged ⇒ m=z=1 ✓</li>
+<li>R5 (1,0,2): y&lt;z ✅ → x&lt;y ❌ → x&lt;z ✅ → <strong>bug line</strong> <code>m=y</code> ⇒ m=0, but the middle value should be 1 ✗ <strong>fail</strong></li>
+<li>R6 (2,0,1): y&lt;z ✅ → x&lt;y ❌ → x&lt;z ❌ → m unchanged ⇒ m=z=1 ✓</li>
+</ul>
+<p><strong>Step 2: build the table — compute every row (write symbols in the formula, numbers in the table)</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Statement</th>
+<th>Runs covering it</th>
+<th>NEF</th>
+<th>NES</th>
+<th>X=NEF/1</th>
+<th>Y=NES/5</th>
+<th><strong>Tarantula</strong> = X/(X+Y)</th>
+<th>Ochiai = NEF/sqrt(NF(NEF+NES))</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td><code>read(...)</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1/(1+1) = <strong>0.500</strong></td>
+<td>1/sqrt(1·6)=1/2.449 = <strong>0.408</strong></td>
+</tr>
+<tr>
+<td>S2</td>
+<td><code>m = z</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td><strong>0.500</strong></td>
+<td><strong>0.408</strong></td>
+</tr>
+<tr>
+<td>S3</td>
+<td><code>if (y &lt; z)</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td><strong>0.500</strong></td>
+<td><strong>0.408</strong></td>
+</tr>
+<tr>
+<td>S4</td>
+<td><code>if (x &lt; y)</code></td>
+<td>R1,R2,R5,R6</td>
+<td>1</td>
+<td>3</td>
+<td>1.000</td>
+<td>0.600</td>
+<td>1/(1+0.6) = <strong>0.625</strong></td>
+<td>1/sqrt(1·4)=1/2 = <strong>0.500</strong></td>
+</tr>
+<tr>
+<td>S5</td>
+<td><code>m = y</code> (line 6)</td>
+<td>R2</td>
+<td>0</td>
+<td>1</td>
+<td>0.000</td>
+<td>0.200</td>
+<td>0/(0+0.2) = <strong>0.000</strong></td>
+<td>0/sqrt(1) = <strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S6</td>
+<td><code>else if (x &lt; z)</code></td>
+<td>R1,R5,R6</td>
+<td>1</td>
+<td>2</td>
+<td>1.000</td>
+<td>0.400</td>
+<td>1/(1+0.4) = <strong>0.714</strong></td>
+<td>1/sqrt(3)=1/1.732 = <strong>0.577</strong></td>
+</tr>
+<tr>
+<td><strong>S7</strong></td>
+<td><strong><code>m = y; //*** BUG ***</code></strong></td>
+<td><strong>R1,R5</strong></td>
+<td><strong>1</strong></td>
+<td><strong>1</strong></td>
+<td><strong>1.000</strong></td>
+<td><strong>0.200</strong></td>
+<td><strong>1/(1+0.2) = 1/1.2 = 0.833</strong></td>
+<td>1/sqrt(1·2)=1/1.414 = <strong>0.707</strong></td>
+</tr>
+<tr>
+<td>S8</td>
+<td><code>} else {</code></td>
+<td>R3,R4</td>
+<td>0</td>
+<td>2</td>
+<td>0.000</td>
+<td>0.400</td>
+<td><strong>0.000</strong></td>
+<td><strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S9</td>
+<td><code>if (x &gt; y)</code></td>
+<td>R3,R4</td>
+<td>0</td>
+<td>2</td>
+<td>0.000</td>
+<td>0.400</td>
+<td><strong>0.000</strong></td>
+<td><strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S10</td>
+<td><code>m = y</code> (line 9)</td>
+<td>R3</td>
+<td>0</td>
+<td>1</td>
+<td>0.000</td>
+<td>0.200</td>
+<td><strong>0.000</strong></td>
+<td><strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S11</td>
+<td><code>else if (x &gt; z)</code></td>
+<td>R4</td>
+<td>0</td>
+<td>1</td>
+<td>0.000</td>
+<td>0.200</td>
+<td><strong>0.000</strong></td>
+<td><strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S12</td>
+<td><code>m = x</code></td>
+<td>(none)</td>
+<td>0</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>0/0 → recorded as <strong>0.000</strong></td>
+<td><strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S13</td>
+<td><code>print(...)</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td><strong>0.500</strong></td>
+<td><strong>0.408</strong></td>
+</tr>
+<tr>
+<td>S14</td>
+<td><code>}</code> (structural line)</td>
+<td>(no coverage data)</td>
+<td>0</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td><strong>0.000</strong></td>
+<td><strong>0.000</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 3: the ranking table (this is the final shape of the answer)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Statement</th>
+<th>Tarantula</th>
+<th>Ochiai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><strong>S7 <code>m = y; //*** BUG ***</code></strong></td>
+<td><strong>0.833</strong></td>
+<td><strong>0.707</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>S6 <code>else if (x &lt; z)</code></td>
+<td>0.714</td>
+<td>0.577</td>
+</tr>
+<tr>
+<td>3</td>
+<td>S4 <code>if (x &lt; y)</code></td>
+<td>0.625</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td>4 (tied)</td>
+<td>S1 <code>read</code>, S2 <code>m=z</code>, S3 <code>if (y&lt;z)</code>, S13 <code>print</code></td>
+<td>0.500</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td>8 (tied)</td>
+<td>S5, S8, S9, S10, S11, S12, S14</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>How to write tied ranks: S1/S2/S3/S13 all get "tied 4th", and the next entry is written directly as "tied 8th" (competition ranking). <strong>You lose no marks as long as the rule is stated</strong>; the worst thing is stating no rule while giving two different rank numbers.</p>
+</blockquote>
+<h3>1.5 Why is the BUG line exactly 0.833? (you must be able to explain it in one sentence)</h3>
+<p><code>T(S7) = (1/1) / ((1/1) + (1/5)) = 1 / (1+0.2) = 1/1.2 = 5/6 = 0.833</code></p>
+<p><strong>Three key points:</strong>
+1. <strong>NEF=1=NF</strong>: the only failing test R5 executed it ⇒ X=1, already at the upper bound of X, no room to lose points.
+2. <strong>NES=1 is very small</strong>: of the 5 passing tests only <strong>R1</strong> executes it ⇒ Y=1/5=0.2 is small.
+   - R1 (1,1,2) and R5 (1,0,2) follow <strong>exactly the same path</strong> (<code>y&lt;z</code> ✅ → <code>x&lt;y</code> ❌ → <code>x&lt;z</code> ✅ → line 7); their coverage vectors are identical, and it passes only because y=1 happens to make <code>m=y</code> return the right answer. This is <strong>coincidental correctness</strong> (p17): <em>"a faulty statement is executed but does not lead to a failure"</em>.
+3. Hence T = (full-marks X) / (full-marks X + tiny Y) → close to 1. Compare S6 (NES=2, T=0.714) and S4 (NES=3, T=0.625): <strong>with the same X=1, the statement that "runs alongside" fewer passing tests scores higher</strong>.</p>
+<p><strong>This table also explains two structural weaknesses of Tarantula 【mine】</strong>
+- A line executed by all tests (S1/S2/S3/S13) always gets <code>1/(1+1)=0.5</code>: it <strong>can neither rise nor fall</strong>, forming a large tied plateau (4 tied lines here).
+- As soon as NEF=NF and NES=0 the score is 1.0 (the upper bound); so statements that "only failing tests touched" are the easiest to report falsely (see §6 mock Q1).</p>
+<h3>1.6 Ochiai: the better ranking function</h3>
+<p><strong>【slides】</strong> lecture 18 p20–p22:</p>
+<p><code>Ochiai = NEF/sqrt(NF·(NEF+NES)) = (NEF/NF) [probability that E appears in a failure] × NEF/sqrt(NEF+NES) [E's "failure relevance" once executed]</code></p>
+<ul>
+<li><strong>Note: NS does not appear in the formula.</strong> Slide text: <em>"It ignores the total number of passing tests"</em>, <em>"ignore this factor?"</em> (p20/p21). This is the <strong>essential difference</strong> between Ochiai and Tarantula.</li>
+<li>Semantics (p20): NEF/NF = <em>the chances that a statement E is executed in a failure</em>; NEF/(NEF+NES) = <em>the chances of failure whenever E is executed</em>; the square root in the denominator applies a <strong>sublinear penalty</strong> to the total number of covering tests.</li>
+<li><strong>Special feature of this example (a handy way to cross-check)</strong>: here NF=1 and every covered statement has NEF=1, so
+  <code>Ochiai = 1/sqrt(k),  k = NEF+NES = total number of tests covering the statement</code>
+  Check: k=6 ⇒ 0.408; k=4 ⇒ 0.500; k=3 ⇒ 0.577; k=2 ⇒ 0.707. All match the numbers on slide p22.</li>
+<li><strong>Conclusion 【slides】</strong>: <em>"Empirically, Ochiai outperforms Tarantula in ranking suspicious statements at the top."</em> In this example both produce the same order, but Ochiai <strong>spreads the scores further apart</strong> (0.707 vs 0.408, ratio 1.73; Tarantula 0.833 vs 0.500, ratio 1.67), which helps when "picking from the top-k".</li>
+</ul>
+<p><strong>Tarantula vs Ochiai in one sentence (essay/short answer)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Tarantula</th>
+<th>Ochiai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Depends on NS?</td>
+<td>Yes (Y=NES/NS)</td>
+<td><strong>No</strong> (ignores the total number of passing tests)</td>
+</tr>
+<tr>
+<td>For "covered by everyone" statements</td>
+<td>fixed 0.5 plateau</td>
+<td>decreases smoothly as k grows (order of 1/sqrt(k))</td>
+</tr>
+<tr>
+<td>For NES=0</td>
+<td>saturates immediately at 1.0</td>
+<td>1/sqrt(NF), still bounded by NF</td>
+</tr>
+<tr>
+<td>Empirical behaviour</td>
+<td>baseline</td>
+<td><strong>more accurate at the top of the ranking</strong> (p22)</td>
+</tr>
+</tbody>
+</table>
+<h3>1.7 The other SBFL formulas (Table 1 of 21-APR p25, common in APR settings)</h3>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Formula 【slides】</th>
+<th>APR techniques that use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>FaultLoc</strong></td>
+<td>0 if NSS=0 ∧ NFS=0; 1 if NSS=0 ∧ NFS&gt;0; 0.1 otherwise</td>
+<td>GenProg [ICSE09/12], AE [ASE13], PAR [ICSE13], RSRepair [ICSE14]</td>
+</tr>
+<tr>
+<td><strong>Tarantula</strong></td>
+<td>(NFS/NF) / (NFS/NF + NSS/NS)</td>
+<td><strong>SemFix</strong> [ICSE13], MutRepair, <strong>Prophet</strong> (inherits SPR's FL setting)</td>
+</tr>
+<tr>
+<td><strong>Ochiai</strong></td>
+<td>NFS / sqrt(NF·(NFS+NSS))</td>
+<td>SearchRepair, Relifix, ASTOR, Nopol</td>
+</tr>
+<tr>
+<td><strong>Jaccard</strong></td>
+<td>NFS / (NF+NSS)</td>
+<td>Angelix [ICSE16]</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>【slides】21-APR p26: Qi et al. [ISSTA13] compared 15 FL algorithms on GenProg ⇒ <em>"Spectrum-based FL techniques perform well in APR in general. <strong>Jaccard outperforms</strong> other algorithms."</em> But <em>"Ochiai is more popularly used by recent studies"</em>.</li>
+<li><strong>【mine】On Jaccard</strong>: the slides give the form NFS/(NF+NSS); classical Jaccard is usually written NEF/(NEF+NES). <strong>Write it the way the slides do</strong>, and if pressed add "the classical definition uses coverage counts as its denominator".</li>
+<li><strong>DStar</strong>: <strong>not covered by the slides</strong> (it appears in none of the four materials); do not volunteer it in an answer. If the question asks "what other SBFL formulas do you know", the four above are enough, plus "DStar is a variant from the literature, not covered in this course".</li>
+</ul>
+<h3>1.8 Coincidental correctness: how to push 0.833 up to 1.0 (p17–p19)</h3>
+<p><strong>Definition 【slides】</strong> p17: <em>"Occurs when a faulty statement is executed but does not lead to a failure."</em> In this example that is R1: it executes S7, but y=1 happens to equal the middle value.</p>
+<p><strong>The fix on p18: ignore successful runs identical to the failing tests (NS:5→4)</strong></p>
+<ul>
+<li>What gets deleted is <strong>R1</strong>, because its coverage spectrum is <strong>exactly the same</strong> as the failing run R5 (both cover S1,S2,S3,S4,S6,S7,S13).</li>
+<li>Recomputed with (NF=1, NS=4):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>NEF</th>
+<th>NES</th>
+<th>Y=NES/4</th>
+<th>Tarantula</th>
+<th>Arrow on the slide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S7 (BUG)</td>
+<td>1</td>
+<td><strong>0</strong> (R1 deleted)</td>
+<td>0</td>
+<td>1/(1+0)= <strong>1.000</strong></td>
+<td>→ <strong>1.0</strong> ✅</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>1</td>
+<td>1 (only R6 left)</td>
+<td>0.250</td>
+<td>1/1.25= <strong>0.800</strong></td>
+<td>→ <strong>0.8</strong> ✅</td>
+</tr>
+<tr>
+<td>S4</td>
+<td>1</td>
+<td>2 (R2,R6)</td>
+<td>0.500</td>
+<td>1/1.5= 0.667</td>
+<td>(not marked on the slide, but it does change)</td>
+</tr>
+<tr>
+<td>S1,S2,S3,S13</td>
+<td>1</td>
+<td>4</td>
+<td>1.000</td>
+<td>0.500</td>
+<td>unchanged</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ <strong>Both arrows on p18 are fully reproducible</strong>: 0.714→0.8 (S6), 0.833→1.0 (S7). Note also that S4 goes from 0.625 to 0.667 (the slide omits that arrow), showing that "deleting coincidentally-correct runs" <strong>raises the relative advantage of the true bug overall</strong>.</p>
+<p><strong>The fix on p19: use successful runs most similar to the failing tests (NS:5→1)</strong></p>
+<ul>
+<li>Principle 【slides】: <em>"Successful runs do not equally contribute to fault localization."</em> Keep only the 1 passing test <strong>most similar</strong> to the failing test.</li>
+<li>Result: the denominator of Y shrinks, but NES shrinks too, so the scores polarise towards two extremes — the slide gives <strong>→0.5</strong> (common-prefix lines covered by just one passing test: 1/(1+1)=0.5) and <strong>→1.0</strong> (the bug line with NES=0).</li>
+<li>【not covered in slides】The slides do not say which run p19 keeps, so whether S6 is 0.5 or 1.0 cannot be determined uniquely. <strong>In the exam just write the principle</strong>: <em>the fewer and the more similar the passing tests kept ⇒ the closer Y gets to 0 ⇒ the true bug's score is pushed towards 1.0, but statistical stability is lost (a handful of tests now decide the ranking).</em></li>
+</ul>
+<p><strong>⚠ Minor internal inconsistency in the slides (a detail that earns marks if asked)</strong>: 30-Review p59 lists run 4 and run 6 as (1,2,0), (0,2,1), whereas lecture 18 p9 has (0,2,1), (2,0,1). But the ● matrix on p58/p62 matches lecture 18 exactly (4 dots for <code>if (x&lt;y)</code>, 3 dots for <code>else if (x&lt;z)</code>), which means <strong>the matrix uses lecture 18's run set</strong>. ⇒ <strong>In the exam always trust the coverage matrix, never recompute coverage from the run list</strong> (the matrix is what SBFL consumes).</p>
+<h3>1.9 Generalisation and tools</h3>
+<p><strong>【slides】</strong> lecture 18 p24: a test requirement is not limited to statements; it can be a
+statement / statement sequence (<code>f.open()…f.close()…f.read()</code>) / branch / active boolean clause / prime path / DU-path / <strong>mutants</strong>
+— the criterion is uniform: <em>"A test requirement is more suspicious if it participates in more failing than passing tests."</em></p>
+<p><strong>GZoltar 【slides】</strong> lecture 18 p10, p23:
+- Ranking function is <strong>Ochiai</strong>; Eclipse plug-in; red = likely faults, orange = less likely, yellow = more less likely (p10)
+- The plug-in has been unmaintained for years and may not work with recent Eclipse; <strong>use the standalone library + the Java 8 command-line mode</strong> to produce reports (p23); API docs and a video are also provided.</p>
+<h3>1.10 Pros and cons of SBFL (the workhorse of essay questions)</h3>
+<p><strong>Pros</strong>
+1. Only needs "coverage + test outcomes", <strong>zero extra specification</strong>, and plugs straight into an existing test set (dynamic analysis, no static analysis).
+2. Very fast and automatable; it narrows the manual debugging effort down to the top-k statements.
+3. General: the requirement can be a statement/branch/path/mutant (p24).</p>
+<p><strong>Limits (learn these by heart)</strong>
+1. <strong>It gives a ranking, not a reason</strong>: it does not explain "why it is wrong" and offers no repair suggestion ⇒ hence APR (lecture 21 Step 1→Step 2).
+2. <strong>Coincidental correctness</strong> (p17): the faulty statement is executed but produces no failure ⇒ NES is inflated, Y grows, the score is pushed down (exactly why it is 0.833 rather than 1.0).
+3. <strong>Multi-fault interference</strong>: a statement's suspiciousness is computed by treating all failures alike; with several bugs the failing paths of different bugs pollute each other and the ranking degrades markedly (a statement of one bug also "participates" in the failures of another).
+   - 【slides】instructor note on 21-APR p70: <em>"5% of flaky tests can significantly reduce the accuracy of fault localization"</em>.
+4. <strong>Flaky tests</strong>: the same test passes and fails at different times ⇒ the coverage/outcome matrix itself is noisy, so NF/NS are unstable.
+5. <strong>Weak test set (weak oracle)</strong>: passing tests do not really verify behaviour, so the meaning of NES is diluted.
+6. <strong>Ties and plateau effects</strong>: e.g. 4 statements tied at 0.5 and 7 tied at 0.0 here; the formula itself provides no ordering inside a tie (see §5 pitfalls).
+7. <strong>Single-statement assumption (bounded ceiling)</strong>: statistics are per "statement", so it is helpless against "missing statements (omission bugs)" — the bug line simply is not in the matrix (here S12 <code>m = x</code> is never executed and scores 0.0, the textbook case of "one statement is missing").</p>
+<blockquote>
+<p><strong>Link to APR</strong>: the top-k of FL fixes the search range of APR; poor FL ⇒ larger search space ⇒ APR is slow or fails. Conversely 21-APR p71 also points out that <strong>running FL on failing tests only marks all newly covered code as highly suspicious</strong> (no passing tests for contrast), which is another insight worth writing.</p>
+</blockquote>
+<hr />
+<h2>2. Mutation Testing (Mutation Analysis)</h2>
+<h3>2.1 Place and motivation</h3>
+<p><strong>【slides】</strong> lecture 19 p2: proposed by Richard Lipton in 1971; DeMillo, Lipton &amp; Sayward, <em>IEEE Computer</em> 11(4), 1978.
+- <strong>mutation testing</strong>: generate many mutants → measure the adequacy of the test set by the "proportion killed" (<em>mutation coverage</em>)
+- other uses of <strong>mutation analysis</strong>: plant faults artificially to estimate <strong>recall</strong>; <strong>generate mutants for program repair</strong> (→ lecture 21's mutation-driven APR)</p>
+<p><strong>Motivation (why this criterion is needed) 【slides】</strong> lecture 19 p35–p36:
+- a test is effective ⇔ it can expose a failure; a failure requires all three RIP conditions; <strong>Propagation can only be satisfied when the test contains an assert</strong>.
+- the problem: <em>"measuring the quality of assert statements without the knowledge of program specification is challenging"</em>
+- the solution: design mutation operators that <strong>imitate programmers' coding mistakes</strong> → apply them to the program to generate mutants (each mutant stands for one possible coding mistake) → <strong>killing a mutant is the test requirement</strong>.</p>
+<h3>2.2 Glossary (you must be able to write these word for word)</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition 【slides】lecture 19 p6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ground string / original program P</strong></td>
+<td>the original program that is mutated</td>
+</tr>
+<tr>
+<td><strong>mutant m</strong></td>
+<td>the new program obtained by making <strong>one</strong> small syntactic change to P</td>
+</tr>
+<tr>
+<td><strong>mutation operator</strong></td>
+<td>the (computable) transformation that produces a mutant</td>
+</tr>
+<tr>
+<td><strong>killed / dead mutant</strong></td>
+<td>∃t: output(P,t) ≠ output(m,t)</td>
+</tr>
+<tr>
+<td><strong>alive (surviving) mutant</strong></td>
+<td>the current test set <strong>cannot kill</strong> it</td>
+</tr>
+<tr>
+<td><strong>stillborn mutant</strong></td>
+<td>syntactically invalid, does not compile (excluded from the statistics)</td>
+</tr>
+<tr>
+<td><strong>trivial mutant</strong></td>
+<td>killed by almost any test</td>
+</tr>
+<tr>
+<td><strong>equivalent mutant</strong></td>
+<td><strong>no test can kill it</strong> (semantically equivalent to the original program)</td>
+</tr>
+<tr>
+<td><strong>redundancy assumption</strong></td>
+<td>【30-Review p65 / 21-APR p34】the "ingredients" needed for a fix (fix ingredients) <strong>already exist elsewhere in the code</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mutation Coverage (MC) 【slides】</strong> lecture 19 p7: for every m ∈ M, the TR contains exactly one requirement — <strong>kill m</strong>.</p>
+<p><strong>Mutation Score (mutation adequacy)</strong></p>
+<p><code>MS = killed mutants / (total mutants − equivalent mutants)</code></p>
+<ul>
+<li>The slide's wording is <em>"counting the proportion of mutants killed (mutation coverage)"</em> (p2); <strong>subtracting equivalent mutants is standard practice</strong> — an equivalent mutant can never, mathematically, be killed, so leaving it in the denominator permanently lowers the 100% ceiling. 【mine】In the exam write the formula first and then the reason for "deducting equivalent mutants", and you collect both marks.</li>
+<li>Variant (if the question asks for it): killed + alive = #total − #equivalent − #stillborn.</li>
+</ul>
+<h3>2.3 Strong vs Weak mutation (corresponds exactly to RIP)</h3>
+<p><strong>【slides】</strong> lecture 19 p8:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Satisfies</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Strongly kill</strong></td>
+<td><strong>R + I + P</strong></td>
+<td>output(P,t) ≠ output(m,t) (the outputs differ)</td>
+</tr>
+<tr>
+<td><strong>Weakly kill</strong></td>
+<td><strong>R + I</strong> (no P)</td>
+<td><strong>immediately after</strong> the mutation point l the two execution states differ</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Weak mutation is easier to kill (e.g. functions returning <code>void</code>/<code>bool</code>) and needs less analysis; <strong>some mutants can be weakly killed but not strongly killed</strong> (because there is no propagation).</li>
+<li><strong>In practice the difference is small</strong>: <em>"In practice, there is little difference"</em>; a test set that satisfies WMC detects <strong>most</strong> of the faults that a strongly-mutation-adequate test set detects.</li>
+<li>But lecture 19 p20 also says: <em>"Recent studies find that <strong>strong mutation</strong> is more correlated to fault detection than weak mutation."</em></li>
+</ul>
+<p><strong>Example 1 (p10, Mutant 1 of Min)</strong>: <code>minVal = A;</code> → <code>minVal = B;</code></p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reachability</td>
+<td><code>true</code> (the line is always executed)</td>
+</tr>
+<tr>
+<td>Infection</td>
+<td>A ≠ B</td>
+</tr>
+<tr>
+<td>Propagation</td>
+<td>(B&lt;A) = false, i.e. B ≥ A (otherwise the later <code>minVal = B</code> overwrites it again)</td>
+</tr>
+<tr>
+<td><strong>Full test spec</strong></td>
+<td>true ∧ (A≠B) ∧ (B≥A) ≡ (B&gt;A)</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ <strong>(A=5,B=3) weakly kills mutant 1 but does not strongly kill it</strong>: the mutant first computes <code>minVal=3</code> (infection happens: 3≠5), but then <code>if (3&lt;5)</code> holds and assigns <code>minVal</code> to B=3, and the original returns 3 as well ⇒ <strong>the infection is flattened by "a later assignment to the same variable" and cannot propagate</strong>.</p>
+<p><strong>Example 2 (p12, ∆4 of isEven)</strong></p>
+<pre><code class="language-java">1  boolean isEven (int X) {
+3     if (X &lt; 0)  X = 0 - X;
+∆4               X = 0;            // mutant: X = 0 - X becomes X = 0
+5     if ((float)(X/2) == ((float) X) / 2.0)  return true;
+7     else return false;
+</code></pre>
+<ul>
+<li>Reachability: X&lt;0; Infection: X≠0; Propagation: the parity must actually change, i.e. <strong>X must be odd</strong></li>
+<li>X=-6: weak kill ✅ (after line 4 the state -6→0 differs); <strong>strong kill ❌</strong> (-6 and 0 are both even, both return <code>true</code>)</li>
+<li>To strongly kill it: take X=-3 (the mutant returns true, the original returns false)</li>
+</ul>
+<blockquote>
+<p><strong>Exam template</strong>: for any "is it weakly/strongly killed" question, always expand three lines <code>Reachability ∧ Infection ∧ Propagation</code>, then give one concrete input.</p>
+</blockquote>
+<h3>2.4 The 11 Java mutation operators (lecture 19 Appendix p31–p34)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Operator</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>ABS</strong> Absolute Value Insertion</td>
+<td>wrap an arithmetic expression in <code>abs()</code>, <code>negAbs()</code>, <code>failOnZero()</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>AOR</strong> Arithmetic Operator Replacement</td>
+<td>replace <code>+ − * / %</code> with each other, plus <code>leftOp</code>, <code>rightOp</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>ROR</strong> Relational Operator Replacement</td>
+<td>replace <code>&lt; ≤ &gt; ≥ = ≠</code> with each other, plus <code>falseOp</code>, <code>trueOp</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>COR</strong> Conditional Operator Replacement</td>
+<td>replace <code>&amp;&amp; ‖ &amp; \| ^</code> with each other, plus <code>falseOp</code>, <code>trueOp</code>, <code>leftOp</code>, <code>rightOp</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>SOR</strong> Shift Operator Replacement</td>
+<td>replace <code>&lt;&lt; &gt;&gt; &gt;&gt;&gt;</code> with each other, plus <code>leftOp</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>LOR</strong> Logical Operator Replacement</td>
+<td>replace the bitwise operators <code>&amp; \| ^</code> with each other, plus <code>leftOp</code>, <code>rightOp</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>ASR</strong> Assignment Operator Replacement</td>
+<td>replace <code>+= −= *= … &gt;&gt;&gt;=</code> with each other</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>UOI</strong> Unary Operator Insertion</td>
+<td>insert <code>+ − ! ~</code> before every type-correct expression</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>UOD</strong> Unary Operator Deletion</td>
+<td>delete <code>+ − ! ~</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td><strong>SVR</strong> Scalar Variable Replacement</td>
+<td>replace a variable with <strong>another variable of the same type</strong> in the same scope</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>BSR</strong> Bomb Statement Replacement</td>
+<td>replace a statement with <code>Bomb()</code> (crashes as soon as it runs)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Design principle 【slides】</strong> p19: an operator only does two things — (i) imitate typical programmer mistakes (e.g. a wrong variable name); (ii) encourage common test heuristics (e.g. make an expression take 0). Researchers design many operators first, then <strong>experimentally filter out the most useful ones</strong> (<em>effective mutation operators</em>).</p>
+<p><strong>Mutant examples (p4, the 6 mutants embedded in the Min program)</strong> — the prototype of mock Q2 in §6:</p>
+<pre><code class="language-java">int Min (int A, int B) {
+    int minVal;
+    minVal = A;
+    if (B &lt; A) {
+        minVal = B;
+    }
+    return (minVal);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Mutant</th>
+<th>Change</th>
+<th>Type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>∆1</td>
+<td><code>minVal = A;</code> → <code>minVal = B;</code></td>
+<td>SVR (replace the variable)</td>
+</tr>
+<tr>
+<td>∆2</td>
+<td><code>if (B &lt; A)</code> → <code>if (B &gt; A)</code></td>
+<td>ROR</td>
+</tr>
+<tr>
+<td>∆3</td>
+<td><code>if (B &lt; A)</code> → <code>if (B &lt; minVal)</code></td>
+<td>replace the expression (with another variable)</td>
+</tr>
+<tr>
+<td>∆4</td>
+<td>insert <code>Bomb();</code> into the then-branch</td>
+<td>BSR / insertion</td>
+</tr>
+<tr>
+<td>∆5</td>
+<td>in the then-branch <code>minVal = B;</code> → <code>minVal = A;</code></td>
+<td>SVR</td>
+</tr>
+<tr>
+<td>∆6</td>
+<td>in the then-branch → <code>minVal = failOnZero(B);</code></td>
+<td>ABS</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why ∆3 is equivalent 【slides】p11</strong>:
+- the Infection condition is (B&lt;A) ≠ (B&lt;minVal)
+- but the previous statement is <code>minVal = A;</code>, so by substitution (B&lt;A) ≠ (B&lt;A), <strong>identically false</strong>
+- ⇒ no input can kill it ⇒ <strong>equivalent mutant</strong>, which must be removed from the MS denominator.</p>
+<h3>2.5 【core】The 5 AST-level operator classes from the APR perspective (30-Review p64–p66 / 21-APR p30–p36)</h3>
+<p><strong>Why mutate the AST (21-APR p33) 【slides】</strong>: the AST has already abstracted away the syntax details <code>public</code>, <code>class</code>, <code>(</code>, <code>)</code>, <code>{</code>, <code>}</code>, <code>;</code> — <em>"Such syntax mistakes have already been caught by compiler."</em> ⇒ only mutating nodes related to <strong>Expression / Statement</strong> (86 node types in JDT in total) can produce <strong>semantic/behavioural differences</strong>. Tools: <strong>CLI</strong> for C, <strong>Spoon</strong> for Java.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Operator</th>
+<th>Form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Deletion</strong></td>
+<td>delete the target node (e.g. drop one statement, drop the <code>else</code> branch)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Insertion</strong></td>
+<td>insert a source node at the target position (the material comes from elsewhere in the code = redundancy assumption)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Replacement</strong></td>
+<td>replace the target node with a source node (e.g. <code>i &gt; 0</code> → <code>i == 0</code>)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Adding If-Guard Condition</strong></td>
+<td><code>statement;</code> → <code>if (cond) statement;</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Tightening Condition</strong></td>
+<td><code>if (A==null)</code> → <code>if (A==null &amp;&amp; B!=null)</code>; <strong>Loosening</strong> means replacing <code>&amp;&amp;</code> with <code>\|\|</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>【slides】30-Review p66 / 21-APR p35: <em>"Many real bug fixes are related to <strong>buggy if conditions</strong> [EmSE 2009]"</em> ⇒ this explains why APR favours condition-type fixes.</li>
+<li>【slides】21-APR p36 Table 2 lists which operators each technique supports: <code>Insert / Replace / Delete / Tighten Condition / Loosen Condition / Add Guard / Add Initialization / Negate Condition</code>, against GenProg, Kali, AE, RSRepair, SPR, Prophet, Nopol, MutRepair, ASTOR, PAR. <strong>GenProg uses only the first three</strong> (Insert/Replace/Delete).</li>
+</ul>
+<h3>2.6 【must memorise】The mutant list of <code>foo(int i)</code> and their equivalence</h3>
+<p><strong>Original program 【slides】30-Review p64 / 21-APR p32</strong></p>
+<pre><code class="language-java">public class Test {
+  public String foo(int i) {
+    if (i &gt; 0) return &quot;Bar&quot;;
+    else return &quot;Foo!&quot;;
+  }
+}
+</code></pre>
+<p>AST: <code>14 IfStatement</code> → <code>15 InfixExpression: &gt;</code> → <code>18 SimpleName:i</code>, <code>19 NumberLiteral:0</code>; <code>16 ReturnStatement</code> → <code>20 SingleLiteral:Bar</code>; <code>17 ReturnStatement</code> → <code>21 SingleLiteral:Foo!</code></p>
+<blockquote>
+<p>A mutant as given on slides p64/p32 looks like this: <code>if (i == 0) return "Bar"; else return "Foo!";</code> (<strong>node 15 <code>&gt;</code> is replaced by <code>==</code></strong>).</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Mutant</th>
+<th>Operator</th>
+<th>Equivalent?</th>
+<th>Input that kills it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>M1</strong></td>
+<td><code>if (i == 0)</code> (the figure on p64)</td>
+<td>Replacement (ROR)</td>
+<td>No</td>
+<td>i=5: original <code>Bar</code>, mutant <code>Foo!</code></td>
+</tr>
+<tr>
+<td><strong>M2</strong></td>
+<td><code>if (i &gt;= 0)</code></td>
+<td>Replacement (ROR)</td>
+<td>No</td>
+<td>i=0: original <code>Foo!</code>, mutant <code>Bar</code> (<strong>only the boundary value 0 kills it</strong>)</td>
+</tr>
+<tr>
+<td><strong>M3</strong></td>
+<td><code>if (i &lt; 0)</code> (negate)</td>
+<td>Replacement (Negate Condition)</td>
+<td>No</td>
+<td>i=1: original <code>Bar</code>, mutant <code>Foo!</code></td>
+</tr>
+<tr>
+<td><strong>M4</strong></td>
+<td><code>if (i &gt; 0 &amp;&amp; i &lt; 10)</code></td>
+<td>Tightening Condition</td>
+<td>No</td>
+<td>i=20: original <code>Bar</code>, mutant <code>Foo!</code> (i∈[1,9] cannot kill it)</td>
+</tr>
+<tr>
+<td><strong>M5</strong></td>
+<td><code>if (i &gt; -1)</code></td>
+<td>Loosening Condition</td>
+<td>No</td>
+<td>i=0: original <code>Foo!</code>, mutant <code>Bar</code></td>
+</tr>
+<tr>
+<td><strong>M6</strong></td>
+<td><code>return "Bar";</code> → <code>return "Foo!";</code></td>
+<td>Replacement (node 20←21)</td>
+<td>No</td>
+<td>i=1</td>
+</tr>
+<tr>
+<td><strong>M7</strong></td>
+<td>insert <code>if (i == 0) return "Foo!";</code> at method entry</td>
+<td><strong>Insertion (Add Guard)</strong></td>
+<td><strong>Yes (equivalent)</strong></td>
+<td>none: for i=0 the original also returns <code>Foo!</code>; for i≠0 the guard never fires ⇒ behaviour is identical</td>
+</tr>
+<tr>
+<td><strong>M8</strong></td>
+<td>delete <code>else return "Foo!";</code></td>
+<td><strong>Deletion</strong></td>
+<td>No (but <strong>does not compile</strong>)</td>
+<td><strong>stillborn mutant</strong>: no return value for i ≤ 0 ⇒ not counted in M</td>
+</tr>
+<tr>
+<td><strong>M9</strong></td>
+<td><code>if (i &gt; 0) { }</code> (delete the return <code>Bar</code>)</td>
+<td>Deletion</td>
+<td>No</td>
+<td>a <code>return</code> must be added, otherwise it is likewise stillborn</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key teaching points</strong>
+- <strong>M7 is equivalent</strong>: the way to decide is not "I ran the tests and it survived" but an <strong>argument</strong> — the inserted guard only affects i=0, and for i=0 the program already took <code>else</code> and returned <code>Foo!</code>. ⇒ identical.
+- <strong>M2 can only be killed with i=0</strong>: the classic example of mutation testing forcing <strong>boundary-value tests</strong> (condition boundary).
+- <strong>M8/M9 are stillborn</strong>: they do not compile and <strong>do not enter the statistics</strong>; APR filters them out by "validation by tests / compile check".</p>
+<h3>2.7 【core】Template for a mutation-score calculation question</h3>
+<p><strong>Given</strong>: program P, test set T={t1..tn}, mutant set M={m1..mk}. Four steps:</p>
+<ol>
+<li><strong>Build the kill matrix</strong>: rows = mutants, columns = tests, cell = whether that test <strong>strongly kills</strong> that mutant (different output / exception / timeout).</li>
+<li><strong>Mark the equivalents</strong>: label as <code>E</code> every mutant you can <strong>prove</strong> equivalent to the original and remove it from the denominator (anything you cannot prove can only be labelled <code>surviving</code>).</li>
+<li><strong>Read each row as an OR</strong>: a mutant is killed as soon as <strong>at least one</strong> test kills it (not all tests need to).</li>
+<li><strong>Compute</strong>: MS = killed / (total − equivalent); if it is below 1.0, state <strong>which surviving mutant needs which input</strong>.</li>
+</ol>
+<p><strong>【mine】A complete worked example</strong> (complementary to the Min question in §6 Q2; a different program is used here to show "how to improve a test set")</p>
+<pre><code class="language-java">1  public static int maxOf(int[] a) {
+2    int m = a[0];
+3    for (int i = 1; i &lt; a.length; i++) {
+4      if (a[i] &gt; m) {
+5        m = a[i];
+6      }
+7    }
+8    return m;
+9  }
+</code></pre>
+<p>Tests: <code>t1: [1,2,3] → 3</code>, <code>t2: [-5,-2,-9] → -2</code>, <code>t3: [7] → 7</code> (all three pass on the original)</p>
+<table>
+<thead>
+<tr>
+<th>Mutant</th>
+<th>Operator</th>
+<th>t1</th>
+<th>t2</th>
+<th>t3</th>
+<th>Verdict</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1 <code>m = abs(a[0])</code></td>
+<td>ABS</td>
+<td>alive</td>
+<td><strong>killed</strong></td>
+<td>alive</td>
+<td>killed</td>
+<td>only a negative first element skews it</td>
+</tr>
+<tr>
+<td>M2 <code>i &lt;= a.length</code></td>
+<td>ROR</td>
+<td>killed</td>
+<td>killed</td>
+<td>killed</td>
+<td>killed</td>
+<td>out-of-bounds exception</td>
+</tr>
+<tr>
+<td>M3 <code>a[i] &lt; m</code></td>
+<td>ROR</td>
+<td>killed</td>
+<td>killed</td>
+<td>alive</td>
+<td>killed</td>
+<td>needs ≥2 elements</td>
+</tr>
+<tr>
+<td>M4 <code>a[i] &gt;= m</code></td>
+<td>ROR</td>
+<td>alive</td>
+<td>alive</td>
+<td>alive</td>
+<td><strong>equivalent</strong></td>
+<td>assigns once more, returns the same value ⇒ deduct</td>
+</tr>
+<tr>
+<td>M5 <code>m = a[a.length-1]</code></td>
+<td>Replacement (swap nodes)</td>
+<td>alive</td>
+<td>alive</td>
+<td>alive</td>
+<td><strong>surviving</strong></td>
+<td>see below</td>
+</tr>
+<tr>
+<td>M6 delete <code>m = a[i];</code></td>
+<td>Deletion</td>
+<td>killed</td>
+<td>killed</td>
+<td>alive</td>
+<td>killed</td>
+<td>returns <code>a[0]</code></td>
+</tr>
+<tr>
+<td>M7 <code>m = -a[i]</code></td>
+<td>UOI</td>
+<td>killed</td>
+<td>killed</td>
+<td>alive</td>
+<td>killed</td>
+<td>sign error</td>
+</tr>
+<tr>
+<td>M8 <code>Bomb()</code> in the body</td>
+<td>BSR</td>
+<td>killed</td>
+<td>killed</td>
+<td>alive</td>
+<td>killed</td>
+<td>throws</td>
+</tr>
+<tr>
+<td>M9 <code>a[i] &gt; m &amp;&amp; a[i] &gt; 0</code></td>
+<td>Tighten Condition</td>
+<td>alive</td>
+<td><strong>killed</strong></td>
+<td>alive</td>
+<td>killed</td>
+<td>only an all-negative array exposes it</td>
+</tr>
+</tbody>
+</table>
+<p><code>MS = 7/(9−1) = 7/8 = 0.875 = 87.5%</code></p>
+<p><strong>(Wrong answers for comparison)</strong> 7/9 = 77.8% (equivalent M4 counted in the denominator); 8/9 = 88.9% (equivalent M4 counted as killed).</p>
+<p><strong>Why does M5 survive?</strong> It initialises from the last element: t1 gives 3 (coincidentally the maximum), t2 gives -9 but the loop repairs it to -2, t3 has a single element. ⇒ <strong>To kill M5 you need an array whose maximum is at index 0 and whose last element is small</strong>: <code>[9,5,1]→9</code>: the mutant takes <code>m=1</code>, <code>5&gt;1 ⇒ m=5</code>, <code>1&gt;5</code> false ⇒ returns 5 ≠ 9 ⇒ <strong>killed</strong>. After adding t4, MS = 8/8 = 100%.
+<strong>(Marking point: you must say "which input to add and why it kills" — "add more tests" alone earns nothing.)</strong></p>
+<h3>2.8 Uses of mutation testing (four of them)</h3>
+<ol>
+<li><strong>Assessing test-suite strength / the "golden standard" 【slides】</strong>: lecture 19 p21 <em>"considered the 'golden standard' of testing"</em>; often used to measure the mutation coverage of test sets that satisfy other criteria C.</li>
+<li><strong>Stronger than the other criteria 【slides】</strong> p20: mutation <strong>subsumes</strong> node coverage, edge coverage, clause coverage, general/correlated active clause coverage and all-defs data-flow coverage (given the right operators); it is also <strong>the most expensive</strong>.</li>
+<li><strong>Generating oracles / assertions 【slides】</strong> 30-Review p55: <strong>EvoSuite</strong> uses a genetic algorithm to generate high-coverage test sets and then <em>"use mutation analysis to generate test oracles (i.e., assertion) for each test"</em>. ⇒ this answers "where do asserts come from".</li>
+<li><strong>Generating mutants for program repair 【slides】</strong> lecture 19 p2: <em>"Generate mutants for program repair"</em>; mutation-driven APR in lecture 21 is exactly "localization → AST mutate → test validation → ranking".</li>
+</ol>
+<p><strong>Why it works 【slides】</strong> p18: <em>Fundamental Premise</em> — if the software contains a fault, there is usually a set of mutants that <strong>only tests able to detect that fault can kill</strong>. This is "not absolute": the difficulty is constructing the counterexample "a mutation-adequate test set that still misses a fault"; the effectiveness depends on operator design.</p>
+<h3>2.9 Cost and optimisation</h3>
+<p><strong>Expensive 【slides】</strong> p20–p21: mutation is the strongest and <strong>most expensive</strong> criterion; the number of test requirements depends on (i) the syntax of the artifact and (ii) the operator set; <em>"Mutation testing is difficult to apply manually."</em></p>
+<p><strong>Optimisation techniques</strong></p>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Content</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>weak mutation</strong></td>
+<td>requires only RI (no propagation), cheaper, less analysis; in practice little difference</td>
+<td>lecture 19 p9–p10</td>
+</tr>
+<tr>
+<td><strong>selective mutation (selective operators)</strong></td>
+<td>keep only the "effective operator set" O={o1,o2,…}: tests designed for it kill mutants produced by the others with very high probability</td>
+<td>lecture 19 p19</td>
+</tr>
+<tr>
+<td><strong>mutant sampling</strong></td>
+<td>randomly sample a batch of mutants from M to estimate MS (<strong>not covered in the slides</strong>; may be mentioned only as "a routine cost-reduction practice")</td>
+<td>【not covered in slides】</td>
+</tr>
+<tr>
+<td><strong>no multiple mutations</strong></td>
+<td>only one change at a time: <em>"multiple mutations can interfere with each other"</em> (p22 answers "almost certainly not" explicitly)</td>
+<td>lecture 19 p22</td>
+</tr>
+<tr>
+<td><strong>equivalence detector</strong></td>
+<td>the <em>"Run equivalence detector"</em> step in the p17 flow chart, used to remove equivalent mutants</td>
+<td>lecture 19 p17</td>
+</tr>
+<tr>
+<td><strong>process level</strong></td>
+<td>p17 flow chart: stop once the coverage threshold is reached; otherwise keep generating tests; also <em>"Eliminate ineffective T"</em></td>
+<td>lecture 19 p17</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tools 【slides】</strong>: <strong>PIT / Pitclipse</strong> (install from the Eclipse Marketplace, <code>Run as PIT Mutation Test</code>, <code>PIT Mutations</code> to see a single mutant, <code>PIT Summary</code> for the killed proportion).</p>
+<h3>2.10 Empirical evidence: can mutants stand in for real bugs? (lecture 19 p23–p26, FSE14)</h3>
+<p><strong>Setup</strong>: 357 real bugs (480 reproducible failing tests), 5 open-source projects (Chart/Closure/Math/Time/Lang, Defects4J), 211K LOC, <strong>230,000 mutants</strong>, 35,141 automatically generated test sets.
+<strong>Findings</strong>:
+- <strong>263/357 = 73%</strong> of the real bugs are <strong>coupled</strong> to some mutant (tests that kill those mutants also expose the coupled real bug) — matching p37's <em>"mutation coverage is 73% correlated to fault detection"</em>.
+- real bugs are most often coupled to mutants produced by <strong>conditional/relational operator replacement</strong> and <strong>statement deletion</strong>.
+- 32 (9%) need stronger/new operators; 62 (17%) involve <strong>algorithm-level changes or code deletion</strong> and cannot be coupled even with more operators.
+- 258/480 failing tests kill <strong>≥2 more mutants</strong> than the developer-written passing tests; 222/480 kill &gt;2 (28 on average) ⇒ failing tests themselves carry a lot of extra information.</p>
+<p><strong>Caveats for the correlation studies 【slides】</strong> p26 (Chekam ICSE17 / Papadakis ICSE18):
+- the MS improvement is strongly correlated with fault detection <strong>when MS is already high</strong>; <strong>the correlation is weak when MS is low</strong>.
+- <strong>Threat to validity</strong>: mutation coverage is very fine-grained, so a high score usually requires a larger test set ⇒ the correlation <strong>partly comes from test-set size</strong>.</p>
+<hr />
+<h2>3. Automated Program Repair (APR)</h2>
+<h3>3.1 Problem definition and motivation</h3>
+<p><strong>【slides】</strong> 21-APR p19: a program has a bug ⇔ its actual behaviour deviates from the <strong>expected behaviour</strong>; in APR the expected behaviour <strong>is given by the test set</strong> ⇒ <em>"A program contains a bug when a test fails."</em>
+- <strong>Input</strong>: buggy program + test outcomes ⇒ <strong>Output</strong>: fixed program
+- Origin: formalised for the first time in 2005 [Jobstmann, CAV05]; it exploded after GenProg [Weimer, ICSE09] in 2009 (p11)
+- Motivation, p12: <strong>developers fix much faster when they see high-quality candidate repairs</strong> (Tao et al., FSE14 human study)
+- Cost, p9: debugging costs about US$312B/year and developers spend 50% of their time debugging</p>
+<h3>3.2 The generic workflow (you must draw it; 21-APR p20 / 30-Review p63)</h3>
+<pre><code>             ┌────────────── generate-and-validate ──────────────┐
+  buggy P  → 1: Localization → 2: Modify Program → 3: Fix Selection → fixed P'
+  + tests    (find suspicious   (variants/mutants)   (rank, pick plausible)
+                ↑ SBFL(Tarantula/ (mutation-driven:      ↑ heuristics / ML
+                 Ochiai/Jaccard/   AST mutate)
+                 FaultLoc)        (semantics-driven:
+                                    behavior analysis → constraints → synthesize)
+</code></pre>
+<ul>
+<li><strong>generate-and-validate</strong>: generate candidates → <strong>validate with tests</strong> (run the whole test suite; passing means plausible)</li>
+<li><strong>What is special about semantics-driven 【slides】</strong> p42: <em>"Infer constraints by behavioral analysis → Synthesize fixes by constraint solving → <strong>No test validation is needed</strong>"</em> (4 steps: FL → behavioral analysis → patch synthesis → fix selection)</li>
+<li><strong>The three patch kinds that can be repaired 【slides】</strong> p43: <strong>conditions</strong> (SPR, Prophet, SemFix, Nopol, DirectFix, Angelix), <strong>assignment RHS</strong> (SemFix, DirectFix, Angelix), <strong>function arguments</strong> (DirectFix, Angelix)</li>
+</ul>
+<p><strong>Key insights 【slides】</strong> p13–p14:
+- program synthesis = <strong>program repair on the empty program</strong> (Pnueli); the two are "yes and no" two sides of the same coin.
+- Weimer et al. [ICSE09]: <strong>6–40 token copy-paste is very common</strong> in developers' code ⇒ <em>"A piece of faulty code is likely to be fixed by another piece of similar code found elsewhere."</em> ⇒ that is the <strong>redundancy assumption</strong>.
+- <strong>Cold water</strong>: GenProg claimed 55/105, later shown to have <strong>only 2 correct fixes</strong> (precision 3.63%, recall 1.90%, p14).</p>
+<h3>3.3 GenProg (the flagship of mutation-driven APR)</h3>
+<p><strong>【slides】</strong> 21-APR p37–p38:
+- <strong>Mutation operator</strong>: Insertion, Replacement, Deletion (only these three)
+- <strong>Crossover operator</strong>: two candidates cross over to produce C1, C2 ⇒ in essence <strong>genetic programming</strong>
+- Flow: <em>"Generate and select a large set of fix candidates by applying mutation and crossover operators. Select fixes using the fitness function."</em>
+- <strong>Fitness 【slides】</strong>:</p>
+<p><code>Fitness(P) = W_negT · Num_negT + W_posT · Num_posT</code></p>
+<p>Read it as: Num_posT = <strong>number of passing tests</strong>, Num_negT = <strong>number of failing tests</strong>; <strong>more passing and fewer failing ⇒ higher fitness</strong> (W_negT is expected to be a negative weight; the slides do not spell out the sign).
+- <strong>Performance</strong>: claimed 55/105 → in fact <strong>only 2 are correct</strong>; reason: <em>"Documented test suites of open-source projects are often weak."</em> (→ overfitting)
+- <strong>The FaultLoc FL function</strong> (p25): 1 when NSS=0 ∧ NFS&gt;0, 0.1 otherwise — extremely coarse, and the default of the whole GenProg family.</p>
+<h3>3.4 SPR (condition repair + search space) [Long et al., ESEC/FSE15]</h3>
+<p><strong>The three repair templates 【slides】</strong> 21-APR p44:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Template</th>
+<th>Form</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Tighten / Loosen a condition</td>
+<td><code>if (cond)</code> → <code>if (cond &amp;&amp; abstract_cond())</code> / <code>if (cond \|\| abstract_cond())</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Add an if-guard for a statement</td>
+<td><code>statement;</code> → <code>if (abstract_cond()) statement;</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Add a potentially guarded control statement</strong></td>
+<td><code>s1; s2;</code> → <code>s1; if (abstract_cond()) return; s2;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>How it works 【slides】</strong> p45–p46:
+1. build a template patch containing an <strong>abstract condition</strong> <code>_abst_cond()</code>;
+2. during symbolic execution set <code>_abst_cond()</code> <strong>initially to 0</strong>, and <strong>record the variable values</strong> at every call;
+3. if the execution fails ⇒ <strong>flip</strong> the value taken that time (0→1) and rerun (the <code>0→1</code> and <code>F→P</code> in the slide's table);
+4. <strong>synthesise the concrete condition</strong> from the recorded variable values.</p>
+<p><strong>Worked example (p46, the null/size bug in <code>memcpy</code>)</strong></p>
+<pre><code class="language-c">void foo(...) {
+  ...
+  char *buf = malloc(nsize);     // may return NULL
+  if (_abst_cond()) return;      // ← the potentially guarded control statement inserted by SPR
+  memcpy(buf, a, nsize);        // the suspicious statement
+  ...
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th><code>_abst_cond()</code></th>
+<th><code>buf</code></th>
+<th><code>nsize</code></th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1st</td>
+<td>0</td>
+<td><code>0x30aa…</code></td>
+<td>100</td>
+<td>F (baseline)</td>
+</tr>
+<tr>
+<td>2nd</td>
+<td><strong>0→1</strong></td>
+<td><code>0</code></td>
+<td>100000</td>
+<td><strong>F→P</strong></td>
+</tr>
+<tr>
+<td>3rd</td>
+<td>0</td>
+<td><code>0x30ab…</code></td>
+<td>200</td>
+<td>F</td>
+</tr>
+<tr>
+<td>4th</td>
+<td><strong>0→1</strong></td>
+<td><code>0</code></td>
+<td>200000</td>
+<td><strong>F→P</strong></td>
+</tr>
+</tbody>
+</table>
+<p>From the recorded values <strong>two plausible candidates</strong> can be synthesised:
+- <code>_abst_cond() ≡ buf == 0</code> (corresponds to the 2nd and 4th flips, buf=0)
+- <code>_abst_cond() ≡ nsize &gt;= 10000</code> (100000 and 200000 satisfy it)</p>
+<p>⇒ <strong>This is exactly why fix selection exists</strong>: the same template can produce several plausible fixes, and you must rank them and pick the "more likely correct" one. 〔【mine】Semantically, <code>buf == 0</code> (malloc failed) is the real fix; <code>nsize &gt;= 10000</code> is overfitting that happens to correlate with the failing tests; the slides do not say which one is correct.〕</p>
+<p><strong>Comparison of the number of fixes 【slides】</strong> p46 (also on 30-Review p68):</p>
+<blockquote>
+<p><strong>SPR fixes 38/69; GenProg only 16; AE 25.</strong>
+⇒ the argument: <strong>tightening the search space (change only conditions, use templates) is more effective than generic mutation</strong>.</p>
+</blockquote>
+<h3>3.5 SemFix: symbolic execution + constraint solving to synthesise the RHS [Nguyen et al., ICSE13]</h3>
+<p><strong>Core idea 【slides】</strong> p47: treat an expression <strong>as a function</strong>; there are only two repair shapes:
+- x = F_buggy(…) ⇒ x = F_fixed(…)
+- if (F_buggy …) ⇒ if (F_fixed …)
+- the <strong>parameters of F = all accessible variables</strong> (a, b, c in this example)</p>
+<p><strong>Levels of synthesis templates (p49, in decreasing preference: try simple first, complex later)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Conditional statement</th>
+<th>Assignment statement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Constants</td>
+<td>Constants</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Comparison (<code>&gt; ≥ = ≠</code>)</td>
+<td>Arithmetic (<code>+ −</code>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Logic (<code>and or</code>)</td>
+<td>Comparison</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Arithmetic (<code>+ −</code>)</td>
+<td>Logic</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Array Access</td>
+<td>Array Access</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Arithmetic (<code>*</code>)</td>
+<td>Arithmetic (<code>*</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>【core】Walk the whole bias example on p48/p69</strong></p>
+<pre><code class="language-java">1  int G(int a, int b, int c) {
+2    int bias;
+3    if (a)
+4      bias = c;          // ← both branches are to be replaced by  bias = F(a, b, c);
+5    else
+6      bias = b;
+7    if (bias &gt; c)
+8      return 1;
+9    else return 0;
+10 }
+</code></pre>
+<p><strong>Step 1: run the original program and fill in the test table 【slides】</strong> (p48; the table on p69 has mis-extracted columns and has been restored to match p48)</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>a</th>
+<th>b</th>
+<th>c</th>
+<th>Expected</th>
+<th>Observed</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>100</td>
+<td>0</td>
+<td>0</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>11</td>
+<td>110</td>
+<td>1</td>
+<td>0</td>
+<td><strong>Fail</strong></td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>100</td>
+<td>50</td>
+<td>1</td>
+<td>1</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>−20</td>
+<td>60</td>
+<td>1</td>
+<td>0</td>
+<td><strong>Fail</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>0</td>
+<td>0</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+<td>Pass</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 2: run symbolic execution at the suspicious statement and collect constraints along the path</strong></p>
+<p>The branch on line 7 is <code>bias &gt; c</code>, and after the repair <code>bias = F(a,b,c)</code>, therefore:
+<code>output = 1 ⟺ F(a,b,c) &gt; c,    output = 0 ⟺ F(a,b,c) ≤ c</code></p>
+<p>Substitute the <strong>concrete inputs</strong> test by test (this is what "symbolic execution of suspicious statement" means: path condition + concrete input):</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Expected output</th>
+<th>Constraint obtained</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>F(1,0,100) ≤ 100</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>F(1,11,110) &gt; 110</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>F(0,100,50) &gt; 50</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1</td>
+<td>F(1,-20,60) &gt; 60</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0</td>
+<td>F(0,0,10) ≤ 10</td>
+</tr>
+</tbody>
+</table>
+<p>The slide writes the first three together (p48):
+<code>F(1,0,100) ≤ 100  ∧  F(1,11,110) &gt; 110  ∧  F(1,-20,60) &gt; 60</code>
+(30-Review p69 adds <code>∧ F(0,100,50) &gt; 50 ∧ F(0,0,10) ≤ 10</code>)</p>
+<p><strong>Step 3: solve level by level</strong></p>
+<ul>
+<li><strong>Level 1 (constants)</strong>: F=k ⇒ k≤100 ∧ k&gt;110 ⇒ <strong>UNSAT</strong>, go up a level.</li>
+<li><strong>Level 2 (a linear form in b)</strong>: let F=b+k and substitute row by row (first using only the first four, i.e. the ones actually listed on slide p48):</li>
+<li>0+k ≤ 100 ⇒ k ≤ 100 (Test 1)</li>
+<li>11+k &gt; 110 ⇒ k &gt; 99 (Test 2)</li>
+<li>−20+k &gt; 60 ⇒ k &gt; 80 (Test 4)</li>
+<li>100+k &gt; 50 ⇒ always true (Test 3)
+  ⇒ 99 &lt; k ≤ 100, and k is an integer ⇒ <strong>k = 100</strong></li>
+<li>(<strong>If Test 5 is also included</strong>: 0+k ≤ 10 ⇒ k ≤ 10, which <strong>conflicts</strong> with k&gt;99 ⇒ <strong>UNSAT</strong>, see Step 4)</li>
+<li><strong>Resulting fix</strong>:</li>
+</ul>
+<p><code>F(a,b,c) = b + 100     i.e.  bias = b + 100;</code></p>
+<p><strong>Step 4: validation — here is a tension you have to spell out</strong></p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Substitute b+100</th>
+<th>Satisfies the constraint?</th>
+<th>Constraint required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0+100=100</td>
+<td>✅ 100 ≤ 100</td>
+<td>≤ 100</td>
+</tr>
+<tr>
+<td>2</td>
+<td>11+100=111</td>
+<td>✅ 111 &gt; 110</td>
+<td>&gt; 110</td>
+</tr>
+<tr>
+<td>3</td>
+<td>100+100=200</td>
+<td>✅ 200 &gt; 50</td>
+<td>&gt; 50</td>
+</tr>
+<tr>
+<td>4</td>
+<td>−20+100=80</td>
+<td>✅ 80 &gt; 60</td>
+<td>&gt; 60</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>0+100=100</td>
+<td>❌ 100 &gt; 10</td>
+<td>≤ 10</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ <strong>b+100 returns 1 on the 5th test (expected 0)</strong>, so it is <strong>not</strong> a fix that "passes all the tests".
+- If the constraint of test 5 is put into the system as well, then k&gt;99 ∧ k≤10 is <strong>UNSAT</strong> and the solver should <strong>move up to a higher-level template</strong> and keep searching.
+- Hence 【mine】: the b+100 given on the slide in fact used only the first 4 constraints (the p48 body really lists only three + "…"); <strong>this is also a live textbook case of "incomplete constraint collection / weak test set ⇒ synthesising a plausible but not necessarily correct fix"</strong>. If pushed in the exam, write: "with the 5th constraint as listed on the slide, b+100 is killed by test 5, so the final fix must be re-solved at a higher template level or after adding test 5." 〔the slides do not address this contradiction〕</p>
+<p><strong>Where SemFix sits</strong>: it is <strong>semantics-driven</strong> and <strong>needs no test validation</strong> (p42), but it needs symbolic execution + constraint solving ⇒ efficient yet poorly scalable (the comparison table on p56).</p>
+<h3>3.6 The other semantics-driven techniques (one line each)</h3>
+<table>
+<thead>
+<tr>
+<th>Technique</th>
+<th>Key point 【slides】</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DirectFix</strong> [ICSE15]</td>
+<td>mechanism similar to SemFix, but it additionally requires the synthesised patch to be <strong>readable and comprehensible</strong> (<em>"A fix is more likely to be correct if it is readable and comprehensible"</em>), <strong>simplifying the patch and preserving program structure as far as possible</strong>; limit: only works on rather small programs (p50)</td>
+</tr>
+<tr>
+<td><strong>Angelix</strong> [ICSE16]</td>
+<td>likewise does RHS/condition/argument repair (Jaccard FL); emphasises scalable constraint solving (p25, p43)</td>
+</tr>
+<tr>
+<td><strong>Nopol</strong> [TSE16]</td>
+<td>condition repair (Ochiai + condition synthesis) (p25, p43)</td>
+</tr>
+</tbody>
+</table>
+<h3>3.7 Fix Selection — three heuristics + machine learning</h3>
+<p><strong>【slides】</strong> 21-APR p54 / 30-Review p70:</p>
+<ol>
+<li><strong>Prefer patches that "change a condition" over patches that "change a statement"</strong> (SPR). Reason: wrong conditions make up a large share of real fixes (EmSE 2009).</li>
+<li><strong>The code coverage of the passing tests should be similar before and after a correct fix.</strong>
+   - Insight: <em>"A correct fix should have minimal impact on passing tests."</em> whereas <strong>a wrong plausible fix does change how the passing tests execute — the oracle is simply too weak to reject it</strong>.
+   - Coverage can be <strong>structural</strong> or <strong>dataflow</strong> coverage.</li>
+<li><strong>The state of a passing test "at the change point" should be similar before and after a correct fix</strong> (program state / value features).</li>
+</ol>
+<p><strong>Machine-learning ranking: Prophet</strong> [Long et al., POPL16] 【slides】p55 / 30-Review p71:
+- learn the <strong>general properties</strong> of "known correct fixes";
+- the features fall into two classes: <strong>modification features</strong> (how the patch modifies) + <strong>program value features</strong> (runtime value features);
+- <strong>train a model on 777 human fixes</strong> ⇒ output a <strong>ranked list of fixes</strong>;
+- rationale: <em>"Correct fixes are likely to follow the style of human fixes and comprehensible to programmers."</em></p>
+<h3>3.8 Industrial practice: SapFix and Repairnator</h3>
+<p><strong>SapFix (Facebook/Meta) 【slides】</strong> 21-APR p91–p100:</p>
+<ul>
+<li><strong>End to end</strong>: Sapienz (test/crash discovery) → Auto Triage (find the suspicious diff, locate the committing developer) → <strong>Trigger Patch Generator</strong> (templates/mutation) → <strong>Fix Patch Generator</strong> → Validated Revision</li>
+<li><strong>Only targets null-dereference</strong> (restricting the fix pattern; <em>"Do not require additional repair ingredients"</em>)</li>
+<li><strong>Patch strategy (in decreasing preference)</strong>: 1) <strong>Template fix</strong> → 2) <strong>Mutation fix</strong> → 3) <strong>Revert full diff</strong> → 4) <strong>Revert partial diff</strong></li>
+<li><strong>Template example</strong>: <code>h0.h1();</code> → <code>if (h0 == null) return; h0.h1();</code> (mined from historical fixes + variable mapping; e.g. <code>if (mListView == null) return;</code> before <code>mListView.clearListeners()</code>)</li>
+<li><strong>Scale</strong>: deployed on 6 production systems (Facebook, Messenger, Instagram, FBLite, Workplace, Workchat), multi-million LOC, millions of daily users; automates about <strong>75%</strong> of the Sapienz crash-fix loop</li>
+<li><strong>Field data (57 crashes / 3 months)</strong>: <strong>165</strong> patches generated → <strong>131/165</strong> compile and pass all tests → <strong>55/131</strong> reported to developers (covering <strong>55/57</strong> crashes); <strong>40/55 fixed with templates</strong>, <strong>28/55 with mutation</strong></li>
+<li><strong>How reverts fared</strong>: for the 18 crashes that templates/mutation could not fix, SapFix reverted 18 diffs (14 full, 4 partial) ⇒ <strong>all rejected by developers</strong> (<em>"Developers were unwilling to simply revert their hard work."</em>)</li>
+<li><strong>Conclusion</strong>: about <strong>25%</strong> of the reported repairs actually reached production; another ~25% were judged correct but not landed (the developer tweaked it or had already fixed it); <em>"Techniques for identifying the <strong>root causes</strong> … and <strong>explainable patches</strong> are in high demand."</em></li>
+</ul>
+<p><strong>Repairnator 【slides】</strong> p77, p82–p90:
+- a <strong>bot</strong> that automatically repairs Java builds failing on <strong>Travis CI</strong> on GitHub; running since 2017-02-01
+- <strong>bot identity <code>Luc Esape</code></strong> (an anagram of Esculape, the Roman god of medicine) — the purpose is <em>"avoid bias against accepting pull-requests created by a bot"</em>
+- <strong>about 30%</strong> of failing builds are reproducible; the most common failure types are <strong>AssertionError, NullPointerException</strong>; patches were produced for about 80 builds
+- <strong>typical overfitting patches</strong>: <code>this.equals(this)</code>, <code>this instanceof Object</code> (tautologies that exist only to pass the tests)
+- outcome: <strong>5 patches merged</strong> in Jan–Jun 2018
+- practical challenges (threats to validity): spurious bugs (what is reproduced may not be the original bug), different build scripts (Maven/Gradle by default), different CI environments (Java/macOS/Linux versions), <strong>cross-module bugs cannot be fixed</strong></p>
+<p><strong>Other industrial adopters 【slides】</strong> p75: GitHub → Repairnator; Facebook → SapFix; Fujitsu → <strong>Elixir</strong> [ASE17].</p>
+<h3>3.9 【key essay】plausible fix vs correct fix, and overfitting</h3>
+<p><strong>Definitions 【slides】</strong> 21-APR p73 (Qi et al., ISSTA15):
+- <strong>Plausible</strong>: <em>"Pass all the test cases"</em> (passes every test)
+- <strong>Correct</strong>: <em>"Equivalent to the actual fixes"</em> (equivalent / semantically identical to the real fix)</p>
+<p><strong>Logical relation</strong>: correct ⇒ plausible, but <strong>not the other way round</strong>. The plausible set is usually <strong>orders of magnitude larger</strong> than the correct set (p40: <em>"Plausible fixes are typically orders of magnitude outnumber correct fixes"</em>).</p>
+<p><strong>Overfitting 【slides】</strong> p39, p51–p52:
+- definition: <em>"When a test suite is weak, it cannot discriminate correct fixes from those overfitting to the tests."</em> The patch <strong>only works for the inputs that appear in the test set</strong> and does not generalise.
+- <strong>GenProg overfits badly</strong> (Long et al., ESEC/FSE15); Qi et al. [ISSTA15]: <strong>many suggested patches are in effect "feature deletion"</strong> (deletions of the <code>if (condition) return;</code> form, i.e. <em>pruning the AST</em>).
+- <strong>The classic example (p52, square)</strong>:</p>
+<pre><code class="language-java">// original (buggy)
+int square(int x) { product = x + x; return product; }
+// tests: test1 x=2 → 4 ✓; test2 x=3 → 9 ✗
+// an extremely overfitted &quot;fix&quot;
+int square(int x) {
+  if (x == 3) return 9;      // hard-coded for test2's input
+  product = x + x;
+  return product;
+}
+</code></pre>
+<p>⇒ all tests pass (plausible), but it obviously is not x*x (not correct).</p>
+<p><strong>Search space explosion 【slides】</strong> p40: search space ≈ #suspicious statements × #mutation operators × #argument combinations ⇒ <em>"The correct fixes are sparse in the huge search space"</em> (Mechtaev ICSE16).</p>
+<p><strong>Why "stronger tests" does not necessarily give better APR (p70–p71, very likely to be examined)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Symptom</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>use <strong>failing tests only</strong> for FL</td>
+<td>newly covered code is <strong>all</strong> marked highly suspicious</td>
+<td><em>"No passing tests to discriminate the covered code's suspiciousness noises"</em></td>
+</tr>
+<tr>
+<td>use <strong>generated tests</strong> (not regression tests, weak oracle)</td>
+<td>many tests that trigger the fault <strong>also pass</strong></td>
+<td>weak oracle ⇒ no way to discriminate</td>
+</tr>
+<tr>
+<td>use <strong>regression tests</strong> (strong oracle)</td>
+<td>performs better</td>
+<td>can separate correct from overfitting</td>
+</tr>
+<tr>
+<td>conclusion</td>
+<td><em>"Insignificant correlation with test coverage"</em></td>
+<td>adding tests/coverage alone does <strong>not</strong> improve APR; you must <strong>strengthen the oracle</strong></td>
+</tr>
+</tbody>
+</table>
+<p>(p70 also carries the instructor note: <em>"Increasing test coverage alone without strengthening test oracles cannot improve test effectiveness"</em>; plus 5% flaky tests significantly degrade FL accuracy.)</p>
+<p><strong>Empirical findings at a glance</strong>
+- GenProg: claimed 55/105 → <strong>2</strong> correct.
+- CapGen [ICSE18]: 224 Defect4J bugs, <strong>precision 84% / recall 9.3%</strong>; SimFix [ISSTA18]: 357 bugs, <strong>60.7% / 9.52%</strong>; the two are complementary ⇒ together about <strong>20%</strong> of bugs can be fixed automatically (p17).
+- The 4 RQs of Motwani EmSE18 (p58–p72): <strong>RQ1</strong> repair capability is basically unrelated to bug importance (the Java techniques do slightly better on high-priority bugs); <strong>RQ2</strong> the C techniques struggle with cross-line/cross-file bugs, overall weakly related to complexity (instructor: most fix only simple bugs, about 20% of Defects4J); <strong>RQ3</strong> <strong>no significant correlation</strong> with test coverage (see the table above); <strong>RQ4</strong> hard to produce fixes that "insert a new loop/function call" or "change a method signature" (the former can be improved by adding operators, the latter is <strong>harder</strong>).</p>
+<h3>3.10 Mutation-driven vs Semantics-driven (comparison table, 21-APR p56)</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Mutation-driven</th>
+<th>Semantics-driven</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bug types that can be fixed</strong></td>
+<td><strong>general</strong>: NPE, segfault, overflow…</td>
+<td><strong>narrower</strong>: limited by constraint solving / program synthesis (assignments, if conditions…)</td>
+</tr>
+<tr>
+<td><strong>Efficiency</strong></td>
+<td>badly hurt by <strong>search space explosion</strong></td>
+<td>more efficient (the search space is tractable)</td>
+</tr>
+<tr>
+<td><strong>Scalability</strong></td>
+<td><strong>simple, intuitive, scales to large programs</strong></td>
+<td>poorer (symbolic execution + constraint solving overhead)</td>
+</tr>
+<tr>
+<td>Test validation needed?</td>
+<td>yes (generate-and-validate)</td>
+<td><strong>no</strong> (p42)</td>
+</tr>
+<tr>
+<td>Representatives</td>
+<td>GenProg, RSRepair, AE, Kali</td>
+<td>SemFix, DirectFix, Angelix, Nopol, SPR/Prophet (conditions)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4. One-line memory cards (scan this page 5 minutes before the exam)</h2>
+<ul>
+<li><strong>SBFL premise</strong>: bugs appear more often in failing runs; RIP explains why.</li>
+<li><strong>Tarantula</strong> = (NEF/NF)/((NEF/NF)+(NES/NS)); the denominator contains NS.</li>
+<li><strong>Ochiai</strong> = NEF/sqrt(NF(NEF+NES)); <strong>no NS</strong>; in this example = 1/sqrt(k).</li>
+<li><strong>0.833</strong> = (1/1)/((1/1)+(1/5)) = 5/6 (NES is only 1 ⇒ little "company").</li>
+<li><strong>coincidental correctness</strong> ⇒ R1 has the same coverage spectrum as R5 yet passes ⇒ delete it, 0.833→1.0.</li>
+<li><strong>MS</strong> = killed / (total − equivalent); stillborn excluded; killed means "at least one test".</li>
+<li><strong>RIP</strong>: strong = RIP, weak = RI; (A=5,B=3) weakly kills ∆1 but not strongly.</li>
+<li><strong>APR in three steps</strong>: Localization → Modify (mutate/synthesize) → Fix Selection.</li>
+<li><strong>GenProg</strong>: Insert/Replace/Delete + crossover, fitness looks at the pass count; 55→2.</li>
+<li><strong>SPR</strong>: 3 condition templates, <code>if (_abst_cond()) return;</code>, 38/69 vs GenProg 16 vs AE 25.</li>
+<li><strong>SemFix</strong>: path conditions → constraints → solve F(a,b,c)=b+100.</li>
+<li><strong>Prophet</strong>: 777 human fixes + modification/program-value features → ranking.</li>
+<li><strong>SapFix</strong>: template &gt; mutation &gt; revert full &gt; revert partial; null-deref; 25% landed.</li>
+<li><strong>plausible ≠ correct</strong>; <code>if (x==3) return 9;</code> is the standard overfitting counterexample.</li>
+</ul>
+<hr />
+<h2>5. Pitfalls (12 of them, every one of which costs marks)</h2>
+<ol>
+<li><strong>Mixing up NES and NS</strong>. Y = NES/NS: the numerator is "the number of passing tests that executed the statement", the denominator is "the number of <strong>all</strong> passing tests". If the table writes Y as NES/NEF or NES/(NEF+NES), the whole question is wrong.</li>
+<li><strong>Recomputing NF/NS row by row</strong>. NF, NS are <strong>whole-matrix constants</strong> (1 and 5 here); only NEF, NES vary per statement.</li>
+<li><strong>Not knowing what to do with 0/0</strong>. A statement never executed has NEF=NES=0, so Tarantula produces 0/0 ⇒ the slide records <strong>0.0</strong> (<code>m = x</code> and <code>}</code> on p15). Write one sentence "0/0 is conventionally recorded as 0" and you earn the mark.</li>
+<li><strong>Forgetting the ranking table / not handling ties</strong>. Here 4 statements tie at 0.5 and 7 at 0.0; you must state "tied 4th", "tied 8th" or "ties broken by ascending line number".</li>
+<li><strong>Dropping the square root in Ochiai</strong>. It is sqrt(NF·(NEF+NES)), not NF·(NEF+NES). If NF is taken outside the root, none of 0.408/0.5/0.577/0.707 on p22 can be reproduced (those numbers are exactly 1/sqrt(6), 1/sqrt(4), 1/sqrt(3), 1/sqrt(2)).</li>
+<li><strong>Not subtracting equivalents from the mutation-score denominator</strong>. It must be MS = k/(n−e); also say "an equivalent mutant can never be killed, so leaving it in the denominator makes full marks unreachable".</li>
+<li><strong>Counting stillborn mutants</strong>. A mutant that does not compile (e.g. no return value after deleting <code>else return</code>) is <strong>not</strong> killed and does not enter the denominator.</li>
+<li><strong>Judging "killed" wrongly</strong>. Killed = <strong>at least one</strong> test produces a different output (an OR along the row); it is not "every test differs", nor "covered means killed".</li>
+<li><strong>Treating surviving as equivalent</strong>. Running the tests without killing it ≠ equivalent; equivalence needs <strong>proof</strong> (e.g. ∆3: after substituting <code>minVal=A</code>, B&lt;A and B&lt;minVal are identical). In the exam write "surviving, possibly equivalent; equivalence needs manual/formal judgement".</li>
+<li><strong>Confusing strong and weak</strong>. Weak requires only RI (a different state right after the change point); (A=5,B=3) weakly kills ∆1 but cannot strongly kill it; X=-6 weakly kills ∆4 of isEven but cannot strongly kill it (-6 and 0 are both even). <strong>Propagation swallowed by a later assignment</strong> is the most common exam point.</li>
+<li><strong>Changing several places at once</strong>. A mutation must be a <strong>single-point</strong> change; multiple mutations interfere with each other (p22: "almost certainly not").</li>
+<li><strong>Taking plausible for correct</strong>. Of GenProg's 55/105 only 2 are correct; always answer with "plausible ≠ correct, it needs a stronger oracle / human review / formal verification". Also, GenProg's fitness is <strong>higher-is-better</strong> (more passing, fewer failing) — do not write it the wrong way round.</li>
+</ol>
+<hr />
+<h2>6. Mock questions (2 calculation + 2 essay)</h2>
+<h3>Q1 (calculation, 20 marks) SBFL: hand-compute Tarantula and Ochiai, and rank</h3>
+<p>A program is cut into 6 statements S1..S6 and executed on 10 tests T1..T10; <strong>T9 and T10 fail, the rest pass</strong>. Coverage matrix (× = executed):</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>T1</th>
+<th>T2</th>
+<th>T3</th>
+<th>T4</th>
+<th>T5</th>
+<th>T6</th>
+<th>T7</th>
+<th>T8</th>
+<th>T9</th>
+<th>T10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+</tr>
+<tr>
+<td>S2</td>
+<td></td>
+<td></td>
+<td>×</td>
+<td></td>
+<td>×</td>
+<td></td>
+<td></td>
+<td></td>
+<td>×</td>
+<td>×</td>
+</tr>
+<tr>
+<td>S3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>×</td>
+<td></td>
+</tr>
+<tr>
+<td>S4</td>
+<td></td>
+<td>×</td>
+<td></td>
+<td>×</td>
+<td></td>
+<td></td>
+<td>×</td>
+<td></td>
+<td>×</td>
+<td>×</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>×</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>×</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>S6</td>
+<td>×</td>
+<td></td>
+<td>×</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>×</td>
+<td>×</td>
+<td>×</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a)</strong> Write down NF and NS and fill in NEF and NES row by row. (4)
+<strong>(b)</strong> Compute each statement's suspiciousness with Tarantula (3 decimal places), give the ranking table, and explain how ties are handled. (8)
+<strong>(c)</strong> Recompute and rank with Ochiai; are the top-1 of Tarantula and Ochiai the same? If not, explain why and say which statement you would inspect first. (6)
+<strong>(d)</strong> If the bug is actually in S2, how many statements must each formula check to find it? (2)</p>
+<p><strong>Model answer</strong></p>
+<p><strong>(a)</strong> NF=2 (T9, T10), NS=8.</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Covering tests</th>
+<th>Count</th>
+<th>NEF</th>
+<th>NES</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>T1..T10</td>
+<td>10</td>
+<td>2</td>
+<td>8</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>T3,T5,T9,T10</td>
+<td>4</td>
+<td>2</td>
+<td><strong>2</strong></td>
+</tr>
+<tr>
+<td>S3</td>
+<td>T9</td>
+<td>1</td>
+<td><strong>1</strong></td>
+<td><strong>0</strong></td>
+</tr>
+<tr>
+<td>S4</td>
+<td>T2,T4,T7,T9,T10</td>
+<td>5</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>S5</td>
+<td>T1,T6</td>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>S6</td>
+<td>T1,T3,T8,T9,T10</td>
+<td>5</td>
+<td>2</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Trap check: S2 covers 4 tests = T3,T5 (passing) + T9,T10 (failing) ⇒ NEF=2, NES=2 (not NES=4); S3 is covered by a single <strong>failing</strong> test ⇒ NEF=1, NES=0 — the easiest cell in the question to get wrong, and the most important.</p>
+</blockquote>
+<p><strong>(b) Tarantula</strong> (X=NEF/2, Y=NES/8)</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>X</th>
+<th>Y</th>
+<th>Computation</th>
+<th>Tarantula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1/(1+1)</td>
+<td><strong>0.500</strong></td>
+</tr>
+<tr>
+<td>S2</td>
+<td>1.000</td>
+<td>0.250</td>
+<td>1/(1+0.25)=1/1.25</td>
+<td><strong>0.800</strong></td>
+</tr>
+<tr>
+<td>S3</td>
+<td>0.500</td>
+<td>0.000</td>
+<td>0.5/(0.5+0)</td>
+<td><strong>1.000</strong></td>
+</tr>
+<tr>
+<td>S4</td>
+<td>1.000</td>
+<td>0.375</td>
+<td>1/(1+0.375)=1/1.375</td>
+<td><strong>0.727</strong></td>
+</tr>
+<tr>
+<td>S5</td>
+<td>0.000</td>
+<td>0.250</td>
+<td>0/(0+0.25)</td>
+<td><strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S6</td>
+<td>1.000</td>
+<td>0.375</td>
+<td>1/1.375</td>
+<td><strong>0.727</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Statement</th>
+<th>Tarantula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>S3</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>S2</td>
+<td>0.800</td>
+</tr>
+<tr>
+<td>3 (tied)</td>
+<td>S4, S6</td>
+<td>0.727</td>
+</tr>
+<tr>
+<td>5</td>
+<td>S1</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td>6</td>
+<td>S5</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<p>Handling ties: S4/S6 have equal scores ⇒ report "tied 3rd", and the next entry starts at 5th (competition ranking). Where the scores cannot separate them, you may give a definite order by statement number/line number, stating that rule in the answer.</p>
+<p><strong>(c) Ochiai</strong> (O = NEF/sqrt(NF(NEF+NES)), NF=2)</p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>NEF+NES</th>
+<th>Computation</th>
+<th>Ochiai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>10</td>
+<td>2/sqrt(2·10)=2/4.472</td>
+<td><strong>0.447</strong></td>
+</tr>
+<tr>
+<td>S2</td>
+<td>4</td>
+<td>2/sqrt(2·4)=2/2.828</td>
+<td><strong>0.707</strong></td>
+</tr>
+<tr>
+<td>S3</td>
+<td>1</td>
+<td>1/sqrt(2·1)=1/1.414</td>
+<td><strong>0.707</strong></td>
+</tr>
+<tr>
+<td>S4</td>
+<td>5</td>
+<td>2/sqrt(2·5)=2/3.162</td>
+<td><strong>0.632</strong></td>
+</tr>
+<tr>
+<td>S5</td>
+<td>2</td>
+<td>0/sqrt(4)</td>
+<td><strong>0.000</strong></td>
+</tr>
+<tr>
+<td>S6</td>
+<td>5</td>
+<td>2/3.162</td>
+<td><strong>0.632</strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Rank</th>
+<th>Statement</th>
+<th>Ochiai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 (tied)</td>
+<td>S2, S3</td>
+<td>0.707</td>
+</tr>
+<tr>
+<td>3 (tied)</td>
+<td>S4, S6</td>
+<td>0.632</td>
+</tr>
+<tr>
+<td>5</td>
+<td>S1</td>
+<td>0.447</td>
+</tr>
+<tr>
+<td>6</td>
+<td>S5</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>They disagree</strong>: Tarantula puts <strong>S3 alone in first place</strong> (1.000), Ochiai makes <strong>S2 and S3 tie for first</strong> (0.707 vs 0.707).</li>
+<li><strong>Why</strong>: S3 is executed by <strong>one</strong> test (T9) and <strong>no passing test at all</strong> executes it ⇒ Tarantula's Y=NES/NS=0 and the score <strong>saturates at 1.0</strong>, regardless of the weak evidence that "it is the private path of the only failing test"; Ochiai's denominator sqrt(NF·k) has k=1 there, so it does not over-reward extremely narrow coverage, while S2 is covered by <strong>both</strong> failing tests, so NEF/NF is likewise full marks but the evidence is stronger.</li>
+<li><strong>I would inspect S2 first</strong> (both failing tests execute it, only 2 passing tests do, coverage not overly narrow); S3 second. This also shows that "a high score ≠ definitely the bug; you must read the score together with the coverage structure".</li>
+</ul>
+<p><strong>(d)</strong> Tarantula: S2 ranks 2nd ⇒ check <strong>2</strong> statements (1 in front of it); Ochiai: S2 is tied 1st ⇒ check <strong>1–2</strong>.</p>
+<p><strong>Marking points</strong>: NF/NS correct (1); all six NEF/NES correct (3); six Tarantula scores with substitutions (4); ranking table including the tie explanation (2); six Ochiai scores (4); comparison and explanation (3); the top-1 judgement + which one to inspect first (3); (d) (2). <strong>A ranking without intermediate values earns at most half.</strong></p>
+<hr />
+<h3>Q2 (calculation, 20 marks) mutation score: the 6 mutants of the Min program</h3>
+<p>The original program and 6 mutants (lecture 19 p4):</p>
+<pre><code class="language-java">int Min (int A, int B) {
+    int minVal;
+    minVal = A;          // ∆1: minVal = B;
+    if (B &lt; A) {         // ∆2: if (B &gt; A)      ∆3: if (B &lt; minVal)
+        minVal = B;      // ∆4: Bomb(); first   ∆5: minVal = A;   ∆6: minVal = failOnZero(B);
+    }
+    return (minVal);
+}
+</code></pre>
+<p>Test set T (all tests pass on the <strong>original</strong> program):</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>A</th>
+<th>B</th>
+<th>Expected output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>t1</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>0</td>
+<td>5</td>
+<td>0</td>
+</tr>
+<tr>
+<td>t3</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>(a)</strong> Fill in the kill matrix (write "kill/alive" in each cell and also the mutant's actual output on t). (8)
+<strong>(b)</strong> State which mutants are equivalent and <strong>prove</strong> it. (3)
+<strong>(c)</strong> Compute the mutation score (show numerator and denominator). (4)
+<strong>(d)</strong> Design a test that kills the surviving non-equivalent mutant and recompute MS. (5)</p>
+<p><strong>Model answer</strong></p>
+<p><strong>(a) kill matrix</strong> (the original output is min(A,B))</p>
+<table>
+<thead>
+<tr>
+<th>Mutant</th>
+<th>On t1 (A=2,B=1)</th>
+<th>On t2 (A=0,B=5)</th>
+<th>On t3 (A=3,B=3)</th>
+<th>Verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>∆1</strong> <code>minVal=B</code></td>
+<td>outputs 1 (expected 1) → alive</td>
+<td>outputs 5 (expected 0) → <strong>killed</strong></td>
+<td>outputs 3 = 3 → alive</td>
+<td>killed by t2</td>
+</tr>
+<tr>
+<td><strong>∆2</strong> <code>if (B&gt;A)</code></td>
+<td><code>1&gt;2</code> false ⇒ skip the then-branch ⇒ outputs 2 ≠ 1 → <strong>killed</strong></td>
+<td><code>5&gt;0</code> true ⇒ <code>minVal=B=5</code> ⇒ outputs 5 ≠ 0 → killed</td>
+<td><code>3&gt;3</code> false ⇒ outputs 3 = 3 → alive</td>
+<td>killed by t1</td>
+</tr>
+<tr>
+<td><strong>∆3</strong> <code>if (B&lt;minVal)</code></td>
+<td>outputs 1 = 1 → alive</td>
+<td>outputs 0 = 0 → alive</td>
+<td>outputs 3 = 3 → alive</td>
+<td><strong>equivalent</strong></td>
+</tr>
+<tr>
+<td><strong>∆4</strong> <code>Bomb()</code></td>
+<td><code>1&lt;2</code> true ⇒ Bomb runs ⇒ exception → <strong>killed</strong></td>
+<td><code>5&lt;0</code> false ⇒ not run → 0 = 0 alive</td>
+<td><code>3&lt;3</code> false → alive</td>
+<td>killed by t1</td>
+</tr>
+<tr>
+<td><strong>∆5</strong> <code>minVal=A</code> in the branch</td>
+<td><code>1&lt;2</code> true ⇒ <code>minVal=2</code> ⇒ outputs 2 ≠ 1 → <strong>killed</strong></td>
+<td>condition false ⇒ 0 = 0 alive</td>
+<td>condition false ⇒ 3 = 3 alive</td>
+<td>killed by t1</td>
+</tr>
+<tr>
+<td><strong>∆6</strong> <code>failOnZero(B)</code></td>
+<td>B=1≠0 ⇒ <code>minVal=1</code> ⇒ outputs 1 = 1 → alive</td>
+<td>condition false ⇒ outputs 0 = 0 → alive</td>
+<td>condition false ⇒ outputs 3 = 3 → alive</td>
+<td><strong>surviving</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>(b) Equivalence proof (∆3)</strong>
+- To kill ∆3 you need Infection: (B&lt;A) ≠ (B&lt;minVal).
+- But when execution reaches that line, <code>minVal = A</code> has just run (∆3 does not change that statement) ⇒ by substitution (B&lt;A) ≠ (B&lt;A), <strong>identically false</strong>.
+- ⇒ no input can make the two states differ ⇒ semantically equivalent ⇒ remove from the denominator.
+- (This is exactly the argument on slide p11; note that ∆1 is not equivalent: it changes the initial value of <code>minVal</code>, which t1 happens to mask and t2 exposes.)</p>
+<p><strong>(c)</strong></p>
+<p><code>MS = killed/(total − equivalent) = 4/(6−1) = 4/5 = 0.80 = 80%</code></p>
+<p>(killed = ∆1, ∆2, ∆4, ∆5; surviving non-equivalent = ∆6; equivalent = ∆3)
+<strong>Common wrong answers</strong>: 4/6 = 66.7% (equivalents left in the denominator); 5/6 = 83.3% (wrongly believing ∆6 is killed by t1 — in fact ∆6 only crashes when B=0, and t1 has B=1).</p>
+<p><strong>(d) Add a test to kill ∆6</strong>: t4: (A=5, B=0) → expected 0.
+- Original: <code>minVal=5</code>; <code>0&lt;5</code> true ⇒ <code>minVal = B = 0</code> ⇒ returns 0 ✅
+- ∆6: <code>0&lt;5</code> true ⇒ <code>minVal = failOnZero(0)</code> ⇒ <strong>crashes at runtime</strong> ⇒ killed ✅
+- Then MS = 5/(6−1) = 5/5 = 100%.</p>
+<blockquote>
+<p><strong>Bonus point</strong>: you can add that <strong>∆1 can only be killed by a test with "B&gt;A"</strong> (t2/t4 are such), whereas **∆4 and ∆5 only need B<A**; killing ∆2 needs B>A with A the smaller value (t1). ⇒ one test can kill several mutants at once (t1 kills 3), so <strong>do not add up the columns</strong>.</p>
+</blockquote>
+<p><strong>Marking points</strong>: the 6 mutants × 3 tests judgements (6); the mutants' actual outputs (2); the ∆3 equivalence argument (3); MS formula + numerator/denominator + result (4); the new test input for ∆6 + expectation (3); stating that killed is a row-wise OR and not a column sum (2).</p>
+<hr />
+<h3>Q3 (essay, 15 marks) The assumptions and limits of SBFL</h3>
+<p><strong>(a)</strong> What premise does SBFL rely on? Use the RIP model to explain why buggy statements usually rank high. (5)
+<strong>(b)</strong> Give at least three situations in which SBFL's ranking fails, and explain the mechanism of each (you may refer to the terms of the formula). (6)
+<strong>(c)</strong> Some people claim that "writing more tests improves localisation accuracy". Evaluate that claim using the course material. (4)</p>
+<p><strong>Model answer points</strong></p>
+<p><strong>(a)</strong>
+- premise (lecture 18 p13): <em>bugs participate more often in failing tests than in passing tests</em>; it is purely statistical (NEF versus NES) and needs no specification.
+- RIP: a faulty statement must be <strong>Reached</strong> (⇒ it falls in the covered set of a failing run, NEF≥1), produce an <strong>Infection</strong>, and <strong>Propagate</strong> to the output to cause a failure ⇒ it must appear in the failing run; a correct statement entering a failing run is merely "riding along".
+- so a statement with high NEF/NF and comparatively low NES/NS is more suspicious; the ranking function is precisely a formalisation of the comparison between the two ratios.</p>
+<p><strong>(b)</strong> (any three, but the mechanism must land on the formula/matrix)
+1. <strong>Coincidental correctness</strong>: the faulty statement is executed but does not cause a failure (p17) ⇒ that run counts into NES ⇒ Y rises, the score is pushed down. Numerical example from this course: the bug line gets only 0.833 (NES=1), plus a whole 0.5 plateau.
+2. <strong>Multiple faults / fault interaction</strong>: NF is the total number of failures, failures of different bugs are mixed together, and a statement also contributes NEF inside "someone else's failure"; moreover the failing paths of different bugs interfere ⇒ the ranking degrades overall.
+3. <strong>Flaky tests</strong>: the same test passes and fails ⇒ the pass/fail labels of the matrix are themselves noisy, and NF/NS as well as NEF/NES are unstable (p70 instructor note: 5% flaky tests already significantly degrade FL accuracy).
+4. <strong>Weak oracle (weak test set)</strong>: passing tests do not really verify behaviour ⇒ the semantics of NES are diluted; even more extreme, when <strong>only failing tests</strong> are used for FL, all newly covered code is marked highly suspicious (21-APR p71).
+5. <strong>Ranking only, no reason</strong>: SBFL outputs a ranked list with no causal explanation and no guarantee that top-1 is the bug (the Tarantula winner in Q1 need not be the bug).
+6. <strong>Ties/plateaus</strong>: NEF=NF ∧ NES=0 saturates immediately at 1.0, easily flagging statements "reached only by failing tests" as number one (S3 in Q1).
+7. <strong>Granularity (omission bugs)</strong>: statistics per statement are helpless against "one statement was forgotten" — the missing statement is not in the matrix.</p>
+<p><strong>(c)</strong> Evaluation (drawing on 21-APR p64/p70):
+- <strong>Correct in part</strong>: more and stronger tests refine the matrix, reduce coincidences and improve discrimination (mutation score and fault detection are strongly correlated in the high range).
+- <strong>But not sufficient</strong>: (1) if the new tests have a weak oracle (they run but do not assert), the passing tests provide no valid contrast and NES pollutes the ranking instead; (2) empirical RQ3 finds <strong>no significant correlation</strong> between APR effectiveness and test coverage; (3) raising coverage without strengthening the oracle does not improve effectiveness (instructor note); (4) the correlation studies themselves have a threat to validity — a high MS is often just a by-product of "a larger test set" (lecture 19 p26).
+- <strong>Conclusion</strong>: improve <strong>oracle strength</strong> (assertion quality) and <strong>diversity</strong> (boundary values, flaky-test cleanup, separating multiple faults), rather than merely piling up tests.</p>
+<hr />
+<h3>Q4 (essay, 15 marks) plausible vs correct, overfitting, and patch priority</h3>
+<p><strong>(a)</strong> Give the definitions of plausible fix and correct fix and the containment relation between them, and explain why APR's core difficulty is "too many plausible fixes". (5)
+<strong>(b)</strong> Use a course example to illustrate test overfitting, and explain why "a weak test set" inevitably causes overfitting. (4)
+<strong>(c)</strong> List at least three patch-priority heuristics and state the assumption behind each. (4)
+<strong>(d)</strong> GenProg claimed to fix 55 bugs but only 2 are actually correct; does that show mutation-driven APR is worthless? Give your judgement. (2)</p>
+<p><strong>Model answer points</strong></p>
+<p><strong>(a)</strong>
+- <strong>Plausible</strong> = passes <strong>all</strong> tests; <strong>Correct</strong> = <strong>semantically equivalent</strong> to the real fix (21-APR p73).
+- correct ⇒ plausible; the converse does not hold. The plausible set is <strong>orders of magnitude larger</strong> than the correct set (p40, Mechtaev ICSE16).
+- why: the test set is <strong>finite and weak</strong>, it only constrains "the outputs on these inputs"; any patch that happens to be right on those inputs is plausible. Add that the search space ≈ number of suspicious statements × number of operators × number of argument combinations, and that correct fixes are "sparse", so the vast majority of candidates are plausible-not-correct.</p>
+<p><strong>(b)</strong>
+- example (p52): <code>square</code> with <code>product = x+x</code>, tests only x=2,3 ⇒ the fix <code>if (x==3) return 9;</code> passes every test but is obviously wrong.
+- mechanism: a test set is equivalent to an <strong>under-constrained</strong> specification; the smaller |T| is, the larger the set of programs satisfying ∀t∈T: P'(t)=P_spec(t). A weak test set ⇔ weak oracle + few inputs ⇒ cannot separate correct from overfit.
+- another course example: <code>this.equals(this)</code> and <code>this instanceof Object</code> produced by Repairnator; the many "feature deletion" patches of GenProg (<code>if (condition) return;</code>, p39).</p>
+<p><strong>(c)</strong> (any three, p54 / 30-Review p70)
+1. <strong>Prefer condition patches</strong> (SPR): a large share of real bugs stem from wrong if conditions (EmSE 2009), and condition changes are local and controllable.
+2. <strong>Coverage of the passing tests similar before and after</strong>: a correct fix should have "minimal impact" on passing tests; a wrong patch does change the execution paths of passing tests, the oracle is just too weak to reject it.
+3. <strong>Program state of the passing test at the change point similar before and after</strong>: same idea, upgraded from "coverage" to "value domain".
+4. <strong>Machine-learning ranking (Prophet)</strong>: correct fixes are closer to the style of human fixes ⇒ train a model on <strong>777</strong> human fixes with <strong>modification features</strong> and <strong>program value features</strong>, and output a ranked list.
+(Addition 5: SapFix's engineering preference order template &gt; mutation &gt; revert full diff &gt; revert partial diff.)</p>
+<p><strong>(d)</strong> Judgement (any well-argued answer):
+- <strong>It cannot simply be dismissed</strong>. It has three kinds of value: (1) it was the <strong>first large-scale end-to-end</strong> demonstration that "automated repair is feasible", and it established the generate-and-validate paradigm; (2) the mutation mechanism is <strong>general</strong> (it can fix semantically diverse bugs such as NPE/segfault/overflow, which semantics-driven techniques cannot); (3) its mutant generation is reused by other tasks (mutation analysis for seeding faults, EvoSuite for generating oracles).
+- <strong>But one must admit</strong>: the 55→2 gap exposed an <strong>evaluation crisis</strong> (using a weak test set as the specification ⇒ plausible passing for correct), and that is exactly what motivated the later overfitting research, Prophet's ranking, and the reform of evaluation to use real patches as ground truth. In engineering, the success of SapFix/Repairnator comes precisely from <strong>restricting the scope</strong> (only null-deref, templated, revert as a fallback).
+- Concluding sentence: <em>the value of mutation-driven APR lies in "generality and mechanism", its failure lies in "the strength of the validation signal"; the way forward is a stronger oracle and better patch ranking, not abandoning the generation mechanism.</em></p>
+<hr />
+<h2>Appendix: mapping of topics to slide sources covered by these notes</h2>
+<table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SBFL premise / RIP</td>
+<td>lecture 18 p13; lecture 19 p7</td>
+</tr>
+<tr>
+<td>Tarantula formula + line-by-line scores</td>
+<td>lecture 18 p14–p15; 30-Review p61–p62</td>
+</tr>
+<tr>
+<td>coincidental correctness / 0.8 / 1.0</td>
+<td>lecture 18 p17–p19</td>
+</tr>
+<tr>
+<td>Ochiai formula + comparison</td>
+<td>lecture 18 p20–p22</td>
+</tr>
+<tr>
+<td>GZoltar / generalisation to branch, mutant</td>
+<td>lecture 18 p10, p23–p24</td>
+</tr>
+<tr>
+<td>Summary of FL formulas (FaultLoc/Tarantula/Ochiai/Jaccard)</td>
+<td>21-APR p25–p26</td>
+</tr>
+<tr>
+<td>mutant / killed / stillborn / equivalent</td>
+<td>lecture 19 p6</td>
+</tr>
+<tr>
+<td>RIP ↔ strong/weak; Min ∆1, isEven ∆4</td>
+<td>lecture 19 p7–p12</td>
+</tr>
+<tr>
+<td>the 11 Java operators</td>
+<td>lecture 19 p31–p34</td>
+</tr>
+<tr>
+<td>the 5 AST operator classes + redundancy assumption + <code>foo(i)</code></td>
+<td>30-Review p64–p66; 21-APR p30–p36</td>
+</tr>
+<tr>
+<td>empirical work related to mutation score (73%, FSE14)</td>
+<td>lecture 19 p23–p26</td>
+</tr>
+<tr>
+<td>the generic APR workflow</td>
+<td>21-APR p20; 30-Review p63</td>
+</tr>
+<tr>
+<td>GenProg (fitness / 55→2)</td>
+<td>21-APR p37–p38, p14</td>
+</tr>
+<tr>
+<td>SPR (3 templates / 4 calls / 38-16-25)</td>
+<td>21-APR p44–p46; 30-Review p68</td>
+</tr>
+<tr>
+<td>SemFix (bias example / template levels)</td>
+<td>21-APR p47–p49; 30-Review p69</td>
+</tr>
+<tr>
+<td>patch priority + Prophet(777)</td>
+<td>21-APR p54–p55; 30-Review p70–p71</td>
+</tr>
+<tr>
+<td>SapFix / Repairnator</td>
+<td>21-APR p75–p100; 30-Review p72–p75</td>
+</tr>
+<tr>
+<td>plausible vs correct / overfitting</td>
+<td>21-APR p39–p40, p51–p52, p73</td>
+</tr>
+<tr>
+<td>mutation vs semantics comparison</td>
+<td>21-APR p56</td>
+</tr>
+</tbody>
+</table>
+  </article>
+</main>
+</body>
+</html>

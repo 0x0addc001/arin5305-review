@@ -43,23 +43,26 @@
   setInterval(summary, 3000);
 
   /* 模考 / 自测 列表来自构建产物 data/materials.js */
+  const zh = () => !window.I18N || window.I18N.lang === 'zh';
+  const pick = (a, b) => (zh() ? (a || b) : (b || a));
+
   function renderMaterials() {
     const M = window.MATERIALS || { mock: [], self: [] };
     const mock = document.getElementById('mockList');
     if (mock) {
       mock.innerHTML = M.mock.map((m) =>
-        '<a class="card" href="' + m.href + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' +
-        '<h3 style="margin:0 0 6px">' + m.title + '</h3>' +
-        '<p class="small muted" style="margin:0 0 8px">' + m.desc + '</p>' +
-        '<span class="tiny muted">' + m.meta + '</span></a>').join('') ||
-        '<p class="small muted">还没有生成模拟卷页面。</p>';
+        '<a class="card" href="' + (zh() ? m.href : (m.hrefEn || m.href)) + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' +
+        '<h3 style="margin:0 0 6px">' + pick(m.title, m.titleEn) + '</h3>' +
+        '<p class="small muted" style="margin:0 0 8px">' + pick(m.desc, m.descEn) + '</p>' +
+        '<span class="tiny muted">' + pick(m.meta, m.metaEn) + '</span></a>').join('') ||
+        '<p class="small muted">' + (zh() ? '还没有生成模拟卷页面。' : 'No mock paper generated yet.') + '</p>';
     }
     const rows = document.getElementById('selfRows');
     if (rows) {
       rows.innerHTML = M.self.map((x) =>
         '<tr><td class="mono tiny">' + x.code + '</td>' +
-        '<td><a href="' + x.href + '" target="_blank" rel="noopener">' + x.title + '</a></td>' +
-        '<td>' + x.use + '</td></tr>').join('');
+        '<td><a href="' + x.href + '" target="_blank" rel="noopener">' + pick(x.title, x.titleEn) + '</a></td>' +
+        '<td>' + pick(x.use, x.useEn) + '</td></tr>').join('');
     }
   }
 
@@ -80,6 +83,7 @@
 
   window.addEventListener('hashchange', () => { if (fromHash() === 'self') checkSelf(); });
   renderMaterials();
+  window.addEventListener('langchange', renderMaterials);
   show(fromHash());
   if (fromHash() === 'self') checkSelf();
 })();

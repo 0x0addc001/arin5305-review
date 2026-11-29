@@ -7,16 +7,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "课件在“LLM 可辅助的 SE 任务”清单中列出了多项任务。下列哪一项不属于该清单？",
+      "stemEn": "The courseware lists several tasks under “SE tasks an LLM can assist with”. Which of the following is NOT on that list?",
       "options": [
         "需求分析（requirement analysis）",
         "缺陷定位（fault localization）",
         "形式化验证（formal verification）",
         "代码摘要（code summarization）"
       ],
+      "optionsEn": [
+        "Requirement analysis",
+        "Fault localization",
+        "Formal verification",
+        "Code summarization"
+      ],
       "answer": [
         2
       ],
       "explain": "课件 p27 的清单是 code generation、code summarization、code review、code analysis、test generation、fault localization、code repair、requirement analysis。formal verification 不在其中；其余三项（代码摘要、缺陷定位、需求分析）都在清单内。",
+      "explainEn": "The list on p27 is code generation, code summarization, code review, code analysis, test generation, fault localization, code repair, requirement analysis. Formal verification is not on it; the other three (code summarization, fault localization, requirement analysis) all are.",
       "tags": [
         "SE tasks",
         "p27"
@@ -29,6 +37,7 @@
       "type": "multi",
       "difficulty": 2,
       "stem": "课件把 LLM 的“三类根本局限”归纳为哪几项？选出所有正确项。",
+      "stemEn": "The courseware groups the LLM’s “three fundamental limitations” as which items? Select all that apply.",
       "options": [
         "逻辑推理弱（weak logical reasoning），需要推理的答案不一定正确",
         "long tail 只影响冷门领域，常见 SE 任务已经完全不受影响",
@@ -37,12 +46,21 @@
         "会编造故事或性质（make up stories or properties），产生幻觉",
         "能可靠判断程序正确性，因此不需要 test oracle"
       ],
+      "optionsEn": [
+        "Weak logical reasoning, so answers that need reasoning are not necessarily correct",
+        "The long tail only affects obscure domains; common SE tasks are now completely unaffected",
+        "Training data has a very long long tail, and every SE task has regions where training is insufficient",
+        "It is oversensitive to small perturbations of common code, so it can never reuse code shapes it has already seen",
+        "It makes up stories or properties, producing hallucinations",
+        "It can reliably judge program correctness, so no test oracle is needed"
+      ],
       "answer": [
         0,
         2,
         4
       ],
       "explain": "三类根本局限是 weak logical reasoning（p7）、long tail（p27）与 hallucination/make up properties（p91/p95）。说常见 SE 任务完全不受 long tail 影响（p27 明确每个任务都有长尾区域）、说 LLM 对常见代码的小扰动过分敏感（p61 恰好相反）、说它能可靠判断正确性（p12/p36 恰好相反）都不对。不能可靠判断正确性通常视为这些局限的直接后果，由另一题单独考。",
+      "explainEn": "The three fundamental limitations are weak logical reasoning (p7), long tail (p27), and hallucination / making up properties (p91/p95). Claiming that common SE tasks are entirely unaffected by the long tail (p27 states that every task has a long-tail region), that LLMs are oversensitive to small perturbations of common code (p61 says the opposite), and that they reliably judge correctness (p12/p36 say the opposite) are all wrong. Inability to judge correctness reliably is usually treated as a direct consequence of these limitations and is tested separately in another question.",
       "tags": [
         "limitations",
         "long tail",
@@ -56,16 +74,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "关于 long tail，下列哪一项最符合课件的描述？",
+      "stemEn": "Which of the following best matches the courseware’s description of the long tail?",
       "options": [
         "横轴是训练数据量、纵轴是任务；每个 SE 任务 t 都落在长尾区域中某些训练不足的 specific zones",
         "long tail 指模型的输出长度分布很长，与训练数据无关",
         "只要任务属于“常见任务”，就完全不受 long tail 影响",
         "long tail 只影响冷门模型，对主流闭源模型没有影响"
       ],
+      "optionsEn": [
+        "The x-axis is training data volume and the y-axis is the task; every SE task t falls into some specific zones of the long tail where training is insufficient",
+        "The long tail means the model’s output length distribution is long, and has nothing to do with training data",
+        "As long as a task counts as a “common task”, it is completely unaffected by the long tail",
+        "The long tail only affects obscure models and has no effect on mainstream closed-source models"
+      ],
       "answer": [
         0
       ],
       "explain": "p27 的图以训练数据量为横轴、任务为纵轴，每个任务都有落在 long tail 的特定区域。把 long tail 说成只影响冷门模型、或认为常见任务完全不受影响，都把它当成二值判断；说成输出长度分布则与训练数据无关。",
+      "explainEn": "The figure on p27 puts training data volume on the x-axis and tasks on the y-axis, and every task has specific regions that fall in the long tail. Treating the long tail as affecting only obscure models, or believing that common tasks are entirely unaffected, turns it into a binary judgement; describing it as an output-length distribution has nothing to do with training data.",
       "tags": [
         "long tail"
       ],
@@ -77,16 +103,24 @@
       "type": "single",
       "difficulty": 2,
       "stem": "Differential Prompting 不让 LLM 直接生成 failing test，而是先让它推断程序意图，再生成 reference version，最后用 differential testing 比较输出。按课件的分类，这主要体现了哪一种应对策略？",
+      "stemEn": "Differential Prompting does not have the LLM generate the failing test directly; it first has the LLM infer the program’s intent, then generate a reference version, and finally compares outputs by differential testing. In the courseware’s taxonomy, which response strategy does this mainly illustrate?",
       "options": [
         "Strategy 2 中的 RAG：检索公开仓库中的相似代码",
         "用 benchmark 直接测出模型在 failing test 任务上的真实性能",
         "Strategy 2 中的模型 fine-tuning：用领域数据调整模型权重",
         "Strategy 1：把任务 t 变换为 LLM 更擅长的 t1、t2 等子任务"
       ],
+      "optionsEn": [
+        "Strategy 2’s RAG: retrieving similar code from public repositories",
+        "Using a benchmark to measure directly the model’s true performance on the failing-test task",
+        "Strategy 2’s model fine-tuning: adjusting model weights with domain data",
+        "Strategy 1: transforming task t into subtasks t1, t2, … that the LLM is better at"
+      ],
       "answer": [
         3
       ],
       "explain": "Strategy 1 的定义就是 t → t1, t2,…，把任务搬到模型训练充分的区域；Differential Prompting 把“生成 failing test”拆成“推断意图”和“生成 reference”两个 LLM 强项。fine-tuning 与 RAG 属于 Strategy 2 的知识注入；benchmark 只是评估，不改变任务形态。",
+      "explainEn": "Strategy 1 is defined as t → t1, t2, …, moving the task into regions where the model was well trained; Differential Prompting splits “generate a failing test” into “infer the intent” and “generate a reference”, two LLM strengths. Fine-tuning and RAG are knowledge injection in Strategy 2; a benchmark is only evaluation and does not change the task’s shape.",
       "tags": [
         "Strategy 1",
         "differential prompting"
@@ -99,11 +133,20 @@
       "type": "multi",
       "difficulty": 2,
       "stem": "课件列出的 Strategy 2（知识注入）手段包括哪些？选出所有正确项。",
+      "stemEn": "Which measures does the courseware list under Strategy 2 (knowledge injection)? Select all that apply.",
       "options": [
         "Test-time compute / Test-time training（TTT）",
         "Prompt chaining，并在 prompt 之间加入额外反馈",
         "把任务分解成 t1、t2 等子任务后再合成结果",
         "Retrieval-Augmented Generation（RAG）",
+        "Context in prompts",
+        "Model fine-tuning"
+      ],
+      "optionsEn": [
+        "Test-time compute / Test-time training (TTT)",
+        "Prompt chaining, with additional feedback between prompts",
+        "Decomposing the task into subtasks t1, t2, … and then combining the results",
+        "Retrieval-Augmented Generation (RAG)",
         "Context in prompts",
         "Model fine-tuning"
       ],
@@ -115,6 +158,7 @@
         5
       ],
       "explain": "五项手段就是 p28 清单：fine-tuning、context in prompts、prompt chaining with feedback、RAG、test-time compute/TTT。把任务分解成 t1、t2 再合成属于 Strategy 1 的任务变换，不是知识注入。",
+      "explainEn": "The five measures are the p28 list: fine-tuning, context in prompts, prompt chaining with feedback, RAG, test-time compute/TTT. Decomposing a task into t1, t2 and recombining the results is task transformation in Strategy 1, not knowledge injection.",
       "tags": [
         "Strategy 2"
       ],
@@ -126,16 +170,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "某团队先用 LeetCode 240 题测各模型通过率，发现差距后再分析失败题目缺少哪类知识、失败模式是什么。按课件术语，这两个阶段依次是：",
+      "stemEn": "A team first runs the 240 LeetCode problems to measure each model’s pass rate, and after seeing the gap analyzes which kind of knowledge the failed problems lack and what the failure modes are. In the courseware’s terminology, these two stages are, in order:",
       "options": [
         "先 empirical study，再 benchmarking",
         "先 benchmarking，再 empirical study",
         "两次都是 benchmarking，只是数据集不同",
         "两次都是 empirical study，只是模型不同"
       ],
+      "optionsEn": [
+        "empirical study first, then benchmarking",
+        "benchmarking first, then empirical study",
+        "benchmarking both times, only the dataset differs",
+        "empirical study both times, only the model differs"
+      ],
       "answer": [
         1
       ],
       "explain": "Benchmarking 测真实性能、回答“有多强”；empirical study 刻画缺失/所需知识、回答“为什么不行”。先测分数定位差距、再分析知识缺口正是课件顺序；对调两者、或把两者都说成同一类，都抹掉了机制区别。",
+      "explainEn": "Benchmarking measures real performance and answers “how strong”; an empirical study characterizes the missing or required knowledge and answers “why it fails”. Measuring scores first to locate the gap and then analyzing the knowledge gap is exactly the courseware’s order; swapping the two, or calling both the same thing, erases the mechanistic difference.",
       "tags": [
         "benchmarking",
         "empirical study"
@@ -148,6 +200,7 @@
       "type": "single",
       "difficulty": 3,
       "stem": "下面是 LLM 为“最大连续子列表和”生成的实现。对输入 [4, -5, 2, 1, -1, 3]，它输出 2，而期望输出是 5。最根本的错因是：",
+      "stemEn": "Below is an LLM-generated implementation of maximum contiguous sublist sum. For the input [4, -5, 2, 1, -1, 3] it outputs 2, while the expected output is 5. The most fundamental cause of the error is:",
       "code": "def max_sublist_sum(nums):\n    if not nums:\n        return 0\n    max_sum = nums[0]\n    for i in range(1, len(nums)):\n        if nums[i] > nums[i-1]:\n            max_sum += nums[i]\n        else:\n            max_sum = nums[i]\n    return max_sum",
       "options": [
         "它使用了整数溢出，Python 的 int 无法表示 5",
@@ -155,10 +208,17 @@
         "它唯一的问题是空列表返回 0，改成返回 -inf 就能得到 5",
         "它把“最大子数组和”错解成“相邻元素递增就累加”，只维护一个 max_sum，既当当前段和又当历史最优，缺少 cur_max 与全局最优两个状态的不变式"
       ],
+      "optionsEn": [
+        "It relies on integer overflow; a Python int cannot represent 5",
+        "It has an out-of-bounds array access: range(1, len(nums)) visits nums[len(nums)]",
+        "Its only problem is returning 0 for the empty list; returning -inf instead would give 5",
+        "It misreads maximum subarray sum as “accumulate as long as adjacent elements increase”, keeping a single max_sum that serves both as the current segment sum and as the best so far, and lacks the two-state invariant of cur_max plus the global best"
+      ],
       "answer": [
         3
       ],
       "explain": "逐轮执行是 4 → -5（重置）→ -3（累加）→ 1（重置）→ -1（重置）→ 2（累加），一旦遇到下降就丢掉此前积累，跨过 -1 的 [2, 1, -1, 3] 永远找不到。正确写法需要 cur_max = max(cur_max + num, num) 与 max_sum = max(max_sum, cur_max) 两个状态；它把两个角色合并成一个 max_sum，这是根因。range 的上界是 len(nums)-1，不越界；Python 整数不会在这个规模溢出；改空列表分支也救不了本输入。",
+      "explainEn": "Stepping through gives 4 → -5 (reset) → -3 (accumulate) → 1 (reset) → -1 (reset) → 2 (accumulate): every descent discards what was accumulated, so [2, 1, -1, 3], which crosses the -1, is never found. The correct version needs the two states cur_max = max(cur_max + num, num) and max_sum = max(max_sum, cur_max); this code merges the two roles into a single max_sum, which is the root cause. range’s upper bound is len(nums)-1, so there is no out-of-bounds access; Python integers do not overflow at this scale; changing the empty-list branch would not save this input.",
       "tags": [
         "max_sublist_sum",
         "weak logical reasoning"
@@ -171,6 +231,7 @@
       "type": "short",
       "difficulty": 2,
       "stem": "写出课件 Findings/Advice 表中的四条 Advice，并解释其中“even the common ones”针对的是什么反直觉结论。",
+      "stemEn": "Write out the four Advices in the courseware’s Findings/Advice table, and explain what the phrase “even the common ones” is aimed at counterintuitively.",
       "answer": [
         "Avoid using LLMs alone：不要单独使用 LLM 完成任务。",
         "Use LLMs mainly on common tasks：把 LLM 主要用在常见任务上。",
@@ -178,7 +239,15 @@
         "Augmenting LLMs with existing SE techniques can significantly boost its dependability：用现有 SE 技术增强 LLM 的可靠性。",
         "“even the common ones”说明：即使用 LLM 单独解决常见编码任务也 not effective，常见任务并不等于可以免验证。"
       ],
+      "answerEn": [
+        "Avoid using LLMs alone: do not use an LLM by itself to complete the task.",
+        "Use LLMs mainly on common tasks: apply LLMs mainly to common tasks.",
+        "Always validate (test) LLMs’ answers: always validate LLM output with tests.",
+        "Augmenting LLMs with existing SE techniques can significantly boost its dependability: use existing SE techniques to strengthen LLM dependability.",
+        "“even the common ones” means that even solving common coding tasks with an LLM alone is not effective, so “common” does not mean “no validation needed”."
+      ],
       "explain": "这四条正是 p95 的 Advice：LLM 能做常见任务但会编造，所以不能单用、只在常见任务用、必须验证、并用 SE 技术增强。“even the common ones”是反直觉点：课件明确说单独用 LLM 解决常见任务也 not effective，因此“常见”不等于“可免验证”。只答 LLM 能力而不落到四条建议，会丢掉这道题的评分点。",
+      "explainEn": "These four are the Advice on p95: LLMs can handle common tasks but make things up, so do not use them alone, use them mainly on common tasks, always validate, and augment them with SE techniques. “even the common ones” is the counterintuitive point: the courseware states explicitly that using an LLM alone on common tasks is also not effective, so “common” does not equal “safe to skip validation”. Answering only about LLM capability without landing on the four pieces of advice loses this question’s marks.",
       "tags": [
         "Findings",
         "Advice"
@@ -191,16 +260,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "关于 LLM 的能力边界，下列哪一组判断与课件一致？",
+      "stemEn": "Regarding LLM capability boundaries, which set of judgements matches the courseware?",
       "options": [
         "能推断程序意图；不能可靠判断程序是否正确，也说不出 actual output 与 expected output",
         "既能推断程序意图，也能可靠判断程序是否正确",
         "不能推断程序意图；能可靠判断程序是否正确",
         "既不能推断程序意图，也不能生成任何代码"
       ],
+      "optionsEn": [
+        "It can infer program intent; it cannot reliably judge whether a program is correct, and cannot state the actual output versus the expected output",
+        "It can both infer program intent and reliably judge whether a program is correct",
+        "It cannot infer program intent; it can reliably judge whether a program is correct",
+        "It can neither infer program intent nor generate any code"
+      ],
       "answer": [
         0
       ],
       "explain": "课件把推断意图列为 LLM 强项（p30/p36/p52），同时明确它不能可靠判断正确性、给不出 actual/expected output。把两者都说成强项或都说成弱项都不符合；说它连代码都不能生成，与 RQ-1 的代码生成结果矛盾。",
+      "explainEn": "The courseware lists intent inference as an LLM strength (p30/p36/p52), while stating explicitly that it cannot reliably judge correctness and cannot produce the actual/expected output. Making both into strengths or both into weaknesses is wrong; saying it cannot even generate code contradicts the code-generation results of RQ-1.",
       "tags": [
         "intention inference",
         "oracle"
@@ -213,6 +290,7 @@
       "type": "short",
       "difficulty": 3,
       "stem": "比较 Strategy 1（任务变换）与 Strategy 2（知识注入）：各自的核心做法、一个课件实例、主要代价，并说明为什么真实系统常把两者组合使用。",
+      "stemEn": "Compare Strategy 1 (task transformation) and Strategy 2 (knowledge injection): the core approach of each, one courseware example each, the main cost of each, and why real systems usually combine the two.",
       "answer": [
         "Strategy 1 改任务形状：把 t 变换为 LLM 擅长的 t1、t2…，再用 SE 合成器把子结果合成为 t 的答案；实例是 Differential Prompting（推断意图 + 生成 reference + differential testing）。",
         "Strategy 2 改知识供给：用 fine-tuning、context in prompts、prompt chaining with feedback、RAG、TTT 把缺失知识注入模型或上下文。",
@@ -220,7 +298,15 @@
         "Strategy 2 的代价在知识/反馈侧：fine-tuning 需数据与算力，context 受窗口限制，prompt chaining 增加 token 与延迟且必须有停止条件，RAG 受检索质量限制。",
         "两者并不互斥：Differential Prompting 既是 Strategy 1 的任务变换，又用多轮反馈做 Strategy 2 的 prompt chaining，因此真实系统通常组合使用。"
       ],
+      "answerEn": [
+        "Strategy 1 changes the task’s shape: it transforms t into t1, t2, … that the LLM is good at, then uses an SE synthesizer to combine the sub-results into an answer for t; the example is Differential Prompting (infer intent + generate reference + differential testing).",
+        "Strategy 2 changes the knowledge supply: it injects the missing knowledge into the model or the context via fine-tuning, context in prompts, prompt chaining with feedback, RAG, or TTT.",
+        "Strategy 1’s cost is on the SE side: extra transformation and synthesizer design are needed, and it depends on similar code existing; the reference itself may be buggy and introduce false positives.",
+        "Strategy 2’s cost is on the knowledge/feedback side: fine-tuning needs data and compute, context is limited by the window, prompt chaining adds tokens and latency and must have a stop condition, and RAG is limited by retrieval quality.",
+        "The two are not mutually exclusive: Differential Prompting is both a Strategy 1 task transformation and a Strategy 2 prompt chaining with multi-round feedback, so real systems usually combine them."
+      ],
       "explain": "Strategy 1 把任务改造成 LLM 擅长的子任务，靠 SE 合成器保可靠性；Differential Prompting 是典型：先推断意图、再生成 reference、最后差分，因此它同时用到任务变换与多轮反馈。Strategy 2 则从知识侧补给，代价分别是数据/算力、context 窗口、token 与延迟、检索质量。两者互补而非互斥，所以真实系统常组合使用；只比较定义不比较代价，论述会显得空。",
+      "explainEn": "Strategy 1 reshapes the task into subtasks the LLM is good at and relies on an SE synthesizer for reliability; Differential Prompting is typical, since it infers intent, generates a reference and then diffs, so it uses both task transformation and multi-round feedback. Strategy 2 supplies knowledge from the outside, and its costs are data/compute, the context window, tokens and latency, and retrieval quality. The two are complementary rather than mutually exclusive, which is why real systems combine them; comparing definitions without comparing costs makes the discussion thin.",
       "tags": [
         "Strategy 1",
         "Strategy 2"
@@ -233,6 +319,7 @@
       "type": "multi",
       "difficulty": 3,
       "stem": "关于 Differential Prompting 中的 reference version 与 expected output，下列哪些说法正确？",
+      "stemEn": "Regarding the reference version and expected output in Differential Prompting, which statements are correct?",
       "options": [
         "多个 reference 的一致输出只是 likely to be correct，不是保证",
         "只要 reference 由 LLM 生成，它的输出就可以当作测试 oracle",
@@ -240,12 +327,20 @@
         "在正确程序上找不到 failing test（No Soln 高）通常是坏事，说明方法失效",
         "LLM 推断程序意图的成功率较高，但仍存在长尾：课件中 30/40 题 10 次全对，另有少数题只有 10%–30%"
       ],
+      "optionsEn": [
+        "The consensus output of multiple references is only likely to be correct, not guaranteed",
+        "As long as the reference is generated by an LLM, its output can be used as a test oracle",
+        "A single reference may itself be buggy, so its output cannot be taken directly as the correct output",
+        "Finding no failing test on a correct program (high No Soln) is usually bad and means the method has failed",
+        "The LLM’s intent-inference success rate is fairly high but still has a long tail: in the courseware, 30/40 problems were right all 10 times, while a few were only 10%–30%"
+      ],
       "answer": [
         0,
         2,
         4
       ],
       "explain": "意图推断 30/40 题 10 次全对、少数题只有 10%–30%，对应 p52 的长尾。单个 reference 可能有 bug（mr1、mr2 各自有 bug），多个 reference 的一致输出也只是 likely to be correct，因此不能把 reference 输出直接当 oracle。在正确程序上找不到 failing test 说明不误报，p51 的 97% No Soln 是好现象，不是失效。",
+      "explainEn": "Intent inference was right all 10 times on 30/40 problems, with a few at only 10%–30%, matching the long tail on p52. A single reference may be buggy (mr1 and mr2 are each buggy), and even the consensus output of multiple references is only likely to be correct, so a reference’s output cannot be used directly as an oracle. Finding no failing test on a correct program means no false positives: the 97% No Soln on p51 is a good sign, not a failure.",
       "tags": [
         "differential prompting",
         "reference",
@@ -259,6 +354,7 @@
       "type": "short",
       "difficulty": 2,
       "stem": "某 harness 用多轮 prompt 强化弱断言：每轮把测试失败信息回填给 LLM，让它改写断言。这属于 Strategy 2 的哪一种手段？为什么不能把它说成 fine-tuning？这种手段需要额外设计什么？",
+      "stemEn": "A harness strengthens weak assertions with multi-round prompting: each round feeds the test-failure information back to the LLM and asks it to rewrite the assertion. Which Strategy 2 measure is this? Why is it wrong to call it fine-tuning? What else must be designed for this measure?",
       "answer": [
         "属于 prompt chaining (with additional feedback between prompts)：多轮 prompt，中间插入测试结果等反馈。",
         "不是 fine-tuning：fine-tuning 要更新模型权重、需要领域训练数据与算力；这里模型权重不变，改变的是每轮 context 中的反馈。",
@@ -266,7 +362,15 @@
         "还要保证反馈质量：反馈若是“只拿到 pass/fail”或“日志墙”，agent 无法判断断言弱在哪，只会原地打转。",
         "代价是 token 与延迟随轮数上升，因此轮数/预算要受控。"
       ],
+      "answerEn": [
+        "It is prompt chaining (with additional feedback between prompts): multiple rounds of prompting, with feedback such as test results inserted in between.",
+        "It is not fine-tuning: fine-tuning updates the model weights and needs domain training data and compute; here the weights are unchanged and what changes is the feedback in each round’s context.",
+        "A stop condition must be designed (a requirement-backed check passes, no further strengthening can be supported, or the iteration/time budget runs out); otherwise it loops forever or stops too early.",
+        "Feedback quality must also be guaranteed: if the feedback is only “pass/fail” or “a wall of logs”, the agent cannot tell where the assertion is weak and just spins in place.",
+        "The cost is that tokens and latency grow with the number of rounds, so the number of rounds/the budget must be bounded."
+      ],
       "explain": "把测试失败信息回填到下一轮 prompt，改变的是 context 而不是权重，所以是 prompt chaining with feedback，不是 fine-tuning。它能起作用的前提是反馈有区分度：若只给 pass/fail 或日志墙，agent 看不出断言弱在哪，只会重复同一断言。轮数增加会线性抬高 token 与延迟，因此必须配停止条件，否则会死循环或过早停止。",
+      "explainEn": "Feeding test-failure information into the next round’s prompt changes the context, not the weights, so this is prompt chaining with feedback, not fine-tuning. It only works if the feedback is discriminative: given only pass/fail or a wall of logs, the agent cannot see where the assertion is weak and repeats the same assertion. More rounds raise tokens and latency linearly, so a stop condition is mandatory; otherwise it loops forever or stops too early.",
       "tags": [
         "prompt chaining",
         "Strategy 2",
@@ -280,16 +384,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "关于“Agent = LLM Model + Harness”及其四个核心要素，下列哪项最准确？",
+      "stemEn": "Regarding “Agent = LLM Model + Harness” and its four core elements, which statement is most accurate?",
       "options": [
         "Harness 可以替代后端模型的推理，因此模型弱一点也没关系",
         "Harness 是包住模型的 runtime engineering layer，把 stateless、unreliable 的模型变成 reliable、stateful、会用工具、能发现错误并自我修复的 agent；四要素是 Agent Loop、Context/Memory、Tool Interface、Control/Guard",
         "Harness 就是 test runner，只负责执行测试并返回 pass/fail",
         "Agent 本质上就是一个写得更长的 prompt，harness 只是 prompt 的模板库"
       ],
+      "optionsEn": [
+        "The harness can replace the backend model’s reasoning, so a weaker model is fine",
+        "The harness is the runtime engineering layer wrapping the model, turning a stateless, unreliable model into a reliable, stateful agent that uses tools, finds its own errors and repairs itself; the four elements are Agent Loop, Context/Memory, Tool Interface, Control/Guard",
+        "The harness is just a test runner; it only executes tests and returns pass/fail",
+        "An agent is essentially a longer prompt, and the harness is just a template library for prompts"
+      ],
       "answer": [
         1
       ],
       "explain": "p13 把 harness 定义为 runtime engineering layer，把 stateless/unreliable 模型变成 reliable/stateful、会用工具、能发现错误并自我修复的 agent；四要素是 Agent Loop、Context/Memory、Tool Interface、Control/Guard。说 agent 只是一个 prompt、harness 只是 test runner，分别对应 p18 的两个 misconception；说 harness 能替代模型推理也不对，它只控制模型看到什么、能做什么。",
+      "explainEn": "p13 defines the harness as the runtime engineering layer that turns a stateless/unreliable model into a reliable/stateful agent that uses tools, finds errors and repairs itself; the four elements are Agent Loop, Context/Memory, Tool Interface, Control/Guard. Saying an agent is just a prompt and the harness just a test runner corresponds to the two misconceptions on p18; saying the harness can replace the model’s reasoning is also wrong, since it only controls what the model sees and what it can do.",
       "tags": [
         "Agent",
         "harness definition",
@@ -303,12 +415,20 @@
       "type": "multi",
       "difficulty": 2,
       "stem": "下列“症状 → 应补的 harness 组件”配对中，哪些是正确的？",
+      "stemEn": "Which of the following “symptom → harness component to add” pairings are correct?",
       "options": [
         "agent 每次迭代都从头开始，忘记已读文件与 attempt count → State/Memory",
         "失败后无法 replay，也无法比较第一次与第二次尝试 → Logger",
         "agent 能随意修改 PUT 和无关文件，还能执行任意 shell → Controller",
         "agent 被几百行 build log 原样淹没，抓不到“断言只查存在”这个重点 → Observations",
         "agent 第一轮后就宣布完成，或反复重试同一个失败且没有停止条件 → Controller"
+      ],
+      "optionsEn": [
+        "The agent starts over on every iteration, forgetting files already read and the attempt count → State/Memory",
+        "After a failure there is no way to replay or to compare the first and second attempts → Logger",
+        "The agent can freely modify the PUT and unrelated files, and can run arbitrary shell → Controller",
+        "The agent is drowned verbatim in hundreds of lines of build log and misses the point that “the assertion only checks existence” → Observations",
+        "The agent declares completion after the first round, or retries the same failure repeatedly with no stop condition → Controller"
       ],
       "answer": [
         0,
@@ -317,6 +437,7 @@
         4
       ],
       "explain": "Controller 管循环与停止、State/Memory 管 compact working memory、Observations 把 raw output 转成 structured short conclusion、Logger 支持 replay 与 attempt 比较，这四组配对分别对应六组件职责。“agent 能随意修改 PUT 和无关文件，还能执行任意 shell → Controller”这一项的根因不在 Controller，而在 Actions 的有界动作集与 file scope、以及 Sandbox 的隔离；Controller 只决定再试或停止，不能单独阻止越权写文件。",
+      "explainEn": "Controller governs the loop and stopping, State/Memory holds compact working memory, Observations turns raw output into a structured short conclusion, and Logger supports replay and attempt comparison; these four pairings match the six components’ responsibilities respectively. The root cause of “can freely modify the PUT and unrelated files and run arbitrary shell” is not the Controller but the bounded action set and file scope of Actions, plus Sandbox isolation; the Controller only decides whether to retry or stop and cannot by itself prevent unauthorized file writes.",
       "tags": [
         "components",
         "diagnosis"
@@ -329,8 +450,15 @@
       "type": "single",
       "difficulty": 1,
       "stem": "harness 的 logs 目录保留着上一轮尝试的完整轨迹、失败的 chain-of-thought 片段，以及一条自我反思笔记“上次只查了文件存在，应该查内容”。按 CoALA，这些内容主要属于哪类记忆？",
+      "stemEn": "A harness’s logs directory keeps the full trajectory of the previous attempt, a failed chain-of-thought fragment, and a self-reflection note: “last time I only checked that the file exists; I should check the content”. Under CoALA, which kind of memory does this content mainly belong to?",
       "code": "logs/attempt-01.log\n  action: EDIT TestReportWriter.java\n  observation: PASS (file exists)\n  reflection: \"content was never checked; next time assert content\"",
       "options": [
+        "Procedural memory",
+        "Working memory",
+        "Episodic memory",
+        "Semantic memory"
+      ],
+      "optionsEn": [
         "Procedural memory",
         "Working memory",
         "Episodic memory",
@@ -340,6 +468,7 @@
         2
       ],
       "explain": "Episodic memory 存 historical trajectories、logs、chain-of-thoughts 与 self-reflection notes，并且是 KV cache optimization 与 memory compression 的对象。Working memory 只是当前 decision cycle 的 scratchpad；Semantic 是 always-on 的持久事实/规则；Procedural 是按需加载的可执行 workflow。把日志归到 working 是常见陷阱。",
+      "explainEn": "Episodic memory stores historical trajectories, logs, chain-of-thoughts and self-reflection notes, and is the object of KV cache optimization and memory compression. Working memory is only the current decision cycle’s scratchpad; Semantic memory is always-on persistent facts/rules; Procedural memory is executable workflow loaded on demand. Filing logs under working memory is a common trap.",
       "tags": [
         "CoALA",
         "episodic memory",
@@ -353,17 +482,26 @@
       "type": "single",
       "difficulty": 2,
       "stem": "下面是仓库中的两个片段。按 CoALA 与 AGENTS.md/SKILL.md 的分工，哪项判断正确？",
+      "stemEn": "Below are two snippets from a repository. Under CoALA and the AGENTS.md/SKILL.md division of labour, which judgement is correct?",
       "code": "# AGENTS.md（节选）\n- Do not edit the PUT when the task is to strengthen a test.\n- Treat a test as strong only when a relevant incorrect behavior would cause it to fail.\n\n# skills/test-debugging/SKILL.md（节选）\n1. Read the failing test and the implementation.\n2. Identify the smallest reproducible check.\n3. Run the narrowest relevant test command.",
+      "codeEn": "# AGENTS.md (excerpt)\n- Do not edit the PUT when the task is to strengthen a test.\n- Treat a test as strong only when a relevant incorrect behavior would cause it to fail.\n\n# skills/test-debugging/SKILL.md (excerpt)\n1. Read the failing test and the implementation.\n2. Identify the smallest reproducible check.\n3. Run the narrowest relevant test command.",
       "options": [
         "AGENTS.md 片段是 Semantic memory（durable policy，启动即加载）；SKILL.md 片段是 Procedural memory（可执行 workflow，按需加载）",
         "AGENTS.md 片段是 Procedural memory；SKILL.md 片段是 Semantic memory",
         "两者都是 Procedural memory，因为都以 .md 文件保存且都描述“怎么做”",
         "两者都是 Semantic memory，因为都写在仓库里、都属于长期知识"
       ],
+      "optionsEn": [
+        "The AGENTS.md snippet is Semantic memory (durable policy, loaded at startup); the SKILL.md snippet is Procedural memory (executable workflow, loaded on demand)",
+        "The AGENTS.md snippet is Procedural memory; the SKILL.md snippet is Semantic memory",
+        "Both are Procedural memory, because both are stored as .md files and both describe “how to do it”",
+        "Both are Semantic memory, because both are written in the repository and are long-term knowledge"
+      ],
       "answer": [
         0
       ],
       "explain": "判据不是“是不是 .md 文件”，而是内容与加载方式：AGENTS.md 存 durable rules（不得改 PUT、何为 strong test），always-on，启动加载，属 Semantic；SKILL.md 存可执行 workflow，progressively loaded、按需装载，属 Procedural。把两者都归为同一类、或把 AGENTS.md 与 SKILL.md 对调，都抹掉了 always-on 与 on-demand 的区别。",
+      "explainEn": "The criterion is not “is it a .md file” but the content and the loading mode: AGENTS.md holds durable rules (do not edit the PUT, what counts as a strong test) and is always-on, loaded at startup, so it is Semantic; SKILL.md holds an executable workflow and is progressively loaded, on demand, so it is Procedural. Putting both in one class, or swapping AGENTS.md and SKILL.md, erases the always-on versus on-demand distinction.",
       "tags": [
         "CoALA",
         "AGENTS.md",
@@ -378,16 +516,24 @@
       "type": "single",
       "difficulty": 1,
       "stem": "某 harness 给 backend LLM 的 prompt 只有一句“Fix everything.”，动作集还允许任意 shell 与任意文件写入。按课件的 desirable/undesirable 行为与 bounded actions，最应优先修的是：",
+      "stemEn": "A harness gives the backend LLM only the prompt “Fix everything.”, and its action set also allows arbitrary shell and arbitrary file writes. According to the courseware’s desirable/undesirable behaviours and bounded actions, the fix that should come first is:",
       "options": [
         "换一个更大的模型，因为问题主要出在模型能力不足",
         "把完整 build log 全部塞进 prompt，让模型自己从日志里判断下一步",
         "把 prompt 补成含 allowed files、current issue、attempt count、return one allowed action，并把 Actions 限制为 read/search/edit/run tests 等相关动作",
         "允许 agent 直接修改 PUT，只要最后测试通过即可"
       ],
+      "optionsEn": [
+        "Switch to a larger model, because the problem is mainly insufficient model capability",
+        "Stuff the complete build log into the prompt and let the model work out the next step from the log itself",
+        "Complete the prompt with allowed files, current issue, attempt count and return one allowed action, and restrict Actions to relevant ones such as read/search/edit/run tests",
+        "Allow the agent to modify the PUT directly, as long as the final tests pass"
+      ],
       "answer": [
         2
       ],
       "explain": "p54 的 desirable 是 limits the agent to relevant files、returns a compact failure summary、records every action、suggests the next allowed step、prompt with clear instructions。“Fix everything.”一次犯满无 scope、无 current issue、无 attempt count、无 next-step 约束四条。正确修法是补全 prompt 并把 Actions 限制到相关动作（必要时用 Sandbox 隔离），而不是换模型、制造日志墙或放开 PUT；后三者分别误解了问题所在、违反 compact summary、违反 scope boundaries。",
+      "explainEn": "The desirable list on p54 is: limits the agent to relevant files, returns a compact failure summary, records every action, suggests the next allowed step, prompt with clear instructions. “Fix everything.” breaks four of them at once: no scope, no current issue, no attempt count, no next-step constraint. The right fix is to complete the prompt and bound Actions to relevant ones (isolating with a Sandbox if needed), not to swap the model, build a log wall, or open up the PUT; the latter three respectively misdiagnose the problem, violate compact summary, and violate scope boundaries.",
       "tags": [
         "desirable",
         "undesirable",
@@ -401,16 +547,24 @@
       "type": "single",
       "difficulty": 3,
       "stem": "关于 Loop / Graph / Harness Engineering 三层对比表中的 “What it does not mandate”，下列哪项正确？",
+      "stemEn": "Regarding “What it does not mandate” in the three-layer Loop / Graph / Harness Engineering comparison table, which statement is correct?",
       "options": [
         "Harness Engineering 要求 agent 必须反复推理，否则不算 harness",
         "Graph Engineering 必须使用 LangGraph 一类图框架，否则不能算 graph engineering",
         "Harness Engineering 不要求 agent 反复推理，classical test harness 可以 one-shot；Loop Engineering 不要求图框架，一个 while 循环可能就够；Graph Engineering 不自动提供好的 feedback、validation 或 safety",
         "Loop Engineering 必须把流程建模成图，否则无法描述 iteration"
       ],
+      "optionsEn": [
+        "Harness Engineering requires the agent to reason repeatedly; otherwise it is not a harness",
+        "Graph Engineering must use a graph framework such as LangGraph; otherwise it is not Graph Engineering",
+        "Harness Engineering does not require the agent to reason repeatedly, and a classical test harness can be one-shot; Loop Engineering does not require a graph framework, and a while loop may be enough; Graph Engineering does not automatically provide good feedback, validation or safety",
+        "Loop Engineering must model the process as a graph; otherwise iteration cannot be described"
+      ],
       "answer": [
         2
       ],
       "explain": "p97 表的三条 not mandate 分别是：harness 不要求 repeated agent reasoning；loop 不要求 graph framework；graph 不自动提供 feedback/validation/safety，这些要另行工程化。说 graph 必须用 LangGraph、说 harness 必须反复推理、说 loop 必须建模成图，分别与这三条冲突或把 loop 与 graph 混为一谈。",
+      "explainEn": "The three “not mandate” rows on p97 are: the harness does not require repeated agent reasoning; the loop does not require a graph framework; the graph does not automatically provide feedback/validation/safety, which must be engineered separately. Saying the graph must use LangGraph, that the harness must reason repeatedly, or that the loop must be modelled as a graph conflicts with these three or conflates loop and graph.",
       "tags": [
         "three layers",
         "not mandate"
@@ -423,6 +577,7 @@
       "type": "multi",
       "difficulty": 3,
       "stem": "把三层工程与它们的 scope / typical failure 配对，下列哪些正确？",
+      "stemEn": "Pair the three layers of engineering with their scope / typical failure. Which of the following are correct?",
       "options": [
         "Harness Engineering 的典型失败是“分支多但状态不清”，因为它负责所有 routing",
         "Harness Engineering 的 scope 是 environment、tools、permissions、prompts、actions、observations、state、validation、logging、evaluation、sandboxing",
@@ -430,12 +585,20 @@
         "Graph Engineering 的 scope 是整个 environment 与 sandbox，因此 graph 一旦画好就自动获得 validation 与 safety",
         "Graph Engineering 是把 workflow 建模成图（节点操作 context、边控制 routing）的编排技术；其典型失败是分支多但状态不清、转移差或失败路径未处理"
       ],
+      "optionsEn": [
+        "Harness Engineering’s typical failure is “many branches but unclear state”, because it owns all routing",
+        "Harness Engineering’s scope is environment, tools, permissions, prompts, actions, observations, state, validation, logging, evaluation, sandboxing",
+        "Loop Engineering is the part of the harness focused on iteration and feedback; its typical failure is the agent repeating the same mistake, looping forever, or stopping too early",
+        "Graph Engineering’s scope is the whole environment and sandbox, so once the graph is drawn it automatically gains validation and safety",
+        "Graph Engineering is the orchestration technique that models a workflow as a graph (nodes manipulate context, edges control routing); its typical failure is many branches but unclear state, poor transitions, or unhandled failure paths"
+      ],
       "answer": [
         1,
         2,
         4
       ],
       "explain": "Harness 的 scope 是 environment/tools/permissions/prompts/actions/observations/state/validation/logging/evaluation/sandboxing；loop 是 harness 中专注 iteration/feedback 的部分，典型失败是重复同一错误、死循环或过早停止；graph 用 nodes 操作 context、edges 控制 routing，典型失败是分支多但状态不清、转移差、失败路径未处理。把 graph 的 scope 夸成整个 environment 并声称自动获得 validation/safety，违反 not mandate；把“分支多但状态不清”安到 harness 上则串了典型失败。",
+      "explainEn": "The harness’s scope is environment/tools/permissions/prompts/actions/observations/state/validation/logging/evaluation/sandboxing; the loop is the part of the harness focused on iteration/feedback, whose typical failures are repeating the same mistake, looping forever, or stopping too early; the graph uses nodes to manipulate context and edges to control routing, and its typical failures are many branches but unclear state, poor transitions, and unhandled failure paths. Inflating the graph’s scope to the whole environment and claiming it automatically gains validation/safety violates “not mandate”; assigning “many branches but unclear state” to the harness mixes up the typical failures.",
       "tags": [
         "three layers",
         "scope",
@@ -449,6 +612,7 @@
       "type": "short",
       "difficulty": 3,
       "stem": "用一张表或分点对比 Harness Engineering、Loop Engineering、Graph Engineering：各自 objective、scope、what it adds、what it does not mandate、typical failure，并说明三者关系。",
+      "stemEn": "Using a table or bullet points, compare Harness Engineering, Loop Engineering and Graph Engineering: objective, scope, what it adds, what it does not mandate, typical failure; then explain how the three relate.",
       "answer": [
         "Harness Engineering：objective 是让 agent safe、reliable、observable、effective；scope 是 environment/tools/permissions/prompts/actions/observations/state/validation/logging/evaluation/sandboxing；它让模型行为 executable、constrained、measurable、recoverable；不要求 agent 反复推理，classical test harness 可以 one-shot。",
         "Loop Engineering：objective 是用 iteration 与 feedback 改善下一次尝试；scope 是 harness 中专注 iteration/feedback 的部分；它把 one-shot action 变成 adaptive process；不要求图框架，简单 while 循环可能就够。",
@@ -456,7 +620,15 @@
         "典型失败：Harness 是工具有但观察差、权限不安全、验证弱、无有用状态；Loop 是重复同一错误、死循环、过早停止；Graph 是分支多但状态不清、转移差、失败路径未处理。",
         "三者关系：not disjoint，只是 focus 不同；harness 是 framework，loop 是其中一部分，graph 是一种 orchestration technique；术语没有 universal standardized definition。"
       ],
+      "answerEn": [
+        "Harness Engineering: the objective is to make the agent safe, reliable, observable and effective; scope is environment/tools/permissions/prompts/actions/observations/state/validation/logging/evaluation/sandboxing; it makes model behaviour executable, constrained, measurable and recoverable; it does not require the agent to reason repeatedly, and a classical test harness can be one-shot.",
+        "Loop Engineering: the objective is to use iteration and feedback to improve the next attempt; scope is the part of the harness focused on iteration/feedback; it turns a one-shot action into an adaptive process; it does not require a graph framework, and a simple while loop may be enough.",
+        "Graph Engineering: the objective is to model the workflow as a graph (like a UML activity diagram, with nodes manipulating context and edges controlling routing); it makes branching, persistence, recovery and long workflows explicit; it does not automatically provide feedback/validation/safety.",
+        "Typical failures: Harness — tools exist but observation is poor, permissions are unsafe, validation is weak, no useful state; Loop — repeating the same mistake, looping forever, stopping too early; Graph — many branches but unclear state, poor transitions, unhandled failure paths.",
+        "How they relate: not disjoint, only different in focus; the harness is the framework, the loop is a part of it, and the graph is one orchestration technique; the terms have no universal standardized definition."
+      ],
       "explain": "三者的差别不在“谁更高级”，而在关注点：harness 管整个运行环境与约束，loop 只管把一次尝试变成下一次更好的尝试，graph 只管把分支、恢复与长流程显式化。三条 not mandate 是最容易答错的：harness 不要求反复推理、loop 不要求图框架、graph 不自动带来 feedback/validation/safety。三者 not disjoint，且术语无普适标准定义，所以答题要按 objective/scope/what it adds/not mandate/typical failure 五列逐项对齐。",
+      "explainEn": "The difference is not “which is more advanced” but the focus: the harness governs the whole runtime environment and its constraints, the loop only turns one attempt into a better next attempt, and the graph only makes branching, recovery and long flows explicit. The three “not mandate” rows are the easiest to get wrong: the harness does not require repeated reasoning, the loop does not require a graph framework, and the graph does not automatically bring feedback/validation/safety. The three are not disjoint and the terms have no universal standard definition, so an answer should align on the five columns objective/scope/what it adds/not mandate/typical failure.",
       "tags": [
         "three layers"
       ],
@@ -468,16 +640,24 @@
       "type": "single",
       "difficulty": 2,
       "stem": "某 harness 用 output_guardrail 检查 agent 的最终回复：如果断言仍然只检查文件存在，却声称“已强化完成”，guardrail 返回 tripwire_triggered=True。接下来按课件应发生什么？",
+      "stemEn": "A harness uses an output_guardrail to check the agent’s final reply: if the assertion still only checks that the file exists yet the agent claims “strengthening is complete”, the guardrail returns tripwire_triggered=True. According to the courseware, what should happen next?",
       "options": [
         "SDK 忽略该 guardrail，因为 output_guardrail 只校验用户输入",
         "SDK 抛出 OutputGuardrailTripwireTriggered，停止执行，而不是让 agent 继续声称成功",
         "SDK 把 tripwire 转成一条普通日志后继续执行，guardrail 只做记录",
         "SDK 自动修改断言并重新运行测试，guardrail 本身就是修复器"
       ],
+      "optionsEn": [
+        "The SDK ignores the guardrail, because output_guardrail only validates user input",
+        "The SDK raises OutputGuardrailTripwireTriggered and stops execution, instead of letting the agent keep claiming success",
+        "The SDK turns the tripwire into an ordinary log line and continues; the guardrail only records",
+        "The SDK automatically fixes the assertion and re-runs the tests; the guardrail is itself a repairer"
+      ],
       "answer": [
         1
       ],
       "explain": "Tripwire 的语义就是 guardrail 返回 tripwire_triggered=True 后 SDK 抛出对应异常并停止执行；output_guardrail 在 agent 输出最终回应时做 post-check，防止未达标准却声称成功。把它说成只校验用户输入（那是 input_guardrail）、说成自动修复器、或说成只记日志，都违背 tripwire 的作用。",
+      "explainEn": "A tripwire means that once the guardrail returns tripwire_triggered=True, the SDK raises the corresponding exception and stops execution; output_guardrail runs a post-check on the agent’s final response, preventing a claim of success that does not meet the standard. Saying it only validates user input (that is input_guardrail), that it is an automatic repairer, or that it only logs, all contradict the purpose of a tripwire.",
       "tags": [
         "SDK",
         "guardrail",
@@ -491,16 +671,24 @@
       "type": "single",
       "difficulty": 2,
       "stem": "Cordis 中，一个 plugin 从加载到卸载的 Fiber 生命周期顺序，以及 disposers 的作用，哪项正确？",
+      "stemEn": "In Cordis, which statement is correct about the order of a plugin’s Fiber lifecycle from load to unload, and the role of disposers?",
       "options": [
         "Pending → Loading → (Active | Failed) → Unloading → Disposed；disposers 是插件运行期注册的 cleanup functions，卸载时回滚该插件产生的 effects 与 co-effects",
         "Loading → Pending → Active → Disposed → Unloading；disposers 只删除日志文件",
         "Active → Pending → Loading → Disposed；disposers 是插件的权限白名单",
         "Pending → Active → Loading → Unloading → Failed；disposers 用来声明插件依赖"
       ],
+      "optionsEn": [
+        "Pending → Loading → (Active | Failed) → Unloading → Disposed; disposers are cleanup functions registered during plugin runtime that roll back the effects and co-effects the plugin produced when it is unloaded",
+        "Loading → Pending → Active → Disposed → Unloading; disposers only delete log files",
+        "Active → Pending → Loading → Disposed; disposers are the plugin’s permission allowlist",
+        "Pending → Active → Loading → Unloading → Failed; disposers declare plugin dependencies"
+      ],
       "answer": [
         0
       ],
       "explain": "p79 给出的顺序是 Pending → Loading → (Active | Failed) → Unloading → Disposed；disposers 是运行期注册的 cleanup functions（revertible effects），卸载时回滚该 plugin 引起的 effects 与 co-effects。打乱生命周期、把 disposers 说成依赖声明（依赖由 inject 声明）或权限白名单，都不正确。",
+      "explainEn": "The order on p79 is Pending → Loading → (Active | Failed) → Unloading → Disposed; disposers are cleanup functions registered at runtime (revertible effects) that roll back the effects and co-effects caused by the plugin when it is unloaded. Scrambling the lifecycle, or describing disposers as dependency declarations (dependencies are declared via inject) or as a permission allowlist, is incorrect.",
       "tags": [
         "Cordis",
         "Fiber",
@@ -514,6 +702,7 @@
       "type": "short",
       "difficulty": 2,
       "stem": "列出 CoALA 的四类记忆，各给一个典型载体，并说明哪一类 always-on、哪一类按需加载。",
+      "stemEn": "List CoALA’s four kinds of memory, give a typical carrier for each, and say which kind is always-on and which is loaded on demand.",
       "answer": [
         "Working memory：当前 decision cycle 的 scratchpad，载体是当前 prompt + state（含 latest observation、next action、RAG 检索到的 context），短期。",
         "Semantic memory：durable facts/concepts/domain rules，载体是 README.md、CLAUDE.md、AGENTS.md、knowledge base、RAG；always-on long-term，启动即加载。",
@@ -521,7 +710,15 @@
         "Episodic memory：historical trajectories、logs、chain-of-thoughts、self-reflection notes；长期且需持续更新，是 KV cache optimization 与 memory compression 的对象。",
         "判据：semantic 与 procedural 都是长期，但前者 always-on、后者 on-demand；working 只限当前 cycle；episodic 是“发生过什么”的记录。"
       ],
+      "answerEn": [
+        "Working memory: the scratchpad of the current decision cycle; its carriers are the current prompt + state (including the latest observation, the next action, and context retrieved by RAG); short-term.",
+        "Semantic memory: durable facts/concepts/domain rules; carriers are README.md, CLAUDE.md, AGENTS.md, knowledge bases, RAG; always-on long-term, loaded at startup.",
+        "Procedural memory: workflows, executable skills, tool usage rules, guardrails, templates; the carrier is SKILL.md; long-term but progressively loaded, on demand.",
+        "Episodic memory: historical trajectories, logs, chain-of-thoughts, self-reflection notes; long-term and continuously updated, and the object of KV cache optimization and memory compression.",
+        "Criterion: semantic and procedural are both long-term, but the former is always-on and the latter on-demand; working memory is limited to the current cycle; episodic memory is the record of what happened."
+      ],
       "explain": "四类的判据是“是否 always-on + 生命周期 + 载体”：semantic 是启动即加载的持久事实/规则，procedural 是按需加载的可执行 workflow，working 只限当前 decision cycle，episodic 是历史轨迹与反思。AGENTS.md 属 semantic、SKILL.md 属 procedural，这是最容易对调的一对；日志属 episodic 而非 working。episodic 还是 KV cache 优化与 memory compression 的对象，答到这点能说明你知道它为何需要压缩。",
+      "explainEn": "The criterion for the four kinds is always-on or not + lifecycle + carrier: semantic is persistent facts/rules loaded at startup, procedural is an executable workflow loaded on demand, working memory is limited to the current decision cycle, and episodic is historical trajectories and reflections. AGENTS.md is semantic and SKILL.md is procedural, the pair most easily swapped; logs are episodic rather than working. Episodic memory is also the object of KV cache optimization and memory compression, and mentioning that shows why it needs compression.",
       "tags": [
         "CoALA",
         "memory"
@@ -534,6 +731,7 @@
       "type": "short",
       "difficulty": 2,
       "stem": "ReportWriter 的测试只断言 Files.exists(tempFile)。请说明：设计一个 agent harness 强化该断言时，Observations 与 Logger 各自应做什么、不该做什么；并给出一个判断“强化成功”的可靠判据。",
+      "stemEn": "ReportWriter’s test only asserts Files.exists(tempFile). Explain what Observations and Logger should each do and should not do when designing an agent harness to strengthen that assertion, and give a reliable criterion for judging that the strengthening succeeded.",
       "answer": [
         "Observations 应把 raw output 转成结构化短结论（Status / Summary / Next step），例如 FAILURE — the test checked only file existence, not content — strengthen the content assertion。",
         "Observations 不应把几百行 build log 或完整 stack trace 原样塞进 prompt；只给 pass/fail 也不够，因为 passing test 可能掩盖 bad patch。",
@@ -541,7 +739,15 @@
         "Logger 不应漏记 attempt number，否则无法比较第一次与第二次尝试、无法解释失败。",
         "可靠判据：强化后的断言在 correct PUT 上通过、在注入了相关 bug 的 PUT 上失败（a relevant incorrect behavior would cause it to fail），而不是只看测试是否通过。"
       ],
+      "answerEn": [
+        "Observations should turn raw output into a structured short conclusion (Status / Summary / Next step), for example FAILURE — the test checked only file existence, not content — strengthen the content assertion.",
+        "Observations should not dump hundreds of lines of build log or a full stack trace into the prompt verbatim; giving only pass/fail is also insufficient, because a passing test may hide a bad patch.",
+        "Logger should record every action, every observation, a timestamp and the attempt number, supporting replay and failure attribution; logs are for replay/debugging and are not used directly as the backend LLM’s reasoning context.",
+        "Logger should not omit the attempt number; otherwise the first and second attempts cannot be compared and the failure cannot be explained.",
+        "Reliable criterion: the strengthened assertion passes on the correct PUT and fails on a PUT with a relevant bug injected (a relevant incorrect behaviour would cause it to fail), rather than only looking at whether the test passes."
+      ],
       "explain": "Observations 的职责是把 raw output 压成 Status/Summary/Next step，让 agent 知道“弱在哪、下一步做什么”；只给 pass/fail 会让 passing test 掩盖 bad patch，倾倒日志则让模型失焦。Logger 的职责是记录 action/observation/timestamp/attempt 供 replay 与归因，日志本身不直接进推理 context，漏记 attempt 就无法比较两次尝试。判断强化成功不能只看测试通过，而要看相关错误行为是否会让新断言失败（correct PUT 过、注入相关 bug 的 PUT 挂）。",
+      "explainEn": "Observations’ job is to compress raw output into Status/Summary/Next step so that the agent knows where the weakness is and what to do next; pass/fail alone lets a passing test hide a bad patch, and dumping logs makes the model lose focus. Logger’s job is to record action/observation/timestamp/attempt for replay and attribution; the logs themselves do not go directly into the reasoning context, and omitting the attempt number makes two attempts incomparable. Whether strengthening succeeded cannot be judged by the test passing alone, but by whether a relevant incorrect behaviour would make the new assertion fail (the correct PUT passes, a PUT with the relevant bug injected fails).",
       "tags": [
         "components",
         "observations",

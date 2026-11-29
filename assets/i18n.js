@@ -115,6 +115,14 @@
     '提示：保留 3 位小数；也可直接写分数（如 4/5）。': 'Hint: 3 decimals, or a fraction such as 4/5.',
     '全部': 'All',
 
+    '答题': 'Answers', '估计分值': 'Est. marks', '提示：': 'Hint: ',
+    '还没有错题。做错的题会自动进这里，答对一次会减一次。': 'No wrong answers yet — misses land here and a correct answer removes one.',
+    '还没有记录。建议现在跑一次 20 分钟的小测。': 'Nothing yet — try a 20-minute exam now.',
+    '100 分 / 120 分钟全真卷，题目与答案分开，用于手写练习。想练手写速度就用这里的纸质卷。': 'A 100-mark / 120-minute paper with questions and answers kept separate, for handwriting practice.',
+    '同源题目在集测可自动判分 →': 'Same questions, auto-graded in Timed exam →',
+    '课程 Self Assessment Center 的 testing 部分，含参考答案。与笔记、单测重叠的题目，以单测的自动判分版为准。': 'The testing part of the course Self Assessment Center, with answers. Where it overlaps with the notes or Practice, the auto-graded version wins.',
+    '课程原版幻灯片，为本地文件，不随仓库发布。标注“考试范围”的是复习课覆盖的模块，其余可跳过。': 'Original lecture slides, kept locally and not published with the repo. Decks marked “In scope” are covered by the review lecture; the rest can be skipped.',
+
     /* --- misc --- */
     '去练': 'Practise', '再考一次': 'Again', '回总览': 'Overview',
     '题库': 'Bank'

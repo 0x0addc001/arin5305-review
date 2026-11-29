@@ -33,28 +33,56 @@ ORDER = ["concepts", "graph", "dataflow", "instrumentation", "junit", "randoop",
 
 # file stem -> (title, week, in exam scope)
 SLIDES = {
-    "10-Intro": ("Introduction — 课程定位、vibe coding、LLM 的局限", "W1", True),
-    "12-OverviewTesting": ("Basic concepts of testing — fault/error/failure、RIP、测试与调试", "W4–5", True),
-    "13-StructuralCoverage": ("Graph & data-flow coverage — NC/EC/EPC/PPC、prime path、ADC/AUC/ADUP", "W4–5", True),
-    "14-CodeCoverage": ("Code coverage — statement / branch / condition（补充）", "补充", True),
-    "15-JUnit": ("JUnit — 单元测试、断言、fixture", "W2", True),
-    "16-RandomTesting": ("Random & feedback-directed testing — Randoop、contracts、Sapienz", "W3–4", True),
-    "17-SymbolicExecution": ("Symbolic execution & concolic — 路径条件、约束求解", "W9", True),
-    "18-FaultLocalization": ("Automated fault localization — Tarantula、Ochiai、GZoltar", "W11", True),
-    "19-Mutation": ("Mutation testing — 算子、equivalent mutant、mutation score", "W9", True),
-    "20-EvoSuite": ("Search-based test generation — 遗传算法、fitness、断言生成", "W10", True),
-    "21-APR": ("Automated program repair — GenProg/SPR/SemFix/Prophet/SapFix", "W12", True),
-    "30-Review": ("Review — 复习课（考试范围的直接信号）", "W13", True),
-    "40-LLM": ("LLM for software engineering — long tail、两大策略", "W6", True),
-    "41-Harness": ("Harness engineering for AI coding agents — 四要素、CoALA、三层对比", "W7–8", True),
-    "22-Regression": ("Regression testing（本学期未讲）", "—", False),
-    "23-Pointer": ("Pointer analysis（附加阅读）", "—", False),
-    "24-Slicing": ("Program slicing & taint analysis（附加阅读）", "—", False),
-    "25-Vuln": ("Vulnerability analysis（附加阅读）", "—", False),
-    "26-MSR": ("Mining software repositories（附加阅读）", "—", False),
-    "27-Exp": ("Experimentation & research methodology（附加阅读）", "—", False),
-    "28-Concurrency": ("Concurrency-based approach（附加阅读）", "—", False),
-    "11-Pattern": ("Pattern-based static analysis — SpotBugs（附加阅读）", "—", False),
+    "10-Intro": ("Introduction — 课程定位、vibe coding、LLM 的局限",
+                 "Introduction — course framing, vibe coding, LLM limits", "W1", True),
+    "12-OverviewTesting": ("Basic concepts of testing — fault/error/failure、RIP、测试与调试",
+                           "Basic concepts of testing — fault/error/failure, RIP, testing vs debugging", "W4–5", True),
+    "13-StructuralCoverage": ("Graph & data-flow coverage — NC/EC/EPC/PPC、prime path、ADC/AUC/ADUP",
+                              "Graph & data-flow coverage — NC/EC/EPC/PPC, prime paths, ADC/AUC/ADUP", "W4–5", True),
+    "14-CodeCoverage": ("Code coverage — statement / branch / condition（补充）",
+                        "Code coverage — statement / branch / condition (supplementary)", "补充", True),
+    "15-JUnit": ("JUnit — 单元测试、断言、fixture", "JUnit — unit tests, assertions, fixtures", "W2", True),
+    "16-RandomTesting": ("Random & feedback-directed testing — Randoop、contracts、Sapienz",
+                         "Random & feedback-directed testing — Randoop, contracts, Sapienz", "W3–4", True),
+    "17-SymbolicExecution": ("Symbolic execution & concolic — 路径条件、约束求解",
+                             "Symbolic execution & concolic — path conditions, constraint solving", "W9", True),
+    "18-FaultLocalization": ("Automated fault localization — Tarantula、Ochiai、GZoltar",
+                             "Automated fault localization — Tarantula, Ochiai, GZoltar", "W11", True),
+    "19-Mutation": ("Mutation testing — 算子、equivalent mutant、mutation score",
+                    "Mutation testing — operators, equivalent mutants, mutation score", "W9", True),
+    "20-EvoSuite": ("Search-based test generation — 遗传算法、fitness、断言生成",
+                    "Search-based test generation — genetic algorithm, fitness, assertions", "W10", True),
+    "21-APR": ("Automated program repair — GenProg/SPR/SemFix/Prophet/SapFix",
+               "Automated program repair — GenProg/SPR/SemFix/Prophet/SapFix", "W12", True),
+    "30-Review": ("Review — 复习课（考试范围的直接信号）",
+                  "Review — the exam-scope signal", "W13", True),
+    "40-LLM": ("LLM for software engineering — long tail、两大策略",
+               "LLM for software engineering — the long tail, two strategies", "W6", True),
+    "41-Harness": ("Harness engineering for AI coding agents — 四要素、CoALA、三层对比",
+                   "Harness engineering for AI coding agents — four elements, CoALA, three layers", "W7–8", True),
+    "22-Regression": ("Regression testing（本学期未讲）", "Regression testing (not covered)", "—", False),
+    "23-Pointer": ("Pointer analysis（附加阅读）", "Pointer analysis (extra reading)", "—", False),
+    "24-Slicing": ("Program slicing & taint analysis（附加阅读）", "Program slicing & taint analysis (extra reading)", "—", False),
+    "25-Vuln": ("Vulnerability analysis（附加阅读）", "Vulnerability analysis (extra reading)", "—", False),
+    "26-MSR": ("Mining software repositories（附加阅读）", "Mining software repositories (extra reading)", "—", False),
+    "27-Exp": ("Experimentation & research methodology（附加阅读）", "Experimentation & research methodology (extra reading)", "—", False),
+    "28-Concurrency": ("Concurrency-based approach（附加阅读）", "Concurrency-based approach (extra reading)", "—", False),
+    "11-Pattern": ("Pattern-based static analysis — SpotBugs（附加阅读）", "Pattern-based static analysis — SpotBugs (extra reading)", "—", False),
+}
+
+NOTE_META_EN = {
+    "01-测试基础与覆盖": ("01 · Testing basics & coverage",
+                      "fault/error/failure drills, graph coverage and prime paths, data-flow criteria, instrumentation"),
+    "02-自动化测试生成": ("02 · Automated test generation",
+                      "JUnit and assertion strength, oracle, Randoop, symbolic execution, concolic, EvoSuite fitness"),
+    "03-定位-变异-修复": ("03 · Localisation, mutation, repair",
+                      "Tarantula / Ochiai row by row, mutation operators and scores, GenProg/SPR/SemFix/Prophet"),
+    "04-LLM与Harness": ("04 · LLM & Harness",
+                     "LLM limits and the two strategies, harness elements and components, CoALA memory, three layers"),
+}
+MOCK_META_EN = {
+    "模拟卷A-题目": ("Mock paper A · Questions", "100 marks / 120 minutes, 11 questions across all modules"),
+    "模拟卷A-答案与评分": ("Mock paper A · Answers & marking", "Model answers, marking points and common mistakes"),
 }
 
 NOTE_META = {
@@ -73,9 +101,12 @@ MOCK_META = {
 }
 
 SELF = {
-    "Ex-Test1Q": ("fault / error / failure 六小问 × 4 个程序（课程自测）", "D0 摸底"),
-    "Ex-Test1A": ("上面那份的参考答案（含完整 state 写法）", "批改"),
-    "Ex-Test2": ("Graph coverage 练习与解答（Ammann & Offutt Ch.1–2）", "D1–D2"),
+    "Ex-Test1Q": ("fault / error / failure 六小问 × 4 个程序（课程自测）",
+                  "fault / error / failure, six parts × 4 programs", "D0 摸底", "D0 baseline"),
+    "Ex-Test1A": ("上面那份的参考答案（含完整 state 写法）",
+                  "Answer key for the above (including full-state wording)", "批改", "marking"),
+    "Ex-Test2": ("Graph coverage 练习与解答（Ammann & Offutt Ch.1–2）",
+                 "Graph coverage exercises and solutions", "D1–D2", "D1–D2"),
 }
 
 problems = []
@@ -101,7 +132,7 @@ def first_heading(md_text, fallback):
 def first_para(md_text):
     lines = [l.strip() for l in md_text.split("\n")]
     for l in lines:
-        if l and not l.startswith(("#", ">", "|", "-", "*", "`", "1.")):
+        if l and not l.startswith(("#", ">", "|", "-", "*", "`", "$", "1.")):
             return re.sub(r"[`*_]", "", l)[:110]
     return ""
 
@@ -222,83 +253,111 @@ PAGE = """<!doctype html>
 
 
 def build_doc_pages(folder, tab):
-    """content/<folder>/*.md -> <folder>/<stem>.html ; returns card dicts"""
+    """content/<folder>/*.md (+ *.en.md) -> <folder>/*.html ; returns card entries"""
     src_dir = BASE / "content" / folder
     out_dir = BASE / folder
     out_dir.mkdir(exist_ok=True)
     cards = []
-    files = sorted(src_dir.glob("*.md")) if src_dir.exists() else []
+    files = sorted(f for f in src_dir.glob("*.md") if not f.stem.endswith(".en")) if src_dir.exists() else []
     for f in files:
         md = f.read_text(encoding="utf-8")
         title = first_heading(md, f.stem)
-        body = md_to_html(md)
         back = "tests.html#" + tab if folder == "mock" else "docs.html#" + tab
-        html = PAGE.format(
-            title=title,
-            back=back,
-            backlabel="测试" if folder == "mock" else "研发",
-            source="源文件 content/%s/%s" % (folder, f.name),
-            subtitle=first_para(md),
-            body=body,
-        )
+        backlabel = "测试" if folder == "mock" else "研发"
+        html = PAGE.format(title=title, back=back, backlabel=backlabel,
+                           source="源文件 content/%s/%s" % (folder, f.name),
+                           subtitle=first_para(md), body=md_to_html(md))
         (out_dir / (f.stem + ".html")).write_text(html, encoding="utf-8")
+
+        en_file = src_dir / (f.stem + ".en.md")
+        title_en, desc_en, href_en = title, first_para(md), ""
+        if en_file.exists():
+            md_en = en_file.read_text(encoding="utf-8")
+            title_en = first_heading(md_en, f.stem)
+            desc_en = first_para(md_en)
+            html_en = PAGE.format(title=title_en, back=back, backlabel="Tests" if folder == "mock" else "Docs",
+                                  source="English edition",
+                                  subtitle=desc_en, body=md_to_html(md_en))
+            (out_dir / (f.stem + ".en.html")).write_text(html_en, encoding="utf-8")
+            href_en = folder + "/" + f.stem + ".en.html"
+
         meta_map = NOTE_META if folder == "notes" else MOCK_META
         short_title, desc = meta_map.get(f.stem, (title, first_para(md)))
         cards.append({
             "href": folder + "/" + f.stem + ".html",
+            "hrefEn": href_en,
             "title": short_title,
+            "titleEn": (NOTE_META_EN if folder == "notes" else MOCK_META_EN).get(f.stem, (short_title, desc_en))[0],
             "desc": desc,
+            "descEn": (NOTE_META_EN if folder == "notes" else MOCK_META_EN).get(f.stem, (short_title, desc_en))[1],
             "meta": "~%d 行" % len(md.splitlines()),
+            "metaEn": "~%d lines" % len(md.splitlines()),
             "file": f.name,
         })
     return cards
 
 
-def card_html(c):
-    return ('<a class="card" href="{h}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">'
-            '<h3 style="margin:0 0 6px">{t}</h3>'
-            '<p class="small muted" style="margin:0 0 8px">{d}</p>'
-            '<span class="tiny muted">{m} · {f}</span></a>').format(
-        h=c["href"], t=c["title"], d=c["desc"] or "", m=c["meta"], f=c["file"])
-
-
-def slide_rows():
-    rows = []
+def slide_entries():
+    out = []
     slide_dir = BASE / "materials" / "slides"
     files = sorted(slide_dir.glob("*.pdf")) if slide_dir.exists() else []
     if not files:
-        warnings.append("materials/slides is empty — 课件 tab will show nothing (copy the PDFs there)")
+        warnings.append("materials/slides is empty — the Slides tab will be empty")
     for f in files:
         meta = SLIDES.get(f.stem)
-        title, week, scope = meta if meta else (f.stem, "—", False)
-        size = f.stat().st_size / 1024 / 1024
-        badge = ('<span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span>'
-                 if scope else '<span class="tag">附加阅读</span>')
-        rows.append('<tr><td class="mono tiny">%s</td><td><a href="materials/slides/%s" target="_blank" rel="noopener">%s</a>'
-                    '<div class="tiny muted">%.1f MB</div></td><td>%s</td><td>%s</td></tr>'
-                    % (f.stem, f.name, title, size, week, badge))
-    return "\n".join(rows)
+        if meta:
+            zh, en, week, scope = meta
+        else:
+            zh, en, week, scope = f.stem, f.stem, "—", False
+        out.append({
+            "code": f.stem,
+            "title": zh, "titleEn": en,
+            "week": week, "scope": scope,
+            "size": round(f.stat().st_size / 1048576, 1),
+            "href": "materials/slides/" + f.name,
+        })
+    return out
 
 
-def self_rows():
-    rows = []
+def self_entries():
+    out = []
     d = BASE / "materials" / "self-assessment"
     files = sorted(d.glob("*.pdf")) if d.exists() else []
     if not files:
         warnings.append("materials/self-assessment is empty")
     for f in files:
-        title, use = SELF.get(f.stem, (f.stem, "—"))
-        rows.append('<tr><td class="mono tiny">%s</td><td><a href="materials/self-assessment/%s" target="_blank" rel="noopener">%s</a></td>'
-                    '<td>%s</td></tr>' % (f.stem, f.name, title, use))
-    return "\n".join(rows)
+        meta = SELF.get(f.stem)
+        if meta:
+            zh, en, use_zh, use_en = meta
+        else:
+            zh, en, use_zh, use_en = f.stem, f.stem, "—", "—"
+        out.append({"code": f.stem, "title": zh, "titleEn": en, "use": use_zh, "useEn": use_en,
+                    "href": "materials/self-assessment/" + f.name})
+    return out
 
 
-def sheet_sections():
-    src = BASE / "content" / "速查表.md"
-    if not src.exists():
-        warnings.append("content/速查表.md missing — 速查表 tab will be empty")
+def build_materials(note_cards, mock_cards):
+    """data/materials.js — lists rendered at runtime in either language"""
+    payload = {
+        "slides": slide_entries(),
+        "self": self_entries(),
+        "mock": [{"href": c["href"], "hrefEn": c["hrefEn"], "title": c["title"], "titleEn": c["titleEn"],
+                  "desc": c["desc"], "descEn": c["descEn"], "meta": c["meta"], "metaEn": c["metaEn"],
+                  "file": c["file"]} for c in mock_cards],
+        "notes": [{"href": c["href"], "hrefEn": c["hrefEn"], "title": c["title"], "titleEn": c["titleEn"],
+                   "desc": c["desc"], "descEn": c["descEn"], "meta": c["meta"], "metaEn": c["metaEn"]}
+                  for c in note_cards],
+    }
+    text = "window.MATERIALS = %s;\n" % json.dumps(payload, ensure_ascii=False, indent=1)
+    (DATA / "materials.js").write_text(text, encoding="utf-8")
+    return len(text), len(payload["slides"]), len(payload["self"])
+
+
+def sheet_sections(path):
+    p = BASE / "content" / path
+    if not p.exists():
         return ""
-    body = md_to_html(src.read_text(encoding="utf-8").replace("<!--PAGEBREAK-->", ""))
+    body = md_to_html(p.read_text(encoding="utf-8").replace("<!--PAGEBREAK-->", ""))
     parts = re.split(r"(?=<h2>)", body)
     out = []
     for part in parts:
@@ -309,41 +368,11 @@ def sheet_sections():
     return "\n".join(out)
 
 
-def build_materials(note_cards, mock_cards):
-    """data/materials.js — 模考 / 自测 / 课件列表，供 tests.html 与 docs.html 运行时使用"""
-    slides = []
-    slide_dir = BASE / "materials" / "slides"
-    if slide_dir.exists():
-        for f in sorted(slide_dir.glob("*.pdf")):
-            title, week, scope = SLIDES.get(f.stem, (f.stem, "—", False))
-            slides.append({"code": f.stem, "title": title, "week": week,
-                           "scope": scope, "size": round(f.stat().st_size / 1048576, 1),
-                           "href": "materials/slides/" + f.name})
-    self_docs = []
-    sa_dir = BASE / "materials" / "self-assessment"
-    if sa_dir.exists():
-        for f in sorted(sa_dir.glob("*.pdf")):
-            title, use = SELF.get(f.stem, (f.stem, "—"))
-            self_docs.append({"code": f.stem, "title": title, "use": use,
-                              "href": "materials/self-assessment/" + f.name})
-    payload = {
-        "slides": slides,
-        "self": self_docs,
-        "mock": [{"href": c["href"], "title": c["title"], "desc": c["desc"], "meta": c["meta"] + " · " + c["file"]}
-                 for c in mock_cards],
-        "notes": [{"href": c["href"], "title": c["title"], "desc": c["desc"], "meta": c["meta"]} for c in note_cards],
-    }
-    text = "window.MATERIALS = %s;\n" % json.dumps(payload, ensure_ascii=False, indent=1)
-    (DATA / "materials.js").write_text(text, encoding="utf-8")
-    return len(text), len(slides), len(self_docs)
-
-
-def build_docs(note_cards, mock_cards):
+def build_docs():
     tpl = (BASE / "templates" / "docs.tpl.html").read_text(encoding="utf-8")
     html = (tpl
-            .replace("{{SHEET}}", sheet_sections())
-            .replace("{{NOTES}}", "\n".join(card_html(c) for c in note_cards))
-            .replace("{{SLIDES}}", slide_rows()))
+            .replace("{{SHEET}}", sheet_sections("速查表.md"))
+            .replace("{{SHEET_EN}}", sheet_sections("速查表.en.md")))
     (BASE / "docs.html").write_text(html, encoding="utf-8")
     return len(html)
 
@@ -368,7 +397,7 @@ def main():
 
     note_cards = build_doc_pages("notes", "notes")
     mock_cards = build_doc_pages("mock", "mock")
-    dsize = build_docs(note_cards, mock_cards)
+    dsize = build_docs()
     msize, nslides, nself = build_materials(note_cards, mock_cards)
 
     print("\nWrote:")

@@ -978,50 +978,974 @@ Mutation : 列 mutant × test 的 kill 矩阵 → 判等价体 → MS = killed/(
 </tbody>
 </table></section>
     </article>
+    <article class="sheet" id="sheetContentEn" hidden>
+<h1>ARIN5305 Final Cheat Sheet · AI for Software Engineering</h1>
+<blockquote>
+<p>Exam: 2026-12-10 19:00–21:00 · 2h · open hard-copy notes · handwritten
+How to use: flip pages by question number · for calculation questions, write intermediate values following the templates · for essay questions, use the three-part structure</p>
+</blockquote>
+<section class="sheet-sec"><h2>1 · Basic Concepts (guaranteed as question 1)</h2>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Definition</th>
+<th>One-line mnemonic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fault</strong></td>
+<td>a <strong>static</strong> defect in the software (something written wrong in the code)</td>
+<td>it was written wrong</td>
+</tr>
+<tr>
+<td><strong>Error</strong></td>
+<td>the <strong>manifestation</strong> of a fault: an incorrect internal state</td>
+<td>it drifted off</td>
+</tr>
+<tr>
+<td><strong>Failure</strong></td>
+<td>externally visible <strong>incorrect behavior</strong> (output violates the spec)</td>
+<td>it gave itself away</td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>find inputs that make the software <strong>fail</strong></td>
+<td>find inputs that expose it</td>
+</tr>
+<tr>
+<td><strong>Debugging</strong></td>
+<td>given a failure, find the <strong>fault</strong></td>
+<td>follow the trail to the root</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RIP model</strong> (the three necessary conditions for a failure to occur; none may be missing)
+1. <strong>R</strong>eachability: the location containing the fault must be executed
+2. <strong>I</strong>nfection: after execution the program <strong>state</strong> must become incorrect (error)
+3. <strong>P</strong>ropagation: the incorrect state must propagate to the <strong>output</strong> (failure)</p>
+<blockquote>
+<p>The relationship among the three is <strong>implication</strong>, not equivalence: executing the fault ≠ error (e.g. <code>int result = x + x;</code> when <code>x=2</code> gives 4, the same as <code>x*x</code>); having an error ≠ failure (the erroneous state is overwritten/cancelled by later statements). <strong>Always write the "complete state"</strong>: <code>(x=[2,7,0], count=0, i=1, PC=if)</code> — only a state that includes the program counter PC is complete.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Static vs Dynamic</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Static analysis</strong></td>
+<td>verify <strong>without executing</strong> the program</td>
+<td>code review, SpotBugs, abstract interpretation, pointer analysis</td>
+</tr>
+<tr>
+<td><strong>Dynamic analysis</strong></td>
+<td>verify by <strong>executing</strong> the program (with real inputs)</td>
+<td>unit tests, random testing, symbolic execution</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test Oracle</strong>: the mechanism that decides "is this execution result correct". <strong>A test without an oracle can only find crashes, not wrong results</strong>. Sources: specification/spec, assertions, built-in contracts (Randoop), regression comparison, mutation-generated (EvoSuite).</p>
+<p><strong>Two coverage concepts — do not mix them up</strong>
+- <strong>Test criterion</strong>: a set of rules (e.g. PPC)
+- <strong>Test requirement (TR)</strong>: the <strong>specific set of elements</strong> that the criterion requires to be covered
+- <strong>Coverage</strong> = <code>|satisfied TR| / |TR|</code> (not "the fraction of code lines")
+- <strong>Saturation policy</strong> (instructor's slides): stop adding tests when <code>cov(2n) − cov(n) &lt; δ</code></p>
+<hr /></section>
+<section class="sheet-sec"><h2>2 · Graph Coverage</h2>
+<p><strong>Graph modeling</strong>: control flow graph CFG (nodes = statements/basic blocks, edges = control transfers). A test path = a sequence of nodes from entry to exit.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Full name</th>
+<th>TR (what must be covered)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NC</strong></td>
+<td>Node Coverage</td>
+<td>every <strong>node</strong> at least once</td>
+</tr>
+<tr>
+<td><strong>EC</strong></td>
+<td>Edge Coverage</td>
+<td>every <strong>edge</strong> at least once</td>
+</tr>
+<tr>
+<td><strong>EPC</strong></td>
+<td>Edge-Pair Coverage</td>
+<td>every <strong>path of length 2</strong> (two adjacent edges) at least once</td>
+</tr>
+<tr>
+<td><strong>PPC</strong></td>
+<td>Prime Path Coverage</td>
+<td>every <strong>prime path</strong> toured at least once</td>
+</tr>
+<tr>
+<td><strong>CPC</strong></td>
+<td>Complete Path Coverage</td>
+<td><strong>all</strong> complete paths (infeasible: loops ⇒ infinite)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Key definitions</strong>
+- <strong>Simple path</strong>: a path with no repeated nodes, with the <strong>sole exception</strong> that the first and last nodes may be the same (so a loop is also a simple path).
+- <strong>Prime path</strong>: a simple path that is <strong>not a proper subpath of any other simple path</strong>.
+- <strong>Tour</strong>: a test path p contains subpath d (possibly going around loops), so we say p tours d.</p>
+<h3>2.1 Algorithm for finding prime paths (extend layer by layer by length)</h3>
+<pre><code>Len 0: each node [n]
+Len k: for each path P of Len k-1, for each successor s of P's last node:
+       if s already appears in P (and is not the first node) → stop extending; mark * if this closes a cycle
+       else → generate P+[s]
+Terminal mark !: the path cannot be extended further (last node has no successor)
+Final: all paths ending in &quot;!&quot; or &quot;*&quot; = prime paths
+</code></pre>
+<blockquote>
+<p>Mnemonic: <strong><code>!</code> terminal (cannot go on), <code>*</code> cycle (first = last)</strong> — these two classes are the prime path candidates; the intermediate ones that can still be extended are not prime.</p>
+</blockquote>
+<h3>2.2 Classic worked example (7-node graph, exit 6)</h3>
+<pre><code>0→1, 0→2, 1→2, 2→3, 2→4, 3→6, 4→5, 4→6, 5→4
+</code></pre>
+<ul>
+<li><strong>NC</strong>: TR = {0,1,2,3,4,5,6}; minimal test set example: <code>[0,1,2,3,6]</code>, <code>[0,1,2,4,5,4,6]</code></li>
+<li><strong>EC</strong>: TR = {(0,1),(0,2),(1,2),(2,3),(2,4),(3,6),(4,5),(4,6),(5,4)}</li>
+<li><strong>EPC</strong>: TR = {[0,1,2],[0,2,3],[0,2,4],[1,2,3],[1,2,4],[2,3,6],[2,4,5],[2,4,6],[4,5,4],[5,4,5],[5,4,6]}</li>
+<li><strong>PPC</strong>: <strong>9</strong> prime paths in total
+  <code>[0,1,2,3,6] [0,1,2,4,5] [0,1,2,4,6] [0,2,3,6] [0,2,4,5] [0,2,4,6] [5,4,6] [4,5,4] [5,4,5]</code>
+  test set example (not unique): <code>[0,1,2,3,6] [0,1,2,4,6] [0,1,2,4,5,4,6] [0,2,3,6] [0,2,4,6] [0,2,4,5,4,6] [0,2,4,5,4,5,4,6]</code></li>
+</ul>
+<h3>2.3 Subsumption (<strong>do not draw the arrows backwards</strong>)</h3>
+<pre><code>(strong)                                  (weak)
+CPC ──▶ PPC ──▶ EPC ──▶ EC ──▶ NC        ← graph coverage chain: arrow = subsumes
+        │
+        └──▶ paths of length 0/1/2 ⇒ PPC automatically subsumes NC, EC, EPC
+
+ADUP ──▶ AUC ──▶ ADC                      ← data flow chain (not comparable with the figure above)
+</code></pre>
+<p><strong>Note</strong>: ① In the formal definition, EC's TR must also include <strong>isolated nodes</strong>, otherwise EC does not subsume NC (lecture wording: "otherwise, EC will not subsume NC"). ② On the data flow side the direction is <strong>ADUP ⊒ AUC ⊒ ADC</strong> (ADC is the weakest). ③ Graph coverage and data flow coverage <strong>cannot</strong> be compared directly for strength (they are different dimensions).</p>
+<hr /></section>
+<section class="sheet-sec"><h2>3 · Data Flow Coverage</h2>
+<ul>
+<li><strong>def(n, v)</strong>: node n <strong>defines</strong> variable v (assignment)</li>
+<li><strong>use(n, v)</strong>: node n <strong>uses</strong> v; <strong>p-use</strong> (predicate use, appearing in a decision) vs <strong>c-use</strong> (computation use)</li>
+<li><strong>def-clear path w.r.t. v</strong>: a path from def to use on which v is <strong>not</strong> redefined</li>
+<li><strong>Reach</strong>: a def-clear path exists ⇒ the definition at def "reaches" that use</li>
+<li><strong>du-path</strong>: a <strong>simple path</strong> from some def to some use that is def-clear</li>
+<li><strong>du(nᵢ, nⱼ, v)</strong>: the set of all du-paths from nᵢ to nⱼ; <strong>du(n, v)</strong>: all du-paths starting from n</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Requirement (how TRs are chosen)</th>
+<th>Mnemonic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ADC</strong> All-defs</td>
+<td>for each def, <strong>at least one</strong> du-path covers it (to some use)</td>
+<td>every def goes out the door at least once</td>
+</tr>
+<tr>
+<td><strong>AUC</strong> All-uses</td>
+<td>for each def <strong>and each use</strong> (i.e. each du(nᵢ,nⱼ,v) set), <strong>at least one</strong> du-path</td>
+<td>wire every def→every use once</td>
+</tr>
+<tr>
+<td><strong>ADUP</strong> All-du-paths</td>
+<td>for each du(nᵢ,nⱼ,v), <strong>all</strong> du-paths must be covered</td>
+<td>walk every path</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Worked example (Review p20–p23, variable X)</strong> — graph: <code>0→1, 0→2, 1→3, 2→3, 3→4, 3→5, 4→5, 4→6, 5→6</code></p>
+<pre><code>def(2) = {X}          X = 0
+use(4) = {X}          Z = X - 8
+use(5) = {X}          Z = X * 2
+</code></pre>
+<ul>
+<li><strong>DU pairs</strong>: (2,4), (2,5) — only 2</li>
+<li><strong>du-paths</strong>: <code>du(2,4,X) = {[2,3,4]}</code>; <code>du(2,5,X) = {[2,3,5], [2,3,4,5]}</code> (<code>4</code> only uses X and does not def it, so <code>[2,3,4,5]</code> is still def-clear)</li>
+<li><strong>ADC</strong>: only 1 TR, <code>[2,3,4]</code> or <code>[2,3,5]</code> or <code>[2,3,4,5]</code> — <strong>any one of them</strong></li>
+<li><strong>AUC</strong>: 2 TRs, <code>{[2,3,4], [2,3,5]}</code> (you may also write just one, <code>[2,3,4,5]</code>, which tours both pairs)</li>
+<li><strong>ADUP</strong>: 3 TRs, <code>{[2,3,4], [2,3,5], [2,3,4,5]}</code> — all are required</li>
+</ul>
+<blockquote>
+<p><strong>Why does AUC need only 2 while ADUP needs 3?</strong> Because <code>du(2,5,X)</code> has <strong>2</strong> du-paths: AUC only requires "at least one per (def,use) pair", while ADUP requires "every du-path is walked".
+<strong>Common mistake</strong>: ADC only requires "each def is covered by at least one du-path"; it does <strong>not</strong> require covering every use. When a variable has <strong>two defs</strong> (e.g. 13-p64: <code>def(0)={X}</code> and <code>def(2)={X}</code>), ADC's TR count = the number of defs, while the AUC/ADUP pair count must be doubled.</p>
+</blockquote>
+<hr /></section>
+<section class="sheet-sec"><h2>4 · Coverage Instrumentation</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Instrumentation approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Node/Statement</strong></td>
+<td>insert <code>nc[i]++</code> at each node; after running the tests, nodes with <code>nc[i]==0</code> are uncovered</td>
+</tr>
+<tr>
+<td><strong>Edge</strong></td>
+<td>insert <code>ec[e]++</code> on each edge; edges with <code>ec[e]==0</code> are uncovered (note: a test set that covers only nodes may not have walked a single edge correctly)</td>
+</tr>
+<tr>
+<td><strong>All-uses</strong></td>
+<td>maintain a "current def location" <code>defCover[v]=n</code> per variable; update it at every def; insert <code>useCover[(use_node, v, defCover[v])]++</code> at every use; (def,use) pairs whose counter is 0 are uncovered</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The counter arrays <strong>can be degraded to booleans</strong> (you only need to know whether it was covered). Branch coverage = every edge (the two out-edges of an if); condition coverage = true/false of each atomic predicate.</p>
+</blockquote></section>
+<section class="sheet-sec"><h2>5 · Unit Testing and JUnit</h2>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Test</code></td>
+<td>marks a test method; failure throws an assertion exception</td>
+</tr>
+<tr>
+<td><code>@BeforeEach</code> / <code>@AfterEach</code></td>
+<td>run before/after each test (<strong>test fixture</strong>)</td>
+</tr>
+<tr>
+<td><code>@BeforeAll</code> / <code>@AfterAll</code> (static)</td>
+<td>once for the whole class</td>
+</tr>
+<tr>
+<td><code>@ParameterizedTest</code> + <code>@ValueSource</code> / <code>@CsvSource</code></td>
+<td>parameterized</td>
+</tr>
+<tr>
+<td><code>assertThrows</code></td>
+<td>assert that an exception is thrown (can check exception type/message)</td>
+</tr>
+<tr>
+<td><code>fail("msg")</code></td>
+<td>unconditional failure (for "this should never be reached")</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Weak vs strong assertions</strong> (high-frequency exam point)</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Example</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Weak</td>
+<td><code>assertNotNull(result)</code> / <code>assertEquals(0, foo(-1158,0))</code> (the result is always 0)</td>
+<td><strong>passes on wrong implementations too</strong> ⇒ no fault-detection power</td>
+</tr>
+<tr>
+<td>Strong</td>
+<td><code>assertEquals(5, maxSublistSum(new int[]{4,-5,2,1,-1,3}))</code></td>
+<td>distinguishes correct from wrong implementations</td>
+</tr>
+</tbody>
+</table>
+<p>Criterion: <strong>"Is there a plausible but wrong implementation that would pass this assertion?"</strong> If yes ⇒ the assertion is weak.
+<strong>reachability ≠ observability</strong>: code being covered ≠ the bug being detected (lecture data: when buggy code is executed, only about 40% of the bugs are detected).</p>
+<hr /></section>
+<section class="sheet-sec"><h2>6 · Random / Feedback-Directed Test Generation (Randoop)</h2>
+<p><strong>Pure random</strong>: draw values randomly from the input pool and randomly combine method sequences → coverage grows slowly, and there are many illegal/redundant inputs.
+<strong>Feedback-directed (Randoop) three mechanisms</strong>:
+1. <strong>Incremental construction</strong>: treat method call sequences that already executed successfully as "building blocks" and extend them into new sequences
+2. <strong>Use contracts as the oracle</strong> (5 built-in): <code>equals</code> (reflexive/symmetric/transitive/≠null), <code>hashCode</code> (consistent with equals), <code>toString</code> (non-null, does not throw), <code>clone</code>, <code>compareTo</code> (reflexive/antisymmetric/transitive/consistent with equals)
+3. <strong>Discard useless inputs</strong>: those that throw (illegal), those that are <code>equals</code> to an existing object (redundant) → prune the input space</p>
+<p><strong>Randoop limitations</strong>: ① only 5 generic contracts ⇒ cannot catch bugs where "the result is wrong but no contract is violated"; ② <strong>spurious failure</strong> (unaware of implicit preconditions ⇒ false positives); ③ low coverage on reactive/GUI programs (it is not coverage-driven); ④ the generated regression tests need manual screening.
+<strong>Industrial data</strong>: Randoop on .NET: 15 person-hours + 150 CPU-hours → 4 million sequences → 30 new bugs.
+<strong>Sapienz</strong> (Facebook): random + search + pruning, 100K+ weekly code changes, hundreds of bug reports per month; it is the industrial representative of feedback-directed testing.</p>
+<hr /></section>
+<section class="sheet-sec"><h2>7 · Symbolic Execution</h2>
+<ul>
+<li><strong>Symbolic state</strong> = <code>⟨variables → symbolic expressions, path condition PC⟩</code>; the PC is the <strong>conjunction</strong> of the constraints needed to reach that point</li>
+<li>On a branch: PC ∧ predicate takes the true branch; PC ∧ ¬predicate takes the false branch</li>
+<li>Each path collects a complete PC → <strong>constraint solving</strong> → satisfiable ⇒ generate a concrete input (feasible path); unsatisfiable ⇒ infeasible path (prune)</li>
+</ul>
+<p><strong>Classic example (memorize the conclusion)</strong></p>
+<pre><code class="language-java">void foo(int x, int y) {
+  if (x &gt; y) { x = x + y; y = x - y; x = x - y;
+               if (x - y &gt; 0) assert false; }   // swap x,y three times
+}
+</code></pre>
+<p>Take symbolic values <code>x=a, y=b</code>:
+1. Enter the true branch: PC = <code>a &gt; b</code>
+2. <code>x = a+b</code>; <code>y = (a+b) − b = a</code>; <code>x = (a+b) − a = b</code> ⇒ finally <strong><code>x = b, y = a</code></strong>
+3. The guard is <strong><code>x − y = b − a &gt; 0</code></strong> (not <code>a−b</code>!)
+4. Conjoin with <code>a &gt; b</code>: <code>a&gt;b ∧ b−a&gt;0</code> ⇒ <strong>UNSAT</strong> ⇒ that assert is <strong>unreachable (dead code)</strong></p>
+<blockquote>
+<p>Teaching point: symbolic execution can <strong>prove that "no such"</strong> bug exists; random testing can only try in vain (it will never hit it).
+Note: <code>a=0,b=1</code> in <code>17-p26</code> is only a "what-if" demonstration of a single constraint, <strong>not</strong> a triggering input.</p>
+</blockquote>
+<p><strong>Four challenges</strong>: ① path explosion (loops need bounds/invariants); ② unsolvable constraints (nonlinear, floating point, external APIs, library calls); ③ aliasing/pointers (complex memory model); ④ environment interaction (needs mocking).</p>
+<hr /></section>
+<section class="sheet-sec"><h2>8 · Concolic (Concrete + Symbolic / Dynamic Symbolic Execution)</h2>
+<p><strong>Algorithm (5 steps, memorize)</strong>
+1. Choose a <strong>concrete input</strong> and execute the program (a real run)
+2. Simultaneously <strong>collect the symbolic path condition</strong> PC (substitute concrete values into nonlinear/library calls to avoid unsolvability)
+3. For some branch condition <code>Pᵢ</code> that is reached: <strong>negate</strong> it while keeping the prefix <code>PC</code> (<code>[C, Pᵢ] → [C, ¬Pᵢ]</code>)
+4. <strong>Constraint solving</strong> gives a new input
+5. <strong>Run again</strong> with the new input (back to 1) until the coverage target is met / timeout</p>
+<p><strong>Slide example (must be hand-computed)</strong></p>
+<pre><code class="language-java">int z = square(x);
+if (z &gt; 100 &amp;&amp; y &gt; 20) assert false;
+return y * z;
+</code></pre>
+<p>Starting from <code>foo(15, 10)</code>: concrete <code>z=225</code>, the branch is false ⇒ path <code>[square(X)&gt;100 ∧ ¬(Y&gt;20)]</code>
+Negate <code>Y&gt;20</code> and keep <code>square(X)&gt;100</code>: substitute the concrete value 225 into the nonlinear part ⇒ only the linear <code>Y &gt; 20</code> needs solving ⇒ <strong>new input <code>foo(15, 21)</code></strong> ⇒ triggers the assert.
+(If you negated <code>square(X)&gt;100</code> first, you would have to solve a nonlinear constraint — exactly the difficulty concolic sidesteps with concrete values.)</p>
+<p><strong>Limitations</strong>: ① can only find bugs <strong>near paths already taken</strong> (cannot prove absence); ② depends on seed quality (diversified seeds); ③ path explosion remains; ④ solver capability sets the ceiling.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Random Randoop</th>
+<th>Symbolic/Concolic</th>
+<th>Search-based EvoSuite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Input source</td>
+<td>random + feedback pruning</td>
+<td>path condition solving</td>
+<td>genetic algorithm + fitness</td>
+</tr>
+<tr>
+<td>Compass</td>
+<td>coverage/legality feedback</td>
+<td>constraint solvability</td>
+<td>fitness (coverage + branch distance)</td>
+</tr>
+<tr>
+<td>Strength</td>
+<td>cheap, can generate legal sequences</td>
+<td>can cross narrow conditions "random cannot hit"</td>
+<td>no constraint model needed, can optimize any coverage goal</td>
+</tr>
+<tr>
+<td>Weakness</td>
+<td>deep conditions hard to reach</td>
+<td>path explosion / unsolvable constraints</td>
+<td>may converge prematurely, needs many executions</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td>5 contracts</td>
+<td>none (needs assertions/crashes)</td>
+<td><strong>mutation-generated assertions</strong></td>
+</tr>
+</tbody>
+</table></section>
+<section class="sheet-sec"><h2>9 · Search-Based Test Generation (EvoSuite)</h2>
+<p><strong>Genetic algorithm, 8 steps</strong>: initialize population → compute fitness → selection → crossover → mutation → produce new population → iterate → reach the stopping condition
+<strong>Stopping conditions</strong>: coverage goal achieved / generation limit / time limit.</p>
+<p><strong>fitness formula (smaller = fitter)</strong>
+<code>f_B(T) = |F| − |F_T| + Σ_{b_k∈B} d(b_k, T)</code></p>
+<ul>
+<li><code>F</code> the set of all methods, <code>F_T</code> the methods covered by T, <code>B</code> the set of branches, <code>d</code> the distance to the branch</li>
+<li>Distance normalization: <code>v(z)=z/(z+1) ∈ (0,1)</code>, <code>d(b,T)=v(d_min(b,T))</code></li>
+<li><strong><code>d=0</code> if the branch is already covered</strong>; <code>v(d_min)</code> if the predicate was evaluated but that branch was not taken; <strong><code>1</code> if the predicate was never executed</strong></li>
+<li>Intra-branch distance: <code>b</code> is the true branch of <code>x&gt;10</code>, with <code>x=5</code> ⇒ <code>d = 10−5+0.1 = 5.1</code></li>
+</ul>
+<p><strong>Lecture worked example</strong> (<code>b₁:i&gt;10, b₂:j&gt;10, b₃:k&gt;10</code>)
+- <code>T = {i=11, j=0, k=0}</code>: <code>0 + 0.91 + 0.91 = 1.82</code>
+- <code>S = {i=10, j=10, k=10}</code>: <code>0.091×3 = 0.273</code> ⇒ <strong>S is fitter</strong> ("all slightly off" beats "one perfect and the rest hopelessly far")</p>
+<blockquote>
+<p>Note: <strong>the individual with the highest coverage is selected in the end</strong>, not simply the one with the smallest fitness.</p>
+</blockquote>
+<p><strong>Assertion generation</strong>: for a test, use <strong>mutation analysis</strong> to find mutants that "would make this test fail" ⇒ if some mutant changes the output of the method under test while the test does not fail ⇒ generate an assertion to kill it (regression-style + mutation-style).
+<strong>Hybrid with concolic</strong>: when some branch's <code>d</code> does not decrease for several generations (hitting a wall) ⇒ invoke concolic to solve that predicate and obtain an input that crosses the branch ⇒ restore the search gradient. <strong>Search supplies seeds to symbolic execution; symbolic execution helps search cross walls.</strong></p>
+<hr /></section>
+<section class="sheet-sec"><h2>10 · Mutation Testing</h2>
+<ul>
+<li><strong>Mutant</strong>: a new version obtained by a <strong>small syntactic change</strong> to the program; an <strong>operator</strong> = a change rule</li>
+<li><strong>Killed</strong>: some test makes the mutant fail ⇒ the test set is strong enough; <strong>Alive</strong>: no test can kill it</li>
+<li><strong>Equivalent mutant</strong>: a mutant whose semantics are <strong>exactly the same</strong> as the original program (it can never be killed and <strong>must be removed from the denominator</strong>)</li>
+<li><strong>Stillborn</strong>: fails to parse/compile, discarded immediately (not counted)</li>
+<li><strong>Mutation Score</strong>: <code>MS = killed / (total − equivalent)</code> (equivalent form: <code>killed / (killed + alive)</code>)</li>
+<li><strong>Strong vs weak mutation</strong>: strong = the final output must differ (fail); weak = a kill counts as soon as the mutated intermediate state differs (RIP only requires the I level)</li>
+</ul>
+<p><strong>Common operators</strong> (AST level): delete (statement), insert, replace (variable/constant/operator: <code>&gt;</code> → <code>==</code>, <code>+</code> → <code>-</code>), <strong>add if-guard</strong> (<code>if (A == null)</code>), <strong>tighten condition</strong> (<code>A</code> → <code>A &amp;&amp; B</code>) / relax (<code>&amp;&amp;</code> → <code>||</code>).</p>
+<p><strong>Classic example</strong></p>
+<pre><code class="language-java">public String foo(int i) {
+  if (i &gt; 0) return &quot;Bar&quot;; else return &quot;Foo!&quot;;
+}
+</code></pre>
+<ul>
+<li><code>i &gt; 0</code> → <code>i == 0</code> (replace), <code>→ i &gt;= 0</code>, <code>return "Bar"</code> → <code>return "Foo!"</code>, delete the <code>else</code> branch, <code>"Bar"</code> → <code>""</code> …</li>
+<li><strong>Equivalent-mutant warning</strong>: changing <code>i &gt; 0</code> to <code>i &gt;= 1</code> (equivalent over the integers); changing <code>return "Bar"</code> to <code>return null</code> is not equivalent (the semantics changed)</li>
+</ul>
+<p><strong>Worked-example template</strong> (given a kill matrix)</p>
+<pre><code>mutants: m1 m2 m3 m4 m5
+tests:   t1 t2 t3
+MS = killed / (5 − equivalent)
+if m3 is never killed and is semantically equivalent ⇒ denominator = 5−1 = 4
+</code></pre>
+<p><strong>Uses</strong>: assess test-suite strength; generate assertions for EvoSuite; generate candidate fixes for APR; measure the effectiveness of fault localization.
+<strong>Cost control</strong>: selective mutation (use only some operators), mutant sampling, parallel execution.</p>
+<hr /></section>
+<section class="sheet-sec"><h2>11 · Fault Localization (SBFL)</h2>
+<p><strong>Precondition</strong>: the buggy statement is executed in a higher proportion of <strong>failing</strong> tests than <strong>passing</strong> tests (a necessary consequence of RIP). SBFL only gives a <strong>ranking</strong>, not a cause.</p>
+<p><strong>Notation</strong> (recognize both symbol sets)</p>
+<table>
+<thead>
+<tr>
+<th>Lecture 18</th>
+<th>Lecture 21-APR</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEF</code></td>
+<td><code>NFS</code></td>
+<td><strong>number</strong> of <strong>failing</strong> tests that executed this statement</td>
+</tr>
+<tr>
+<td><code>NES</code></td>
+<td><code>NSS</code></td>
+<td><strong>number</strong> of <strong>passing</strong> tests that executed this statement</td>
+</tr>
+<tr>
+<td><code>NF</code></td>
+<td><code>NF</code></td>
+<td><strong>total</strong> number of failing tests (shared by all statements)</td>
+</tr>
+<tr>
+<td><code>NS</code></td>
+<td><code>NS</code></td>
+<td><strong>total</strong> number of passing tests (shared)</td>
+</tr>
+</tbody>
+</table>
+<p><code>X = NEF/NF,  Y = NES/NS,  Tarantula = X/(X+Y) = (NEF/NF) / (NEF/NF + NES/NS)</code>
+<code>Ochiai = NEF / √(NF (NEF+NES))</code></p>
+<p><strong>mid() worked example (6 runs: 1 failing + 5 passing, the <code>m = y; // BUG</code> line)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Statement</th>
+<th>Runs covering it</th>
+<th>NEF</th>
+<th>NES</th>
+<th>X=NEF/1</th>
+<th>Y=NES/5</th>
+<th>Tarantula</th>
+<th>Ochiai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read(...)</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.500</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td><code>m = z</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.500</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td><code>if (y&lt;z)</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.500</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td><code>if (x&lt;y)</code></td>
+<td>R1,R2,R5,R6</td>
+<td>1</td>
+<td>3</td>
+<td>1.000</td>
+<td>0.600</td>
+<td><strong>0.625</strong></td>
+<td>0.500</td>
+</tr>
+<tr>
+<td><code>m = y</code> (line 6)</td>
+<td>R2</td>
+<td>0</td>
+<td>1</td>
+<td>0.000</td>
+<td>0.200</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td><code>else if (x&lt;z)</code></td>
+<td>R1,R5,R6</td>
+<td>1</td>
+<td>2</td>
+<td>1.000</td>
+<td>0.400</td>
+<td><strong>0.714</strong></td>
+<td>0.577</td>
+</tr>
+<tr>
+<td><strong><code>m = y; // BUG</code></strong></td>
+<td><strong>R1,R5</strong></td>
+<td><strong>1</strong></td>
+<td><strong>1</strong></td>
+<td><strong>1.000</strong></td>
+<td><strong>0.200</strong></td>
+<td><strong>0.833 ← rank 1</strong></td>
+<td><strong>0.707</strong></td>
+</tr>
+<tr>
+<td><code>} else {</code> / <code>if (x&gt;y)</code></td>
+<td>R3,R4</td>
+<td>0</td>
+<td>2</td>
+<td>0.000</td>
+<td>0.400</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td><code>m=y</code> (line 9) / <code>else if(x&gt;z)</code></td>
+<td>R3 / R4</td>
+<td>0</td>
+<td>1</td>
+<td>0.000</td>
+<td>0.200</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td><code>m = x</code></td>
+<td>none</td>
+<td>0</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>0/0 recorded as 0.000</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>The run set: R1(1,1,2) R2(0,1,2) R3(2,1,0) R4(0,2,1) R5(1,0,2) <strong>fail</strong> R6(2,0,1) ⇒ <code>NF=1, NS=5</code>.</p>
+</blockquote>
+<p><strong>Answering points</strong>: ① first write the header <code>NF=1, NS=5</code>; ② for each row write the four intermediate values <code>X, Y, X+Y, T</code>; ③ handle <strong>ties</strong> explicitly (e.g. the 0.5 tie — state "by line number/program order" or give tied ranks); ④ the conclusion must say "rank 1 is <code>m = y; // BUG</code>, consistent/inconsistent with the real bug".</p>
+<hr /></section>
+<section class="sheet-sec"><h2>12 · Automated Program Repair (APR)</h2>
+<p><strong>General pipeline</strong> (generate-and-validate)</p>
+<pre><code>1. Localization (locate suspicious statements, SBFL/mutation)
+2. Fix generation (candidate patches)
+   ├ Mutation-driven: generate with mutation operators (insert/replace/delete/if-guard)
+   └ Semantics-driven: synthesize expressions with constraint solving
+3. Fix selection (validate with tests + prioritize)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Core mechanism</th>
+<th>Key numbers/conclusions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GenProg</strong></td>
+<td>genetic programming: insert / replace / delete + <strong>crossover</strong>; fitness = number of passing tests</td>
+<td>limited repair ability, patches often unreadable</td>
+</tr>
+<tr>
+<td><strong>SPR</strong></td>
+<td>insert a <strong>potentially guarded control statement</strong> before a statement (conditional repair); prefers changing conditions</td>
+<td><strong>fixes 38/69</strong>; GenProg 16, AE 25</td>
+</tr>
+<tr>
+<td><strong>SemFix</strong></td>
+<td>symbolic execution + constraint solving to synthesize the <strong>RHS expression</strong></td>
+<td><code>bias = F(a,b,c)</code> → constraints → <code>F = b + 100</code></td>
+</tr>
+<tr>
+<td><strong>Prophet</strong></td>
+<td>machine learning to <strong>rank</strong> patches: learns features from <strong>777</strong> human patches (modification + program value features)</td>
+<td>ranks "correct patches" to the front</td>
+</tr>
+<tr>
+<td><strong>SapFix</strong> (Facebook)</td>
+<td>template repair + revert; triggered together with Sapienz</td>
+<td>simple bugs revert first, complex bugs use templates (e.g. add a null check)</td>
+</tr>
+<tr>
+<td><strong>Repairnator</strong></td>
+<td>a bot on GitHub/Travis CI that automatically fixes build failures</td>
+<td>has been running continuously since 2017-02</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Core essay: plausible ≠ correct (overfitting)</strong>
+- <strong>Plausible fix</strong>: passes all <strong>existing tests</strong>; <strong>Correct fix</strong>: consistent with the specification
+- Counterexample: <code>if (x == 3) return 9;</code> — passes all tests (if the tests only cover x=3) but is wrong
+- Root cause: <strong>the test suite is incomplete</strong> (oracle too weak / insufficient coverage) ⇒ the fix is bound to "the tests" rather than "the spec"
+- <strong>Prioritization heuristics</strong>: ① prefer changing conditions over changing statements (SPR); ② for a correct patch the <strong>coverage/def-use</strong> of passing tests is similar before and after; ③ the <strong>state</strong> at which passing tests reach the modification point is similar; ④ learn human patch style (Prophet)</p></section>
+<section class="sheet-sec"><h2>13 · LLM for Software Engineering</h2>
+<p><strong>Tasks it can do</strong>: code generation, code summarization, code review, test generation, fault localization, program repair, requirements analysis, documentation generation.
+<strong>Three limitations</strong>: ① <strong>weak logical reasoning</strong> (<code>max_sublist_sum</code>: for input <code>[4,-5,2,1,-1,3]</code> the LLM outputs <strong>2</strong> while the expected value is <strong>5</strong> — because it maintains only a single state <code>max_sum</code> and lacks <code>cur_max</code> and the max-subarray invariant); ② <strong>long tail</strong> (training data is extremely sparse for most SE tasks; the more specialized the task, the less data there is); ③ <strong>hallucination</strong> (fabricating APIs/attributes/specs) — therefore it <strong>cannot reliably judge program correctness</strong>.</p>
+<p><strong>Two long tail strategies</strong>
+- <strong>Strategy 1: task transformation</strong> <code>t → t₁, t₂, …</code> (transform into basic tasks the LLM is good at, e.g. split "defect detection" into "function summary + diff description + classification")
+- <strong>Strategy 2: knowledge augmentation</strong> (5 means)
+  1. model <strong>fine-tuning</strong>
+  2. <strong>Context in prompts</strong> (put spec/code/examples into the prompt)
+  3. <strong>Prompt chaining</strong> (multiple rounds with intermediate feedback)
+  4. <strong>RAG</strong> (retrieve relevant knowledge bases/docs)
+  5. <strong>Test-time compute / TTT</strong> (more sampling and self-checking at inference time, testing during training)</p>
+<p><strong>Benchmarking vs Empirical study</strong>: the former measures "the model's <strong>actual ability</strong> on a task"; the latter characterizes "<strong>what knowledge</strong> the model lacks to complete the task".</p>
+<p><strong>Findings / Advice (memorize)</strong>: LLMs can do common coding tasks, but they will fabricate; <strong>using only an LLM is unreliable</strong>; <strong>use LLMs only on common tasks</strong>; <strong>always verify (test) LLM output</strong>; <strong>augmenting LLMs with SE techniques</strong> (tests, constraints, static analysis) is more effective than merely tuning prompts.</p>
+<hr /></section>
+<section class="sheet-sec"><h2>14 · Harness Engineering</h2>
+<p><strong>Agent = LLM Model + Harness</strong>. The harness is the <strong>runtime engineering layer</strong> that wraps the model, turning a "stateless, unreliable" model into an agent that is "reliable, stateful, tool-using, able to self-check and self-repair, and able to pursue long goals".</p>
+<p><strong>Four core elements</strong></p>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent loop</strong></td>
+<td>the Reason → Act → Observe → Update loop</td>
+</tr>
+<tr>
+<td><strong>Context/Memory management</strong></td>
+<td>manage context and memory (compaction, retrieval, state)</td>
+</tr>
+<tr>
+<td><strong>Tool interface</strong></td>
+<td>let the agent act on the environment and observe results (MCP connects external services)</td>
+</tr>
+<tr>
+<td><strong>Control/Guard mechanisms</strong></td>
+<td>restrict, validate, constrain execution (tripwire, permissions, budget)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Six components + "what happens without it"</strong></p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+<th>What happens without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong></td>
+<td>loop control: decide whether to retry, when to stop</td>
+<td>infinite loop / stopping too early</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>bounded action set (read file / edit / run tests)</td>
+<td>the agent edits arbitrary files</td>
+</tr>
+<tr>
+<td><strong>Sandbox</strong></td>
+<td>isolated runtime environment (safe to write/delete temporary files)</td>
+<td>pollutes the real workspace</td>
+</tr>
+<tr>
+<td><strong>State/Memory</strong></td>
+<td>remember the goal PUT, generated tests, temporary paths</td>
+<td>forgets the context, duplicated work</td>
+</tr>
+<tr>
+<td><strong>Observations</strong></td>
+<td>structured results (test output, file contents, exit code)</td>
+<td>dumps enormous logs, the model cannot find the point</td>
+</tr>
+<tr>
+<td><strong>Logger</strong></td>
+<td>records actions, attempt counts, changes</td>
+<td>cannot reproduce, cannot attribute</td>
+</tr>
+</tbody>
+</table>
+<p><strong>CoALA four memory types</strong></p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Content</th>
+<th>Carrier</th>
+<th>Characteristic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Working</strong></td>
+<td>current decision cycle: prompt, latest observation, next action, RAG results</td>
+<td>context window</td>
+<td><strong>short-term</strong>, ~local variable</td>
+</tr>
+<tr>
+<td><strong>Semantic</strong></td>
+<td>persistent facts, concepts, domain rules</td>
+<td><code>README.md</code>, <code>CLAUDE.md</code>, <strong><code>AGENTS.md</code></strong>, knowledge base, RAG</td>
+<td><strong>always-on long-term</strong>, ~constant</td>
+</tr>
+<tr>
+<td><strong>Procedural</strong></td>
+<td>workflows, executable skills, tool-use rules, guardrails, templates</td>
+<td><strong><code>SKILL.md</code></strong></td>
+<td><strong>loaded on demand</strong> long-term, ~function parameter</td>
+</tr>
+<tr>
+<td><strong>Episodic</strong></td>
+<td>historical trajectories, logs, CoT, self-reflection</td>
+<td>trajectory log</td>
+<td>long-term, <strong>continuously updated</strong>; the <strong>object of KV cache optimization and compaction</strong>, ~global stack</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AGENTS.md vs SKILL.md (must-know comparison)</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>AGENTS.md</code></th>
+<th><code>SKILL.md</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nature</td>
+<td><strong>durable policy</strong></td>
+<td><strong>task-specific procedure</strong></td>
+</tr>
+<tr>
+<td>Content</td>
+<td>mission, verification requirements, <strong>scope boundaries</strong>, progress control, reporting requirements</td>
+<td>workflow steps, state management, troubleshooting, examples/scripts</td>
+</tr>
+<tr>
+<td>Loading</td>
+<td>always-on</td>
+<td>on demand (progressive loading)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Desirable vs Undesirable harness behavior</strong></p>
+<table>
+<thead>
+<tr>
+<th>Desirable</th>
+<th>Undesirable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>restrict the range of files that may be changed</td>
+<td>allow changing arbitrary files</td>
+</tr>
+<tr>
+<td>return a <strong>compact failure summary</strong></td>
+<td>dump a wall of logs</td>
+</tr>
+<tr>
+<td>record every action/attempt count</td>
+<td>do not record attempt counts</td>
+</tr>
+<tr>
+<td>state the next allowed action</td>
+<td>do not tell the agent what to do next</td>
+</tr>
+<tr>
+<td>prompt is explicitly bounded ("only edit the generated test files…")</td>
+<td>prompt is vague ("Fix everything")</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Three-layer engineering comparison (highest-frequency essay question)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th><strong>Harness Engineering</strong></th>
+<th><strong>Loop Engineering</strong></th>
+<th><strong>Graph Engineering</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td>make the agent <strong>safe, reliable, observable, effective</strong></td>
+<td>improve the next attempt with <strong>iteration and feedback</strong></td>
+<td>model the workflow as a <strong>graph</strong> (like a UML activity diagram)</td>
+</tr>
+<tr>
+<td>Scope</td>
+<td>environment, tools, permissions, prompt, actions, observations, state, verification, logging, evaluation, sandbox</td>
+<td>the part of the harness focused on "iteration + feedback"</td>
+<td>nodes = operations on context, edges = routing</td>
+</tr>
+<tr>
+<td>New capability</td>
+<td>makes model behavior executable, constrained, measurable, recoverable</td>
+<td>turns a one-shot action into an <strong>adaptive process</strong></td>
+<td>makes branching, persistence, recovery, long flows <strong>explicit</strong></td>
+</tr>
+<tr>
+<td><strong>Not required</strong></td>
+<td>—</td>
+<td><strong>no</strong> graph framework needed; a single while loop may suffice</td>
+<td><strong>no</strong> repeated agent reasoning needed (a traditional test harness can be one-shot)</td>
+</tr>
+<tr>
+<td>Typical failure</td>
+<td>has tools but poor observations, unsafe permissions, weak verification, stateless</td>
+<td>the agent repeats the same mistake, infinite loop, stopping too early</td>
+<td>many branches but messy state, poor transitions, failure paths unhandled</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Agents SDK</strong>: register harness components → the SDK controls the agent lifecycle → invoke callbacks at predefined points (guardrails, tripwire stops execution, tools/handoffs/context/output validation).</p>
+<p><strong>Cordis / DeepSeek Harness</strong>: <strong>temporal composability</strong> (every added capability has an inverse operation; unloading is rollback), <strong>spatial composability</strong> (explicitly declared dependencies, unload in order), <strong>confluence</strong> (no matter how you experiment, the state stays clean and deterministic). <strong>Fiber</strong> lifecycle: <code>Pending → Loading → (Active | Failed) → Unloading → Disposed</code>; <strong>disposers</strong> are the set of cleanup functions a plugin registers at runtime.</p></section>
+<section class="sheet-sec"><h2>15 · Answer Templates (write them as-is)</h2>
+<h3>Template A · Graph coverage question</h3>
+<pre><code>Step 1  Draw/copy the CFG, label the nodes
+Step 2  Write the TRs: NC={...}  EC={(...)}  EPC={[...]}  PPC={...}
+Step 3  For PPC use the layered algorithm: Len0 → Len1 → ... , list the paths ending in ! and *
+Step 4  Construct test paths, state that &quot;every prime path is toured&quot;
+Step 5  State subsumption: PPC satisfied ⇒ NC/EC/EPC automatically satisfied
+</code></pre>
+<h3>Template B · Data flow question</h3>
+<pre><code>Step 1  Mark every def and use (c-use / p-use)
+Step 2  ADC: pick one du-path per def → TR={...}
+Step 3  AUC: pick one per (def,use) → TR={...}
+Step 4  ADUP: all simple def-clear paths per (def,use) → TR={...}
+Step 5  Write test paths that cover the TRs (may be empty ⇒ infeasible path, state why)
+</code></pre>
+<h3>Template C · Concolic / symbolic execution question</h3>
+<pre><code>Step 1  Concrete execution: record the input, intermediate values at each step, branches actually taken
+Step 2  Symbolic execution: write ⟨x→expr, y→expr, PC⟩, update line by line
+Step 3  Negation: pick a branch condition Pᵢ, PC_new = prefix ∧ ¬Pᵢ
+Step 4  Solve: substitute concrete values for nonlinear/library calls → solve linear constraints → new input
+Step 5  Plug back and verify: state whether the new input really reaches the target branch
+</code></pre>
+<h3>Template D · Tarantula / Mutation calculation question</h3>
+<pre><code>Tarantula: header NF, NS → per row NEF, NES → X=NEF/NF, Y=NES/NS → T=X/(X+Y) → ranking + ties
+Mutation : mutant × test kill matrix → identify equivalent mutants → MS = killed/(total−equivalent) → state which tests to add
+</code></pre>
+<h3>Template E · Essay question (three-part structure, 3 points per question)</h3>
+<pre><code>① Mechanism: what this technique does and why it works (one sentence + one key step)
+② Assumption: what preconditions it relies on (e.g. &quot;the test suite is complete&quot; &quot;the oracle is strong enough&quot; &quot;the constraints are solvable&quot;)
+③ Counterexample/improvement: what happens when the precondition fails (give a concrete example/number), and how to compensate
+</code></pre>
+<p><strong>Bonus sentence pattern for essays</strong>: "This relies on the assumption that ……; once that assumption fails (for example ……), …… occurs. It can be mitigated by ……, at the cost of ……."</p>
+<hr /></section>
+<section class="sheet-sec"><h2>16 · Number List (memorize if you can; use as evidence in essays)</h2>
+<table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>9</strong></td>
+<td>number of prime paths of the 7-node graph (38 simple paths)</td>
+</tr>
+<tr>
+<td><strong>0.833</strong></td>
+<td>Tarantula score of the buggy line in the mid() example (rank 1), <code>NF=1, NS=5</code></td>
+</tr>
+<tr>
+<td><strong>1.82 vs 0.273</strong></td>
+<td>EvoSuite fitness worked example (S is fitter than T)</td>
+</tr>
+<tr>
+<td><strong>38/69 / 16 / 25</strong></td>
+<td>number of bugs fixed by SPR / GenProg / AE</td>
+</tr>
+<tr>
+<td><strong>777</strong></td>
+<td>number of human repair patches Prophet learned from</td>
+</tr>
+<tr>
+<td><strong>40%</strong></td>
+<td>fraction of bugs detected when buggy code is executed (reachability ≠ observability)</td>
+</tr>
+<tr>
+<td><strong>15h / 150h / 4M / 30</strong></td>
+<td>Randoop on .NET: person-hours / CPU-hours / number of sequences / number of new bugs</td>
+</tr>
+<tr>
+<td><strong><code>a&gt;b ∧ b−a&gt;0</code> UNSAT</strong></td>
+<td>the assert is unreachable after the three swap statements</td>
+</tr>
+<tr>
+<td><strong><code>foo(15,21)</code></strong></td>
+<td>the new input concolic obtains from <code>foo(15,10)</code> by negating <code>Y&gt;20</code></td>
+</tr>
+<tr>
+<td><strong><code>bias = b + 100</code></strong></td>
+<td>SemFix synthesis result</td>
+</tr>
+</tbody>
+</table></section>
+    </article>
   </section>
 
   <section class="panel" id="panel-notes" hidden>
     <p class="small muted" style="margin-top:0">四份按主题整理的笔记（含手算例题、模拟题与评分点）。点开在阅读页查看，左上角可回到这里。</p>
-    <div class="grid cols-2">
-<a class="card" href="notes/01-测试基础与覆盖.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">01 · 测试基础与覆盖</h3><p class="small muted" style="margin:0 0 8px">fault/error/failure 六小问、图覆盖五准则与 prime path、数据流 ADC/AUC/ADUP、插桩</p><span class="tiny muted">~1386 行 · 01-测试基础与覆盖.md</span></a>
-<a class="card" href="notes/02-自动化测试生成.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">02 · 自动化测试生成</h3><p class="small muted" style="margin:0 0 8px">JUnit 与断言强弱、oracle、Randoop、符号执行树、concolic 手算、EvoSuite fitness</p><span class="tiny muted">~814 行 · 02-自动化测试生成.md</span></a>
-<a class="card" href="notes/03-定位-变异-修复.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">03 · 定位 · 变异 · 修复</h3><p class="small muted" style="margin:0 0 8px">Tarantula / Ochiai 逐行手算、变异算子与 mutation score、GenProg/SPR/SemFix/Prophet</p><span class="tiny muted">~1056 行 · 03-定位-变异-修复.md</span></a>
-<a class="card" href="notes/04-LLM与Harness.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">04 · LLM 与 Harness</h3><p class="small muted" style="margin:0 0 8px">LLM 的局限与两大策略、harness 四要素与六组件、CoALA 四类记忆、三层对比</p><span class="tiny muted">~819 行 · 04-LLM与Harness.md</span></a>
-    </div>
+    <div class="grid cols-2" id="noteList"></div>
   </section>
 <section class="panel" id="panel-slides" hidden>
     <p class="small muted" style="margin-top:0">课程原版幻灯片，为本地文件，不随仓库发布。标注“考试范围”的是复习课覆盖的模块，其余可跳过。</p>
     <table class="tbl"><thead><tr><th style="width:60px">文件</th><th>主题</th><th style="width:90px">周次</th><th style="width:100px">范围</th></tr></thead>
-      <tbody>
-<tr><td class="mono tiny">10-Intro</td><td><a href="materials/slides/10-Intro.pdf" target="_blank" rel="noopener">Introduction — 课程定位、vibe coding、LLM 的局限</a><div class="tiny muted">2.0 MB</div></td><td>W1</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">11-Pattern</td><td><a href="materials/slides/11-Pattern.pdf" target="_blank" rel="noopener">Pattern-based static analysis — SpotBugs（附加阅读）</a><div class="tiny muted">1.2 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
-<tr><td class="mono tiny">12-OverviewTesting</td><td><a href="materials/slides/12-OverviewTesting.pdf" target="_blank" rel="noopener">Basic concepts of testing — fault/error/failure、RIP、测试与调试</a><div class="tiny muted">1.3 MB</div></td><td>W4–5</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">13-StructuralCoverage</td><td><a href="materials/slides/13-StructuralCoverage.pdf" target="_blank" rel="noopener">Graph & data-flow coverage — NC/EC/EPC/PPC、prime path、ADC/AUC/ADUP</a><div class="tiny muted">2.0 MB</div></td><td>W4–5</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">14-CodeCoverage</td><td><a href="materials/slides/14-CodeCoverage.pdf" target="_blank" rel="noopener">Code coverage — statement / branch / condition（补充）</a><div class="tiny muted">1.2 MB</div></td><td>补充</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">15-JUnit</td><td><a href="materials/slides/15-JUnit.pdf" target="_blank" rel="noopener">JUnit — 单元测试、断言、fixture</a><div class="tiny muted">1.3 MB</div></td><td>W2</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">16-RandomTesting</td><td><a href="materials/slides/16-RandomTesting.pdf" target="_blank" rel="noopener">Random & feedback-directed testing — Randoop、contracts、Sapienz</a><div class="tiny muted">2.8 MB</div></td><td>W3–4</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">17-SymbolicExecution</td><td><a href="materials/slides/17-SymbolicExecution.pdf" target="_blank" rel="noopener">Symbolic execution & concolic — 路径条件、约束求解</a><div class="tiny muted">0.6 MB</div></td><td>W9</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">18-FaultLocalization</td><td><a href="materials/slides/18-FaultLocalization.pdf" target="_blank" rel="noopener">Automated fault localization — Tarantula、Ochiai、GZoltar</a><div class="tiny muted">1.2 MB</div></td><td>W11</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">19-Mutation</td><td><a href="materials/slides/19-Mutation.pdf" target="_blank" rel="noopener">Mutation testing — 算子、equivalent mutant、mutation score</a><div class="tiny muted">1.8 MB</div></td><td>W9</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">20-EvoSuite</td><td><a href="materials/slides/20-EvoSuite.pdf" target="_blank" rel="noopener">Search-based test generation — 遗传算法、fitness、断言生成</a><div class="tiny muted">2.6 MB</div></td><td>W10</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">21-APR</td><td><a href="materials/slides/21-APR.pdf" target="_blank" rel="noopener">Automated program repair — GenProg/SPR/SemFix/Prophet/SapFix</a><div class="tiny muted">4.4 MB</div></td><td>W12</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">22-Regression</td><td><a href="materials/slides/22-Regression.pdf" target="_blank" rel="noopener">Regression testing（本学期未讲）</a><div class="tiny muted">1.9 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
-<tr><td class="mono tiny">23-Pointer</td><td><a href="materials/slides/23-Pointer.pdf" target="_blank" rel="noopener">Pointer analysis（附加阅读）</a><div class="tiny muted">1.4 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
-<tr><td class="mono tiny">24-Slicing</td><td><a href="materials/slides/24-Slicing.pdf" target="_blank" rel="noopener">Program slicing & taint analysis（附加阅读）</a><div class="tiny muted">1.3 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
-<tr><td class="mono tiny">25-Vuln</td><td><a href="materials/slides/25-Vuln.pdf" target="_blank" rel="noopener">Vulnerability analysis（附加阅读）</a><div class="tiny muted">2.5 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
-<tr><td class="mono tiny">26-MSR</td><td><a href="materials/slides/26-MSR.pdf" target="_blank" rel="noopener">Mining software repositories（附加阅读）</a><div class="tiny muted">2.0 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
-<tr><td class="mono tiny">27-Exp</td><td><a href="materials/slides/27-Exp.pdf" target="_blank" rel="noopener">Experimentation & research methodology（附加阅读）</a><div class="tiny muted">1.5 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
-<tr><td class="mono tiny">28-Concurrency</td><td><a href="materials/slides/28-Concurrency.pdf" target="_blank" rel="noopener">Concurrency-based approach（附加阅读）</a><div class="tiny muted">2.7 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
-<tr><td class="mono tiny">30-Review</td><td><a href="materials/slides/30-Review.pdf" target="_blank" rel="noopener">Review — 复习课（考试范围的直接信号）</a><div class="tiny muted">4.4 MB</div></td><td>W13</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">40-LLM</td><td><a href="materials/slides/40-LLM.pdf" target="_blank" rel="noopener">LLM for software engineering — long tail、两大策略</a><div class="tiny muted">3.9 MB</div></td><td>W6</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-<tr><td class="mono tiny">41-Harness</td><td><a href="materials/slides/41-Harness.pdf" target="_blank" rel="noopener">Harness engineering for AI coding agents — 四要素、CoALA、三层对比</a><div class="tiny muted">4.5 MB</div></td><td>W7–8</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
-      </tbody></table>
+      <tbody id="slidesBody"></tbody></table>
   </section>
 </main>
 <script src="data/topics.js"></script>
 <script src="data/plan.js"></script>
 <script src="data/questions.js"></script>
 <script src="data/cards.js"></script>
+<script src="data/materials.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/page-cheatsheet.js"></script>

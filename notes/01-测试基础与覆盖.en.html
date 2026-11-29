@@ -1,0 +1,2900 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARIN5305</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="container">
+  <p class="small"><a href="../docs.html#notes">← Docs</a> <span class="muted">· English edition</span></p>
+  <div class="page-head"><div><h1>ARIN5305 Final Review · 01 Testing Basics and Coverage</h1><p>CPC  ⊒  PPC  ⊒  EPC  ⊒  EC  ⊒  NC          (⊒ reads as subsumes; the left-hand one is stronger)</p></div></div>
+  <article class="sheet">
+<h1>ARIN5305 Final Review · 01 Testing Basics and Coverage</h1>
+<blockquote>
+<p><strong>Course</strong>: ARIN5305 <em>Artificial Intelligence in Software Engineering</em>
+<strong>Exam format</strong>: Final, open hard-copy notes (paper notes allowed), 2 hours, <strong>handwritten answers</strong>
+<strong>Slides covered by this note</strong>:
+- <code>12-OverviewTesting</code> p24–p46 (definition of testing, fault/error/failure, RIP, white/black-box, top-down/bottom-up)
+- <code>13-StructuralCoverage</code> p3–p69 (coverage model, the whole graph coverage spectrum, prime path, data flow, subsumption, saturation)
+- <code>14-CodeCoverage</code> p3–p29 (CFG, TR examples, def/use, DU pair, instrumentation)
+- <code>30-Review</code> p1–p27 (review version: concepts + numZero + structural coverage example + prime path + data flow example + subsumption + instrumentation)
+- <code>Ex-Test1Q</code> (parts (a)–(f) of the 4 faulty programs), <code>Ex-Test2</code> (parts (a)–(d) of graph coverage)</p>
+<p><strong>Conventions</strong>: English terms are kept in English. ⚠ = 【not covered in slides】 / 【mine】; when answering, write according to the course's usage.
+<strong>Notation</strong>: TR = the set of test requirements, T = test set, G=(N, N0, Nf, E).</p>
+</blockquote>
+<hr />
+<h2>0. 10-minute pre-exam overview (memorize this sheet if you only have one page)</h2>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>What TR is (one sentence)</th>
+<th>Easiest place to lose marks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NC</strong> (Node)</td>
+<td>every reachable node</td>
+<td>N0 and Nf each count as 1 TR too</td>
+</tr>
+<tr>
+<td><strong>EC</strong> (Edge)</td>
+<td>every <strong>length up to 1</strong> path (= every edge; on a degenerate graph it includes the single node [n])</td>
+<td>"up to 1" is not "exactly 1"</td>
+</tr>
+<tr>
+<td><strong>EPC</strong> (Edge-Pair)</td>
+<td>every <strong>length up to 2</strong> path (3 nodes!)</td>
+<td>you count paths, not edges</td>
+</tr>
+<tr>
+<td><strong>PPC</strong> (Prime Path)</td>
+<td>every <strong>prime path</strong></td>
+<td>prime ≠ simple; prime ≠ every "!"-terminated path</td>
+</tr>
+<tr>
+<td><strong>CPC</strong> (Complete Path)</td>
+<td>all paths</td>
+<td>a loop ⇒ infinite ⇒ infeasible</td>
+</tr>
+<tr>
+<td><strong>SPC</strong> (Specified Path)</td>
+<td>a batch of test paths given as a parameter</td>
+<td>subjective, varies with the tester</td>
+</tr>
+<tr>
+<td><strong>ADC</strong> (All-Defs)</td>
+<td>every (def node, variable) has <strong>at least one</strong> du-path</td>
+<td>#TR = number of def nodes (per variable)</td>
+</tr>
+<tr>
+<td><strong>AUC</strong> (All-Uses)</td>
+<td>every (def, use) pair has <strong>at least one</strong> du-path</td>
+<td>#TR = number of DU pairs</td>
+</tr>
+<tr>
+<td><strong>ADUP</strong> (All-DU-Paths)</td>
+<td><strong>all</strong> du-paths of every (def, use) pair</td>
+<td>#TR = number of du-paths</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Subsumption direction (memorize these two chains)</strong></p>
+<pre><code class="language-text">CPC  ⊒  PPC  ⊒  EPC  ⊒  EC  ⊒  NC          (⊒ reads as subsumes; the left-hand one is stronger)
+              ADUP  ⊒  AUC  ⊒  ADC
+</code></pre>
+<p><strong>Coverage</strong></p>
+<p>coverage(T, C) = |{ tr ∈ TR_C : ∃ t ∈ T, t satisfies tr }| / |TR_C|</p>
+<p><strong>The three-step template for fault/error/failure (all parts (d) and (e) marks live here)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Test</th>
+<th>When writing the answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R</strong>eachability</td>
+<td>execution reaches the location of the fault</td>
+<td>state clearly "which line / which condition is executed"</td>
+</tr>
+<tr>
+<td><strong>I</strong>nfection</td>
+<td>the <strong>complete state</strong> at some point differs from golden</td>
+<td>you must write the 4-tuple (x, count, i, <strong>PC</strong>); <strong>PC must never be omitted</strong></td>
+</tr>
+<tr>
+<td><strong>P</strong>ropagation</td>
+<td>the erroneous state reaches an output</td>
+<td>only a different return value / exception / printout counts as a failure</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1. Exam-topic map (question types + guessed marks + how the questions are set)</h2>
+<blockquote>
+<p>⚠ The marks are <strong>guessed</strong> from the size of <code>Ex-Test1Q</code> (question 3) and <code>Ex-Test2</code> (questions 7, 8) plus the usual 2-hour / 100-mark format; this is not official information.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question type</th>
+<th>Guessed marks</th>
+<th>How the question is set (prepare along these lines)</th>
+<th>Suggested time</th>
+<th>In this note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><strong>fault / error / failure, six sub-questions</strong></td>
+<td>12–20</td>
+<td>2–4 small buggy methods + <strong>one concrete test and its Expected</strong>, then question by question: (a) identify fault → (b) do not execute the fault → (c) execute the fault but no error → (d) error but no failure → (e) the first error state (complete) → (f) fix it and verify</td>
+<td>18–22 min</td>
+<td>§2.1–2.3, mock question 4</td>
+</tr>
+<tr>
+<td>B</td>
+<td><strong>Given a graph, find the TRs + a minimal test set</strong></td>
+<td>10–15</td>
+<td>Given a CFG / FSM / call graph, they want the TRs <strong>and</strong> the test set for NC/EC/EPC (sometimes PPC), plus "why must there be this many"</td>
+<td>15–18 min</td>
+<td>§3, §6, mock questions 1–2</td>
+</tr>
+<tr>
+<td>C</td>
+<td><strong>Prime path enumeration</strong></td>
+<td>6–10</td>
+<td>A 4–7 node graph: the Len 0/1/2/3… table → the prime path list → a PPC test set (almost always examined, best value for effort)</td>
+<td>10–12 min</td>
+<td>§3.4, §6 example 2</td>
+</tr>
+<tr>
+<td>D</td>
+<td><strong>Data flow coverage</strong></td>
+<td>10–15</td>
+<td>An annotated graph: def/use table → DU pair → du-path → the TRs and test sets of ADC/AUC/ADUP; often an extra "why do the three TR counts differ?"</td>
+<td>15–18 min</td>
+<td>§4, mock question 3</td>
+</tr>
+<tr>
+<td>E</td>
+<td><strong>Coverage instrumentation</strong></td>
+<td>4–8</td>
+<td>"Write the instrumentation code for statement / edge / all-uses coverage, and explain how to decide which TRs are not covered"</td>
+<td>6–8 min</td>
+<td>§5</td>
+</tr>
+<tr>
+<td>F</td>
+<td><strong>Concept discrimination / calculation</strong></td>
+<td>5–10</td>
+<td>subsumption judgement + one sentence of reason; given coverage and test counts, can you stop (saturation); infeasible TR; generator vs recognizer; the Dijkstra quote</td>
+<td>6–8 min</td>
+<td>§2.4–2.6, §3.5, §7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Three question-setting patterns (directly visible in the wording of Ex-Test1Q / Ex-Test2)</strong></p>
+<ol>
+<li><strong>"If possible"</strong>: when the question says "If possible, identify…" it is allowed to answer <strong>"impossible"</strong>, but you must give the reason (this is exactly the case for (d) of countPositive and oddOrPos in mock question 4).</li>
+<li><strong>They always give one concrete test + Expected</strong>: this means you really have to trace it, you cannot rely on "it looks right". The numbers in the answer (returns 3 vs expected 2) must be written out.</li>
+<li><strong>They always ask "which ones are test paths / what is wrong with the others"</strong>: three check points — start ∈ N0, end ∈ Nf, every edge (n_i, n_i+1) ∈ E (the three counterexamples of Ex-Test2 (a) violate exactly one each).</li>
+</ol>
+<p><strong>Time budget</strong>: 2 h / 100 marks ⇒ about 1.2 min per mark. If this topic is worth 35–50 marks you should keep it to <strong>45–55 min</strong>; do the prime path table question first (mechanical, steady marks), and leave the (e) sub-question (writing the complete state) for the end but reserve a full 8 min for it.</p>
+<hr />
+<h2>2. Core concepts (can be written straight onto the answer sheet)</h2>
+<h3>2.1 fault / error / failure</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Slide definition (12-p29 / Review-p4)</th>
+<th>Key supplement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Software Fault</strong></td>
+<td>a static defect in the software</td>
+<td>"Faults in software are <strong>design mistakes</strong> and will <strong>always exist</strong>"; a fault is <strong>static</strong> (that line of text in the code) and exists without being run</td>
+</tr>
+<tr>
+<td><strong>Software Error</strong></td>
+<td>an <strong>incorrect internal state</strong> that is the manifestation of some fault</td>
+<td>exists only at some moment <strong>during execution</strong>; the state includes local variables, array/object contents, and <strong>PC (program counter)</strong></td>
+</tr>
+<tr>
+<td><strong>Software Failure</strong></td>
+<td><strong>observable</strong> incorrect behavior w.r.t. requirements or expected behavior</td>
+<td>externally visible: return value, exception, output</td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>finding <strong>inputs</strong> that cause the software to <strong>fail</strong></td>
+<td>the goal is to find failures, not to prove correctness</td>
+</tr>
+<tr>
+<td><strong>Debugging</strong></td>
+<td>the process of finding a <strong>fault</strong> given a <strong>failure</strong></td>
+<td>the opposite direction: testing is input→failure, debugging is failure→fault</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-text">     fault  ──(reached)──► error  ──(propagated)──►  failure
+   (fault line)          (bad internal state)      (wrong behavior)
+        ▲                                              │
+        └──────────────  debugging  ◄──────────────────┘
+                        testing ──────────────────────►
+</code></pre>
+<p><strong>Two sentences you must memorize</strong></p>
+<ul>
+<li>Dijkstra: <em>"Program testing can be used to show the <strong>presence</strong> of bugs, but never to show their <strong>absence</strong>."</em> (12-p25) ⇒ 100% coverage ≠ no bugs.</li>
+<li>The design goal of testing is to <strong>reveal execution failures</strong>, not to reveal successes; and every test needs an assertion (12-p26: if <code>assertTrue</code>/<code>assertFalse</code> is written in the wrong direction the test is worthless).</li>
+</ul>
+<h3>2.2 The RIP model (Reachability–Infection–Propagation)</h3>
+<blockquote>
+<p>12-p37 / Review-p12: <em>Three conditions <strong>necessary</strong> for a failure to occur.</em></p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Definition</th>
+<th>Counterexample (what happens without it)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R</strong>eachability</td>
+<td>the location containing the fault must be <strong>executed</strong></td>
+<td>dead code / a branch never entered ⇒ there is a fault but no error ever appears</td>
+</tr>
+<tr>
+<td><strong>I</strong>nfection</td>
+<td>the program state must become <strong>incorrect</strong> (different from the golden version)</td>
+<td><code>square(2)</code>: both <code>x+x</code> and <code>x*x</code> give 4, the state is the same ⇒ no infection, this is <strong>coincidental correctness</strong></td>
+</tr>
+<tr>
+<td><strong>P</strong>ropagation</td>
+<td>the infected state must <strong>propagate</strong> to some output</td>
+<td><code>numZero([2,7,0])</code>: there really is an infection, but the output happens to be correct ⇒ <strong>error but no failure</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Corollaries (very useful when answering)</strong>:</p>
+<ul>
+<li>R and I and P ⇒ failure. Missing any one ⇒ no failure (but there may still be an error).</li>
+<li><strong>coincidental correctness</strong>: the fault is triggered but the output is correct (12-p35/p40). Be careful to separate the two cases:</li>
+<li><code>square(2)</code>: R ✓, I ✗, P ✗ —— <strong>not even an error</strong> (the state is exactly the same as golden);</li>
+<li><code>numZero([2,7,0])</code>: R ✓, I ✓, P ✗ —— <strong>error, no failure</strong>. Do not mix these two up.</li>
+</ul>
+<h3>2.3 numZero: the standard example on the slides (you must be able to write (e))</h3>
+<pre><code class="language-java">public static int numZero (int[] x) {
+  // Effects: if x == null throw NullPointerException
+  // else return the number of occurrences of 0 in x
+  int count = 0;
+  for (int i = 1; i &lt; x.length; i++) {   // ← fault: i should start at 0
+    if (x[i] == 0) { count++; }
+  }
+  return count;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>R</th>
+<th>I (the first error state)</th>
+<th>P</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>numZero([2, 7, 0])</code></td>
+<td>✓</td>
+<td>✓ first iteration (x=[2,7,0], count=0, i=1, PC=if), the correct one should be (x=[2,7,0], count=0, i=0, PC=if)</td>
+<td>✗ returns 1, and the correct answer is also 1 (the skipped <code>x[0]=2</code> is not 0)</td>
+<td><strong>error but no failure</strong></td>
+</tr>
+<tr>
+<td><code>numZero([0, 7, 2])</code></td>
+<td>✓</td>
+<td>✓ as above (x=[0,7,2], count=0, i=1, PC=if) vs the correct i=0</td>
+<td>✓ returns 0, whereas the correct answer should be 1</td>
+<td><strong>failure</strong></td>
+</tr>
+<tr>
+<td><code>numZero([2, 7])</code></td>
+<td>✓</td>
+<td>✓ i=1 vs i=0</td>
+<td>✗ both return 0</td>
+<td>error but no failure</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Answer template (this is how (e) must be written)</strong>:
+The first error state occurs <strong>the first time the loop body is entered, with PC at <code>if</code></strong>:
+faulty state = ( x=[2,7,0], count=0, i=1, PC=<code>if</code> );
+golden state = ( x=[2,7,0], count=0, i=0, PC=<code>if</code> ).
+They differ only in i ⇒ infection; afterwards <code>count</code> is still accumulated correctly ⇒ no propagation.
+⚠ Writing only "i=1 instead of 0" loses marks — the question explicitly hints "Don't forget about the program counter", so <strong>the state must be the complete 4-tuple</strong>.</p>
+</blockquote>
+<h3>2.4 testing vs debugging, and the three routes of analysis</h3>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Definition (12-p28 / Review-p3)</th>
+<th>Example</th>
+<th>Limitation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Static Analysis</strong></td>
+<td>validate <strong>without</strong> program execution</td>
+<td>software inspections, FindBugs</td>
+<td>catches at most <strong>5–10%</strong> of quality problems; <strong>high false positive</strong> (12-p16/p17)</td>
+</tr>
+<tr>
+<td><strong>Dynamic Analysis</strong></td>
+<td>validate <strong>by executing</strong> the program with real inputs</td>
+<td><strong>testing</strong></td>
+<td>can only show presence of bugs</td>
+</tr>
+<tr>
+<td><strong>Artificial Intelligence</strong></td>
+<td>validate by <strong>patterns/knowledge mined</strong> from project repositories &amp; forums</td>
+<td>the theme of the second half of this course</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>white-box vs black-box (12-p46)</strong>
+- <strong>Black-box</strong>: derive tests from the <strong>external description</strong> (specifications / requirements / design); do not look at the code.
+- <strong>White-box</strong>: derive tests from the <strong>internals of the source</strong> (branches, individual conditions, statements).</p>
+<p><strong>Test levels / order (12-p45)</strong>
+- <strong>Top-Down</strong>: test the main procedure first, then the procedures it calls.
+- <strong>Bottom-Up</strong>: test the leaves first (procedures that call nothing), then work upwards; each procedure is tested only after all its children have been tested.</p>
+<h3>2.5 test case / test set / test script</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition (12-p44)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Test Case</strong></td>
+<td>= <strong>Test Case Values</strong> (test inputs, the input values needed to complete one intended execution) + <strong>Expected Results</strong> (what the program should produce if it follows the intended behavior)</td>
+</tr>
+<tr>
+<td><strong>Test Set / Test Suite</strong></td>
+<td>a set of test cases</td>
+</tr>
+<tr>
+<td><strong>Test Script</strong></td>
+<td>a test case prepared in a form for <strong>automatic execution</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Answering reminder: when writing "test case" you <strong>must give both the input and the expected result</strong>. Writing only <code>x=[2,3,5]</code> is an input, not a test case.</p>
+</blockquote>
+<h3>2.6 The formal definition of coverage (this subsection is the standard answer to concept questions)</h3>
+<p><strong>Three levels (13-p3, p21)</strong></p>
+<ol>
+<li><strong>Test Requirement (TR)</strong>: <em>specific software elements that a test case must satisfy or cover</em>.
+   —— i.e. "the concrete thing that has to be covered" (a node, an edge, a path, a DU pair…).</li>
+<li><strong>Test Criterion</strong>: <em>a characterization of a set of test requirements</em>.
+   —— i.e. "the rule that generates the TR set". Given a criterion C you get the set TR_C.</li>
+<li><strong>Coverage</strong>: T <strong>satisfies</strong> C <strong>iff</strong> for every tr ∈ TR_C there exists a t ∈ T such that t satisfies tr:</li>
+</ol>
+<p>∀ tr ∈ TR_C, ∃ t ∈ T: t satisfies tr.</p>
+<p><strong>Coverage (as a fraction)</strong> ⚠ the slides only show the <code>%coverage</code> plots of p68–p69; below is the usual way of writing it:</p>
+<p>coverage(T, C) = |{ tr ∈ TR_C : ∃ t ∈ T, t satisfies tr }| / |TR_C| × 100%</p>
+<p><strong>Four supplements you must remember</strong></p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Content</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Infeasible TR</strong></td>
+<td>a TR that cannot be satisfied: no test case values exist; <strong>dead code</strong>; or it needs contradictory conditions (X&gt;0 and X&lt;0)</td>
+<td>13-p22, p56</td>
+</tr>
+<tr>
+<td><strong>Undecidability</strong></td>
+<td>for most criteria, "are all TRs feasible" is <strong>formally undecidable</strong>; and a <strong>recognizer is far easier to implement than a generator</strong>, which is why there are many coverage tools but few automatic generators</td>
+<td>13-p22, p24</td>
+</tr>
+<tr>
+<td><strong>⇒ 100% coverage is impossible</strong></td>
+<td>because there are always infeasible TRs, 100% coverage cannot be reached in practice, and it <strong>certainly cannot be used as a proof of "no bugs"</strong></td>
+<td>13-p22</td>
+</tr>
+<tr>
+<td><strong>Two ways of using it</strong></td>
+<td>① generate test values directly to satisfy the criterion (research side, very hard, needs tools, e.g. <strong>EvoSuite = generator</strong>); ② have the tests first and then <strong>measure</strong> (what industry prefers, but "what does it mean that we are not at 100%?" is easily misread). <strong>The example of a recognizer given on the slides is Randoop</strong></td>
+<td>13-p23, p24</td>
+</tr>
+<tr>
+<td><strong>Saturation policy</strong></td>
+<td>use the <strong>growth rate</strong> of coverage as the stopping rule: stop when cov(2n) − cov(n) &lt; λ (n = number of tests, λ = threshold)</td>
+<td>13-p68/p69</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why cover at all (13-p39, a sentence often asked in concept questions)</strong></p>
+<blockquote>
+<p><em>Basic assumption of coverage: to validate whether a test requirement is faulty is to <strong>cover</strong> it!</em>
+In other words, coverage is how we secure the <strong>R</strong> of RIP: a TR that is not covered never even gets a chance to infect. But note that <strong>coverage only guarantees R, not I and P</strong> (that is exactly where the counterexamples of §2.2 live).</p>
+</blockquote>
+<h3>2.7 Path terminology quick reference (13-p38/p40/p41/p42, Ex-Test2 uses sidetrip)</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+<th>Remark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Path</strong></td>
+<td>a sequence of nodes [n_1, n_2, …, n_M], each pair of adjacent nodes being an edge</td>
+<td>written with square brackets</td>
+</tr>
+<tr>
+<td><strong>Length</strong></td>
+<td>the number of <strong>edges</strong> (= number of nodes − 1)</td>
+<td>a single node is a path of length <strong>0</strong></td>
+</tr>
+<tr>
+<td><strong>Subpath</strong></td>
+<td>a <strong>contiguous</strong> subsequence of the nodes of p</td>
+<td>do not write "subset" when writing by hand</td>
+</tr>
+<tr>
+<td><strong>proper subpath</strong></td>
+<td>a proper (shorter) subpath</td>
+<td>the definition of prime path uses it</td>
+</tr>
+<tr>
+<td><strong>Reach(n)</strong></td>
+<td>the subgraph reachable from n</td>
+<td><code>Reach(0)={0,3,4,7,8,5,1,9}</code>; <code>Reach([2,6])={2,6,9}</code></td>
+</tr>
+<tr>
+<td><strong>Syntactic reach</strong></td>
+<td>the subpath <strong>exists</strong> in the graph</td>
+<td>only guarantees "structurally connectable"</td>
+</tr>
+<tr>
+<td><strong>Semantic reach</strong></td>
+<td><strong>some test</strong> can execute this subpath</td>
+<td>far stronger; semantically unreachable ⇒ the TR is <strong>infeasible</strong></td>
+</tr>
+<tr>
+<td><strong>Test Path</strong></td>
+<td>a path that <strong>starts at an initial node and ends at a final node</strong></td>
+<td>three check points: start, end, edges exist</td>
+</tr>
+<tr>
+<td><strong>path(t) / path(T)</strong></td>
+<td>the test path (set) actually executed by a test (a test set)</td>
+<td>each test executes <strong>exactly one</strong> test path; one test path may be executed by several tests</td>
+</tr>
+<tr>
+<td><strong>Visit</strong></td>
+<td>p visits node n / edge e: n / e occurs in p</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Tour</strong></td>
+<td>p tours subpath q: q is a subpath of p</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>SESE graph</strong></td>
+<td>Single-Entry Single-Exit: N0 and Nf each contain exactly one node</td>
+<td>all test paths enter and leave at the same node</td>
+</tr>
+<tr>
+<td><strong>sidestrip / sidetrip</strong></td>
+<td>p passes through the nodes of q in order, but a <strong>loop</strong> (from a node back to the same node) is inserted in between</td>
+<td>⚠ the slides only use the word "sidetrip" in the answer of <code>Ex-Test2</code> and give no formal definition; in your answer just state that "the inserted loop is [n_0,n_1,n_0]"</td>
+</tr>
+<tr>
+<td><strong>deterministic</strong></td>
+<td>one test always executes the same test path</td>
+<td>non-deterministic software: test↔path is many-to-many</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The dividing line between structural and data-flow criteria (13-p44)</strong></p>
+<ul>
+<li><strong>Structural Coverage Criteria</strong>: defined using only nodes &amp; edges.</li>
+<li><strong>Data Flow Coverage Criteria</strong>: require the graph to be <strong>annotated with variable references (defs/uses)</strong>.</li>
+</ul>
+<hr />
+<h2>3. The whole graph coverage spectrum (Graph Coverage)</h2>
+<h3>3.1 The definition of a graph and "valid graphs"</h3>
+<p><strong>Graph (13-p36)</strong>: N (non-empty, nodes), N0 (non-empty, initial nodes), Nf (non-empty, final nodes), E (edges, each running from one node to another; in (n_i, n_j), n_i is the predecessor and n_j is the successor).</p>
+<p><strong>Validity test</strong>: N ≠ ∅, N0 ≠ ∅, Nf ≠ ∅.
+→ the second graph of 13-p37 is <strong>not a valid graph</strong> because N0 = {}; the third graph has N0 = {0,1,2} and Nf = {7,8,9}, i.e. multiple entries and multiple exits (not SESE).</p>
+<p><strong>What a graph can represent (13-p9/p35)</strong>: statements &amp; branches (CFG), methods &amp; calls (call graph), components &amp; signals, states &amp; transitions (FSM), design structure, use cases.
+<strong>Example: building a CFG (14-p4–p8)</strong>: <code>if</code> produces a fork; in <code>if-return</code> the return nodes must be <strong>separate</strong> (there is <strong>no</strong> edge from node 2 to node 3); a loop needs a <strong>dummy node</strong>; each <code>switch</code> case gets its own branch.</p>
+<h3>3.2 The six structural coverage criteria (definition + rule for hand computation)</h3>
+<blockquote>
+<p>Let "path of length up to k" in the TRs of G mean a path of length ≤ k. <strong>Why "up to"</strong>: see the boundary cases in §3.5.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Slide definition (13-p45/46/48/54)</th>
+<th>Hand computation</th>
+<th>#TR in the 13-p49 example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NC</strong></td>
+<td>TR contains each <strong>reachable node</strong> in G</td>
+<td>count nodes (N0, Nf count too)</td>
+<td>7</td>
+</tr>
+<tr>
+<td><strong>EC</strong></td>
+<td>TR contains each reachable <strong>path of length up to 1</strong>, inclusive</td>
+<td>count edges; if the graph has only 1 node then TR = {[n]}</td>
+<td>9</td>
+</tr>
+<tr>
+<td><strong>EPC</strong></td>
+<td>TR contains each reachable <strong>path of length up to 2</strong>, inclusive</td>
+<td>for each edge (u,v), glue each successor w of v to get [u,v,w]; if v has no successor nothing is produced</td>
+<td>11</td>
+</tr>
+<tr>
+<td><strong>PPC</strong></td>
+<td>TR contains each <strong>prime path</strong> in G</td>
+<td>see the table method of §3.4</td>
+<td>9</td>
+</tr>
+<tr>
+<td><strong>CPC</strong></td>
+<td>TR contains <strong>all paths</strong> in G</td>
+<td>a loop ⇒ infinite</td>
+<td>∞ (infeasible)</td>
+</tr>
+<tr>
+<td><strong>SPC</strong></td>
+<td>TR contains a set S of test paths, where S is <strong>supplied as a parameter</strong></td>
+<td>specified by hand</td>
+<td>up to the person</td>
+</tr>
+</tbody>
+</table>
+<p><strong>NC and EC differ in exactly one situation (13-p46)</strong>: when "one edge + another subpath" connect the same pair of nodes (e.g. <code>if-else</code>: <code>(2,3)</code> is an edge while <code>(2,4,5,6)</code> is another subpath). Hence in the 13-p46 example NC needs only 1 test path <code>[0,1,2]</code>, while EC needs 2 (<code>[0,1,2]</code> and <code>[0,2]</code>).</p>
+<p><strong>Properties of PPC (13-p54, memorize)</strong>: <em>a simple, elegant and <strong>finite</strong> criterion that requires loops to be executed as well as <strong>skipped</strong></em>; "Will tour all paths of length 0, 1, … ⇒ <strong>it subsumes node, edge, and edge-pair coverage</strong>".</p>
+<p><strong>Historical treatment of loops (13-p50, may appear in concept questions)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Era</th>
+<th>Practice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1970s</td>
+<td>execute each cycle once (informal, e.g. <code>[4,5,4]</code>)</td>
+</tr>
+<tr>
+<td>1980s</td>
+<td>execute each loop exactly once (formal)</td>
+</tr>
+<tr>
+<td>1990s</td>
+<td>execute each loop 0 times, 1 time, more than 1 time (informal description)</td>
+</tr>
+<tr>
+<td>2000s</td>
+<td><strong>prime paths</strong> (solves CPC being infeasible + SPC being subjective)</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 Deciding simple path vs prime path</h3>
+<p><strong>Simple Path (13-p51)</strong>: a path from n_i to n_j is simple iff <strong>no node occurs more than once, except that the first and last node may be the same</strong>.</p>
+<ul>
+<li>internal loops are not allowed;</li>
+<li><strong>it may contain other subpaths</strong> (example: [0,1,3] is simple even though it contains [0,1]);</li>
+<li><strong>a loop is itself a simple path</strong> (first = last, e.g. <code>[4,5,4]</code>, <code>[0,1,3,0]</code>);</li>
+<li>a single node <code>[0]</code> is a simple path (length 0).</li>
+</ul>
+<p><strong>Prime Path (13-p51)</strong>: a simple path that <strong>does not appear as a proper subpath of any other simple path</strong>.</p>
+<p><strong>Decision mnemonic (check item by item when answering)</strong></p>
+<ol>
+<li>First check simple: does any node repeat? Are the two repeated nodes exactly the "first" and the "last"?</li>
+<li>Then check prime: can you attach a node on the <strong>left or the right</strong> and keep the path simple?
+   - right: among the successors of the last node, is there one <strong>not in the path</strong>?
+   - left: among the predecessors of the first node, is there one <strong>not in the path</strong>?
+   - as soon as either side can be extended ⇒ <strong>not</strong> prime.</li>
+<li>Two easy mistakes:
+   - <strong><code>!</code> (terminated) ≠ prime</strong>: <code>[2,4,5]</code> cannot be extended on the right (the successor 4 of 5 is already in the path), but it is a proper subpath of <code>[0,2,4,5]</code> ⇒ not prime.
+   - <strong>a closed-loop prime is still prime</strong>: <code>[4,5,4]</code>, <code>[5,4,5]</code> have first = last and neither side can be extended ⇒ they are prime.</li>
+</ol>
+<p><strong>Two count checks (always run them after hand computation)</strong></p>
+<ul>
+<li>the graph of 13-p52 / Review-p16 (= the 0..6 graph of §6 example 1): <strong>38 simple paths, 9 prime paths</strong>.</li>
+<li>the 4-node graph of Review-p15: <strong>23 simple paths, 8 prime paths</strong>.</li>
+<li>if your prime count is larger than the slide's, you have almost certainly counted some short path that "can be extended on the left".</li>
+</ul>
+<h3>3.4 Finding prime paths (extend layer by layer by length + terminator + loop mark)</h3>
+<blockquote>
+<p>These are exactly the symbols of the Review-p17 / 13-p53 tables: <code>!</code> = path terminates, <code>*</code> = path cycles.</p>
+</blockquote>
+<p><strong>The algorithm (hand-written version, 5 steps)</strong></p>
+<pre><code class="language-text">Input: G=(N,N0,Nf,E), succ(n) = the set of successors of n
+Output: PrimePaths
+
+Layer 0: Len 0 = { [n] | n ∈ N }                     // one per node, length 0, no edges
+Layer k → Layer k+1 (for each path p = [n1..nm] in Len k, last node v = nm):
+    if m ≥ 2 and n1 = nm:        mark p as “cycle” *, and 【no further extension】  // rule E2
+    else:
+        for each s ∈ succ(v):
+            if s ∉ p:            p + [s] goes to layer k+1       // extend (rule E1)
+            elif s = n1:         s is the first node ⇒ closed loop, but p+[s] is already recorded above
+            else:                this successor unusable                // would create an internal duplicate node
+        if p has no extendable successor ⇒ mark p as “terminated” !            // rule E3
+Repeat until a layer produces no new path.
+
+Step 5 (filter, the most easily missed):
+    PrimePaths = { p | p marked ! or *, and p is not a proper subpath of any longer !/* path }
+</code></pre>
+<p><strong>The three mark rules (draw the mark after the path in your answer — these are marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mark</th>
+<th>Meaning</th>
+<th>Trigger condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>!</code></td>
+<td>terminated (right-maximal)</td>
+<td>the last node has no successor (final node) / all successors are already in the path</td>
+</tr>
+<tr>
+<td><code>*</code></td>
+<td>cycles</td>
+<td>first = last (closed loop; any extension would repeat a node)</td>
+</tr>
+<tr>
+<td>no mark</td>
+<td>can still be extended to the right</td>
+<td>there is a successor not in the path — <strong>not prime</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Worked instance (the 0..6 graph of 13-p53 / Review-p17; copy it once step by step and you have it)</strong></p>
+<pre><code class="language-text">Len 0   [0] [1] [2] [3] [4] [5] [6]!
+Len 1   [0,1] [0,2] [1,2] [2,3] [2,4] [3,6]! [4,6]! [4,5] [5,4]
+Len 2   [0,1,2] [0,2,3] [0,2,4] [1,2,3] [1,2,4] [2,3,6]! [2,4,6]! [2,4,5]!
+        [4,5,4]* [5,4,6]! [5,4,5]*
+Len 3   [0,1,2,3] [0,1,2,4] [0,2,3,6]! [0,2,4,6]! [0,2,4,5]!
+        [1,2,3,6]! [1,2,4,5]! [1,2,4,6]!
+Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
+</code></pre>
+<p><strong>Filtering (the crucial step the slides do not write down but you must do)</strong>: of the 18 <code>!</code>/<code>*</code> paths, delete every one that is a proper subpath of a longer !/* path:</p>
+<table>
+<thead>
+<tr>
+<th>Deleted <code>!</code>/<code>*</code> path</th>
+<th>Why it is not prime</th>
+<th>The longer one</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[6]</code></td>
+<td>is a subpath of <code>[3,6]</code>, <code>[4,6]</code></td>
+<td>Len 1</td>
+</tr>
+<tr>
+<td><code>[3,6]</code></td>
+<td>is a subpath of <code>[2,3,6]</code></td>
+<td>Len 2</td>
+</tr>
+<tr>
+<td><code>[4,6]</code></td>
+<td>is a subpath of <code>[2,4,6]</code></td>
+<td>Len 2</td>
+</tr>
+<tr>
+<td><code>[2,3,6]</code></td>
+<td>is a subpath of <code>[0,2,3,6]</code>, <code>[1,2,3,6]</code></td>
+<td>Len 3</td>
+</tr>
+<tr>
+<td><code>[2,4,6]</code></td>
+<td>is a subpath of <code>[0,2,4,6]</code>, <code>[1,2,4,6]</code></td>
+<td>Len 3</td>
+</tr>
+<tr>
+<td><code>[2,4,5]</code></td>
+<td>is a subpath of <code>[0,2,4,5]</code>, <code>[1,2,4,5]</code></td>
+<td>Len 3</td>
+</tr>
+<tr>
+<td><code>[1,2,3,6]</code></td>
+<td>is a subpath of <code>[0,1,2,3,6]</code></td>
+<td>Len 4</td>
+</tr>
+<tr>
+<td><code>[1,2,4,5]</code></td>
+<td>is a subpath of <code>[0,1,2,4,5]</code></td>
+<td>Len 4</td>
+</tr>
+<tr>
+<td><code>[1,2,4,6]</code></td>
+<td>is a subpath of <code>[0,1,2,4,6]</code></td>
+<td>Len 4</td>
+</tr>
+</tbody>
+</table>
+<p>What remains is <strong>9 prime paths</strong> (exactly consistent with 13-p52):</p>
+<pre><code class="language-text">[0,1,2,3,6]  [0,1,2,4,5]  [0,1,2,4,6]  [0,2,3,6]  [0,2,4,5]
+[0,2,4,6]    [5,4,6]      [4,5,4]      [5,4,5]
+</code></pre>
+<p><strong>Why these 9 are "enough" (the sentence on 13-p51)</strong>: <em>Any path can be created by <strong>composing</strong> simple paths</em>, and every simple path is a subpath of some prime path ⇒ touring all prime paths is the same as touring all paths of length 0/1/2/…</p>
+<h3>3.5 The subsumption relation (the direction must be right)</h3>
+<p><strong>Definition (13-p25)</strong>: C1 <strong>subsumes</strong> C2 <strong>iff</strong> every test set that satisfies C1 also satisfies C2; <strong>must be true for every set of test cases</strong>.
+Notation: C1 ⊒ C2 is read "C1 subsumes C2", i.e. <strong>C1 is stronger</strong>.</p>
+<p><strong>The relations on slide p67 / Review-p24 (two chains)</strong></p>
+<pre><code class="language-text">        CPC  ⊒  PPC  ⊒  EPC  ⊒  EC  ⊒  NC
+
+        ADUP ⊒  AUC  ⊒  ADC            (ADC = All-Defs)
+</code></pre>
+<p><strong>Proof skeleton for each edge (one sentence is enough; this is what you write in the exam)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Relation</th>
+<th>Proof skeleton</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EC ⊒ NC</td>
+<td>both endpoints of every edge are nodes; the <strong>only exception</strong> is the graph with "a single node and no edge" ⇒ that is why EC uses "length <strong>up to</strong> 1", so that it degenerates to NC when TR = {[n]} (13-p47)</td>
+</tr>
+<tr>
+<td>EPC ⊒ EC</td>
+<td>every edge (u,v) is a subpath of some path of length ≤ 2: if v has a successor w use [u,v,w], otherwise (u,v) is itself a path of length 1; only for a graph with <strong>a single edge</strong> do you need "up to 2" for it not to break (13-p47, last line)</td>
+</tr>
+<tr>
+<td>PPC ⊒ EPC (⇒ ⊒ EC ⊒ NC)</td>
+<td>every path of length ≤ 2 is a simple path, and every simple path can be extended (left/right) to some prime path (13-p51 "composing simple paths"); touring one prime path tours all of its subpaths (13-p54 states it explicitly: PPC subsumes node, edge, edge-pair)</td>
+</tr>
+<tr>
+<td>CPC ⊒ PPC</td>
+<td>all paths obviously include all prime paths (13-p48 "the logical extension is to require all paths")</td>
+</tr>
+<tr>
+<td>ADUP ⊒ AUC</td>
+<td>ADUP requires <strong>every</strong> path in each du(n_i,n_j,v), AUC only <strong>at least one</strong> (13-p63)</td>
+</tr>
+<tr>
+<td>AUC ⊒ ADC</td>
+<td>ADC only requires at least one path in each du(n,v) ("every def reaches <strong>a</strong> use"), AUC requires "every def reaches <strong>all</strong> possible uses" (the three-step progression of 13-p63)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The reverse directions all fail (always have a counterexample in mind)</strong></p>
+<ul>
+<li><strong>EC does not subsume EPC</strong>: on the 13-p49 graph, T={[0,1,2,3,6],[0,2,4,5,4,6]} satisfies EC (9/9) but covers only 7/11 of EPC (see §6 example 3) —— this is the concrete counterexample of "100% EC yet <code>[5,4,5]</code> is missed".</li>
+<li><strong>EPC does not subsume PPC</strong>: in the 4-node graph of Review-p15 the EPC TRs reach at most length 2, while <code>[0,1,3,0]</code> needs a path of length 3.</li>
+<li><strong>NC does not subsume EC</strong>: in the 13-p46 graph, <code>[0,1,2]</code> covers all nodes (NC 100%) but misses the edge <code>(0,2)</code>.</li>
+<li><strong>Between structural and data-flow criteria</strong>: ⚠ p67 draws the two chains <strong>side by side</strong>, but after text extraction no <strong>cross-group</strong> arrow is visible ⇒ <strong>in the exam write only the directions within a group</strong>.</li>
+<li>what can be stated for sure: <strong>EC and ADC do not subsume each other</strong> —— a test set with 100% EC may touch only very few def-use pairs; conversely a test set with 100% ADC may miss a large number of edges (it only walks the few that carry the def/use).</li>
+<li>if you are willing to add an argument you can derive <strong>PPC ⊒ ADUP</strong> yourself: every du-path is a <strong>simple path</strong> (part of the definition of du-path), and every simple path can be extended to some prime path ⇒ touring all prime paths tours all du-paths, and the segment walked is exactly the def-clear du-path itself. <strong>But the slides do not give this edge</strong>, so if the exam asks, write out this argument; otherwise do not assert a cross-group conclusion out of thin air.</li>
+</ul>
+<p><strong>⚠ About "NCC / ECC"</strong>: the only abbreviations that appear in this course's slides are <strong>NC, EC, EPC, PPC, CPC, SPC</strong> (structural) and <strong>ADC, AUC, ADUP</strong> (data flow) —— there is <strong>no NCC / ECC</strong>. If these two abbreviations really show up in the exam, the most likely meaning is "Node-Complete Coverage" / "Edge-Complete Coverage", i.e. the <strong>strict versions</strong> of NC / EC; and 13-p47 is precisely saying that defining EC as "exactly length 1" and EPC as "exactly length 2" (the "strict versions") breaks subsumption on degenerate graphs, which is why the course uniformly adopts "length <strong>up to</strong> k". Answering with "up to" and giving the reason for single-node / single-edge graphs is the standard answer.</p>
+<p><strong>The 13-p27 Exercise (the slides only ask, they give no answer; the answers follow from the definitions)</strong></p>
+<blockquote>
+<p>Given that C1 subsumes C2; T1 satisfies C1 and T2 satisfies C2 (same program).</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does T1 necessarily satisfy C2?</td>
+<td><strong>Yes</strong></td>
+<td>this is the definition of subsumption: <strong>every</strong> test set that satisfies C1 satisfies C2</td>
+</tr>
+<tr>
+<td>Does T2 necessarily satisfy C1?</td>
+<td><strong>No</strong></td>
+<td>a test set of a weak criterion may only "happen" to cover the weak TRs (e.g. an NC test set usually misses edges)</td>
+</tr>
+<tr>
+<td>If T2 reveals a fault, does T1 necessarily reveal the fault?</td>
+<td><strong>No</strong></td>
+<td>subsumption only guarantees the <strong>coverage</strong> relation, not fault detection; T2 may have hit the bug by luck (a "lucky" test), while T1 covers more yet does not trigger it</td>
+</tr>
+</tbody>
+</table>
+<h3>3.6 The four steps from TRs to a "minimal test set"</h3>
+<pre><code class="language-text">1. Write the TRs: list and number every tr by criterion (too many beats too few, dedupe at the end).
+2. Build test paths: each test path must (a) start at N0 (b) end at Nf (c) have every edge exist.
+3. Draw the coverage matrix: rows = TR, columns = candidate test paths, mark ✓/✗; greedily take the path that covers the most uncovered TRs.
+4. Minimality argument (where the marks are): say which TRs have a &quot;structural conflict&quot; and cannot share one test path, giving a lower bound.
+</code></pre>
+<p><strong>The usual "structural conflict" lower-bound arguments (these three are enough)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Conflict type</th>
+<th>Example</th>
+<th>Conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>dead-end node</strong>: all out-edges of some node lead to a final node (no way on afterwards)</td>
+<td>node 3 → 6 in example 1 (6 has no out-edge)</td>
+<td>node 3 can occur only once in a test path ⇒ different TRs containing 3 must belong to different tests</td>
+</tr>
+<tr>
+<td><strong>mutually exclusive successors of a fork</strong>: after entering a node you can pick only one successor</td>
+<td>the two successors 3, 4 of <code>if</code> node 2</td>
+<td><code>[?,2,3]</code> and <code>[?,2,4]</code> must be different tests (unless one can loop back to 2 —— impossible if the graph has no back edge)</td>
+</tr>
+<tr>
+<td><strong>uniqueness of the end point</strong>: the final node has no out-edge</td>
+<td>node 6 in example 1</td>
+<td>a path ending in 6 is a complete test path and cannot be "lengthened" to cover other TRs</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4. Data flow coverage (Data Flow Coverage)</h2>
+<h3>4.1 def and use</h3>
+<p><strong>Definition (13-p57 / 14-p14)</strong></p>
+<ul>
+<li><strong>def</strong>: a location where a value for a variable is <strong>stored into memory</strong> (e.g. <code>x = 42;</code>).</li>
+<li><strong>use</strong>: a location where a variable's value is <strong>accessed</strong> (e.g. <code>z = x;</code>).</li>
+<li><strong>def(n) / def(e)</strong>: the set of variables defined at node n / edge e.</li>
+<li><strong>use(n) / use(e)</strong>: the set of variables used at node n / edge e.</li>
+</ul>
+<p><strong>What counts as def / use (the full list of 14-p14; consult it when writing a "def/use table")</strong></p>
+<table>
+<thead>
+<tr>
+<th>Cases of def</th>
+<th>Cases of use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x appears on the left of an assignment (<code>x = 44;</code>)</td>
+<td>x appears on the right of an assignment</td>
+</tr>
+<tr>
+<td>x is an actual parameter in a call and the method changes it</td>
+<td>x appears in a conditional test</td>
+</tr>
+<tr>
+<td>x is a formal parameter of a method (implicit def at the start of the method)</td>
+<td>x is an actual parameter</td>
+</tr>
+<tr>
+<td>x is an input of the program</td>
+<td>x is an output of the program / an output in a return expression</td>
+</tr>
+</tbody>
+</table>
+<p><strong>⚠ Terminology mapping (the slides do not expand the terms c-use/p-use)</strong>: this course uses the two notations use(n) and use(e). Mapped to the classical terms:
+use(n) = <strong>c-use</strong> (computation use, a value is taken in a statement); use(e) = <strong>p-use</strong> (predicate use, a value is taken on a decision edge, e.g. use(3,4)={i,length} and use(3,5)={i,length} on 14-p17). If the exam asks you to separate c-use/p-use, write it with this mapping and state the notation used in this course.</p>
+<p><strong>The relation between def and use on the same node (14-p14 / 14-p19, very easy to get wrong)</strong></p>
+<blockquote>
+<p><em>If a def and a use appear on the same node, then it is only a DU-pair if the <strong>def occurs after the use</strong> and the node is in a <strong>loop</strong>.</em></p>
+</blockquote>
+<p>Three cases (just memorize the three annotations of 14-p19):
+1. <strong>def before use</strong> ⇒ <strong>not</strong> a DU pair ("defs come before uses, do not count as DU pairs").
+2. <strong>def after use and inside a loop</strong> ⇒ <strong>is</strong> a DU pair ("defs after use in loop, these are valid DU pairs", e.g. <code>(4,4)</code> of <code>sum += numbers[i]</code> and <code>(7,7)</code> of <code>varsum</code>).
+3. The variables have <strong>different scopes</strong> (e.g. the <code>i</code> of each of two for loops) ⇒ does not count; <strong>there is no path between the two nodes</strong> ⇒ does not count ("different scope" / "no path through graph").</p>
+<h3>4.2 def-clear, reach, du-path, du-tour</h3>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Definition (13-p58–p62)</th>
+<th>Example (the 13-p58 graph: node 0 <code>X=42</code>, node 2 <code>X=0</code>, node 4 <code>Z=X-8</code>, node 5 <code>Z=X*2</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DU pair</strong></td>
+<td>a pair of locations (l_i, l_j) such that variable v is defined at l_i and used at l_j</td>
+<td>the DU pairs of X: (0,4), (0,5), (2,4), (2,5)</td>
+</tr>
+<tr>
+<td><strong>def-clear</strong></td>
+<td>on the path from l_i to l_j, v is <strong>not reassigned</strong></td>
+<td>def-clear: <code>[0,1,3,4]</code>, <code>[2,3,5]</code>; <strong>not</strong> def-clear: <code>[0,2,3,4]</code>, <code>[0,2,3,5]</code> (because 2 redefines X)</td>
+</tr>
+<tr>
+<td><strong>reach</strong></td>
+<td>if there is a def-clear path from l_i to l_j, then the def at l_i <strong>reaches</strong> the use at l_j</td>
+<td><code>Reach(0)={4,5}</code>, <code>Reach(2)={4,5}</code></td>
+</tr>
+<tr>
+<td><strong>du-path</strong></td>
+<td>a <strong>simple path</strong> that is <strong>def-clear</strong> (w.r.t. v), from a def of v to a use of v</td>
+<td><code>du(0,4,X)=[0,1,3,4]</code>, <code>du(0,5,X)=[0,1,3,5]</code></td>
+</tr>
+<tr>
+<td><strong>du(n_i,n_j,v)</strong></td>
+<td>the <strong>set of du-paths</strong> from n_i to n_j w.r.t. v</td>
+<td>there may be several (see <code>du(2,5,X)</code> in §4.5)</td>
+</tr>
+<tr>
+<td><strong>du(n_i,v)</strong></td>
+<td>the set of <strong>all</strong> du-paths starting at n_i w.r.t. v</td>
+<td><code>du(0,X)={[0,1,3,4],[0,1,3,5]}</code></td>
+</tr>
+<tr>
+<td><strong>du-tour</strong></td>
+<td>test path p <strong>du-tours</strong> d (w.r.t. v) if p tours d <strong>and</strong> the subpath walked is def-clear</td>
+<td>merely "passing through" does not count; it must walk the def-clear segment</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Answering key points</strong>: the three elements of a du-path = ① starts at the <strong>def node</strong> ② ends at the <strong>use</strong> ③ is <strong>simple</strong> and <strong>def-clear</strong>. Miss one and you lose marks. ⚠ when listing <code>All-du-paths</code> on 13-p64 the slides use the <strong>test path form with the initial node glued on</strong>, such as <code>[0,2,3,4]</code> (because when the def is at 2 the du-path itself is <code>[2,3,4]</code>, but a test path must start at 0); the safest answer writes both: "du(2,4,X)=[2,3,4], corresponding test path [0,2,3,4]".</p>
+</blockquote>
+<h3>4.3 The three data-flow criteria</h3>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Slide definition (13-p63)</th>
+<th>Number of TRs</th>
+<th>Intuition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ADC</strong> (All-Defs)</td>
+<td>For each set S = du(n,v) (each def node, each variable), TR contains <strong>at least one</strong> path d ∈ S</td>
+<td>= #(def node, var) pairs</td>
+<td>every def is used at least once ("first, every def reaches a use")</td>
+</tr>
+<tr>
+<td><strong>AUC</strong> (All-Uses)</td>
+<td>For each set S = du(n_i,n_j,v), TR contains <strong>at least one</strong> path d ∈ S</td>
+<td>= #DU pair</td>
+<td>every def reaches <strong>every</strong> possible use ("every def reaches all possible uses")</td>
+</tr>
+<tr>
+<td><strong>ADUP</strong> (All-DU-Paths)</td>
+<td>For each S = du(n_i,n_j,v), TR contains <strong>every</strong> path d ∈ S</td>
+<td>= #du-path</td>
+<td><strong>all</strong> paths between a def and a use must be walked ("cover all the paths between defs and uses")</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ADUP</strong> ⊒ <strong>AUC</strong> ⊒ <strong>ADC</strong> (the TR counts likewise satisfy ADUP ≥ AUC ≥ ADC)</p>
+<p><strong>Two differences that are often examined</strong></p>
+<ol>
+<li><strong>#TR ≠ size of the test set</strong>: one test path can tour several du-paths at once (sharing prefixes/suffixes), so the 3 TRs of AUC may be satisfied by a single test. <strong>Write both numbers</strong> in your answer.</li>
+<li><strong>When are AUC and ADUP equal?</strong> When the du-path set of every (def,use) pair contains only 1 path (true of most small graphs), ADUP and AUC have the same <strong>number</strong> of TRs; they separate only when "two different simple paths lead to the same use" —— which is exactly the design intent of the Review-p20–p23 example (<code>du(2,5,X)</code> has 2).</li>
+</ol>
+<h3>4.4 The 7 steps for finding TRs given a graph and a variable (just follow them)</h3>
+<pre><code class="language-text">1. Draw/copy the CFG, number every node (numbers must match the question; cite the numbers in your answer).
+2. Build the table: write def(n), use(n) node by node; write use(e) (p-use) edge by edge.
+3. List DU pairs: for each variable v, walk over (def node d, use location u).
+   ✗ Exclude: d and u on the same node with the def before the use (unless in a loop, then keep (d,d))
+   ✗ Exclude: no path between d and u (unreachable / different scope)
+4. For each pair enumerate du-paths: must be simple + def-clear.
+   ★ Check “whether two paths reach the same use” (if so the set holds 2).
+5. Count TRs: ADC = #(def node, var); AUC = #DU pairs; ADUP = #du-paths.
+6. Pad each du-path into a test path (N0 prefix on the left, Nf suffix on the right) → merge into long paths covering several at once.
+7. Feasibility check: translate the path into input constraints (e.g. “loop 0 / 1 / ≥2 times”),
+   point out which TRs are infeasible because of the input constraints.
+</code></pre>
+<h3>4.5 Example A: Review p20–p23 (complete solution of <code>All-defs / All-uses / All-du-paths for X</code>)</h3>
+<p><strong>Graph</strong> (⚠ the slide is an image and the arrows are lost in text extraction; the graph below is the <strong>only structure that explains all three answers p21/p22/p23 at once</strong>, and it differs from the 7-node <strong>double-diamond</strong> graph of 13-p64 —— it has one extra edge <code>4→5</code>):</p>
+<pre><code class="language-text">  [Layer 0]      (0)
+  [Layer 1]    (1)      (2)  X = 0        ← node 2 is X's only def
+  [Layer 2]      \      /
+                  (3)
+  [Layer 3]      /      \
+               (4)      (5)               ← 4: Z = X-8 (use X); 5: Z = X*2 (use X)
+  [Layer 4]    (6)      (6)
+</code></pre>
+<p><strong>Edge list</strong> (look at the table instead of drawing crossing lines):
+(0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6), <strong>plus the key edge (4,5)</strong>.
+Because node 4 <strong>only uses</strong> X and does not def it, <code>[2,3,4,5]</code>, which walks (4,5), is still a def-clear du-path.</p>
+<p>N0={0}, Nf={6}.</p>
+<blockquote>
+<p>⚠ If this graph had <strong>no</strong> <code>(4,5)</code> edge then <code>du(2,5,X)</code> would contain only <code>[2,3,5]</code>, and the <code>[2,3,4,5]</code> of p23 could never appear. Hence the graph of p20–p23 <strong>must have</strong> <code>(4,5)</code>. In the exam, go by the graph the question gives; do not memorize graphs, memorize the <strong>method</strong>.</p>
+</blockquote>
+<p><strong>Step 1–3: def/use and DU pairs</strong></p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>def(2)={X}</td>
+<td>the other nodes (0,1,3,6) neither def nor use X</td>
+</tr>
+<tr>
+<td>use(4)={X}, use(5)={X}</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>DU pairs</strong></td>
+<td>(2,4), (2,5) —— <strong>only 2</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 4: du-paths (simple + def-clear)</strong></p>
+<table>
+<thead>
+<tr>
+<th>pair</th>
+<th>du-path set</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(2,4)</td>
+<td>{[2,3,4]}</td>
+<td>only one simple path to 4; <code>[2,3,4]</code> contains no redefinition of X ⇒ def-clear</td>
+</tr>
+<tr>
+<td>(2,5)</td>
+<td>{[2,3,5], [2,3,4,5]}</td>
+<td><strong>two</strong>: straight <code>3→5</code>, or around <code>3→4→5</code> (4 only uses X and does not def it, so it is still def-clear)</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ <strong>3 du-paths in total</strong>.</p>
+<p><strong>Step 5: the TRs of the three criteria</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>TR set</th>
+<th>#TR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ADC</strong></td>
+<td>take <strong>one</strong> from du(2,X) of def node 2: {[2,3,4]} or {[2,3,5]} or {[2,3,4,5]} (pick one of the three)</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td><strong>AUC</strong></td>
+<td>take one per pair: {[2,3,4], [2,3,5]} (du(2,5) may also be replaced by <code>[2,3,4,5]</code>)</td>
+<td><strong>2</strong></td>
+</tr>
+<tr>
+<td><strong>ADUP</strong></td>
+<td>take all: {[2,3,4], [2,3,5], [2,3,4,5]}</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Step 6: the corresponding test sets (checked one by one against slides p21–p23)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Slide answer (p21/p22/p23)</th>
+<th>My check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>All-defs for X</strong></td>
+<td><code>[2,3,4]</code> <strong>or</strong> <code>[2,3,5]</code> <strong>or</strong> <code>[2,3,4,5]</code></td>
+<td>✓ any of the three lets def(2) reach (at least) one use, so 1 TR and 1 test are enough</td>
+</tr>
+<tr>
+<td><strong>All-uses for X</strong></td>
+<td><code>[2,3,4]</code>, <code>[2,3,5]</code> <strong>or</strong> <code>[2,3,4,5]</code></td>
+<td>✓ two ways of writing it: ① two tests (one to 4, one to 5); ② <strong>one</strong> <code>[2,3,4,5]</code> —— it tours <code>[2,3,4]</code> (as a prefix) <strong>and</strong> is itself the du-path <code>[2,3,4,5]</code> of <code>du(2,5)</code>, so both pairs are covered. The slide's "or" expresses exactly this</td>
+</tr>
+<tr>
+<td><strong>All-du-paths for X</strong></td>
+<td><code>[2,3,4]</code>, <code>[2,3,5]</code>, <code>[2,3,4,5]</code></td>
+<td>✓ all three are needed, because <code>du(2,5)</code> has two du-paths and both must be toured</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>The teaching value of this question</strong>: one def, three du-paths, and the three criteria give 1 / 2 / 3 TRs. If the exam asks "why does All-uses need only 2 while All-du-paths needs 3", the answer is <strong><code>du(2,5,X)</code> contains 2 du-paths; AUC requires at least one and ADUP requires all of them</strong>.</p>
+</blockquote>
+<h3>4.6 Example B: 13-p64 (a 7-node double diamond with two defs) + check against the slides</h3>
+<p><strong>Graph and annotations</strong> (13-p64: <code>DU pairs: (X,0,4), (X,0,5)</code>; the answer for <code>All-defs for X</code> ends in an ellipsis):</p>
+<pre><code class="language-text">        (0)  X = 42          def(0) = {X}
+       /    \
+     (1)    (2)  X = 0       def(2) = {X}
+       \    /
+        (3)
+       /    \
+     (4)    (5)              use(4) = {X} → Z = X-8;  use(5) = {X} → Z = 2/X
+       \    /
+        (6)
+
+E = { (0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6) }   ← note: there is no (4,5) edge
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>def</td>
+<td>def(0)={X}, def(2)={X}</td>
+</tr>
+<tr>
+<td>use</td>
+<td>use(4)={X}, use(5)={X}</td>
+</tr>
+<tr>
+<td>DU pairs</td>
+<td>(0,4),(0,5),(2,4),(2,5) —— <strong>4</strong> (p64 only lists the two of def 0, which is an excerpt)</td>
+</tr>
+<tr>
+<td>du-paths</td>
+<td>du(0,4)={[0,1,3,4]}; du(0,5)={[0,1,3,5]}; du(2,4)={[2,3,4]}; du(2,5)={[2,3,5]} ⇒ <strong>4</strong></td>
+</tr>
+<tr>
+<td><strong>ADC</strong></td>
+<td>2 TRs (one for def 0 + one for def 2), e.g. {[0,1,3,4], [2,3,4]}</td>
+</tr>
+<tr>
+<td><strong>AUC</strong></td>
+<td>4 TRs (one per pair) ⇒ 4 test paths: <code>[0,1,3,4,6]</code>, <code>[0,1,3,5,6]</code>, <code>[0,2,3,4,6]</code>, <code>[0,2,3,5,6]</code></td>
+</tr>
+<tr>
+<td><strong>ADUP</strong></td>
+<td>4 TRs (in this graph every pair has only 1 du-path ⇒ same count as AUC)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Check against slide 13-p64</strong></p>
+<table>
+<thead>
+<tr>
+<th>What the slide says</th>
+<th>My explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DU pairs: (X,0,4) (X,0,5)</code></td>
+<td>only the two of def 0 are listed, which is why the All-defs answer that follows carries "…"</td>
+</tr>
+<tr>
+<td>All-defs: <code>[0,1,3,4]</code> or <code>[0,1,3,5]</code> or …</td>
+<td>one path for def 0 is enough; the "…" means <strong>def 2 still needs another one</strong> (e.g. <code>[2,3,4]</code>). The complete answer = 2 TRs</td>
+</tr>
+<tr>
+<td>All-uses: <code>[0,1,3,4]</code>, <code>[0,1,3,5]</code></td>
+<td>one path for each of the two uses of def 0; likewise def 2 still needs <code>[2,3,4]</code>, <code>[2,3,5]</code> ⇒ <strong>4 TRs</strong> (the slide omits the two of def 2)</td>
+</tr>
+<tr>
+<td>All-du-paths: <code>[0,1,3,4]</code>, <code>[0,2,3,4]</code>, <code>[0,1,3,5]</code>, <code>[0,2,3,5]</code></td>
+<td>these four are in <strong>test path form</strong>: <code>[0,2,3,4]</code> corresponds to the du-path <code>[2,3,4]</code> (starting at def 2, but with the prefix of initial node 0 glued on). So it agrees with the 4 of AUC, which shows that in this graph <strong>AUC ≡ ADUP</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Wording</strong>: when writing by hand, write
+"du(0,4,X)=[0,1,3,4], du(2,4,X)=[2,3,4] (corresponding test path [0,2,3,4])"
+so that you score whether the marker grades by du-path or by test path.</p>
+</blockquote>
+<h3>4.7 Template: <code>computeStats</code> (14-p17–p22; if a "big graph" is examined, copy this table format)</h3>
+<p><strong>def/use table (excerpt, 14-p17)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>def</th>
+<th>use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>{ numbers, sum, length }</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2</td>
+<td>{i}</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>4</td>
+<td>{ sum, i }</td>
+<td>{ numbers, i, sum }</td>
+</tr>
+<tr>
+<td>5</td>
+<td>{ med, mean, varsum, i }</td>
+<td>{ numbers, length, sum }</td>
+</tr>
+<tr>
+<td>6</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>7</td>
+<td>{ varsum, i }</td>
+<td>{ varsum, numbers, i, mean }</td>
+</tr>
+<tr>
+<td>8</td>
+<td>{ var, sd }</td>
+<td>{ varsum, length, var, mean, med, sd }</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Edge</th>
+<th>use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(3,4), (3,5), (6,7), (6,8)</td>
+<td>{i, length}</td>
+</tr>
+<tr>
+<td>the rest</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The four annotations on the slide for "why this is not a DU pair" (14-p19, may appear in concept questions)</strong></p>
+<ol>
+<li><strong>different scope for <code>i</code></strong>: the two <code>for</code> loops each declare their own <code>i</code>, so the scopes differ ⇒ combinations of <code>i</code> across these two loops (e.g. pairing the def of <code>i</code> in the first loop with the use of <code>i</code> in the second) do not count.</li>
+<li><strong>No path through graph</strong>: from nodes 5, 7 to nodes 4, 3 there is <strong>no path</strong> in the graph ⇒ the related combinations do not count (they are not even syntactically reachable, let alone semantically reachable).</li>
+<li><strong>defs come before uses</strong> (within one node): when <strong>the def occurs before the use</strong> in the same node it is not a DU pair (the slide's words: "defs come before uses, do not count as DU pairs").</li>
+<li><strong>defs after use in loop</strong>: when <strong>the def comes after the use</strong> in the same node and that node is inside a <strong>loop</strong> ⇒ it <strong>does</strong> count (e.g. <code>(4,4)</code> of <code>sum += numbers[i]</code>, <code>(7,7)</code> of <code>varsum</code>).</li>
+</ol>
+<p><strong>Results (14-p21/p22)</strong>: 38 du-paths, which deduplicate to only <strong>12 unique paths</strong> (one path serves several variables/several pairs ⇒ "38 DU paths, but only 12 unique"); of these, <strong>5</strong> require "enter the loop zero times / at least once" and <strong>2</strong> require "at least two iterations". The test path <code>[1,2,3,4,3,5,6,7,6,8]</code> with <code>numbers=(44), length=1</code> covers the 5 "at least once" ones; <code>numbers=(2,10,15)</code> (length=3) covers the "at least twice" ones; and the TR for "loop zero times" needs length=0, at which point <code>mean = sum/(double)length</code> <strong>divides by zero</strong> ⇒ <strong>a fault is found</strong> (this is the classic story of coverage-driven testing finding a bug, and it works well as essay material).</p>
+<hr />
+<h2>5. Coverage instrumentation (Instrumentation)</h2>
+<h3>5.1 General principles (14-p24/p29, the marks of a short-answer question)</h3>
+<table>
+<thead>
+<tr>
+<th>Principle</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Definition</td>
+<td><em>Instrument</em>: one or more statements inserted into a program in order to monitor some aspect of it</td>
+</tr>
+<tr>
+<td><strong>Must not change behavior</strong></td>
+<td>"must not affect the behavior"; <strong>you may only add functionality, never change or remove it</strong></td>
+</tr>
+<tr>
+<td>What may be affected</td>
+<td><strong>timing</strong> (it may become slower)</td>
+</tr>
+<tr>
+<td>Insertion level</td>
+<td>source code / Java bytecode (other intermediate code) / executable</td>
+</tr>
+<tr>
+<td>Prerequisite</td>
+<td>the program must be <strong>parsed</strong>; after parsing the insertion is straightforward</td>
+</tr>
+<tr>
+<td>Accumulate across tests</td>
+<td>"Save nodeCover[ ] after each execution" —— <strong>you must accumulate across several test cases</strong> (otherwise you only measure one test)</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 Instrumentation for statement / node coverage (14-p25/p26, Review-p25)</h3>
+<p><strong>Four steps (14-p25 original text)</strong>
+1. give each node a unique id (node # or statement #).
+2. build an array <code>nodeCover[]</code> indexed by the id.
+3. insert <code>nodeCover[i]++;</code> at <strong>every node</strong>.
+4. save <code>nodeCover[]</code> after each execution (accumulate across tests).</p>
+<pre><code class="language-java">int[] nodeCover = new int[N+1];          // index 1..N (0 unused)
+// insert at the entry of every node i:
+nodeCover[i]++;
+...
+// after the test run:
+read(nodeCover);                          // dump / report
+// verdict: any i with nodeCover[i] == 0 is an uncovered node
+</code></pre>
+<p><strong>The original slide figure (14-p26)</strong>: <code>nc[2]++</code>, <code>nc[3]++</code>, <code>nc[4]++</code>, <code>nc[5]++</code>, <code>nc[6]++</code>, <code>nc[7]++</code>, <code>nc[8]++</code>, <code>nc[9]++</code>, <code>nc[10]++</code>, with <code>nodeCover[1]++</code> at the entry. → <em>After running a sequence of tests, any node for which <code>nodeCover[node]==0</code> has not been covered.</em></p>
+<h3>5.3 Instrumentation for edge coverage (14-p27, Review-p26)</h3>
+<pre><code class="language-java">int[] edgeCover = new int[M+1];           // M = number of edges
+// for each edge e, put edgeCover[e]++ on that edge (after the source / before the target)
+// e.g. the three entry edges → ec[1]++; ec[2]++; ec[3]++;
+...
+read(edgeCover);
+// verdict: edgeCover[e] == 0 ⇒ edge e not covered
+</code></pre>
+<blockquote>
+<p>The slide reminds you: <strong>"Note that the arrays could be boolean"</strong> —— we only care whether it is ≥ 1, so a boolean array is enough (which also shows that coverage records only "covered or not", not how many times; if you want to record the number of loop iterations you must use int).</p>
+</blockquote>
+<h3>5.4 Instrumentation for all-uses coverage (14-p28, Review-p27, the hardest question)</h3>
+<p><strong>Core idea</strong>: <em>For each variable, keep track of its <strong>current def location</strong>. At each <strong>use</strong>, increment a counter for <strong>the def that reached it</strong>.</em>
+—— the key: for each variable record "which node's def is currently in effect", and at a use count by the triple (use location, variable, that def location).</p>
+<p><strong>The slide's example</strong>: def(1)={x,y}, def(2)={y}, use(4)={x}, use(5)={x}, use(6)={y}</p>
+<pre><code class="language-java">int[] defCover = new int[NUM_VARS];        // for each variable, the “location id of the current def”
+int[][][] useCover = new int[N+1][NUM_VARS][N+1];   // [use location][variable][def location]
+
+// at a def:
+// node 1:  def(1) = {x, y}
+defCover[id(x)] = 1;
+defCover[id(y)] = 1;
+// node 2:  def(2) = {y}
+defCover[id(y)] = 2;
+
+// at each use (take the current def first, then count):
+// node 4: use(4) = {x}
+useCover[4][id(x)][defCover[id(x)]]++;
+// node 5: use(5) = {x}
+useCover[5][id(x)][defCover[id(x)]]++;
+// node 6: use(6) = {y}
+useCover[6][id(y)][defCover[id(y)]]++;
+
+// after the test run: for each DU pair (def location d, use location u),
+// if sum over d of useCover[u][v][d] &gt; 0 ⇒ that pair is covered
+</code></pre>
+<p><strong>Decision and limitations</strong></p>
+<ul>
+<li>what you obtain is <strong>AUC</strong> (every (def,use) pair at least once); you <strong>cannot obtain ADUP</strong>, because <code>useCover</code> only records "which def reached which use" and <strong>does not record which du-path was walked</strong>. ⚠ To measure ADUP you would have to record a path identifier as well (e.g. a du-path number); <strong>the slides do not cover this</strong>.</li>
+<li>you may instrument only the variables you care about (not necessarily all of them), but "every variable maintains its defCover" is required.</li>
+<li>the <strong>timing/behavior</strong> restrictions at the end of the slide apply here as well.</li>
+</ul>
+<h3>5.5 Comparison of the three kinds of instrumentation (a table works well in a short answer)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>statement / node</th>
+<th>edge</th>
+<th>all-uses</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is counted</td>
+<td>node id</td>
+<td>edge id</td>
+<td>(use location, variable, current def location)</td>
+</tr>
+<tr>
+<td>Where it is inserted</td>
+<td>entry of every node</td>
+<td>on every edge</td>
+<td>at every def + at every use</td>
+</tr>
+<tr>
+<td>Auxiliary structures needed</td>
+<td><code>nodeCover[]</code></td>
+<td><code>edgeCover[]</code></td>
+<td><code>defCover[]</code> + <code>useCover[][][]</code></td>
+</tr>
+<tr>
+<td>Deciding not-covered</td>
+<td><code>nodeCover[i]==0</code></td>
+<td><code>edgeCover[e]==0</code></td>
+<td>all counters of a pair are 0</td>
+</tr>
+<tr>
+<td>Corresponding criterion</td>
+<td>NC</td>
+<td>EC</td>
+<td>AUC (<strong>not</strong> ADUP)</td>
+</tr>
+<tr>
+<td>Can the array be boolean</td>
+<td>yes</td>
+<td>yes</td>
+<td>yes (only &gt;0 is tested)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. Worked examples (using the graphs of the review deck; compute each one by hand once)</h2>
+<h3>Example 1 (Review-p14 / 13-p49): the 0..6 graph, the whole NC / EC / EPC / PPC set</h3>
+<p><strong>Graph</strong> (N0={0}, Nf={6})</p>
+<pre><code class="language-text">   (0) ──► (1) ──► (2) ──► (3) ──► (6)
+    │               │               ▲
+    └──────────────►│               │
+                    └──► (4) ───────┘
+                          │  ▲
+                          ▼  │
+                         (5)─┘
+</code></pre>
+<p><strong>Edges (9)</strong>: (0,1),(0,2),(1,2),(2,3),(2,4),(3,6),(4,5),(4,6),(5,4)</p>
+<blockquote>
+<p>Before computing, write these down: |N| = 7, |E| = 9, <strong>38</strong> simple paths and <strong>9</strong> prime paths (they serve as checks).</p>
+</blockquote>
+<h4>(1) NC</h4>
+<p>TR = { 0,1,2,3,4,5,6 },  |TR| = 7</p>
+<p><strong>Test set (2 paths, minimal)</strong>: T = { [0,1,2,3,6], [0,1,2,4,5,4,6] } —— consistent with the slides.</p>
+<p><strong>Minimality</strong>: node 3 has only the out-edge (3,6), and node 6 is a final node (no out-edge) ⇒ any test path that passes through 3 <strong>ends immediately</strong> and can never visit 4 or 5; conversely, covering 5 forces the walk 4→5→4 (which also never reaches 3) ⇒ <strong>at least 2</strong>.</p>
+<h4>(2) EC</h4>
+<p>TR = {(0,1),(0,2),(1,2),(2,3),(2,4),(3,6),(4,5),(4,6),(5,4)},  |TR| = 9</p>
+<p><strong>Test set (2 paths, minimal)</strong>: T = { [0,1,2,3,6], [0,2,4,5,4,6] } —— consistent with the slides.</p>
+<p>Check: path 1 covers (0,1),(1,2),(2,3),(3,6); path 2 covers (0,2),(2,4),(4,5),(5,4),(4,6) ⇒ 9/9.
+The minimality argument is the same as in (1) (3 is a dead end).</p>
+<h4>(3) EPC</h4>
+<p>For each edge (u,v), glue on a successor w of v:</p>
+<table>
+<thead>
+<tr>
+<th>Edge</th>
+<th>successors of v</th>
+<th>TRs produced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(0,1)</td>
+<td>{2}</td>
+<td>[0,1,2]</td>
+</tr>
+<tr>
+<td>(0,2)</td>
+<td>{3,4}</td>
+<td>[0,2,3], [0,2,4]</td>
+</tr>
+<tr>
+<td>(1,2)</td>
+<td>{3,4}</td>
+<td>[1,2,3], [1,2,4]</td>
+</tr>
+<tr>
+<td>(2,3)</td>
+<td>{6}</td>
+<td>[2,3,6]</td>
+</tr>
+<tr>
+<td>(2,4)</td>
+<td>{5,6}</td>
+<td>[2,4,5], [2,4,6]</td>
+</tr>
+<tr>
+<td>(3,6)</td>
+<td>∅</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>(4,5)</td>
+<td>{4}</td>
+<td>[4,5,4]</td>
+</tr>
+<tr>
+<td>(4,6)</td>
+<td>∅</td>
+<td>(none)</td>
+</tr>
+<tr>
+<td>(5,4)</td>
+<td>{5,6}</td>
+<td>[5,4,5], [5,4,6]</td>
+</tr>
+</tbody>
+</table>
+<p>TR = {[0,1,2],[0,2,3],[0,2,4],[1,2,3],[1,2,4],[2,3,6],[2,4,5],[2,4,6],[4,5,4],[5,4,5],[5,4,6]},  |TR| = 11</p>
+<p><strong>Test set (4 paths, minimal, consistent with the slides)</strong>: T = {[0,1,2,3,6], [0,1,2,4,6], [0,2,3,6], [0,2,4,5,4,5,4,6]}</p>
+<table>
+<thead>
+<tr>
+<th>TR \ test</th>
+<th style="text-align: center;">[0,1,2,3,6]</th>
+<th style="text-align: center;">[0,1,2,4,6]</th>
+<th style="text-align: center;">[0,2,3,6]</th>
+<th style="text-align: center;">[0,2,4,5,4,5,4,6]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[0,1,2]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[0,2,3]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[0,2,4]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[1,2,3]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[1,2,4]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[2,3,6]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[2,4,5]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[2,4,6]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[4,5,4]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[5,4,5]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[5,4,6]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Minimality = the lower-bound argument for 4</strong> (this earns marks):
+- [0,1,2] requires a test path starting 0,1,2; while [1,2,3] and [1,2,4] both require starting 0,1,2 and node 2 <strong>can pick only one successor</strong> (the graph has no edge back to 2) ⇒ these two TRs must belong to <strong>2</strong> different tests.
+- [0,2,3] requires starting 0,2,3 ⇒ different from the two above (which start 0,1,2) ⇒ the <strong>3</strong>rd.
+- [0,2,4] together with [2,4,5],[4,5,4],[5,4,5],[5,4,6] requires starting 0,2,4 ⇒ the <strong>4</strong>th.
+⇒ at least 4; the 4 above are exactly enough ⇒ <strong>minimum = 4</strong>.</p>
+<h4>(4) PPC</h4>
+<p>9 prime paths in total (derivation in §3.4):</p>
+<p>TR = {[0,1,2,3,6],[0,1,2,4,5],[0,1,2,4,6],[0,2,3,6],[0,2,4,5],[0,2,4,6],[5,4,6],[4,5,4],[5,4,5]},  |TR| = 9</p>
+<p><strong>The test set given on the slide (7 paths; note that it states itself "not necessarily unique")</strong></p>
+<p>T_slide = {[0,1,2,3,6], [0,1,2,4,6], [0,1,2,4,5,4,6], [0,2,3,6], [0,2,4,6], [0,2,4,5,4,6], [0,2,4,5,4,5,4,6]}</p>
+<table>
+<thead>
+<tr>
+<th>prime path</th>
+<th style="text-align: center;">[0,1,2,3,6]</th>
+<th style="text-align: center;">[0,1,2,4,6]</th>
+<th style="text-align: center;">[0,1,2,4,5,4,6]</th>
+<th style="text-align: center;">[0,2,3,6]</th>
+<th style="text-align: center;">[0,2,4,6]</th>
+<th style="text-align: center;">[0,2,4,5,4,6]</th>
+<th style="text-align: center;">[0,2,4,5,4,5,4,6]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[0,1,2,3,6]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[0,1,2,4,5]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[0,1,2,4,6]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[0,2,3,6]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[0,2,4,5]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[0,2,4,6]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[5,4,6]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[4,5,4]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[5,4,5]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A smaller test set I verified (6 paths)</strong>: replace [0,1,2,4,5,4,6] with one that goes around one more time, [0,1,2,4,5,4,5,4,6], which covers [0,1,2,4,5], [4,5,4], [5,4,5] and [5,4,6] in one go:</p>
+<p>T_6 = {[0,1,2,3,6], [0,1,2,4,6], [0,2,3,6], [0,2,4,6], [0,1,2,4,5,4,5,4,6], [0,2,4,5,4,6]}</p>
+<p><strong>Minimality = the lower bound of 6</strong>: node 6 has no out-edge ⇒ the 4 prime paths ending in 6, [0,1,2,3,6], [0,1,2,4,6], [0,2,3,6], [0,2,4,6], each need a <strong>separate</strong> test (none of them is a subpath of another); [0,1,2,4,5] needs a test starting 0,1,2,4,5 (none of the first 4 does) ⇒ the 5th; [0,2,4,5] needs one starting 0,2,4,5 ⇒ the 6th; the remaining [5,4,5] is covered incidentally by the 5th ⇒ <strong>minimum 6</strong>, and the slide's 7 are merely one of the "not unique" solutions.</p>
+<blockquote>
+<p><strong>Conclusion</strong>: the marks come from <strong>the TR list + the coverage matrix + the minimality argument</strong>; for the number of test paths it is enough to give one feasible set and state that it is not unique.</p>
+</blockquote>
+<h4>(5) CPC</h4>
+<p>CPC: TR = {all paths in G}  ⇒  infinite.
+Because the loop 4→5→4 can be taken any number of times, the test paths [0,1,2,4,6], [0,1,2,4,5,4,6], [0,1,2,4,5,4,5,4,6], … are infinitely many ⇒ <strong>CPC is infeasible</strong> (13-p50: <em>if a graph contains a loop, it has an infinite number of paths</em>).</p>
+<hr />
+<h3>Example 2 (Review-p15): the 4-node graph, deriving prime paths + PPC</h3>
+<p><strong>Graph</strong> (⚠ the slide does <strong>not give</strong> N0/Nf; it only serves to define simple/prime path. When building the test sets below I <strong>assume</strong> N0={0}, Nf={3}; if the exam gives them, go by the question)</p>
+<pre><code class="language-text"> (0) ──► (1) ──► (3) ──► (0)   ← back edge (3,0), forming a cycle
+  │              ▲
+  └──► (2) ──────┘
+
+E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
+</code></pre>
+<p><strong>Layer-by-layer extension (Len 0 → Len 3)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Len</th>
+<th>paths</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>[0],[1],[2],[3]</td>
+<td>4</td>
+</tr>
+<tr>
+<td>1</td>
+<td>[0,1],[0,2],[1,3],[2,3],[3,0]</td>
+<td>5 (= all edges)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>[0,1,3],[0,2,3],[1,3,0],[2,3,0],[3,0,1],[3,0,2]</td>
+<td>6</td>
+</tr>
+<tr>
+<td>3</td>
+<td>[0,1,3,0],[0,2,3,0],[1,3,0,1],[2,3,0,2],[3,0,1,3],[3,0,2,3],[1,3,0,2],[2,3,0,1]</td>
+<td>8, <strong>all of them closed loops <code>*</code></strong> (first = last), or their last node's successors are already in the path</td>
+</tr>
+</tbody>
+</table>
+<p>Total 4+5+6+8 = 23 simple paths ✓ (consistent with the "23" check). No Len 3 path can be extended any further ⇒ all 8 are prime (every Len 2 path can be extended on the left/right, so none of them is prime).</p>
+<p>PPC: |TR| = 8  (the 8 prime paths, i.e. the 8 of Len 3)</p>
+<p><strong>Comparison of the TRs of the four criteria (same graph, how much they differ)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>TR</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NC</td>
+<td>{0,1,2,3}</td>
+<td>4</td>
+</tr>
+<tr>
+<td>EC</td>
+<td>{(0,1),(0,2),(1,3),(2,3),(3,0)}</td>
+<td>5</td>
+</tr>
+<tr>
+<td>EPC</td>
+<td>{[0,1,3],[0,2,3],[1,3,0],[2,3,0],[3,0,1],[3,0,2]}</td>
+<td>6</td>
+</tr>
+<tr>
+<td>PPC</td>
+<td>the 8 paths of Len 3</td>
+<td>8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test sets (assuming N0={0}, Nf={3})</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Test set</th>
+<th>#paths</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NC</td>
+<td>{[0,1,3,0,2,3]}</td>
+<td><strong>1</strong></td>
+<td>visits all 4 nodes 0,1,3,2 ✓</td>
+</tr>
+<tr>
+<td>EC</td>
+<td>the same {[0,1,3,0,2,3]}</td>
+<td><strong>1</strong></td>
+<td>covers all 5 edges (0,1),(1,3),(3,0),(0,2),(2,3) ✓</td>
+</tr>
+<tr>
+<td>EPC</td>
+<td>{[0,1,3,0,2,3,0,1,3]} (or the two shorter ones {[0,1,3,0,2,3],[0,2,3,0,1,3]})</td>
+<td><strong>1</strong> (or 2)</td>
+<td>the long one contains all 6: [0,1,3],[1,3,0],[3,0,2],[0,2,3],[2,3,0],[3,0,1] ✓</td>
+</tr>
+<tr>
+<td>PPC</td>
+<td>{[0,1,3,0,1,3], [0,2,3,0,2,3], [0,1,3,0,2,3], [0,2,3,0,1,3]}</td>
+<td><strong>4</strong> (the natural solution)</td>
+<td>see the table below; if an over-long walk is allowed, <strong>1</strong> path also covers everything (see the ⚠ below the table)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>PPC coverage matrix</strong></p>
+<table>
+<thead>
+<tr>
+<th>prime path</th>
+<th style="text-align: center;">[0,1,3,0,1,3]</th>
+<th style="text-align: center;">[0,2,3,0,2,3]</th>
+<th style="text-align: center;">[0,1,3,0,2,3]</th>
+<th style="text-align: center;">[0,2,3,0,1,3]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[0,1,3,0]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[0,2,3,0]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[1,3,0,1]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[2,3,0,2]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[3,0,1,3]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[3,0,2,3]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[1,3,0,2]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[2,3,0,1]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠ Reminder: this graph is a strongly connected cycle, so the tester can <strong>go round forever</strong>; hence "one over-long walk" (e.g. [0,1,3,0,1,3,0,2,3,0,2,3,0,1,3]) also covers all 8 prime paths in one go. That is why "minimal test set" under PPC only makes sense <strong>given a constraint</strong> (e.g. no test path may go round more than k times, or readability is required); if the exam asks for "minimal", just write out the lower-bound argument used above.</p>
+</blockquote>
+<hr />
+<h3>Example 3: computing coverage (the same 0..6 graph, T has only 2 test paths)</h3>
+<p>Let T = {[0,1,2,3,6], [0,2,4,5,4,6]} (i.e. the EC test set of example 1). Find the four coverages.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th style="text-align: center;">#TR</th>
+<th style="text-align: center;">#covered TR</th>
+<th style="text-align: center;">coverage</th>
+<th>uncovered TRs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NC</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;"><strong>100%</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>EC</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;"><strong>100%</strong></td>
+<td>—</td>
+</tr>
+<tr>
+<td>EPC</td>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">7/11 ≈ <strong>63.6%</strong></td>
+<td>[1,2,3], [1,2,4], [2,4,5], [5,4,5]</td>
+</tr>
+<tr>
+<td>PPC</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">4/9 ≈ <strong>44.4%</strong></td>
+<td>[0,1,2,4,5], [0,1,2,4,6], [0,2,3,6], [0,2,4,6], [5,4,5]</td>
+</tr>
+</tbody>
+</table>
+<p>(the 7 covered EPC TRs: [0,1,2],[1,2,3],[2,3,6] (path 1) + [0,2,4],[2,4,5],[4,5,4],[5,4,6] (path 2). The 4 covered PPC TRs: [0,1,2,3,6], [0,2,4,5], [5,4,6], [4,5,4].)</p>
+<blockquote>
+<p><strong>The value of this little question</strong>: 100% EC buys only 63.6% EPC and 44.4% PPC —— which directly proves that <strong>EC does not subsume EPC</strong>, and also shows that "98% statement coverage, so we are fine" is wrong (slide p31: <em>node and edge coverages are only <strong>weakly correlated</strong> to fault detection capabilities</em>).</p>
+</blockquote>
+<hr />
+<h2>7. Checklist of easy mistakes (15 items, self-check each one before the exam)</h2>
+<ol>
+<li><strong>The first and last node of a simple path may coincide</strong> (a loop is itself a simple path, e.g. [4,5,4], [0,1,3,0]), but <strong>no interior node may repeat</strong>. [0,1,0,2] is not simple (0 appears first and in the middle, while the last node is 2).</li>
+<li><strong>A prime path cannot be a proper subpath of any other simple path</strong> (left extension counts too!). So "cannot be extended on the right" (<code>!</code>) <strong>does not</strong> mean prime: [2,4,5] cannot be extended on the right, but it is a subpath of [0,2,4,5] ⇒ not prime. After hand computation this <strong>filtering</strong> step is mandatory.</li>
+<li><strong>The TR of EPC is a path of length 2 (3 nodes)</strong> [u,v,w], not "two edges" or "a set of edge pairs {(u,v),(v,w)}"; and "up to 2" means that on degenerate graphs paths of length 0 and 1 are included too.</li>
+<li><strong>The "up to 1" of NC / EC</strong>: for a graph with a single node, the TR of EC must degenerate to {[n]}, otherwise EC would not subsume NC (13-p47 explains this explicitly). Likewise a graph with a single edge needs EPC's "up to 2".</li>
+<li><strong>CPC is infeasible</strong>: a loop in the graph ⇒ infinitely many paths ⇒ the TRs of CPC form an infinite set; <strong>SPC is unreliable</strong> (subjective results, varying with the tester). This is the standard answer to "why were prime paths invented".</li>
+<li><strong>The PPC test set is not unique</strong>: in example 1 the slide gives 7 while 6 actually suffice (see §6 example 1(4)). The safest answer is "one feasible solution + coverage matrix + not unique"; do not treat the number of paths as the one right answer.</li>
+<li><strong>The three check points of a test path</strong>: start ∈ N0, <strong>end ∈ Nf</strong>, <strong>every edge exists</strong>. [0,1,2,0] is wrong at the end (0 is not a final node); [1,2,0,2] is wrong at the start; [0,1,2,1,2] is wrong because the edge (2,1) does not exist (the three counterexamples of Ex-Test2 (a) are exactly one of each).</li>
+<li><strong>A du-path must be simple and def-clear and must start at the def node</strong>. The [0,2,3,4] written on slide 13-p64 is <strong>a test path with the initial node glued on</strong> (the real du-path is [2,3,4]); write both in the answer so that an inconsistent convention cannot cost you marks.</li>
+<li><strong>def and use on the same node</strong>: only "def <strong>after</strong> use and inside a <strong>loop</strong>" is a DU pair (e.g. <code>sum += numbers[i]</code>: <code>sum</code> is <strong>read</strong> first and <strong>written</strong> afterwards, so (4,4) holds); if <strong>the def comes before the use</strong> in the same node (e.g. <code>x = 3; y = x;</code> merged into one basic block), it is <strong>not</strong> a DU pair (14-p19 original words "defs come before uses, do not count as DU pairs").</li>
+<li><strong>The state of an error must be complete</strong>: (x, count, i, <strong>PC</strong>). On the numZero question, writing only "i=1 instead of 0" does not earn full marks; you must write out the faulty and the golden state in full and point out <strong>which single item differs</strong>.</li>
+<li><strong>Do not confuse "coincidental correctness" with "error but no failure"</strong>: <code>square(2)</code> is <strong>I failing</strong> (the states are exactly the same); <code>numZero([2,7,0])</code> is <strong>I holding, P failing</strong>. A tick-by-tick R/I/P table is the clearest answer.</li>
+<li><strong>Coverage is a fraction, not a boolean</strong>: |covered TR| / |TR|; and because of <strong>infeasible TRs</strong> (dead code, contradictory conditions) 100% is often unreachable, so "not reaching 100%" does not mean "the testing was bad".</li>
+<li><strong>The direction of subsumption</strong>: C1 subsumes C2 means <strong>every test set that satisfies C1 also satisfies C2</strong>, so C1 is stronger and (generally) has more TRs. Hence T1 (satisfying the strong criterion) necessarily satisfies the weak one; <strong>the converse does not hold</strong>; and <strong>a stronger criterion does not guarantee finding the bug that T2 found</strong> (third question of 13-p27, answer No).</li>
+<li><strong>Instrumentation must not change program behavior</strong>, and it must <strong>accumulate across tests</strong> (dump after every execution); all-uses only records the (def,use) pair, so <strong>it measures AUC, not ADUP</strong>; the arrays may be boolean.</li>
+<li><strong>"reachable" in a graph is syntactic reach</strong>, but for a TR to be executed by a real test you also need <strong>semantic reach</strong>; the gap between the two is where infeasible TRs come from (e.g. "some branch demands x&gt;0 and x&lt;0", "the loop runs 0 times but the input is guaranteed non-empty").</li>
+</ol>
+<hr />
+<h2>8. Mock questions (4 questions, self-set + detailed answers + marking points)</h2>
+<blockquote>
+<p>It is recommended to cover the answers and try each question yourself first; each question is annotated with the marking points <strong>I set</strong> (they are not the official marking scheme).</p>
+</blockquote>
+<h3>Mock question 1 (14 marks): the Ex-Test2 Q7 type (graph coverage + test path decision + sidetrip)</h3>
+<p><strong>Question</strong>: consider the graph N={0,1,2}, N0={0}, Nf={2}, E={(0,1),(0,2),(1,0),(1,2),(2,0)}. Candidate paths:</p>
+<p>p0=[0,1,2,0]  p1=[0,2,0,1,2]  p2=[0,1,2,0,1,0,2]  p3=[1,2,0,2]  p4=[0,1,2,1,2]</p>
+<p>(a) Which ones are test paths? What is the problem with each of the others?
+(b) List the 8 TRs of EPC (write only the subpaths of length 2).
+(c) Does {p1,p2} satisfy EPC? If not, which ones are missing?
+(d) For the prime path [2,0,2] and p2: does p2 <strong>directly tour</strong> it? Does it tour it with a sidetrip?
+(e) List all prime paths and give a test set that satisfies PPC.</p>
+<hr />
+<p><strong>Answers and marking points</strong></p>
+<p><strong>(a) (3 marks)</strong></p>
+<p>Only p1 and p2 are test paths.</p>
+<table>
+<thead>
+<tr>
+<th>path</th>
+<th>Decision</th>
+<th>Problem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p0=[0,1,2,0]</td>
+<td>✗</td>
+<td><strong>the end is 0, not the final node 2</strong> (does not terminate at a final node)</td>
+</tr>
+<tr>
+<td>p1=[0,2,0,1,2]</td>
+<td>✓</td>
+<td>start 0 ∈ N0, end 2 ∈ Nf, all edges exist</td>
+</tr>
+<tr>
+<td>p2=[0,1,2,0,1,0,2]</td>
+<td>✓</td>
+<td>as above</td>
+</tr>
+<tr>
+<td>p3=[1,2,0,2]</td>
+<td>✗</td>
+<td><strong>the start 1 is not an initial node</strong></td>
+</tr>
+<tr>
+<td>p4=[0,1,2,1,2]</td>
+<td>✗</td>
+<td><strong>contains a non-existent edge (2,1)</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Marking: 0.5 for the decision + 0.5 for the reason on each path (the reason must name one of the three: start / end / edge).</p>
+</blockquote>
+<p><strong>(b) (3 marks)</strong> Glue a successor onto every edge (8 in total):</p>
+<p>[0,1,0], [0,1,2], [0,2,0], [1,0,1], [1,0,2], [1,2,0], [2,0,1], [2,0,2]</p>
+<p>Derivation: successors of (0,1) are {0,2} → 2; of (0,2) are {0} → 1; of (1,0) are {1,2} → 2; of (1,2) are {0} → 1; of (2,0) are {1,2} → 2. Total 2+1+2+1+2 = 8 ✓.</p>
+<blockquote>
+<p>Marking: 0.375 each; 0.4 off for each missing one.</p>
+</blockquote>
+<p><strong>(c) (2 marks)</strong> <strong>Not satisfied.</strong></p>
+<ul>
+<li>the edge pairs of p1=[0,2,0,1,2]: [0,2,0], [2,0,1], [0,1,2].</li>
+<li>the edge pairs of p2=[0,1,2,0,1,0,2]: [0,1,2], [1,2,0], [2,0,1], [0,1,0], [1,0,2].</li>
+<li>the union is 6, and <strong>[1,0,1] and [2,0,2] are missing</strong> (the remaining candidate paths were already ruled out as test paths in (a), so they cannot be used to fill the gap).</li>
+</ul>
+<blockquote>
+<p>Marking: 1 for the decision + 1 for naming the 2 missing edge pairs (writing only "two are missing" without naming them scores 0.5).</p>
+</blockquote>
+<p><strong>(d) (2 marks)</strong> <strong>Not a direct tour</strong>: in p2=[0,1,2,0,1,0,2] there is no contiguous [2,0,2] (after 2 comes 0, after 0 comes 1).
+<strong>But it tours it with a sidetrip</strong>: in p2 the way from 2 to 2 is 2→0→1→0→2, i.e. a <strong>loop</strong> [0,1,0] is inserted in the middle of [2,0,2] ⇒ p2 tours [2,0,2] <strong>with the sidetrip [0,1,0]</strong>.</p>
+<blockquote>
+<p>Marking: 0.5 for the directly decision; 0.5 for the sidetrip decision; <strong>1 mark for writing out the concrete content of the sidetrip, [0,1,0]</strong> (this is the core of the marks). ⚠ sidetrip = inserting a complete loop "from some node back to the same node"; if what is inserted is an arbitrary detour (not closed) that is called a detour (the slides do not cover detour).</p>
+</blockquote>
+<p><strong>(e) (4 marks)</strong></p>
+<p>prime paths (by the table method of §3.4: everything of Len 0–2 can be extended, only the right-maximal ones stay, then apply the "proper subpath" filter):</p>
+<p>[0,1,0], [0,2,0], [1,0,1], [1,0,2], [2,0,2], [0,1,2,0], [1,2,0,1], [2,0,1,2]  (8 paths)</p>
+<p>One PPC test set (2 paths, feasible and not unique):</p>
+<p>T = { [0,1,0,1,2], [0,1,2,0,2,0,1,2] }</p>
+<table>
+<thead>
+<tr>
+<th>prime path</th>
+<th style="text-align: center;">[0,1,0,1,2]</th>
+<th style="text-align: center;">[0,1,2,0,2,0,1,2]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[0,1,0]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[0,2,0]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[1,0,1]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[1,0,2]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[2,0,2]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[0,1,2,0]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[1,2,0,1]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[2,0,1,2]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>This graph is <strong>strongly connected</strong> (from every node you can get back to 0 and set off again), so in theory <strong>one very long walk</strong> also covers all 8 (e.g. [0,1,0,1,0,1,0,2,0,1,2,0,1,2,0,2]); giving 2 above is merely the "readable" way. Writing 1 or 2 in the exam is both fine, <strong>as long as you list which test covers which prime path</strong>.</p>
+<p>Marking: the 8 prime paths are worth 2.5 in total (0.3 off per missing/extra one; mistaking [0,1,0] for extendable is the most common error); test set 1; <strong>verification method 0.5</strong> (you must state which test covers each prime).</p>
+</blockquote>
+<hr />
+<h3>Mock question 2 (12 marks): CFG → NC/EC/EPC/PPC + coverage + infeasible</h3>
+<p><strong>Question</strong>: below is the CFG of the method <code>sumPos</code> (N0={1}, Nf={6}):</p>
+<pre><code class="language-text">(1) read(n)
+     │
+(2) i = 0; sum = 0
+     │
+(3) while (i &lt; n) ──false──► (6) print(sum)
+     │ true
+(4)    sum = sum + a[i]
+     │
+(5)    i = i + 1
+     │
+     └──────────────► back to (3)
+</code></pre>
+<p>Edges: (1,2),(2,3),(3,4),(4,5),(5,3),(3,6).</p>
+<p>(a) List the TRs of NC, EC, EPC, PPC (for PPC you must give the prime path list).
+(b) Give one test path that satisfies EC, and give a PPC test set.
+(c) Let T={[1,2,3,4,5,3,6]}; compute the coverage percentage of NC/EC/EPC/PPC.
+(d) If this method's contract says n≥1 (the array is non-empty), which TRs become infeasible? What is the highest coverage of PPC then?</p>
+<hr />
+<p><strong>Answers and marking points</strong></p>
+<p><strong>(a) (4 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>TR</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NC</td>
+<td>{1,2,3,4,5,6}</td>
+<td>6</td>
+</tr>
+<tr>
+<td>EC</td>
+<td>{(1,2),(2,3),(3,4),(4,5),(5,3),(3,6)}</td>
+<td>6</td>
+</tr>
+<tr>
+<td>EPC</td>
+<td>{[1,2,3],[2,3,4],[2,3,6],[3,4,5],[4,5,3],[5,3,4],[5,3,6]}</td>
+<td>7</td>
+</tr>
+<tr>
+<td>PPC</td>
+<td>{[1,2,3,6],[1,2,3,4,5],[3,4,5,3],[4,5,3,4],[4,5,3,6],[5,3,4,5]}</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>EPC derivation</strong>: (1,2)→[1,2,3]; (2,3)→[2,3,4],[2,3,6]; (3,4)→[3,4,5]; (4,5)→[4,5,3]; (5,3)→[5,3,4],[5,3,6]; (3,6) has no successor ⇒ 7.</p>
+<p><strong>Prime path derivation (Len table)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Len</th>
+<th>paths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>[1],[2],[3],[4],[5],[6]</td>
+</tr>
+<tr>
+<td>1</td>
+<td>[1,2],[2,3],[3,4],[3,6],[4,5],[5,3]</td>
+</tr>
+<tr>
+<td>2</td>
+<td>[1,2,3],[2,3,4],[2,3,6]!,[3,4,5],[4,5,3],[5,3,4],[5,3,6]!</td>
+</tr>
+<tr>
+<td>3</td>
+<td>[1,2,3,4],[1,2,3,6]!,[2,3,4,5]!,[3,4,5,3]<em>,[4,5,3,4]</em>,[4,5,3,6]!,[5,3,4,5]*</td>
+</tr>
+<tr>
+<td>4</td>
+<td>[1,2,3,4,5]!</td>
+</tr>
+</tbody>
+</table>
+<p>Filtering proper subpaths: [1,2,3,6], [1,2,3,4,5], [3,4,5,3], [4,5,3,4], [4,5,3,6], [5,3,4,5] stay; [2,3,4,5] is a subpath of [1,2,3,4,5] ⇒ deleted; [2,3,6], [5,3,6] etc. are all contained in a longer one ⇒ deleted. ⇒ <strong>6</strong> ✓ (Len 0..4 total 6+6+7+7+1 = 27 simple paths).</p>
+<blockquote>
+<p>Marking: NC 0.5 / EC 0.5 / EPC 1 (0.15 each) / PPC 2 (0.33 each, including the Len table).</p>
+</blockquote>
+<p><strong>(b) (3 marks)</strong></p>
+<ul>
+<li><strong>One EC test path</strong>: [1,2,3,4,5,3,6] (n=1; covers all 6 edges ✓).</li>
+<li><strong>PPC test set (3 paths)</strong>:</li>
+</ul>
+<p>T = { [1,2,3,6],  [1,2,3,4,5,3,6],  [1,2,3,4,5,3,4,5,3,6] }</p>
+<table>
+<thead>
+<tr>
+<th>prime path</th>
+<th style="text-align: center;">[1,2,3,6]</th>
+<th style="text-align: center;">[1,2,3,4,5,3,6]</th>
+<th style="text-align: center;">[1,2,3,4,5,3,4,5,3,6]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[1,2,3,6]</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[1,2,3,4,5]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[3,4,5,3]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[4,5,3,4]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr>
+<td>[4,5,3,6]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr>
+<td>[5,3,4,5]</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+<p>The three correspond respectively to "loop 0 times / 1 time / ≥ 2 times", which is exactly the concretization of the sentence <em>execute loop 0 times / at least once / more than once</em> on 13-p52.</p>
+<blockquote>
+<p><strong>The number of paths is not the only standard</strong>: because paths 2 and 3 both belong to "the loop is entered", they can also be merged into one that goes round a few more times:
+{[1,2,3,6], [1,2,3,4,5,3,4,5,3,4,5,3,6]} is only <strong>2</strong> (the second covers [1,2,3,4,5],[3,4,5,3],[4,5,3,4],[5,3,4,5],[4,5,3,6] at once).
+But <strong>[1,2,3,6] must be a separate path</strong> (it requires "not entering the loop at all"), so the lower bound is 2. Writing 3 or 2 in the exam both score; <strong>the key is that every prime path is covered by some test</strong>.</p>
+<p>Marking: EC test path 1 (you must give an input such as n=1); PPC test set 2 (0.7 each; missing the "0 times" path [1,2,3,6], or missing [4,5,3,4]/[5,3,4,5] which only appear with "multiple rounds", costs 0.6 each).</p>
+</blockquote>
+<p><strong>(c) (3 marks)</strong> T={[1,2,3,4,5,3,6]} (n=1)</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th style="text-align: center;">Covered</th>
+<th style="text-align: center;">coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NC</td>
+<td style="text-align: center;">1,2,3,4,5,6 all visited</td>
+<td style="text-align: center;"><strong>6/6 = 100%</strong></td>
+</tr>
+<tr>
+<td>EC</td>
+<td style="text-align: center;">all 6 edges</td>
+<td style="text-align: center;"><strong>6/6 = 100%</strong></td>
+</tr>
+<tr>
+<td>EPC</td>
+<td style="text-align: center;">covers [1,2,3],[2,3,4],[3,4,5],[4,5,3],[5,3,6], misses [2,3,6],[5,3,4]</td>
+<td style="text-align: center;">5/7 ≈ <strong>71.4%</strong></td>
+</tr>
+<tr>
+<td>PPC</td>
+<td style="text-align: center;">covers [1,2,3,4,5],[3,4,5,3],[4,5,3,6], misses [1,2,3,6],[4,5,3,4],[5,3,4,5]</td>
+<td style="text-align: center;">3/6 = <strong>50%</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Marking: 0.75 per criterion (0.5 for the computation + 0.25 for pointing out the uncovered items). <strong>Conclusion sentence</strong>: "100% EC gives only 71% EPC and 50% PPC ⇒ EC does not subsume EPC/PPC" (you score for writing it).</p>
+</blockquote>
+<p><strong>(d) (2 marks)</strong> n≥1 ⇒ the loop is <strong>entered at least once</strong> ⇒ the first time node 3 is reached the condition must be <strong>true</strong> (so (3,4) is taken). Therefore:
+- <strong>EPC's [2,3,6] is infeasible</strong>: [2,3,6] requires "after reaching 3 from 2, immediately take (3,6)", but "reaching 3 from 2" only happens on the <strong>first</strong> test of the condition, which is necessarily true then ⇒ (3,6) can never be taken there. ⇒ the highest EPC = 6/7 ≈ <strong>85.7%</strong>.
+- <strong>PPC's [1,2,3,6] is infeasible</strong>: for the same reason, it requires the loop to run 0 times. ⇒ the highest PPC = 5/6 ≈ <strong>83.3%</strong>.
+- Note the contrast: [5,3,6] <strong>is feasible</strong> (the final test exits the loop), so do not label every TR containing (3,6) as infeasible.
+- NC and EC still reach <strong>100%</strong> (the edge (3,6) is taken on exit).</p>
+<blockquote>
+<p>Marking: [2,3,6] infeasible + reason (0.75); [1,2,3,6] infeasible + reason (0.75); EPC 6/7 and PPC 5/6 (0.5).
+<strong>This is the typical example of semantic reach ≠ syntactic reach</strong>: [1,2,3,6] plainly exists in the graph.</p>
+</blockquote>
+<hr />
+<h3>Mock question 3 (12 marks): data flow (def/use → DU pair → du-path → ADC/AUC/ADUP)</h3>
+<p><strong>Question</strong>: the graph of the method <code>mix</code> is as follows (N0={1}, Nf={8}); only the variable x is discussed:</p>
+<pre><code class="language-text">(1) x = 0; i = 0
+     │
+(2) while (i &lt; n) ──false──► (8) print(s)
+     │ true
+(3)    if (a[i] &gt; 0)
+     │ true          │ false
+     ▼               │
+(4)    t = t + x     │        ← 4 only uses x, does not def x
+     └──────┬────────┘
+            ▼
+(5)    s = s + x              ← 5 only uses x, does not def x
+            │
+(6)    i = i + 1
+            │
+            └────────────► back to (2)
+</code></pre>
+<p>Edges: (1,2),(2,3),(3,4),(4,5),(3,5),(5,6),(6,2),(2,8).</p>
+<p>(a) Write the def / use table (for x).
+(b) List the DU pairs and all du-paths.
+(c) The TR counts and TR contents of ADC / AUC / ADUP.
+(d) Give a test set satisfying the three criteria, and compute the coverage of the three for T={[1,2,3,4,5,6,2,8]}.
+(e) If every element of a is &gt;0 (i.e. the (3,4) branch is always true), which du-path becomes infeasible? What is the highest coverage of ADUP?</p>
+<hr />
+<p><strong>Answers and marking points</strong></p>
+<p><strong>(a) (1 mark)</strong></p>
+<p>def(1)={x},  use(4)={x},  use(5)={x}</p>
+<p>(the def of i is at 1 and 6, the use is on the edges (2,3),(2,8) and at nodes 3, 6 —— not discussed in this question.)</p>
+<blockquote>
+<p>⚠ Note that nodes 4 and 5 <strong>only use</strong> x and <strong>do not def</strong> it, which is exactly the key to "two different du-paths leading to the same use" (isomorphic to Review-p20–p23).</p>
+</blockquote>
+<p><strong>(b) (3 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>DU pair</th>
+<th>du-path set</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(1,4)</td>
+<td>{[1,2,3,4]}</td>
+</tr>
+<tr>
+<td>(1,5)</td>
+<td>{[1,2,3,4,5], [1,2,3,5]} ← <strong>two</strong></td>
+</tr>
+</tbody>
+</table>
+<p>So there are <strong>2 DU pairs and 3 du-paths</strong> in total.</p>
+<p>Verification:
+- [1,2,3,4]: simple ✓, no redefinition of x in between ⇒ def-clear ✓.
+- [1,2,3,4,5]: simple ✓, def-clear ✓ (4 only uses it).
+- [1,2,3,5]: simple ✓, def-clear ✓ (takes (3,5) and skips 4).
+- Besides [1,2,3,4,5] no other simple path reaches 5 (taking (6,2) would repeat 2) ⇒ only 2.</p>
+<blockquote>
+<p>Marking: def/use correct → already in (a); the 2 DU pairs 0.5 each; the 3 du-paths 0.5 each; <strong>0.5 for the explanation of "why (1,5) has two"</strong>.</p>
+</blockquote>
+<p><strong>(c) (3 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>TR</th>
+<th>Count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ADC</strong></td>
+<td>{ [1,2,3,4] } (or replace it by any one that reaches 5)</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td><strong>AUC</strong></td>
+<td>{ [1,2,3,4], [1,2,3,5] } (the second may also be replaced by [1,2,3,4,5])</td>
+<td><strong>2</strong></td>
+</tr>
+<tr>
+<td><strong>ADUP</strong></td>
+<td>{ [1,2,3,4], [1,2,3,5], [1,2,3,4,5] }</td>
+<td><strong>3</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Marking: 0.5 for each of the three counts (1.5); 0.5 for each content (1.5). Writing "ADC=1, AUC=2, ADUP=3" and explaining "because du(1,5) has two du-paths" is full marks.</p>
+</blockquote>
+<p><strong>(d) (3 marks)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>A test set that satisfies it</th>
+<th>#paths</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADC</td>
+<td>{[1,2,3,4,5,6,2,8]}</td>
+<td>1</td>
+</tr>
+<tr>
+<td>AUC</td>
+<td>the same (it contains both the prefix [1,2,3,4] and [1,2,3,4,5])</td>
+<td>1</td>
+</tr>
+<tr>
+<td>ADUP</td>
+<td>{[1,2,3,4,5,6,2,8], [1,2,3,5,6,2,8]}</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Corresponding inputs: the first needs n≥1 and a[0]&gt;0; the second needs n≥1 and a[0]≤0.</p>
+<p>Coverage of T={[1,2,3,4,5,6,2,8]}:</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th style="text-align: center;">Covered</th>
+<th style="text-align: center;">coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADC</td>
+<td style="text-align: center;">du(1,x) hits [1,2,3,4]</td>
+<td style="text-align: center;"><strong>1/1 = 100%</strong></td>
+</tr>
+<tr>
+<td>AUC</td>
+<td style="text-align: center;">[1,2,3,4] (pair 1,4) + [1,2,3,4,5] (pair 1,5)</td>
+<td style="text-align: center;"><strong>2/2 = 100%</strong></td>
+</tr>
+<tr>
+<td>ADUP</td>
+<td style="text-align: center;">[1,2,3,5] is missing</td>
+<td style="text-align: center;"><strong>2/3 ≈ 66.7%</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Marking: test set 1.5 (0.75 each, input constraints required); coverage 1.5 (0.5 each for ADC/AUC/ADUP). <strong>Key conclusion</strong>: "ADC = AUC = 100% but ADUP only 66.7%, because ADUP requires touring every du-path".</p>
+</blockquote>
+<p><strong>(e) (2 marks)</strong> (3,4) always true ⇒ (3,5) can never be taken ⇒ <strong>the du-path [1,2,3,5] is infeasible</strong> (it exists in the graph, but no input can execute it).
+⇒ <strong>the highest coverage of ADUP = 2/3 ≈ 66.7%</strong>; ADC and AUC still reach 100%.</p>
+<blockquote>
+<p>Marking: pointing out that [1,2,3,5] is infeasible (1 mark) + giving 2/3 (1 mark). This also shows that "100% coverage is unreachable" is not always the tester's fault.</p>
+</blockquote>
+<hr />
+<h3>Mock question 4 (24 marks): the six fault / error / failure sub-questions × 4 programs (complete answers to Ex-Test1Q)</h3>
+<blockquote>
+<p>6 marks per program: (a) 1, (b) 1, (c) 1, (d) 1, (e) 1.5, (f) 0.5.</p>
+</blockquote>
+<h4>Program 1: <code>findLast</code></h4>
+<pre><code class="language-java">public int findLast (int[] x, int y) {
+  // Effects: If x==null throw NullPointerException
+  // else return the index of the last element in x that equals y.
+  // If no such element exists, return -1
+  for (int i=x.length-1; i &gt; 0; i--) {     // ← fault: i &gt; 0
+    if (x[i] == y) { return i; }
+  }
+  return -1;
+}
+// test: x=[2, 3, 5]; y = 2      Expected = 0
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Sub-question</th>
+<th>Answer</th>
+<th>Explanation / marking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(a) fault</strong></td>
+<td>the loop condition <code>i &gt; 0</code> should be <code>i &gt;= 0</code></td>
+<td>index 0 should be checked, but it is always skipped. An "off-by-one" boundary error</td>
+</tr>
+<tr>
+<td><strong>(b) does not execute the fault</strong></td>
+<td><code>x = null</code></td>
+<td><code>x.length</code> throws <strong>NPE</strong> first, so control flow never reaches the test of the <code>for</code>. (Alternative: <code>x = []</code>, <code>i=-1</code>, the loop body never runs —— strictly speaking <code>i&gt;0</code> is still evaluated once; see the ⚠ note below for the convention)</td>
+</tr>
+<tr>
+<td><strong>(c) executes the fault but no error state</strong></td>
+<td><code>x = [2,3,5], y = 3</code></td>
+<td>trace: i=2 (5≠3, and the tests 2&gt;0 and 2≥0 are both true) → i=1 (3==3, returns 1). At every test the faulty and golden results agree ⇒ the state is identical throughout ⇒ <strong>no infection</strong>. Returns 1 = correct (the last 3 is at index 1)</td>
+</tr>
+<tr>
+<td><strong>(d) error but no failure</strong></td>
+<td><code>x = [2,3,5], y = 9</code> (9 is not in x)</td>
+<td>i=2,1 agree with golden; at i=0 the faulty test <code>0&gt;0</code> is <strong>false</strong> ⇒ it goes straight to <code>return -1</code>, while the golden test <code>0&gt;=0</code> is <strong>true</strong> ⇒ it enters the <code>if</code> body. <strong>PC differs ⇒ infection</strong>; afterwards golden checks <code>x[0]=2≠9</code>, i becomes −1, the loop exits and returns −1 ⇒ <strong>the output is the same ⇒ no failure</strong></td>
+</tr>
+<tr>
+<td><strong>(e) the first error state for the given test</strong></td>
+<td>faulty: ( x=[2,3,5], y=2, i=0, PC=<code>return -1</code> )<br>golden: ( x=[2,3,5], y=2, i=0, PC=<code>if(x[0]==y)</code> )</td>
+<td>it occurs <strong>at the step where the loop variable decrements to 0</strong>; the states at i=2 and i=1 are exactly the same as golden. The two differ only in <strong>PC</strong> (this is the core of "complete state" in this question). Afterwards faulty returns −1 while 0 is expected ⇒ failure</td>
+</tr>
+<tr>
+<td><strong>(f) fix + verify</strong></td>
+<td>change it to <code>for (int i = x.length-1; i &gt;= 0; i--)</code></td>
+<td>x=[2,3,5],y=2: i=2(5≠2) → i=1(3≠2) → i=0(2==2) ⇒ <strong>return 0</strong> = Expected ✓</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Marking: (b)/(c)/(d) 1 each, <strong>giving only the test without the trace scores 0.5</strong>; (e) 1.5 = complete 4-tuple 0.75 + comparison with golden 0.5 + pointing out at which step it occurs 0.25.</p>
+</blockquote>
+<h4>Program 2: <code>lastZero</code></h4>
+<pre><code class="language-java">public static int lastZero (int[] x) {
+  // Effects: if x==null throw NullPointerException
+  // else return the index of the LAST 0 in x. Return -1 if 0 does not occur in x
+  for (int i = 0; i &lt; x.length; i++) {     // ← fault: direction reversed (should run backwards)
+    if (x[i] == 0) { return i; }
+  }
+  return -1;
+}
+// test: x=[0, 1, 0]      Expected = 2
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Sub-question</th>
+<th>Answer</th>
+<th>Explanation / marking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(a) fault</strong></td>
+<td><code>for (int i = 0; i &lt; x.length; i++)</code> scans forward and returns at the <strong>first</strong> 0</td>
+<td>it should be <code>for (int i = x.length-1; i &gt;= 0; i--)</code> so that it returns the <strong>LAST</strong> 0. <strong>The fault is the "loop initialisation + direction"</strong></td>
+</tr>
+<tr>
+<td><strong>(b) does not execute the fault</strong></td>
+<td><code>x = null</code></td>
+<td><code>x.length</code> throws NPE before the loop is entered. (<code>x = []</code> could also be argued as "the loop body is not executed", but the faulty initialisation <code>i=0</code> has already run and differs from golden's <code>i=-1</code> ⇒ strictly this belongs to (d); writing both with a note on the convention is safest)</td>
+</tr>
+<tr>
+<td><strong>(c) executes the fault but no error state</strong></td>
+<td><code>x = [0]</code> (length 1)</td>
+<td>the initial value of i is <strong>0 in both</strong> faulty and golden: faulty <code>0&lt;1</code> true → <code>x[0]==0</code> → returns 0; golden <code>0&gt;=0</code> true → <code>x[0]==0</code> → returns 0. <strong>The state is exactly the same ⇒ no infection</strong>, returns 0 = correct</td>
+</tr>
+<tr>
+<td><strong>(d) error but no failure</strong></td>
+<td><code>x = [1, 0]</code></td>
+<td>golden: i=1 (initial value x.length-1=1) → <code>x[1]==0</code> → returns 1. faulty: i=0 (<code>x[0]=1≠0</code>) → i=1 → <code>x[1]==0</code> → returns 1. <strong>The output is the same (both 1)</strong>, but <strong>the i at loop entry differs (0 vs 1) ⇒ the infection has already happened</strong>, it just does not propagate to the output</td>
+</tr>
+<tr>
+<td><strong>(e) the first error state for the given test</strong></td>
+<td>faulty: ( x=[0,1,0], i=0, PC=<code>if(x[0]==0)</code> )<br>golden: ( x=[0,1,0], i=2, PC=<code>if(x[2]==0)</code> )</td>
+<td>the error occurs <strong>the first time the loop body is entered</strong> (the initial value of i is already wrong); right after that faulty returns 0 while 2 is expected ⇒ failure</td>
+</tr>
+<tr>
+<td><strong>(f) fix + verify</strong></td>
+<td><code>for (int i = x.length-1; i &gt;= 0; i--)</code></td>
+<td>x=[0,1,0]: i=2 → <code>x[2]==0</code> ⇒ <strong>return 2</strong> = Expected ✓</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Marking: the key of (c) is "for length 1 the two loops' initial i coincidentally agree"; (d) must point out "same output but different state".</p>
+</blockquote>
+<h4>Program 3: <code>countPositive</code></h4>
+<pre><code class="language-java">public int countPositive (int[] x) {
+  // Effects: If x==null throw NullPointerException
+  // else return the number of positive elements in x.
+  int count = 0;
+  for (int i=0; i &lt; x.length; i++) {
+    if (x[i] &gt;= 0) { count++; }     // ← fault: &gt;= counts 0 as positive too
+  }
+  return count;
+}
+// test: x=[-4, 2, 0, 2]      Expected = 2
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Sub-question</th>
+<th>Answer</th>
+<th>Explanation / marking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(a) fault</strong></td>
+<td><code>if (x[i] &gt;= 0)</code> should be <code>if (x[i] &gt; 0)</code></td>
+<td>0 is not positive but gets counted</td>
+</tr>
+<tr>
+<td><strong>(b) does not execute the fault</strong></td>
+<td><code>x = null</code> (NPE); or <code>x = []</code></td>
+<td>with <code>x=[]</code> the loop body never runs, <code>&gt;=</code> is never evaluated, and it returns 0 = correct, with <strong>no state difference at all</strong> —— this is the cleanest answer of this question</td>
+</tr>
+<tr>
+<td><strong>(c) executes the fault but no error state</strong></td>
+<td><code>x = [-4, 2, 2]</code> (no 0)</td>
+<td>for non-zero elements <code>&gt;=</code> and <code>&gt;</code> give the same result ⇒ at every test the PC and count agree with golden ⇒ <strong>no infection</strong>; returns 2 = correct</td>
+</tr>
+<tr>
+<td><strong>(d) error but no failure</strong></td>
+<td><strong>impossible</strong></td>
+<td>Reason: the fault only makes <code>count</code> <strong>one too large</strong> when an element is 0; <code>count</code> is the only variable that is modified and it <strong>directly serves as the return value</strong>, so any infection necessarily propagates ⇒ an error implies a failure. (This differs from findLast/lastZero: there the infection falls on the <strong>control variable/PC</strong> and can be smoothed over by coincidence)</td>
+</tr>
+<tr>
+<td><strong>(e) the first error state for the given test</strong></td>
+<td>faulty: ( x=[-4,2,0,2], count=1, i=2, PC=<code>count++</code> )<br>golden: ( x=[-4,2,0,2], count=1, i=2, PC=<code>i++</code> )</td>
+<td>the divergence is at the test for i=2 (the element 0): <code>0&gt;=0</code> true vs <code>0&gt;0</code> false. <strong>count and i are the same in both, only the PC differs</strong> (yet another proof that the PC must be written). Afterwards faulty returns 3 ≠ 2 ⇒ failure</td>
+</tr>
+<tr>
+<td><strong>(f) fix + verify</strong></td>
+<td><code>if (x[i] &gt; 0)</code></td>
+<td>x=[-4,2,0,2]: −4 not counted, 2 counted, 0 not counted, 2 counted ⇒ <strong>2</strong> = Expected ✓</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Marking: (d) answering "impossible" must come with the reason; writing only "impossible" scores 0; explaining clearly that "count is the only output, so infection must propagate" earns full marks.</p>
+</blockquote>
+<h4>Program 4: <code>oddOrPos</code></h4>
+<pre><code class="language-java">public static int oddOrPos(int[] x) {
+  // Effects: if x==null throw NullPointerException
+  // else return the number of elements in x that are either odd or positive (or both)
+  int count = 0;
+  for (int i = 0; i &lt; x.length; i++) {
+    if (x[i]%2 == 1 || x[i] &gt; 0) { count++; }   // ← fault: fails for negative odd numbers
+  }
+  return count;
+}
+// test: x=[-3, -2, 0, 1, 4]      Expected = 3
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Sub-question</th>
+<th>Answer</th>
+<th>Explanation / marking</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(a) fault</strong></td>
+<td><code>x[i]%2 == 1</code></td>
+<td>Java's remainder keeps the sign: <code>-3 % 2 == -1 ≠ 1</code>, so <strong>a negative odd number is never counted as odd</strong>. It should be <code>x[i]%2 != 0</code> (or <code>Math.abs(x[i]%2) == 1</code>)</td>
+</tr>
+<tr>
+<td><strong>(b) does not execute the fault</strong></td>
+<td><code>x = null</code> (NPE); or <code>x = []</code></td>
+<td>with <code>x=[]</code> the loop body does not run and it returns 0 = correct</td>
+</tr>
+<tr>
+<td><strong>(c) executes the fault but no error state</strong></td>
+<td><code>x = [-2, 0, 4]</code> (no negative odd)</td>
+<td><code>-2</code>: <code>-2%2=0</code> false, <code>-2&gt;0</code> false → not counted (same as golden); <code>0</code>: both false (same); <code>4</code>: <code>4%2=0</code> false but <code>4&gt;0</code> true → counted (same) ⇒ at every step the result and the PC agree with golden, <strong>no infection</strong>; returns 1 = correct</td>
+</tr>
+<tr>
+<td><strong>(d) error but no failure</strong></td>
+<td><strong>impossible</strong></td>
+<td>Reason: the fault only <strong>misses</strong> negative odd numbers (count too small), it never over-counts; <code>count</code> is accumulated monotonically and is the only output, so the error cannot be "cancelled" by later iterations ⇒ an error implies a failure</td>
+</tr>
+<tr>
+<td><strong>(e) the first error state for the given test</strong></td>
+<td>faulty: ( x=[-3,-2,0,1,4], count=0, i=0, PC=<code>i++</code> )<br>golden: ( x=[-3,-2,0,1,4], count=0, i=0, PC=<code>count++</code> )</td>
+<td>the divergence is at <strong>the first element i=0 (−3)</strong>: faulty gets false (<code>-3%2=-1≠1</code>, <code>-3&gt;0</code> false), golden gets true (−3 is odd). <strong>The PC differs immediately</strong> (skip the loop body vs enter it). Afterwards faulty counts only 1 and 4 ⇒ returns 2 while 3 is expected ⇒ failure</td>
+</tr>
+<tr>
+<td><strong>(f) fix + verify</strong></td>
+<td><code>if (x[i]%2 != 0 \|\| x[i] &gt; 0)</code></td>
+<td>x=[-3,-2,0,1,4]: −3 odd ✓(1) → −2 ✗ → 0 ✗ → 1 ✓(2) → 4 ✓(3) ⇒ <strong>3</strong> = Expected ✓</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Marking: (a) must point out "the remainder of a negative number is −1" (writing only "should use !=0" scores 0.5); the PC comparison in (e) is the core of the 1.5 marks.</p>
+</blockquote>
+<p><strong>Cross-program summary (it is worth memorizing this table)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>fault location</th>
+<th>(b) does not execute the fault</th>
+<th>(c) no error</th>
+<th>(d) error without failure</th>
+<th>(e) the item that differs in the first error state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>findLast</code></td>
+<td><code>i &gt; 0</code></td>
+<td><code>x=null</code></td>
+<td><code>y=3</code> (returns early, never reaches index 0)</td>
+<td>✓ <code>y=9</code></td>
+<td><strong>PC</strong> (+ i=0)</td>
+</tr>
+<tr>
+<td><code>lastZero</code></td>
+<td>loop direction <code>0 → len-1</code></td>
+<td><code>x=null</code></td>
+<td><code>x=[0]</code> (length 1, initial values coincidentally equal)</td>
+<td>✓ <code>x=[1,0]</code></td>
+<td><strong>i</strong> (0 vs 2)</td>
+</tr>
+<tr>
+<td><code>countPositive</code></td>
+<td><code>&gt;=</code></td>
+<td><code>x=null</code> / <code>x=[]</code></td>
+<td><code>x=[-4,2,2]</code> (no 0)</td>
+<td>✗ impossible</td>
+<td><strong>PC</strong> (count++ vs i++)</td>
+</tr>
+<tr>
+<td><code>oddOrPos</code></td>
+<td><code>%2 == 1</code></td>
+<td><code>x=null</code> / <code>x=[]</code></td>
+<td><code>x=[-2,0,4]</code> (no negative odd)</td>
+<td>✗ impossible</td>
+<td><strong>PC</strong> (diverges already at i=0)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠ <strong>The convention for (b) (the original Ex-Test1Q only says "does not execute the fault", which is ambiguous)</strong>:
+The fault of all 4 programs sits in the <strong>loop control</strong>, and the loop control <strong>is always evaluated at least once</strong> (except that <code>x=null</code> throws before reaching it). Therefore:
+- <strong>the strictest answer, the one least likely to lose marks</strong>: <code>x = null</code> (<code>x.length</code> throws NPE, so control flow never reaches the loop) —— the same answer works for all 4 programs;
+- <strong>the looser convention teachers often use</strong>: "the loop body is not executed at all" also counts as "not executing the fault", and then <code>x = []</code> is acceptable too (<code>countPositive</code>/<code>oddOrPos</code> are especially clean, because the return value 0 is the right answer and the state is exactly the same as golden);
+- but for <code>lastZero</code>, with <code>x=[]</code> the erroneous <code>i=0</code> initialisation has already run and differs from golden's <code>i=-1</code>, so strictly it belongs to <strong>(d) error but no failure</strong> —— writing both and noting the convention is the safest.</p>
+</blockquote>
+<hr />
+<h2>9. Appendix: quick-reference card</h2>
+<h3>9.1 criterion → how to count the TRs</h3>
+<table>
+<thead>
+<tr>
+<th>criterion</th>
+<th>Formula for counting TRs</th>
+<th>Remark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NC</td>
+<td>|N| (of the reachable ones)</td>
+<td>includes N0, Nf</td>
+</tr>
+<tr>
+<td>EC</td>
+<td>|E| (+ |N| for a degenerate graph)</td>
+<td>"up to 1"</td>
+</tr>
+<tr>
+<td>EPC</td>
+<td>Σ over (u,v) ∈ E of |succ(v)|</td>
+<td>the number of 3-node paths</td>
+</tr>
+<tr>
+<td>PPC</td>
+<td>the number of prime paths (Len table + filtering)</td>
+<td>finite</td>
+</tr>
+<tr>
+<td>CPC</td>
+<td>∞ (if there is a loop)</td>
+<td>infeasible</td>
+</tr>
+<tr>
+<td>ADC</td>
+<td>#(def node, variable)</td>
+<td>one per def is enough</td>
+</tr>
+<tr>
+<td>AUC</td>
+<td>#DU pair</td>
+<td>one per pair is enough</td>
+</tr>
+<tr>
+<td>ADUP</td>
+<td>#du-path</td>
+<td>all of every pair</td>
+</tr>
+</tbody>
+</table>
+<h3>9.2 Answers for the common graphs (useful for checking hand computation)</h3>
+<table>
+<thead>
+<tr>
+<th>Graph</th>
+<th style="text-align: center;">Nodes / edges</th>
+<th style="text-align: center;">simple path</th>
+<th style="text-align: center;">EPC TR</th>
+<th style="text-align: center;">prime path</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0..6 graph (example 1)</td>
+<td style="text-align: center;">7 / 9</td>
+<td style="text-align: center;"><strong>38</strong></td>
+<td style="text-align: center;"><strong>11</strong></td>
+<td style="text-align: center;"><strong>9</strong></td>
+<td>13-p49/p52, Review-p14/p16</td>
+</tr>
+<tr>
+<td>4-node cyclic graph (example 2)</td>
+<td style="text-align: center;">4 / 5</td>
+<td style="text-align: center;"><strong>23</strong></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td>Review-p15</td>
+</tr>
+<tr>
+<td>the 3-node graph of Ex-Test2</td>
+<td style="text-align: center;">3 / 5</td>
+<td style="text-align: center;">19</td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td>Ex-Test2 Q7</td>
+</tr>
+<tr>
+<td>the CFG of mock question 2</td>
+<td style="text-align: center;">6 / 6</td>
+<td style="text-align: center;"><strong>27</strong></td>
+<td style="text-align: center;"><strong>7</strong></td>
+<td style="text-align: center;"><strong>6</strong></td>
+<td>this note</td>
+</tr>
+</tbody>
+</table>
+<h3>9.3 One-page formulas</h3>
+<p>coverage(T,C) = |{ tr ∈ TR_C : ∃ t ∈ T, t satisfies tr }| / |TR_C|</p>
+<p>C1 subsumes C2  ⟺  ∀ T: (T satisfies C1 ⇒ T satisfies C2)</p>
+<p>CPC ⊒ PPC ⊒ EPC ⊒ EC ⊒ NC,    ADUP ⊒ AUC ⊒ ADC</p>
+<p>du-path = simple ∧ def-clear ∧ (start = def) ∧ (end = use)</p>
+<p>failure ⟺ Reachability ∧ Infection ∧ Propagation</p>
+<h3>9.4 Layout advice for handwritten answers (2 hours of handwriting; the answer sheet itself is marks)</h3>
+<ol>
+<li><strong>Start every question with one sentence of "TR definition"</strong> (e.g. "NC: TR contains each reachable node"), then list the TRs —— the definition sentence is usually worth 0.5–1.</li>
+<li><strong>Write the TRs as a set { }, paths as [ ], with node numbers matching the question</strong>; the paths of EPC/PPC must spell out all 3 / all the nodes.</li>
+<li><strong>Write coverage as "7/11 ≈ 63.6%"</strong> rather than only 63.6% (give numerator and denominator together so it can be checked).</li>
+<li><strong>For fault/error/failure questions always use the three-row R/I/P table + the complete state 4-tuple</strong>, with PC in its own column.</li>
+<li><strong>Every "minimal / at most / impossible" conclusion must be followed by a reason</strong> (dead-end, mutually exclusive successors, single output, input constraint) —— this is what separates 80 marks from 95 marks.</li>
+</ol>
+<hr />
+<p><em>These notes are based only on the content of <code>12-OverviewTesting</code>, <code>13-StructuralCoverage</code>, <code>14-CodeCoverage</code>, <code>30-Review</code>(p1–p27), <code>Ex-Test1Q</code> and <code>Ex-Test2</code>; places marked ⚠ are content not covered in the slides or remarks I added.</em></p>
+  </article>
+</main>
+</body>
+</html>
