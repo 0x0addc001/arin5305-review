@@ -22,7 +22,7 @@
     const c = Store.cardsKnown();
     $('#specHeadStats').innerHTML =
       '<span class="tag topic">计划 ' + p.pct + '%</span>' +
-      '<span class="tag topic">刷题 ' + (q.seen ? q.pct + '%' : '—') + '</span>' +
+      '<span class="tag topic">单测 ' + (q.seen ? q.pct + '%' : '—') + '</span>' +
       '<span class="tag topic">卡片 ' + c.pct + '%</span>';
   }
 
@@ -78,7 +78,7 @@
       });
     } else {
       $('#specTodayTag').textContent = '计划外';
-      $('#specTodayTasks').innerHTML = '<p class="muted small">计划已走完，保持手感即可：每天 20 题 + 一轮记忆卡。</p>';
+      $('#specTodayTasks').innerHTML = '<p class="muted small">计划已走完，保持手感即可：每天 20 题 + 一轮快测。</p>';
     }
 
     /* weakest */
@@ -111,7 +111,7 @@
           '</td><td>' + escapeHtml(a.mode) + (a.scope && a.scope !== 'all' ? ' · ' + escapeHtml(topicLabel(a.scope)) : '') +
           '</td><td><b>' + a.score + '</b> / ' + a.total + '</td><td>' + fmtDuration(a.dur) + '</td></tr>').join('') +
         '</tbody></table>'
-      : '<p class="small muted">还没有机考记录。建议 D9 用「测试 → 机考」跑一整套 120 分钟。</p>';
+      : '<p class="small muted">还没有集测记录。建议 D9 用「测试 → 集测」跑一整套 120 分钟。</p>';
   }
 
   /* ---------------- 计划 ---------------- */
@@ -236,7 +236,7 @@
 
   /* ---------------- tabs ---------------- */
   const names = ['overview', 'plan', 'progress'];
-  const labels = { overview: '总览', plan: '11 天计划', progress: '进度' };
+  const labels = { overview: '总览', plan: '计划', progress: '进度' };
   const panels = {};
   names.forEach((n) => { panels[n] = document.getElementById('panel-' + n); });
   const rendered = {};
@@ -312,7 +312,7 @@
   });
 
   $('#resetBtn').addEventListener('click', () => {
-    if (!confirm('确定清空全部进度（计划勾选、答题记录、错题、记忆卡、机考记录）？此操作不可恢复。')) return;
+    if (!confirm('确定清空全部进度（计划勾选、答题记录、错题、快测、集测记录）？此操作不可恢复。')) return;
     Store.reset();
     refresh();
     toast('已重置');

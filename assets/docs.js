@@ -1,8 +1,8 @@
 /* 文档 section: 速查表 / 笔记 / 模拟卷 / 课件 / 自测题 */
 (function () {
   const BRAND = 'ARIN5305: Artificial Intelligence in Software Engineering';
-  const names = ['sheet', 'notes', 'mock', 'slides', 'self'];
-  const labels = { sheet: '速查表', notes: '笔记', mock: '模拟卷', slides: '课件', self: '自测题' };
+  const names = ['sheet', 'notes', 'slides'];
+  const labels = { sheet: '字典', notes: '笔记', slides: '课件' };
   const panels = {};
   names.forEach((n) => { panels[n] = document.getElementById('panel-' + n); });
 

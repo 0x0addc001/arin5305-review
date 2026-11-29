@@ -10,25 +10,60 @@
 <body data-page="tests.html">
 <main class="container">
 
-  <div class="page-head">
-    <div>
-      <h1>测试</h1>
-      <p>刷题 · 机考 · 记忆卡 —— 所有作答都会计入进度，三块共享同一份数据。</p>
-    </div>
-    <div class="row" style="margin-left:auto">
-      <span class="tiny muted" id="testStats"></span>
-    </div>
-  </div>
-
   <nav class="subtabs" id="subtabs">
-    <a href="#practice" class="subtab" data-tab="practice">刷题</a>
-    <a href="#exam" class="subtab" data-tab="exam">机考</a>
-    <a href="#cards" class="subtab" data-tab="cards">记忆卡</a>
+    <a href="#cards" class="subtab" data-tab="cards">快测</a>
+    <a href="#practice" class="subtab" data-tab="practice">单测</a>
+    <a href="#exam" class="subtab" data-tab="exam">集测</a>
+    <a href="#mock" class="subtab" data-tab="mock">模考</a>
+    <a href="#self" class="subtab" data-tab="self">自测</a>
   </nav>
+
+  <section class="panel" id="panel-cards" hidden>
+<section class="card tight" style="margin-bottom:14px">
+    <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">
+      <div>
+        <div class="tiny muted" style="margin-bottom:6px">模块</div>
+        <div class="chips" id="topicChips"></div>
+      </div>
+      <div>
+        <div class="tiny muted" style="margin-bottom:6px">掌握度</div>
+        <div class="chips" id="boxChips"></div>
+      </div>
+    </div>
+    <div class="spread" style="margin-top:10px">
+      <span class="small muted" id="deckInfo">—</span>
+      <div class="row">
+        <button class="btn small" id="restart">重新开始</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="deck" hidden>
+    <div class="spread" style="margin-bottom:10px">
+      <div class="row">
+        <span class="tag topic" id="cTopic"></span>
+        <span class="tag" id="cBox"></span>
+        <span class="tiny muted" id="cPos"></span>
+      </div>
+      <span class="tiny muted" id="cStat"></span>
+    </div>
+    <div class="bar" style="margin-bottom:12px"><i id="cBar" style="width:0%"></i></div>
+
+    <div class="card flash" id="flash"></div>
+
+    <div class="row" style="margin-top:14px;justify-content:center">
+      <button class="btn bad" id="dontKnow">没想起来 <span class="kbd">1</span></button>
+      <button class="btn good" id="know">记住了 <span class="kbd">2</span></button>
+    </div>
+  </section>
+
+  <div class="empty" id="empty" hidden>这个筛选下没有卡片</div>
+  </section>
 
   <section class="panel" id="panel-practice" hidden>
 <!-- setup -->
-  <section class="card" id="setup">
+  <div class="row" style="justify-content:flex-end;margin-bottom:4px"><span class="tiny muted" id="bankInfo"></span></div>
+    <section class="card" id="setup">
     <div class="stack">
       <div>
         <div class="tiny muted" style="margin-bottom:6px">模块（可多选）</div>
@@ -153,46 +188,16 @@
   <section id="result" hidden></section>
   </section>
 
-  <section class="panel" id="panel-cards" hidden>
-<section class="card tight" style="margin-bottom:14px">
-    <div class="row" style="gap:16px;align-items:flex-start;flex-wrap:wrap">
-      <div>
-        <div class="tiny muted" style="margin-bottom:6px">模块</div>
-        <div class="chips" id="topicChips"></div>
-      </div>
-      <div>
-        <div class="tiny muted" style="margin-bottom:6px">掌握度</div>
-        <div class="chips" id="boxChips"></div>
-      </div>
-    </div>
-    <div class="spread" style="margin-top:10px">
-      <span class="small muted" id="deckInfo">—</span>
-      <div class="row">
-        <button class="btn small" id="restart">重新开始</button>
-      </div>
-    </div>
+  <section class="panel" id="panel-mock" hidden>
+    <p class="small muted" style="margin-top:0">100 分 / 120 分钟全真卷（题目与答案分开），用于<strong>手写</strong>练习。同源题目在
+      <a href="#exam">集测</a>里有自动判分版本；想练手写速度就用这里的纸质卷。</p>
+    <div class="grid cols-2" id="mockList"></div>
   </section>
 
-  <section id="deck" hidden>
-    <div class="spread" style="margin-bottom:10px">
-      <div class="row">
-        <span class="tag topic" id="cTopic"></span>
-        <span class="tag" id="cBox"></span>
-        <span class="tiny muted" id="cPos"></span>
-      </div>
-      <span class="tiny muted" id="cStat"></span>
-    </div>
-    <div class="bar" style="margin-bottom:12px"><i id="cBar" style="width:0%"></i></div>
-
-    <div class="card flash" id="flash"></div>
-
-    <div class="row" style="margin-top:14px;justify-content:center">
-      <button class="btn bad" id="dontKnow">没想起来 <span class="kbd">1</span></button>
-      <button class="btn good" id="know">记住了 <span class="kbd">2</span></button>
-    </div>
-  </section>
-
-  <div class="empty" id="empty" hidden>这个筛选下没有卡片</div>
+  <section class="panel" id="panel-self" hidden>
+    <p class="small muted" style="margin-top:0">课程 Self Assessment Center 的 testing 部分（含参考答案）。与<a href="docs.html#notes">笔记</a>、<a href="#practice">单测</a>重叠的题目，以单测的自动判分版为准。</p>
+    <table class="tbl"><thead><tr><th style="width:120px">文件</th><th>内容</th><th style="width:120px">用途</th></tr></thead>
+      <tbody id="selfRows"></tbody></table>
   </section>
 
 </main>
@@ -200,6 +205,7 @@
 <script src="data/plan.js"></script>
 <script src="data/questions.js"></script>
 <script src="data/cards.js"></script>
+<script src="data/materials.js"></script>
 <script src="assets/app.js"></script>
 <script src="assets/page-practice.js"></script>
 <script src="assets/page-exam.js"></script>

@@ -262,7 +262,7 @@
 
   const NAV = [
     ['spec.html', '规格'],
-    ['docs.html', '文档'],
+    ['docs.html', '研发'],
     ['tests.html', '测试']
   ];
 

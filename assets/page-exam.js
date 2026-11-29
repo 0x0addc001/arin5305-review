@@ -226,7 +226,7 @@ window.mountExam = function (root) {
     exam.result = { score, total: exam.items.length, byTopic, used, objective: objective.length, shorts: shorts.length };
     Store.addAttempt({
       ts: Date.now(),
-      mode: auto ? '机考（超时）' : '机考',
+      mode: auto ? '集测（超时）' : '集测',
       scope: exam.scope,
       score, total: exam.items.length,
       dur: used

@@ -1,9 +1,10 @@
-/* 测试 section: 刷题 / 机考 / 记忆卡 as tabs of one page */
+/* 测试 section: 单测 / 集测 / 快测 as tabs of one page */
 (function () {
   const BRAND = 'ARIN5305: Artificial Intelligence in Software Engineering';
   const tabs = Array.from(document.querySelectorAll('.subtab'));
-  const names = ['practice', 'exam', 'cards'];
-  const labels = { practice: '刷题', exam: '机考', cards: '记忆卡' };
+  const names = ['cards', 'practice', 'exam', 'mock', 'self'];
+  const labels = { cards: '快测', practice: '单测', exam: '集测', mock: '模考', self: '自测' };
+  const mounters = { cards: 'mountCards', practice: 'mountPractice', exam: 'mountExam' };
   const panels = {};
   names.forEach((n) => { panels[n] = document.getElementById('panel-' + n); });
   const mounted = {};
@@ -12,11 +13,9 @@
     if (!panels[name]) name = 'practice';
     names.forEach((n) => { panels[n].hidden = n !== name; });
     tabs.forEach((t) => t.classList.toggle('on', t.dataset.tab === name));
-    if (!mounted[name]) {
+    if (mounters[name] && !mounted[name]) {
       mounted[name] = true;
-      if (name === 'practice') window.mountPractice(panels.practice);
-      if (name === 'exam') window.mountExam(panels.exam);
-      if (name === 'cards') window.mountCards(panels.cards);
+      window[mounters[name]](panels[name]);
     }
     document.title = labels[name] + ' · ' + BRAND;
     window.scrollTo({ top: 0 });
@@ -24,7 +23,7 @@
 
   function fromHash() {
     const h = (location.hash || '').replace('#', '');
-    return names.includes(h) ? h : 'practice';
+    return names.includes(h) ? h : 'cards';
   }
 
   tabs.forEach((t) => t.addEventListener('click', (e) => {
@@ -40,10 +39,32 @@
     const q = window.Store.overallQuiz();
     const c = window.Store.cardsKnown();
     el.textContent = '题库 ' + (window.QUESTIONS || []).length + ' 题 · 已答 ' + q.seen +
-      (q.seen ? ' · 正确率 ' + q.pct + '%' : '') + ' · 记忆卡 ' + c.known + '/' + c.total;
+      (q.seen ? ' · 正确率 ' + q.pct + '%' : '') + ' · 快测 ' + c.known + '/' + c.total;
   }
   summary();
   setInterval(summary, 3000);
 
+  /* 模考 / 自测 列表来自构建产物 data/materials.js */
+  function renderMaterials() {
+    const M = window.MATERIALS || { mock: [], self: [] };
+    const mock = document.getElementById('mockList');
+    if (mock) {
+      mock.innerHTML = M.mock.map((m) =>
+        '<a class="card" href="' + m.href + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' +
+        '<h3 style="margin:0 0 6px">' + m.title + '</h3>' +
+        '<p class="small muted" style="margin:0 0 8px">' + m.desc + '</p>' +
+        '<span class="tiny muted">' + m.meta + '</span></a>').join('') ||
+        '<p class="small muted">还没有生成模拟卷页面。</p>';
+    }
+    const rows = document.getElementById('selfRows');
+    if (rows) {
+      rows.innerHTML = M.self.map((x) =>
+        '<tr><td class="mono tiny">' + x.code + '</td>' +
+        '<td><a href="' + x.href + '" target="_blank" rel="noopener">' + x.title + '</a></td>' +
+        '<td>' + x.use + '</td></tr>').join('');
+    }
+  }
+
+  renderMaterials();
   show(fromHash());
 })();

@@ -108,8 +108,10 @@ const ok = (name, cond, extra) => {
   await page.goto(BASE + '/docs.html#slides', { waitUntil: 'networkidle0' });
   const slideRows = await page.$$eval('#panel-slides tbody tr', (e) => e.length);
   ok('docs: slide table', slideRows >= 10, 'rows=' + slideRows);
-  await page.goto(BASE + '/docs.html#self', { waitUntil: 'networkidle0' });
-  ok('docs: self-assessment table', (await page.$$eval('#panel-self tbody tr', (e) => e.length)) >= 2);
+  await page.goto(BASE + '/tests.html#mock', { waitUntil: 'networkidle0' });
+  ok('tests: mock paper cards', (await page.$$eval('#panel-mock #mockList .card', (e) => e.length)) === 2);
+  await page.goto(BASE + '/tests.html#self', { waitUntil: 'networkidle0' });
+  ok('tests: self-assessment table', (await page.$$eval('#panel-self #selfRows tr', (e) => e.length)) >= 2);
 
   await browser.close();
   if (errors.length) console.log('\nBrowser errors:\n  ' + [...new Set(errors)].join('\n  '));

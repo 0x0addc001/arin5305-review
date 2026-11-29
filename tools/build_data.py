@@ -210,7 +210,7 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <main class="container">
-  <p class="small"><a href="../docs.html#{tab}">← 文档</a> <span class="muted">· {source}</span></p>
+  <p class="small"><a href="../{back}">← {backlabel}</a> <span class="muted">· {source}</span></p>
   <div class="page-head"><div><h1>{title}</h1><p>{subtitle}</p></div></div>
   <article class="sheet">
 {body}
@@ -222,7 +222,7 @@ PAGE = """<!doctype html>
 
 
 def build_doc_pages(folder, tab):
-    """content/<folder>/*.md -> <folder>/<stem>.html ; returns card html list"""
+    """content/<folder>/*.md -> <folder>/<stem>.html ; returns card dicts"""
     src_dir = BASE / "content" / folder
     out_dir = BASE / folder
     out_dir.mkdir(exist_ok=True)
@@ -232,9 +232,11 @@ def build_doc_pages(folder, tab):
         md = f.read_text(encoding="utf-8")
         title = first_heading(md, f.stem)
         body = md_to_html(md)
+        back = "tests.html#" + tab if folder == "mock" else "docs.html#" + tab
         html = PAGE.format(
             title=title,
-            tab=tab,
+            back=back,
+            backlabel="测试" if folder == "mock" else "研发",
             source="源文件 content/%s/%s" % (folder, f.name),
             subtitle=first_para(md),
             body=body,
@@ -307,14 +309,41 @@ def sheet_sections():
     return "\n".join(out)
 
 
+def build_materials(note_cards, mock_cards):
+    """data/materials.js — 模考 / 自测 / 课件列表，供 tests.html 与 docs.html 运行时使用"""
+    slides = []
+    slide_dir = BASE / "materials" / "slides"
+    if slide_dir.exists():
+        for f in sorted(slide_dir.glob("*.pdf")):
+            title, week, scope = SLIDES.get(f.stem, (f.stem, "—", False))
+            slides.append({"code": f.stem, "title": title, "week": week,
+                           "scope": scope, "size": round(f.stat().st_size / 1048576, 1),
+                           "href": "materials/slides/" + f.name})
+    self_docs = []
+    sa_dir = BASE / "materials" / "self-assessment"
+    if sa_dir.exists():
+        for f in sorted(sa_dir.glob("*.pdf")):
+            title, use = SELF.get(f.stem, (f.stem, "—"))
+            self_docs.append({"code": f.stem, "title": title, "use": use,
+                              "href": "materials/self-assessment/" + f.name})
+    payload = {
+        "slides": slides,
+        "self": self_docs,
+        "mock": [{"href": c["href"], "title": c["title"], "desc": c["desc"], "meta": c["meta"] + " · " + c["file"]}
+                 for c in mock_cards],
+        "notes": [{"href": c["href"], "title": c["title"], "desc": c["desc"], "meta": c["meta"]} for c in note_cards],
+    }
+    text = "window.MATERIALS = %s;\n" % json.dumps(payload, ensure_ascii=False, indent=1)
+    (DATA / "materials.js").write_text(text, encoding="utf-8")
+    return len(text), len(slides), len(self_docs)
+
+
 def build_docs(note_cards, mock_cards):
     tpl = (BASE / "templates" / "docs.tpl.html").read_text(encoding="utf-8")
     html = (tpl
             .replace("{{SHEET}}", sheet_sections())
             .replace("{{NOTES}}", "\n".join(card_html(c) for c in note_cards))
-            .replace("{{MOCK}}", "\n".join(card_html(c) for c in mock_cards))
-            .replace("{{SLIDES}}", slide_rows())
-            .replace("{{SELF}}", self_rows()))
+            .replace("{{SLIDES}}", slide_rows()))
     (BASE / "docs.html").write_text(html, encoding="utf-8")
     return len(html)
 
@@ -340,6 +369,7 @@ def main():
     note_cards = build_doc_pages("notes", "notes")
     mock_cards = build_doc_pages("mock", "mock")
     dsize = build_docs(note_cards, mock_cards)
+    msize, nslides, nself = build_materials(note_cards, mock_cards)
 
     print("\nWrote:")
     print("  data/questions.js        %4d questions (%.1f KB)" % (len(questions), qsize / 1024))
@@ -347,6 +377,7 @@ def main():
     print("  docs.html                %d note + %d mock docs (%.1f KB)" % (len(note_cards), len(mock_cards), dsize / 1024))
     print("  notes/*.html             %d pages" % len(note_cards))
     print("  mock/*.html              %d pages" % len(mock_cards))
+    print("  data/materials.js        %d slides, %d self-assessment docs (%.1f KB)" % (nslides, nself, msize / 1024))
 
     if warnings:
         print("\nWarnings:")

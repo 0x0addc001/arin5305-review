@@ -376,6 +376,7 @@ window.mountPractice = function (root) {
       actions.appendChild(again);
     }
     // update header counters
+    if ($('#bankInfo')) $('#bankInfo').textContent = '题库 ' + QS.length + ' 题 · 已答 ' + Store.overallQuiz().seen + ' 题';
     const doneN = Object.keys(session.answered).length;
     $('#sScore').textContent = '已答 ' + doneN + ' · 正确 ' + session.right;
     $('#sBar').style.width = Math.round((doneN / session.items.length) * 100) + '%';

@@ -9,27 +9,17 @@
 </head>
 <body data-page="docs.html">
 <main class="container">
-
-  <div class="page-head">
-    <div>
-      <h1>文档</h1>
-      <p>速查表 · 整理笔记 · 模拟卷 · 原版课件 · 课程自测题</p>
-    </div>
-    <div class="row" style="margin-left:auto">
-      <a class="btn small" href="content/速查表.pdf" download>下载速查表 PDF</a>
-      <button class="btn small" id="printBtn">打印当前页</button>
-    </div>
-  </div>
-
   <nav class="subtabs" id="subtabs">
-    <a href="#sheet" class="subtab" data-tab="sheet">速查表</a>
+    <a href="#sheet" class="subtab" data-tab="sheet">字典</a>
     <a href="#notes" class="subtab" data-tab="notes">笔记</a>
-    <a href="#mock" class="subtab" data-tab="mock">模拟卷</a>
     <a href="#slides" class="subtab" data-tab="slides">课件</a>
-    <a href="#self" class="subtab" data-tab="self">自测题</a>
   </nav>
 
   <section class="panel" id="panel-sheet" hidden>
+    <div class="row no-print" style="justify-content:flex-end;margin-bottom:10px">
+      <a class="btn small" href="content/速查表.pdf" download>下载 PDF</a>
+      <button class="btn small" id="printBtn">打印当前页</button>
+    </div>
     <div class="card tight no-print" style="margin-bottom:14px">
       <input class="searchbox" id="search" placeholder="搜索：prime path / Tarantula / CoALA / mutation score …">
       <div class="row" style="margin-top:8px"><span class="tiny muted" id="searchInfo"></span></div>
@@ -999,16 +989,7 @@ Mutation : 列 mutant × test 的 kill 矩阵 → 判等价体 → MS = killed/(
 <a class="card" href="notes/04-LLM与Harness.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">04 · LLM 与 Harness</h3><p class="small muted" style="margin:0 0 8px">LLM 的局限与两大策略、harness 四要素与六组件、CoALA 四类记忆、三层对比</p><span class="tiny muted">~819 行 · 04-LLM与Harness.md</span></a>
     </div>
   </section>
-
-  <section class="panel" id="panel-mock" hidden>
-    <p class="small muted" style="margin-top:0">100 分 / 120 分钟全真模拟（题目与答案分开）。做完可以到 <a href="tests.html#exam">测试 → 机考</a> 用自动判分的版本再练一轮。</p>
-    <div class="grid cols-2">
-<a class="card" href="mock/模拟卷A-答案与评分.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">模拟卷 A · 答案与评分</h3><p class="small muted" style="margin:0 0 8px">逐题标答 + 评分点拆解 + 常见错误清单</p><span class="tiny muted">~892 行 · 模拟卷A-答案与评分.md</span></a>
-<a class="card" href="mock/模拟卷A-题目.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">模拟卷 A · 题目</h3><p class="small muted" style="margin:0 0 8px">100 分 / 120 分钟，11 题覆盖全部模块，适合 D9 全真模拟</p><span class="tiny muted">~515 行 · 模拟卷A-题目.md</span></a>
-    </div>
-  </section>
-
-  <section class="panel" id="panel-slides" hidden>
+<section class="panel" id="panel-slides" hidden>
     <p class="small muted" style="margin-top:0">课程原版幻灯片（本地文件，不随仓库发布）。标 <span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span> 的是复习课覆盖的模块；标 <span class="tag">附加阅读</span> 的可跳过。</p>
     <table class="tbl"><thead><tr><th style="width:60px">文件</th><th>主题</th><th style="width:90px">周次</th><th style="width:100px">范围</th></tr></thead>
       <tbody>
@@ -1036,18 +1017,6 @@ Mutation : 列 mutant × test 的 kill 矩阵 → 判等价体 → MS = killed/(
 <tr><td class="mono tiny">41-Harness</td><td><a href="materials/slides/41-Harness.pdf" target="_blank" rel="noopener">Harness engineering for AI coding agents — 四要素、CoALA、三层对比</a><div class="tiny muted">4.5 MB</div></td><td>W7–8</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
       </tbody></table>
   </section>
-
-  <section class="panel" id="panel-self" hidden>
-    <p class="small muted" style="margin-top:0">课程 Self Assessment Center 里与考试相关的 testing 部分（其余 Java/GUI 章节与本课程考试无关，已略去）。</p>
-    <table class="tbl"><thead><tr><th style="width:60px">文件</th><th>内容</th><th style="width:120px">用途</th></tr></thead>
-      <tbody>
-<tr><td class="mono tiny">Ex-Test1A</td><td><a href="materials/self-assessment/Ex-Test1A.pdf" target="_blank" rel="noopener">上面那份的参考答案（含完整 state 写法）</a></td><td>批改</td></tr>
-<tr><td class="mono tiny">Ex-Test1Q</td><td><a href="materials/self-assessment/Ex-Test1Q.pdf" target="_blank" rel="noopener">fault / error / failure 六小问 × 4 个程序（课程自测）</a></td><td>D0 摸底</td></tr>
-<tr><td class="mono tiny">Ex-Test2</td><td><a href="materials/self-assessment/Ex-Test2.pdf" target="_blank" rel="noopener">Graph coverage 练习与解答（Ammann & Offutt Ch.1–2）</a></td><td>D1–D2</td></tr>
-      </tbody></table>
-    <div class="note" style="margin-top:14px">D0 摸底就用 <code>Ex-Test1Q</code> 的四个程序（findLast / lastZero / countPositive / oddOrPos），完整答案见<a href="notes/01-%E6%B5%8B%E8%AF%95%E5%9F%BA%E7%A1%80%E4%B8%8E%E8%A6%86%E7%9B%96.html" target="_blank" rel="noopener">笔记 01</a>。</div>
-  </section>
-
 </main>
 <script src="data/topics.js"></script>
 <script src="data/plan.js"></script>

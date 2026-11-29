@@ -9,18 +9,9 @@
 </head>
 <body data-page="spec.html">
 <main class="container">
-
-  <div class="page-head">
-    <div>
-      <h1 class="brandh1">ARIN5305: Artificial Intelligence in Software Engineering</h1>
-      <p id="specExamLine">加载中…</p>
-    </div>
-    <div class="row" style="margin-left:auto" id="specHeadStats"></div>
-  </div>
-
   <nav class="subtabs" id="subtabs">
     <a href="#overview" class="subtab" data-tab="overview">总览</a>
-    <a href="#plan" class="subtab" data-tab="plan">11 天计划</a>
+    <a href="#plan" class="subtab" data-tab="plan">计划</a>
     <a href="#progress" class="subtab" data-tab="progress">进度</a>
   </nav>
 
@@ -28,11 +19,16 @@
 
   <!-- ============ 总览 ============ -->
   <section class="panel" id="panel-overview" hidden>
+    <div class="spread" style="margin: 0 0 12px">
+      <p class="small muted" id="specExamLine" style="margin:0">加载中…</p>
+      <div class="row" id="specHeadStats"></div>
+    </div>
+
     <div class="grid cols-4" style="margin-bottom:16px">
       <div class="stat"><div class="k">距离考试</div><div class="v" id="specCountdown">—</div><div class="s" id="specCountdownSub">天</div></div>
       <div class="stat"><div class="k">计划完成度</div><div class="v" id="specPlanPct">0%</div><div class="s" id="specPlanSub">0 / 0 项</div></div>
-      <div class="stat"><div class="k">刷题正确率</div><div class="v" id="specQuizPct">—</div><div class="s" id="specQuizSub">还没开始</div></div>
-      <div class="stat"><div class="k">记忆卡已掌握</div><div class="v" id="specCardsPct">0%</div><div class="s" id="specCardsSub">0 / 0</div></div>
+      <div class="stat"><div class="k">单测正确率</div><div class="v" id="specQuizPct">—</div><div class="s" id="specQuizSub">还没开始</div></div>
+      <div class="stat"><div class="k">快测已掌握</div><div class="v" id="specCardsPct">0%</div><div class="s" id="specCardsSub">0 / 0</div></div>
     </div>
 
     <div class="grid cols-2">
@@ -53,9 +49,9 @@
         <div id="specWeak"></div>
         <hr class="sep">
         <div class="row">
-          <a class="btn primary" href="tests.html#practice">开始刷题</a>
-          <a class="btn" href="tests.html#exam">机考模式</a>
-          <a class="btn" href="tests.html#cards">背记忆卡</a>
+          <a class="btn primary" href="tests.html#practice">开始单测</a>
+          <a class="btn" href="tests.html#exam">集测</a>
+          <a class="btn" href="tests.html#cards">快测</a>
         </div>
       </section>
     </div>
@@ -99,10 +95,10 @@
     </div>
 
     <section class="grid cols-4" style="margin-bottom:16px">
-      <div class="stat"><div class="k">刷题总数</div><div class="v" id="sSeen">0</div><div class="s" id="sRight">—</div></div>
+      <div class="stat"><div class="k">单测总数</div><div class="v" id="sSeen">0</div><div class="s" id="sRight">—</div></div>
       <div class="stat"><div class="k">正确率</div><div class="v" id="sPct">—</div><div class="s">按所有作答次数统计</div></div>
-      <div class="stat"><div class="k">机考次数</div><div class="v" id="sAttempts">0</div><div class="s" id="sBest">—</div></div>
-      <div class="stat"><div class="k">记忆卡</div><div class="v" id="sCards">0%</div><div class="s" id="sCardsSub">—</div></div>
+      <div class="stat"><div class="k">集测次数</div><div class="v" id="sAttempts">0</div><div class="s" id="sBest">—</div></div>
+      <div class="stat"><div class="k">快测</div><div class="v" id="sCards">0%</div><div class="s" id="sCardsSub">—</div></div>
     </section>
 
     <div class="grid cols-2">
@@ -117,7 +113,7 @@
     </div>
 
     <section class="card" style="margin-top:14px">
-      <h3>机考记录</h3>
+      <h3>集测记录</h3>
       <div id="attempts"></div>
     </section>
 
