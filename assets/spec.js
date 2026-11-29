@@ -34,7 +34,7 @@
 
   /* ---------------- 总览 ---------------- */
   function examLine() {
-    $('#specExamLine').textContent = 'FINAL · ' + examStr + ' · ' + exam.venue + ' · ' + exam.format;
+    $('#specExamLine').textContent = '考试时间：' + (exam.dateLabel || examStr) + '，考试地点：' + exam.venue;
   }
 
   function renderOverview() {

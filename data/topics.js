@@ -2,6 +2,7 @@
 window.EXAM = {
   title: 'ARIN5305 Artificial Intelligence in Software Engineering',
   date: '2026-12-10T19:00:00+08:00',
+  dateLabel: '2026年12月10日周四 19:00-21:00',
   duration: 120,
   venue: 'Rm 1527, Lift 22',
   section: 'L1',
