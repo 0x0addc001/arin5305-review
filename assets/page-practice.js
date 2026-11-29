@@ -163,7 +163,7 @@
       (q.refs ? '<span class="tiny">' + escapeHtml(q.refs) + '</span>' : '');
 
     $('#qStem').innerHTML = inlineMd(q.stem || '');
-    $('#qCode').innerHTML = q.code ? '<pre><code>' + escapeHtml(q.code) + '</code></pre>' : '';
+    $('#qCode').innerHTML = q.code ? window.U.renderCode(q.code) : '';
     $('#qFeedback').innerHTML = '';
     $('#qActions').innerHTML = '';
 

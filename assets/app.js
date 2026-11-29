@@ -200,6 +200,22 @@
     return Math.round((a - b) / 86400000);
   }
 
+  // Code fields may hold Java source or a markdown-style pipe table (coverage /
+  // kill matrices). Render tables as real tables so they stay aligned.
+  function renderCode(code) {
+    const lines = String(code == null ? '' : code).replace(/\r/g, '').split('\n').filter((l) => l.trim() !== '');
+    const isTable = lines.length >= 2 && lines.every((l) => l.trim().startsWith('|'));
+    if (!isTable) return '<pre><code>' + escapeHtml(code) + '</code></pre>';
+    const rows = lines.map((l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim()));
+    const body = rows.filter((r, i) => !(i === 1 && r.every((c) => /^:?-{2,}:?$/.test(c))));
+    const head = body.shift();
+    return '<table class="tbl matrix"><thead><tr>' +
+      head.map((h) => '<th>' + inlineMd(h) + '</th>').join('') +
+      '</tr></thead><tbody>' +
+      body.map((r) => '<tr>' + r.map((c) => '<td>' + inlineMd(c) + '</td>').join('') + '</tr>').join('') +
+      '</tbody></table>';
+  }
+
   function toast(msg) {
     let el = $('.toast');
     if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
@@ -274,6 +290,6 @@
   window.Store = Store;
   window.U = {
     $, $$, escapeHtml, inlineMd, todayISO, fmtDuration, daysUntil, toast,
-    shuffle, topicLabel, applyTheme, renderChrome
+    shuffle, topicLabel, applyTheme, renderChrome, renderCode
   };
 })();

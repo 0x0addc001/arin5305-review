@@ -61,14 +61,16 @@
 
   function startTimer() {
     clearInterval(ticker);
-    ticker = setInterval(() => {
+    const tick = () => {
       const left = Math.max(0, exam.end - Date.now());
       const el = $('#timer');
-      if (!el) return clearInterval(ticker);
+      if (!el) { clearInterval(ticker); return; }
       el.textContent = fmtDuration(left / 1000);
       el.className = 'timer' + (left < 60000 ? ' bad' : (left < 300000 ? ' warn' : ''));
       if (left <= 0) { clearInterval(ticker); submit(true); }
-    }, 500);
+    };
+    tick();
+    ticker = setInterval(tick, 500);
   }
 
   /* ---------- render ---------- */
@@ -121,7 +123,7 @@
       '<span class="tag">' + escapeHtml(q.id) + '</span>' +
       (q.type === 'short' ? '<span class="tag">简答 · 交卷后自评</span>' : '');
     $('#qStem').innerHTML = inlineMd(q.stem || '');
-    $('#qCode').innerHTML = q.code ? '<pre><code>' + escapeHtml(q.code) + '</code></pre>' : '';
+    $('#qCode').innerHTML = q.code ? window.U.renderCode(q.code) : '';
 
     const body = $('#qBody');
     body.innerHTML = '';
@@ -269,7 +271,7 @@
         '<div style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">' +
         '<div class="small"><b>' + escapeHtml(q.id) + '</b> · ' + escapeHtml(topicLabel(q.topic)) + '</div>' +
         '<div class="small" style="margin:6px 0">' + inlineMd(q.stem) + '</div>' +
-        (q.code ? '<pre><code>' + escapeHtml(q.code) + '</code></pre>' : '') +
+        (q.code ? window.U.renderCode(q.code) : '') +
         '<div class="small muted" style="margin:6px 0">你的答案：' + escapeHtml(((exam.answers[q.id] || {}).raw) || '（空）') + '</div>' +
         '<div class="feedback ok" style="margin:8px 0"><div class="head">参考答案要点</div><ul style="margin:4px 0 0 18px">' +
         (q.answer || []).map((p) => '<li>' + inlineMd(p) + '</li>').join('') + '</ul></div>' +
@@ -287,7 +289,7 @@
           '<span class="tag topic">' + escapeHtml(topicLabel(q.topic)) + '</span>' +
           '<span class="tiny muted">' + escapeHtml(q.id) + '</span></div>' +
           '<div class="small">' + inlineMd(q.stem) + '</div>' +
-          (q.code ? '<pre><code>' + escapeHtml(q.code) + '</code></pre>' : '') +
+          (q.code ? window.U.renderCode(q.code) : '') +
           (q.options ? '<div class="small muted" style="margin-top:6px">' + (q.answer || []).map((k) => '✓ ' + inlineMd(q.options[k] || '')).join('<br>') + '</div>' : '') +
           (q.type === 'numeric' ? '<div class="small muted" style="margin-top:6px">正确答案：<code>' + escapeHtml(String(q.answer)) + '</code>　你的答案：<code>' + escapeHtml((a || {}).raw || '空') + '</code></div>' : '') +
           (q.type === 'short' ? '<div class="small muted" style="margin-top:6px">你的答案：' + escapeHtml((a || {}).raw || '空') + '</div>' : '') +
