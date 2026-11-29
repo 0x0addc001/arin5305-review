@@ -9,6 +9,22 @@ HKUST **ARIN5305 — Artificial Intelligence in Software Engineering**（2026 Fa
 
 ---
 
+## 界面
+
+| 总览（倒计时 / 今日任务 / 薄弱模块） | 刷题（即时解析） |
+|---|---|
+| ![dashboard](docs/dashboard.png) | ![practice](docs/practice.png) |
+
+| 机考（限时 + 答题卡 + 标记） | 交卷后自动判分与逐题回顾 |
+|---|---|
+| ![exam](docs/exam-running.png) | ![result](docs/exam-result.png) |
+
+| 记忆卡（Leitner 盒子） | 进度（模块掌握度 / 错题本 / 日历） |
+|---|---|
+| ![cards](docs/cards.png) | ![stats](docs/stats.png) |
+
+---
+
 ## 功能
 
 | 页面 | 作用 |
@@ -107,6 +123,7 @@ node tests/smoke.cjs          # 7 个页面的渲染 / 判分 / 持久化 / 搜�
 ├── assets/            # style.css + 各页面脚本（原生 JS，无框架）
 ├── data/              # topics.js, plan.js + 题库源 JSON 与生成的 questions.js / cards.js
 ├── content/           # 速查表.md（源）与可下载的 PDF
+├── docs/              # README 用的界面截图
 ├── templates/         # cheatsheet.tpl.html
 ├── tools/             # build_data.py（校验+生成）、build_pdf.py、mdmath.py
 ├── tests/             # smoke.cjs（浏览器冒烟测试）
