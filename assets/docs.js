@@ -23,5 +23,22 @@
     location.hash = t.dataset.tab;
   }));
   window.addEventListener('hashchange', () => show(fromHash()));
+  /* 课件 PDF 未随仓库发布时，给出说明而不是死链 */
+  let checkedSlides = false;
+  function checkSlides() {
+    if (checkedSlides) return;
+    checkedSlides = true;
+    const link = document.querySelector('#panel-slides a[href^="materials/slides/"]');
+    if (!link) return;
+    window.U.checkAvailable(link.href, () => {
+      const table = document.querySelector('#panel-slides table');
+      if (table) table.hidden = true;
+      const p = document.querySelector('#panel-slides p');
+      if (p) p.innerHTML = '课件 PDF 只在本地副本里（版权原因未提交到仓库），线上打开时不可用。本地运行时把 PDF 放在 <code>materials/slides/</code> 即可。复习内容请看<a href="#notes">笔记</a>与<a href="#sheet">字典</a>。';
+    });
+  }
+
+  window.addEventListener('hashchange', () => { if (fromHash() === 'slides') checkSlides(); });
   show(fromHash());
+  if (fromHash() === 'slides') checkSlides();
 })();

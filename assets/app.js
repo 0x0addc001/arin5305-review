@@ -223,6 +223,15 @@
     return table + (rest ? '<p class="small muted" style="margin:-6px 0 12px">' + inlineMd(rest) + '</p>' : '');
   }
 
+  // Some PDFs (course slides, self-assessment) are local-only for copyright
+  // reasons. On a published site the links 404 — degrade gracefully.
+  function checkAvailable(url, onMissing) {
+    if (!/^https?:/.test(location.protocol)) return;   // file:// → keep as is
+    fetch(url, { method: 'HEAD' }).then((r) => {
+      if (!r.ok) onMissing();
+    }).catch(() => { /* offline: keep as is */ });
+  }
+
   function toast(msg) {
     let el = $('.toast');
     if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
@@ -293,6 +302,6 @@
   window.Store = Store;
   window.U = {
     $, $$, escapeHtml, inlineMd, todayISO, fmtDuration, daysUntil, toast,
-    shuffle, topicLabel, applyTheme, renderChrome, renderCode
+    shuffle, topicLabel, applyTheme, renderChrome, renderCode, checkAvailable
   };
 })();

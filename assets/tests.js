@@ -65,6 +65,23 @@
     }
   }
 
+  /* 原版自测题 PDF 未随仓库发布时，给出说明 */
+  let checkedSelf = false;
+  function checkSelf() {
+    if (checkedSelf) return;
+    checkedSelf = true;
+    const link = document.querySelector('#selfRows a[href^="materials/self-assessment/"]');
+    if (!link) return;
+    window.U.checkAvailable(link.href, () => {
+      const table = document.querySelector('#panel-self table');
+      if (table) table.hidden = true;
+      const p = document.querySelector('#panel-self p');
+      if (p) p.innerHTML = '原版自测题 PDF 只在本地副本里（版权原因未提交到仓库）。等价练习见<a href="#practice">单测</a>里的相关模块，答案在<a href="docs.html#notes">笔记</a>中。';
+    });
+  }
+
+  window.addEventListener('hashchange', () => { if (fromHash() === 'self') checkSelf(); });
   renderMaterials();
   show(fromHash());
+  if (fromHash() === 'self') checkSelf();
 })();

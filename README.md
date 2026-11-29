@@ -88,7 +88,7 @@ python3 -m http.server 8000
 | 笔记、模拟卷、速查表、复习计划 | `content/**/*.md` | 是 |
 | 原版 slide、课程自测题 | `materials/slides/*.pdf`、`materials/self-assessment/*.pdf` | **否**（版权 + 体积，已在 `.gitignore` 中排除） |
 
-课件与自测题只在本地可用；如果要部署到 Pages 且仓库是**私有**的，可以把 `.gitignore` 里那两行删掉再提交。
+课件与自测题只在本地可用：线上打开时「课件」和「自测」两个标签会提示 PDF 不可用，其余功能不受影响。想让线上的课件也能打开，删掉 `.gitignore` 里那两行再提交（会公开课程材料，请自行确认是否符合课程要求）。
 
 ## 修改内容
 
