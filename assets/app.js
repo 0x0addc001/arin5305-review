@@ -271,7 +271,7 @@
     bar.className = 'topbar';
     bar.innerHTML =
       '<div class="topbar-inner">' +
-      '<div class="brand">ARIN5305 <span>· Final Review</span></div>' +
+      '<div class="brand">ARIN5305:<span> Artificial Intelligence in Software Engineering</span></div>' +
       '<nav class="nav">' +
       NAV.map(([href, label]) =>
         '<a href="' + href + '"' + (href === active ? ' class="active"' : '') + '>' + label + '</a>'

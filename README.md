@@ -1,4 +1,4 @@
-# ARIN5305 · Final Review
+# ARIN5305: Artificial Intelligence in Software Engineering
 
 HKUST **ARIN5305 — Artificial Intelligence in Software Engineering**（2026 Fall）期末复习站。
 

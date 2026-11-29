@@ -6,6 +6,7 @@
   const byId = {};
   QS.forEach((q) => { byId[q.id] = q; });
 
+  const BRAND = 'ARIN5305: Artificial Intelligence in Software Engineering';
   const exam = window.EXAM;
   const examDate = new Date(exam.date);
   const examStr = examDate.toLocaleString('zh-CN', {
@@ -247,7 +248,7 @@
     if (name === 'overview') renderOverview();
     if (name === 'plan') renderPlan();
     if (name === 'progress') renderProgress();
-    document.title = labels[name] + ' · ARIN5305 · Final Review';
+    document.title = labels[name] + ' · ' + BRAND;
     window.scrollTo({ top: 0 });
   }
 
