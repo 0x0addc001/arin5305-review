@@ -23,7 +23,7 @@
     $('#specHeadStats').innerHTML =
       '<span class="tag topic">计划 ' + p.pct + '%</span>' +
       '<span class="tag topic">单测 ' + (q.seen ? q.pct + '%' : '—') + '</span>' +
-      '<span class="tag topic">卡片 ' + c.pct + '%</span>';
+      '<span class="tag topic">快测 ' + c.pct + '%</span>';
   }
 
   function refresh() {
