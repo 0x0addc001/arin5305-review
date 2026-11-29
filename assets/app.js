@@ -261,13 +261,9 @@
   }
 
   const NAV = [
-    ['index.html', '总览'],
-    ['plan.html', '11 天计划'],
-    ['practice.html', '刷题'],
-    ['exam.html', '机考'],
-    ['cards.html', '记忆卡'],
-    ['stats.html', '进度'],
-    ['cheatsheet.html', '速查表']
+    ['spec.html', '规格'],
+    ['docs.html', '文档'],
+    ['tests.html', '测试']
   ];
 
   function renderChrome(active) {

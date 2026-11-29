@@ -1,0 +1,1774 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARIN5305 期末复习笔记 04 — LLM for SE 与 Harness Engineering · ARIN5305 · Final Review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="container">
+  <p class="small"><a href="../docs.html#notes">← 文档</a> <span class="muted">· 源文件 content/notes/04-LLM与Harness.md</span></p>
+  <div class="page-head"><div><h1>ARIN5305 期末复习笔记 04 — LLM for SE 与 Harness Engineering</h1><p>用户/复习版页码 ↔ 讲义原文页码（同一张幻灯片在两份 deck 里编号不同）：</p></div></div>
+  <article class="sheet">
+<h1>ARIN5305 期末复习笔记 04 — LLM for SE 与 Harness Engineering</h1>
+<blockquote>
+<p>覆盖：<code>40-LLM.txt</code>（Is LLM a Dependable Coding Copilot?, 95 页）、<code>41-Harness.txt</code>（Foundations of Harness Programming &amp; Engineering, 103 页）、<code>30-Review.txt</code> p76–p98（复习版）。
+原则：<strong>只依据幻灯片</strong>。凡幻灯片没讲、由我补的推理，一律标 <strong>【推导】</strong>；幻灯片完全没涉及的标 <strong>【幻灯片未展开】</strong>。
+考试形式提醒：open hard-copy notes、2 小时、<strong>手写</strong>。→ 本笔记刻意做成"表格 + 骨架句"，方便手抄成小抄；论述题请背 §4 的六段式骨架。</p>
+</blockquote>
+<hr />
+<h2>0. 页码对照（避免对不上）</h2>
+<p>用户/复习版页码 ↔ 讲义原文页码（同一张幻灯片在两份 deck 里编号不同）：</p>
+<table>
+<thead>
+<tr>
+<th>内容</th>
+<th>复习版 <code>30-Review</code></th>
+<th>讲义 <code>41-Harness</code></th>
+<th>讲义 <code>40-LLM</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Findings / Advice 表</td>
+<td>p81</td>
+<td>—</td>
+<td>p95</td>
+</tr>
+<tr>
+<td>Desirable vs Undesirable</td>
+<td>p89</td>
+<td>p54</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Loop / Graph / Harness 三维对比表</td>
+<td>p98</td>
+<td>p97</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Agent = LLM + Harness（四要素）</td>
+<td>p82</td>
+<td>p13–15</td>
+<td>—</td>
+</tr>
+<tr>
+<td>CoALA 四类记忆</td>
+<td>p86–87</td>
+<td>p22–24</td>
+<td>—</td>
+</tr>
+<tr>
+<td>AGENTS.md 全文</td>
+<td>p90–91</td>
+<td>p60–61</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Cordis / Fiber</td>
+<td>p95–96</td>
+<td>p78–79</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>一个关键事实：<strong>复习版 p81 的 Findings/Advice 就是 40-LLM 的 p95</strong>，两处文字完全一致。考试若写 "p81"，指的是复习 deck。</p>
+<hr />
+<h2>1. 考点地图（先看这张，决定背什么）</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>题型</th>
+<th>常见问法</th>
+<th>答题骨架（手写时照抄这个顺序）</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>概念辨析</strong></td>
+<td>"harness engineering / loop engineering / graph engineering 区别？""boundary 和 guardrail 区别？""semantic vs procedural memory？"</td>
+<td>先给一句定义 → 再给"它管什么/不管什么" → 最后给一个典型 failure</td>
+<td>41 p13/35–36/95–97；30 p82/98</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>给场景判断该用哪个 harness 组件</strong></td>
+<td>"某 agent 反复改错文件/无限循环/看不到测试输出，应补哪个组件？"</td>
+<td>症状 → 缺失组件 → 该组件应提供什么 observation/limit → 防哪种 failure</td>
+<td>41 p20–21/39–50/54</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>给坏 prompt / 坏 harness 设计，指出问题并改</strong></td>
+<td>"评价这段 harness 设计""改写这个 prompt"</td>
+<td>逐条对照 p54 的 desirable/undesirable 四项 + p18 五个 misconception → 给出改写后的 prompt（含 allowed files / current issue / return one action / attempt count）</td>
+<td>41 p18/54；30 p89</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>论述 LLM 在 SE 任务的局限与应对</strong></td>
+<td>"LLM 能替代软件工程师吗？""为什么不能只靠 LLM 生成测试？"</td>
+<td>局限（弱逻辑推理 / long tail / hallucination / 编造 properties / 不能判正确性）→ 每个局限配一条应对（Strategy 1/2 + SE 技术验证）→ 结论：human 保留 "what"，LLM 做 "how"</td>
+<td>40 p7/26/27/28/95</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Long tail / 三种策略</strong></td>
+<td>"什么是 long tail？两种策略各举两例并比较代价"</td>
+<td>long tail 图景 → Strategy 1（任务变换）vs Strategy 2（知识注入，5 种手段）→ 各自适用场景与代价 → 常组合使用</td>
+<td>40 p27–28</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>CoALA 四类记忆归类题</strong></td>
+<td>"把下面这些产物归入 working/semantic/procedural/episodic"</td>
+<td>抓"是否 always-on + 生命周期 + 载体"三个判据</td>
+<td>41 p22–24；30 p86–87</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>AGENTS.md vs SKILL.md 分工</strong></td>
+<td>"为什么这个规则该写进 AGENTS.md 而不是 SKILL.md？"</td>
+<td>durable policy vs task-specific procedure → 再讲 progressive loading 的 token 理由</td>
+<td>41 p59–66/94；30 p90–92</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>设计题（最可能的大题）</strong></td>
+<td>"设计一个 harness 让 agent 强化一个弱断言"</td>
+<td>见 §4 六段式：components → policy → 停止条件 → 报告 → 评估可靠性</td>
+<td>41 p9–12/20–21/37–38/60–61</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>平台/理论题</strong></td>
+<td>"Agents SDK 做什么？""Cordis 的 temporal/spatial composability 与 confluence？""Fiber 生命周期"</td>
+<td>背 p28 三步 flow、p78 三性质、p79 五状态 + disposers</td>
+<td>41 p28–30/76–79</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话定位本主题</strong>：LLM 有能力但不可靠（§2）；harness 是把这个不可靠模型工程化成可靠 agent 的那一层（§3）；考试既考"知道概念"也考"会不会设计"（§4）。</p>
+<hr />
+<h2>2. LLM for SE</h2>
+<h3>2.1 LLM 可做的 SE 任务清单（背这一段即可）</h3>
+<p>幻灯片 p27 原句：LLMs can facilitate various SE tasks:</p>
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>英文</th>
+<th>幻灯片中的证据/延伸</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>代码生成</td>
+<td>code generation</td>
+<td>RQ-1，LeetCode 240 题（p81–85）</td>
+</tr>
+<tr>
+<td>代码摘要</td>
+<td>code summarization</td>
+<td>RQ-3，Sc/Si 相似度（p88–91）</td>
+</tr>
+<tr>
+<td>代码审查</td>
+<td>code review</td>
+<td>仅列在任务清单（p27），<strong>【幻灯片未展开】</strong>实验</td>
+</tr>
+<tr>
+<td>代码分析</td>
+<td>code analysis</td>
+<td>仅列在清单（p27）</td>
+</tr>
+<tr>
+<td>测试生成</td>
+<td>test generation</td>
+<td>Differential Prompting（p38–54）</td>
+</tr>
+<tr>
+<td>故障定位</td>
+<td>fault localization</td>
+<td>仅列在清单（p27）</td>
+</tr>
+<tr>
+<td>代码修复</td>
+<td>code repair</td>
+<td>RQ-2，Refactory（p86–87）</td>
+</tr>
+<tr>
+<td>需求分析</td>
+<td>requirement analysis</td>
+<td>p9–19 的 SDLC 图；"refine requirements"回路</td>
+</tr>
+<tr>
+<td>（延伸）意图推断</td>
+<td>intention inference</td>
+<td><strong>这是 LLM 的强项</strong>：p30/p36/p52（30/40 题 100% 推断正确）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>贯穿全篇的分工结论（p14）</strong>：</p>
+<blockquote>
+<p>Division of labor — <strong>Humans focus on "what"; LLMs focus on "how".</strong>
+且 "In the foreseeable future, human will maintain a major role in LLM-based software development"（p13）。</p>
+</blockquote>
+<h3>2.2 核心局限（本主题最高频考点）</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>局限</th>
+<th>幻灯片原话/证据</th>
+<th>直接后果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td><strong>weak logical reasoning</strong></td>
+<td>"A fundamental limitation of LLM is that it is weak in logical reasoning. Answers that require logical reasoning are not necessarily correct."（p7）</td>
+<td>生成的程序"看起来对"，语义错</td>
+</tr>
+<tr>
+<td>L2</td>
+<td><strong>long tail of training data</strong></td>
+<td>"LLM training data has a very long tail"；每个 SE 任务 t 都落在 long tail 的某些 zone（p27）</td>
+<td>常见任务表现好，冷门任务骤降</td>
+</tr>
+<tr>
+<td>L3</td>
+<td><strong>hallucination / 编造 properties</strong></td>
+<td>"they often make up stories (or properties) based on the code that LLMs have learnt"（p95）；"ChatGPT may make up a code summary based on training samples similar to the given buggy code"（p91）</td>
+<td>会给出自信但虚构的"性质/证据"（如 coverage 蕴含关系、期望输出）</td>
+</tr>
+<tr>
+<td>L4</td>
+<td><strong>不能可靠判断程序正确性</strong></td>
+<td>"Cannot reliably reason about if a program is correct"（p12）；"LLM Chat cannot tell whether a program is correct or not"（p36）</td>
+<td>不能当 test oracle，不能当 reviewer 的最终裁决</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>说不出 actual output / expected output</td>
+<td>p36 三挑战</td>
+<td>无法独立完成测试判定</td>
+</tr>
+<tr>
+<td>L6</td>
+<td>生成的测试多为 false positive</td>
+<td>"More likely a false positive than a true positive"（p26）；"test cases generated by LLMs can result in many false positives, even they generate many test cases achieving high code coverage"（p34）</td>
+<td>高覆盖率 ≠ 有效测试</td>
+</tr>
+<tr>
+<td>L7</td>
+<td>对常见代码的小扰动不敏感</td>
+<td>"LLMs are relatively insensitive to small perturbation in the code that they have often seen"（p61）</td>
+<td>见到"熟悉的形状"就套用记忆中的实现</td>
+</tr>
+<tr>
+<td>L8</td>
+<td>忽略给定约束</td>
+<td>gcd 补全实验中 "May ignore the given constraint"（p77–78）</td>
+<td>任务约束需由 harness/测试强制</td>
+</tr>
+<tr>
+<td>L9</td>
+<td>修复不做最小改动</td>
+<td>"repaired programs may not exercise the minimal changes necessary"（p93）</td>
+<td>补丁难审、可能引入无关改动</td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 反例精讲：<code>max_sublist_sum</code>（必背，论述题当例子用）</h3>
+<p><strong>需求（p6）</strong>：给整数 list <code>nums</code>，返回任意<strong>连续子列表</strong>的最大可能和。</p>
+<p><strong>LLM 生成的代码（p6，逐字）</strong>：</p>
+<pre><code class="language-python">def max_sublist_sum(nums):
+    if not nums:
+        return 0
+    max_sum = nums[0]
+    for i in range(1, len(nums)):
+        if nums[i] &gt; nums[i-1]:
+            max_sum += nums[i]
+        else:
+            max_sum = nums[i]
+    return max_sum
+</code></pre>
+<p><strong>幻灯片给出的事实（p8）</strong>：Input <code>[4, -5, 2, 1, -1, 3]</code> → <strong>Output: 2</strong>，<strong>Expected output: 5</strong>（sublist <code>[2, 1, -1, 3]</code>）。</p>
+<p><strong>【推导】逐步手算（考试可直接画出这张表，说明"为什么错"）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>i</th>
+<th><code>nums[i]</code></th>
+<th>比较 <code>nums[i] &gt; nums[i-1]</code></th>
+<th>执行分支</th>
+<th><code>max_sum</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>初始化 <code>max_sum = nums[0]</code></td>
+<td>4</td>
+</tr>
+<tr>
+<td>1</td>
+<td>-5</td>
+<td>-5 &gt; 4? 否</td>
+<td>重置</td>
+<td><strong>-5</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>2</td>
+<td>2 &gt; -5? 是</td>
+<td>累加</td>
+<td>-3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>1 &gt; 2? 否</td>
+<td>重置</td>
+<td><strong>1</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>-1</td>
+<td>-1 &gt; 1? 否</td>
+<td>重置</td>
+<td><strong>-1</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>3</td>
+<td>3 &gt; -1? 是</td>
+<td>累加</td>
+<td><strong>2</strong></td>
+</tr>
+</tbody>
+</table>
+<p>返回 2 ≠ 5。</p>
+<p><strong>为什么会错（分三层，考试按层给分）</strong>：</p>
+<ol>
+<li><strong>算法层</strong>：它把"最大子数组和"错解成"<strong>相邻元素递增就累加</strong>"的局部模式。
+   - 缺少两个状态的不变式（正确版本见 p22 的 Kadane）：
+     <code>cur_max = max(cur_max + num, num)</code>；<code>max_sum = max(max_sum, cur_max)</code>。
+   - 它<strong>从不维护全局最优</strong>，<code>max_sum</code> 只保留"当前这一段"，一旦遇到下降就丢弃之前所有积累，于是跨过负数的更优子数组（<code>[2,1,-1,3]</code>，和为 5）永远找不到。
+   - 它把 <code>max_sum</code> 既当"当前段和"又当"历史最优"，<strong>两个角色被强行合并</strong>——这是 bug 的根。</li>
+<li><strong>规格层</strong>：需求"若全为负则最大和为 0"没被实现。对 <code>[-2, -4, -6, -5]</code>，按同一逻辑手算得 <strong>-11</strong>，而期望是 <strong>0</strong>（p15 Test 4）。同理 <code>[-1, 2]</code> 手算得 1，期望 2（p15 Test 2）——这正是 p17 上那两个 ✗。</li>
+<li><strong>LLM 层（幻灯片要的那层解释）</strong>：这不是"打错字"，而是 <strong>weak logical reasoning（p7）</strong>：模型从训练数据里检索到"遍历 + 比较相邻元素 + 累加"的高频代码形状（"insensitive to small perturbation" p61 / "make up stories or properties" p95），做出了<strong>表面模式匹配</strong>而不是对不变式的推导。所以它能通过 <code>[]</code>→0 这类常见用例（p15 Test 1），却在需要真正推理的输入上崩。</li>
+<li><strong>附带的重要事实</strong>：另一个 buggy 版本 <code>mp1</code> 对同一输入的实际输出是 <strong>4</strong>（p32–35），而期望是 5 → 同一"简单"任务上，LLM 家族（ChatGPT / GPT-4 / Vicuna）<strong>共同出现 test oracle problem</strong>（p32）。说明这不是单个模型的偶发失误。</li>
+</ol>
+<p><strong>这个例子在答题里能同时支撑 4 个论点</strong>：①弱逻辑推理；②不能判正确性；③需要 tests 来暴露（p34）；④需要 SE 技术（differential testing）来补救（p41–46）。</p>
+<h3>2.4 Long tail 图景（p27，必背一句话）</h3>
+<blockquote>
+<p><strong>横轴 = Amount of Training Data，纵轴 = Task。每个 SE 任务 t 都落在 long tail 区域的某些 specific zones，那里 LLM 训练不足。</strong></p>
+</blockquote>
+<ul>
+<li>推论 1：<strong>同一任务内部也有长尾</strong>——"排序"很常见，但"给定了并列值稳定性要求 + 全负返回 0 的子数组和"就滑入长尾。所以"常见任务"是程度问题，不是二值判断。</li>
+<li>推论 2：p27 明确写 <strong>"We favor open models over closed models"</strong>（偏好开源模型）——因为开源模型可 fine-tune / 可本地部署，才谈得上 Strategy 2 的第一项。</li>
+<li>推论 3：这解释了为什么 p57 说 Differential Prompting 只在"能在公开仓库找到相似代码"时有效——<strong>找不到相似代码 = 落在长尾深处</strong>，此时推断出的 intention 会 "incomplete or contains errors"，也生不出好的 reference versions。</li>
+</ul>
+<h3>2.5 两大策略（p28，必背表）</h3>
+<p>p28 把"研究视角"拆成两问，再给两条策略：</p>
+<blockquote>
+<p><strong>Benchmarking</strong>：evaluate a model M's true performance on a specific task.
+<strong>Empirical studies</strong>：characterize the required/missing knowledge for a specific task by model M.
+<strong>Strategy 1</strong>：Develop an effective SE transformation from t to t1, t2, … where M is well trained on t1, t2, …
+<strong>Strategy 2</strong>：Develop effective SE techniques to enrich M's knowledge for t by embedding the missing knowledge.</p>
+</blockquote>
+<h4>Strategy 1 — 任务变换 t → t1, t2, …（把任务搬到 LLM 的"舒适区"）</h4>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心思想</td>
+<td>不改模型，改<strong>任务的表达形式</strong>：把"LLM 不擅长的任务 t"分解/重写成"LLM 擅长的 t1, t2, …"，再用 SE 手段把子结果合成为 t 的答案</td>
+</tr>
+<tr>
+<td>幻灯片内的标准实例</td>
+<td><strong>Differential Prompting</strong>（p37–47）：不要求 LLM 直接给 failing test（t，长尾），而是拆成：<br>t1 = "推断程序意图"（p30/p36/p52，LLM 强项）<br>t2 = "按意图生成 reference version"（p40，LLM 强项）<br>然后用 <strong>differential testing</strong> 比较 PUT 与 reference 的输出 → 得到 failing test（p41）</td>
+</tr>
+<tr>
+<td>其他同族证据</td>
+<td>p32–35 的 test oracle problem 也用"绕开 oracle"的思路；p58–60 进一步用 <strong>backward analysis + forward analysis + symbolic execution</strong> 把"单元级 failing test"放大成 PUT 级 failing test（s(y) 抽象 + Symvalic Execution Builder）；p23–25 <strong>failure-driven test generation</strong>（生成 failing test → 反馈 → 重复）</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>任务本身需要 LLM 不具备的推理/判定能力，但<strong>可以分解成若干个 LLM 已见惯的子任务</strong>；且存在可自动化的"合成器"（差分测试、符号执行、约束求解）</td>
+</tr>
+<tr>
+<td>代价</td>
+<td>①需要<strong>额外设计变换与合成器</strong>（工程成本在 SE 侧，不在模型侧）；②依赖前提：<strong>存在"相似代码"</strong>（p57 明确：只对 common coding task 有效；否则 intention 推断不完整/有错，reference 也生成不出来）；③reference 自身可能有 bug → 引入 <strong>false positive</strong>（p42–45：mr1 输出 5、mr2 输出 5，但 mr1 在 <code>[-1,2]</code> 上输出 1、mr2 输出 <code>-inf</code>，两个 reference 的 bug 各不相同）；④多 reference 一致性的假设只是"likely to be correct"，不是保证（p45）</td>
+</tr>
+</tbody>
+</table>
+<h4>Strategy 2 — 知识注入（enrich M's knowledge for t）</h4>
+<p>p28 原文列 5 种手段，逐个给"适用场景 / 代价"：</p>
+<table>
+<thead>
+<tr>
+<th>手段</th>
+<th>做法（幻灯片依据）</th>
+<th>适用场景</th>
+<th>代价 / 风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Model fine-tuning</strong></td>
+<td>用领域数据调整模型</td>
+<td>任务高频、数据充足、需要把领域规则"固化"进模型</td>
+<td>需要标注/训练数据与算力；模型迭代即失效；p27 说 "favor open models" 正是因为 closed model 做不到这一步。<strong>【幻灯片未展开】</strong>具体成本与效果数据</td>
+</tr>
+<tr>
+<td><strong>Context in prompts</strong></td>
+<td>把缺失知识直接写进 prompt</td>
+<td>知识量小、任务一次性、要求可复现</td>
+<td>受 context window 限制；p70 指出"一次给太多 context 会 degrade reasoning、lost focus"；p18 指出 prompt 不是 agent 的全部</td>
+</tr>
+<tr>
+<td><strong>Prompt chaining (with additional feedback between prompts)</strong></td>
+<td>多轮 prompt，中间插入<strong>反馈</strong>（测试结果/失败信息）</td>
+<td>需要"试错—修正"的任务（修复、测试强化、debug）</td>
+<td>轮数↑ → token 与延迟线性↑；需要<strong>停止条件</strong>否则死循环（p97 表 loop 的 typical failure："loops forever, or stops too early"）；反馈质量决定成败（坏反馈 = 原地打转，见 p54 undesirable）</td>
+</tr>
+<tr>
+<td><strong>Retrieval-Augmented Generation (RAG)</strong></td>
+<td>检索外部知识库再拼进 context</td>
+<td>知识库大、更新频繁、不宜进权重</td>
+<td>检索质量是上限；检索结果污染 context；召回内容本身可能错。<strong>【幻灯片未展开】</strong>RAG 的评测细节</td>
+</tr>
+<tr>
+<td><strong>Test-time compute / Test-time training (TTT)</strong></td>
+<td>推理时多采样/多尝试/在线适应</td>
+<td>需要"多试几次才对"的任务</td>
+<td>计算成本随尝试次数上升。幻灯片中的实证支持：p87 "Multiple attempts are often needed for finding a correct repair"；p84 每题尝试 5 次；p50–54 每个实验重复 10 次</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Strategy 1 vs Strategy 2 一句话对比（论述题收尾用）</strong>：</p>
+<blockquote>
+<p>Strategy 1 改<strong>任务的形状</strong>去迁就模型；Strategy 2 改<strong>模型/上下文的知识</strong>去适配任务。前者把可靠性寄托在 SE 的自动化合成器上，后者把可靠性寄托在知识供给与多轮反馈上；<strong>真实系统两者并用</strong>（Differential Prompting 同时是 Strategy 1 的变换 + Strategy 2 的 prompt chaining with feedback）。</p>
+</blockquote>
+<h3>2.6 Benchmarking vs Empirical study（易混，必须分清）</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Benchmarking</th>
+<th>Empirical study</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p28 定义</td>
+<td>evaluate a model M's <strong>true performance</strong> on a specific task</td>
+<td><strong>characterize the required/missing knowledge</strong> for a specific task by model M</td>
+</tr>
+<tr>
+<td>回答的问题</td>
+<td>"它有多强？"（分数）</td>
+<td>"它为什么不行？缺什么知识？"（机制）</td>
+</tr>
+<tr>
+<td>产出</td>
+<td>通过率、precision、repair rate</td>
+<td>失败模式、知识缺口、可改进的方向（→ 直接喂给 Strategy 1/2）</td>
+</tr>
+<tr>
+<td>幻灯片实例</td>
+<td>RQ-1 LeetCode 240 题（p81–85）；RQ-2 Refactory 1783 buggy（p86–87）；RQ-4 CodeForces 7 题（p54）</td>
+<td>RQ-2 意图推断成功率分布（p52）；RQ-3 Sc vs Si 相似度分布（p88–91）；p57 "anatomy"分析（为什么只在常见任务有效）</td>
+</tr>
+<tr>
+<td>关系</td>
+<td>先 benchmarking 知道差距，再 empirical study 知道<strong>缺什么知识</strong>，最后用 Strategy 1/2 补</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+<h3>2.7 关键实证数字（手写小抄用，写 2–3 个就够）</h3>
+<p><strong>RQ-1 代码生成（p81/p84–85）</strong>
+- Benchmark：LeetCode <strong>240 = 2×4×3×10</strong>（2 个时期 2016–2020 / 2022；4 类任务 Array/String/Hash table/Sorting；3 个难度；每组合 10 题）；每题尝试 <strong>5</strong> 次。
+- "8 (0.66)" 读法：10 题中有 8 题在某次尝试中生成了正确程序；平均 <strong>66%</strong> 的生成程序正确。
+- 与 OpenAI 报告一致（p85，GPT-4 vs GPT-3.5）：LeetCode easy <strong>31/41 vs 12/41</strong>；medium <strong>21/80 vs 8/80</strong>；hard <strong>3/45 vs 0/45</strong> → 难度越高越崩。
+- 三个模型（p83）：ChatGPT（2022-11）、Codex（2021-06）、CodeGen（2022-03，<strong>open-source local</strong>）。</p>
+<p><strong>RQ-2 程序修复（p86–87，Refactory：2442 correct + 1783 buggy，5 类常见任务）</strong></p>
+<table>
+<thead>
+<tr>
+<th>Problems</th>
+<th>#LoC</th>
+<th>#Buggy</th>
+<th>GPT Top-5</th>
+<th>GPT AVG-5</th>
+<th>Dex Top-5</th>
+<th>Dex AVG-5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Seq Search</td>
+<td>10</td>
+<td>575</td>
+<td>89.0%</td>
+<td>17.8%</td>
+<td>63.3%</td>
+<td>14.3%</td>
+</tr>
+<tr>
+<td>Uniq Dates</td>
+<td>28</td>
+<td>435</td>
+<td>74.0%</td>
+<td>14.9%</td>
+<td>61.4%</td>
+<td>12.5%</td>
+</tr>
+<tr>
+<td>Dup Elim</td>
+<td>7</td>
+<td>308</td>
+<td>97.7%</td>
+<td>19.5%</td>
+<td>83.8%</td>
+<td>17.9%</td>
+</tr>
+<tr>
+<td>Sorting Tup</td>
+<td>9</td>
+<td>357</td>
+<td>87.7%</td>
+<td>17.5%</td>
+<td>58.3%</td>
+<td>12.0%</td>
+</tr>
+<tr>
+<td>Top-k Elm</td>
+<td>11</td>
+<td>108</td>
+<td>97.2%</td>
+<td>19.3%</td>
+<td>50.0%</td>
+<td>15.7%</td>
+</tr>
+<tr>
+<td><strong>Overall</strong></td>
+<td>14</td>
+<td>1783</td>
+<td><strong>87.1%</strong></td>
+<td><strong>17.4%</strong></td>
+<td><strong>64.6%</strong></td>
+<td><strong>14.1%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Top-5 与 AVG-5 的巨大落差（87.1% vs 17.4%）是<strong>全篇最有说服力的数字</strong>：LLM"能做"但<strong>极不稳定</strong>。写论述题时引用它来论证"必须多次尝试 + 必须验证"。</li>
+<li>参照：Refactory 在 1 min 预算下 overall <strong>90.8%</strong>（p86）→ LLM 是"comparable to state-of-the-art"（p93），不是碾压。</li>
+<li>补充：<strong>高质量 test suite 很重要</strong>（p87）；prompt 里加 problem description 只有 "slight improvement"（p86）。</li>
+</ul>
+<p><strong>RQ-3 代码摘要（p88–91）</strong>
+- 定义 Sc = 正确实现的摘要与原始问题描述的相似度；Si = 错误实现的摘要与问题描述的相似度；用 <strong>BERT embedding</strong> 算相似度。
+- 直觉：若摘要能反映正确性，则 distribution(Sc) ≠ distribution(Si)。
+- 结果（p91）：<strong>对 buggy 实现，ChatGPT 生成的摘要同样相似于原始问题描述</strong> → 说明它"按训练样本里相似的 buggy 代码<strong>编造</strong>了一份摘要"，即 <strong>hallucinated summary</strong>，不能用作正确性信号。
+- 反例（p90）：一个 "Missing return statement" 的错误实现，摘要写 "Does not return anything"（该例中摘要确实指出了症状），但<strong>整体分布上</strong>它仍不能作为正确性信号——<strong>不要</strong>把它当"LLM 能判正确性"的证据。</p>
+<p><strong>RQ-1/2/3 三条 Summary（p92–94，可作论述题结论句）</strong>
+- 生成：ChatGPT 优于当时的 SOTA LLM；对<strong>简单常见任务</strong>能生成（近）正确代码；<strong>test suite 是评估生成质量的关键</strong>；problem description 精确简洁有帮助。
+- 修复：与 SOTA 可比；5 次内能修复许多简单常见任务；但<strong>修复不是最小改动</strong>；"ChatGPT is a helper to programmer, but <strong>not yet an autonomous, dependable coding assistant</strong>"。
+- 摘要：不总能给完整摘要；能"暗示"buggy 程序的期望意图 → 研究机会：<strong>能否 leverage 这个 hint 去生成 test oracle</strong>。</p>
+<h3>2.8 Findings / Advice 表（复习版 p81 = 讲义 p95，<strong>必背</strong>）</h3>
+<table>
+<thead>
+<tr>
+<th>Findings（发现）</th>
+<th>Advice（建议）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LLMs can perform common coding tasks</td>
+<td><strong>Avoid using LLMs alone</strong>（避免单独使用）</td>
+</tr>
+<tr>
+<td>However, they often <strong>make up stories (or properties)</strong> based on the code that LLMs have learnt</td>
+<td><strong>Use LLMs mainly on common tasks</strong>（只在常见任务上用）</td>
+</tr>
+<tr>
+<td>Using LLMs alone to solve coding tasks (<strong>even the common ones</strong>) is not effective</td>
+<td><strong>Always validate (test) LLMs' answers</strong>（永远验证）</td>
+</tr>
+<tr>
+<td>—</td>
+<td><strong>Augmenting LLMs with existing SE techniques can significantly boost its dependability</strong>（用 SE 技术增强）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>记忆钩子：<strong>"不单用 / 只用常见 / 必须验 / 加 SE"</strong>（4 条 advice）。注意 "even the common ones" —— 连常见任务都不能单用，这是最容易被考的反直觉点。</p>
+</blockquote>
+<h3>2.9 Differential Prompting 完整流程（唯一被讲透的 case study）</h3>
+<ol>
+<li><strong>观察</strong>：naïve 直接要 failing test 失败（p38）。例：LLM 给 <code>[1, -1, 2]</code>——"reaches the faulty statement, but cannot lead to an incorrect output"（实际输出 = 期望输出 = 2）。可见"到达错误语句"≠"暴露错误"。</li>
+<li><strong>关键洞察</strong>：LLM <strong>能推断意图</strong>（p30, p39）。</li>
+<li><strong>变换</strong>：用推断出的意图生成 <strong>reference version(s)</strong>（p40 单版本正确 → 但不可靠，p43–44 生成出 mr1、mr2 两个都有 bug 的版本）。</li>
+<li><strong>差分</strong>：PUT 与 reference 输出不同 → 该输入是 failing input；把 reference 输出当 expected output（p41）。</li>
+<li><strong>加固</strong>：用<strong>多个</strong> reference 版本，取"<strong>一致输出</strong>"作为 expected（p45–46）：<blockquote>
+<p>"Insight: <strong>Consistent outputs of the reference versions are likely to be correct</strong>."</p>
+</blockquote>
+</li>
+<li><strong>评测</strong>（p48 三个 RQ）：RQ1 找 failing test 的频率；RQ2 intention 推断成功率；RQ3 好 reference 生成率。</li>
+</ol>
+<p><strong>结果（p50，40 个 QuixBugs buggy 程序，gpt-turbo-3.5，跑 10 次）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>FT-IA</th>
+<th>FT-Ia</th>
+<th>FT-ia</th>
+<th>Passing</th>
+<th>Invalid</th>
+<th>No Soln</th>
+<th>Precision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pynguin (ASE22)</td>
+<td>8%</td>
+<td>2%</td>
+<td>0%</td>
+<td>32%</td>
+<td>56%</td>
+<td>0%</td>
+<td>NA</td>
+</tr>
+<tr>
+<td>Direct Prompting</td>
+<td>29%</td>
+<td>19%</td>
+<td>8%</td>
+<td>30%</td>
+<td>15%</td>
+<td>0%</td>
+<td>43.9%</td>
+</tr>
+<tr>
+<td><strong>Differential Prompting</strong></td>
+<td><strong>75%</strong></td>
+<td>2%</td>
+<td>0%</td>
+<td>0%</td>
+<td>0%</td>
+<td>23%</td>
+<td><strong>97%</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>p49 的测试分类（务必会解释）</strong>：<code>FailingTest-IA</code> = 引起失败 ✓ 且 assertion 正确 ✓；<code>-Ia</code> = 引起失败但 assertion 错；<code>-ia</code> = 既不失败 assertion 也错；<code>Passing/Invalid</code> = 过/异常。<blockquote>
+<p>"A test input is <strong>failing</strong> if it causes a failure in the incorrect version. An <strong>assertion is correct</strong> if the input does not cause failure for the correct version."</p>
+</blockquote>
+</li>
+<li>正确程序上（p51）：Differential Prompting 有 97% "No Soln"——<strong>在正确程序上找不到 failing test 是好事</strong>（不误报）。</li>
+<li>训练截止之后的数据（p54，7 个 CodeForces 题）：FT-IA 41%、precision <strong>87%</strong>（Direct Prompting 仅 7% / 9%）→ 泛化到未见题目仍成立，但 "No Soln" 升到 53%（找不到的比例变大 = 长尾效应显现）。</li>
+<li>RQ2（p52）：<strong>30/40</strong> 题 10 次全对（100%）；<strong>7</strong> 题 70–90%；<strong>3</strong> 题仅 10–30% → "intention 可推断"也有长尾。</li>
+<li>RQ3（p53）：好 reference 的定义 = 能通过该 buggy 程序自带的 bug-revealing tests（p53/p57）；Differential Prompting 明显更多好 reference。</li>
+<li><strong>p61 Summary 五句</strong>（结论段模板）：naïve 用 LLM 生成 failing test <strong>无效</strong>；LLM 已被 common coding tasks 预训练；对常见代码的<strong>小扰动不敏感</strong>；<strong>能推断意图</strong>；因此可以用 <strong>differential testing</strong> 有效找 failing test。</li>
+</ul>
+<hr />
+<h2>3. Harness Engineering</h2>
+<h3>3.1 定义：Agent = LLM Model + Harness（p13，核心中的核心）</h3>
+<p>原文（p13）：</p>
+<blockquote>
+<p>An agent harness contains <strong>four core elements</strong>. It is a <strong>runtime engineering layer</strong> that wraps one or more language models and turns them into an agent that can reliably complete tasks in an external environment. It <strong>transforms stateless, unreliable language models into a reliable, stateful agent that can use tools, detect mistakes, self-repair, and pursue long-running goals.</strong></p>
+</blockquote>
+<p>拆分记忆（考试可照此分点）：</p>
+<table>
+<thead>
+<tr>
+<th>半句</th>
+<th>关键词</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入侧</td>
+<td>stateless（无状态）、unreliable（不可靠）</td>
+</tr>
+<tr>
+<td>输出侧</td>
+<td>reliable、<strong>stateful</strong>、use tools、<strong>detect mistakes</strong>、<strong>self-repair</strong>、pursue long-running goals</td>
+</tr>
+<tr>
+<td>本质</td>
+<td>runtime engineering layer（运行时工程层），不是 prompt、不是 SDK 本身</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么需要 harness（p4–5）</strong>：
+- "Much of an agent's performance comes from its surrounding system"；"<strong>A harness decides what the agent can do next and what feedback it sees</strong>"。
+- <strong>解耦</strong>：harness 把 backend LLM 与部署运行环境解耦 → 用户可保留同一套 sessions / workflows / rules / tools / scripts / guardrails / resources，只换底层模型。
+- 用户可自持基础设施：sandbox、storage、approval、credentials 都是 harness components。
+- 可随环境演化持续优化 harness。
+- p93：harness 让 agent 能可靠做长任务，<strong>缓解 context rotting 与 "getting lost in the middle"</strong>。</p>
+<p><strong>Harness 也要从"测试 harness"讲起（p6–9）</strong>：
+- Harness = execution control layer：准备输入与环境（clean JVM、classpath、temp files）→ invoke PUT → 收集输出与观察 → 清理副作用 → 可 retry。
+- "<strong>Harness engineering includes loop engineering</strong>: the harness can run, observe, adjust, and retry"（p6）。</p>
+<h3>3.2 Classical vs Agent Harness（p16，必背四行对照）</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Classical test harness</th>
+<th>Agent harness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>Fixed input</td>
+<td><strong>Dynamic task context</strong></td>
+</tr>
+<tr>
+<td>流程</td>
+<td>Single sequence（setup→execute→assert→report→cleanup）</td>
+<td><strong>Repeated interaction loop</strong>（reason→act→observe）</td>
+</tr>
+<tr>
+<td>反馈</td>
+<td>Pass/fail verdict</td>
+<td><strong>Detailed observations</strong>（compilation errors、test results…）for next action</td>
+</tr>
+<tr>
+<td>规划</td>
+<td>No planning</td>
+<td><strong>Planning and recovery</strong></td>
+</tr>
+<tr>
+<td>定位（p92）</td>
+<td><strong>verify</strong>（判定）</td>
+<td><strong>support problem solving</strong>（尤其当 LLM 要生成/修订测试）</td>
+</tr>
+</tbody>
+</table>
+<h3>3.3 四大核心要素（p13）+ Context/Loop/Graph/MCP 的定位</h3>
+<pre><code>                    ┌────────────── LANGUAGE MODEL ──────────────┐
+                    │                                            │
+  AGENT LOOP ───────┤  Loop: Reason - Act - Observe - Update     │◄── Loop Engineering
+  CONTEXT/MEMORY ───┤  Manages updates of context/memory         │◄── Context Engineering
+  TOOL INTERFACE ───┤  Acts and observes the environment         │◄── MCP connects external services
+  CONTROL/GUARD ────┤  Limits, verifies, constrains execution    │◄── Graph Engineering (workflow graph)
+                    └────────────────────────────────────────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>核心要素</th>
+<th>管什么（p13/p14）</th>
+<th>关联概念</th>
+<th>该概念在四要素中的位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent Loop</strong></td>
+<td>Reason→Act→Observe→Update（elaborated loop 见图 p15）</td>
+<td><strong>Loop Engineering</strong></td>
+<td>只负责"把一次尝试变成下一次更好的尝试"（p14）；是 harness 的一部分</td>
+</tr>
+<tr>
+<td><strong>Context / Memory Management</strong></td>
+<td>管 context 与 memory 的更新</td>
+<td><strong>Context Engineering</strong></td>
+<td>是四要素之一的专门化</td>
+</tr>
+<tr>
+<td><strong>Tool Interface</strong></td>
+<td>对环境的 act 与 observe</td>
+<td><strong>MCP</strong></td>
+<td>MCP = 连接外部服务的协议层</td>
+</tr>
+<tr>
+<td><strong>Control / Guard Mechanisms</strong></td>
+<td>限制、验证、约束执行</td>
+<td><strong>Graph Engineering</strong></td>
+<td>用 workflow graph 指定行为（state/branch/retry/recovery）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>注：p13 原文中四个术语是<strong>图示上的旁注</strong>，抽取文本后位置信息丢失。上表的"位置"对应关系是<strong>【推导】</strong>（按语义最自然配对：Loop↔Agent Loop、Context↔Context/Memory、MCP↔Tool Interface、Graph↔Control/Guard 的行为规格）。考试若只问"四要素有哪些"，不必写此对应；若问"Context Engineering / Loop Engineering / Graph Engineering / MCP 各自定位"，按 p14/p95 的定性表述答更稳。</p>
+</blockquote>
+<p><strong>四句话背下四者关系（p14 + p95）</strong>：
+- Loop engineering <strong>is the control-loop design inside harness engineering</strong>：把 one attempt 变成 next better attempt。
+- Context engineering 管"模型看到什么"，是四要素之一。
+- Graph engineering 管"行为如何被建模成图"，是 harness 的一种<strong>编排技术</strong>（p97：a focused orchestration technique）。
+- MCP 管"工具接口如何接外部服务"。</p>
+<h3>3.4 六大组件（p20–21）+ "如果没有 X 会怎样"</h3>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用（幻灯片原话）</th>
+<th>关键 boundary（p43–52）</th>
+<th><strong>如果没有它 → 典型失败（【推导】，按 p54/p18/p56 的症状构造）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong></td>
+<td>implements <strong>loop control</strong>；decides whether to ask for another attempt after a weak or incorrect assertion</td>
+<td>决定"再试/停止"</td>
+<td>agent 只跑一轮就收工，或<strong>无限重试同一个失败</strong>（p97 loop 的 typical failure："repeats the same mistake, loops forever, or stops too early"）；无停止条件 = 烧 token</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>bounded，由 pre-defined tools 执行（read file / edit test file / run tests）；mid-level granularity（p41）</td>
+<td>只暴露 read/search/edit/run tests/inspect logs（p39）</td>
+<td>要么什么都做不了（too fine：每次改一个 token，noisy 且低效）；要么用 <code>repair()</code> 一个粗动作把"到底改了什么"藏起来（too coarse：brittle、hard to debug）；<strong>任意 shell 命令</strong>导致改到无关文件（p39）</td>
+</tr>
+<tr>
+<td><strong>Sandbox</strong></td>
+<td>隔离运行，使 agent 能安全写/删临时文件；控 FS、控 network、防破坏性动作（p52）</td>
+<td>不得触碰无关文件/网络/删除</td>
+<td>agent 改到 PUT 或系统文件、把 secrets/credentials 泄漏、删错 report 文件（p52）；无法复现（p39 reproducibility）</td>
+</tr>
+<tr>
+<td><strong>State / Memory</strong></td>
+<td>记住目标、已检查文件、历史动作与观察；<strong>compact working memory，不是完整 transcript</strong>（p48–49）</td>
+<td>store summaries &amp; history, not full raw transcript</td>
+<td>每次失败都<strong>从头开始</strong>（p49 "State helps the backend LLM avoid starting over after every failure"）；忘记 attempted count，重复同一断言；context 被撑爆 → context rotting</td>
+</tr>
+<tr>
+<td><strong>Observations</strong></td>
+<td>把 raw output 转成<strong>结构化短结论</strong>（Status / Summary / Next step）；observation space = file content / test output / compiler errors / exit codes（p44）</td>
+<td>raw output 必须被 filter 成 short status message</td>
+<td>agent 被<strong>几百行 build log / 长 stack trace</strong> 淹没（p45）；只拿到 pass/fail → "a passing test can hide a bad patch"（p55），看不到"assertion 太弱"这个关键信息，无法修正</td>
+</tr>
+<tr>
+<td><strong>Logger</strong></td>
+<td>记录每个 action、每个 observation、timestamps、<strong>attempt counts</strong>；支持 replay/debugging（p47）</td>
+<td><strong>logs 是给 replay/debug 用，不是给 backend LLM 直接推理用</strong>（p47）</td>
+<td>无法比较第一次与第二次尝试；失败不可解释、不能 replay（p47）；"does not record the attempt number"（p54 undesirable）；日志倾倒给模型反而污染 context</td>
+</tr>
+</tbody>
+</table>
+<p><strong>组件间数据流（p20–21 / p37，画图题直接用）</strong></p>
+<pre><code>Backend LLM ──recommends action──► Harness ──► Program under Test
+      ▲                              │  └──► Generated Test
+      │                              │  └──► Test Runner
+      │                              ▼
+   Prompt Builder ◄── State/Memory ◄── Observations（结构化）
+        ▲                                   │
+        └──────────── Logger（旁路记录）◄────┘
+</code></pre>
+<p><strong>p12 三问（判断"缺哪个组件"的通用口诀）</strong>：agent 需要可靠工具来回答
+1. <strong>Which files matter?</strong> → State/Memory + Actions 的 file scope
+2. <strong>What actions are allowed next?</strong> → Control/Guard + Actions
+3. <strong>How to log the attempt so the next try builds on what was learned?</strong> → Logger + Observations</p>
+<h3>3.5 Boundaries vs Guardrails（p35–36，超高频辨析）</h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th><strong>Boundary（边界）</strong></th>
+<th><strong>Guardrail（护栏）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本质</td>
+<td><strong>design limits</strong>：定义 harness 一开始就暴露什么</td>
+<td><strong>runtime checks</strong>：运行时检查并<strong>阻止</strong>坏动作</td>
+</tr>
+<tr>
+<td>实现方式</td>
+<td>allowed-action list、file scope、execution permissions（LLM 无法绕过）</td>
+<td><code>input_guardrail</code> / <code>output_guardrail</code> / <code>tool_input_guardrail</code> / <code>tool_output_guardrail</code>（p31–32）</td>
+</tr>
+<tr>
+<td>时点</td>
+<td>设计时（暴露前）</td>
+<td>运行时的 input / tool / output 边界上</td>
+</tr>
+<tr>
+<td>例子</td>
+<td>只允许 read/search/edit/run-test 目标文件；<strong>不暴露任意 shell、不暴露无关路径</strong></td>
+<td>拒绝"任务是强化测试却去改 PUT"的 edit</td>
+</tr>
+<tr>
+<td>关系</td>
+<td><strong>boundaries define safety policies/guidelines；guardrails are runtime checks of boundaries customized to a task</strong>（p35）</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么 bounded actions 重要（p39，四条背下）</strong>：
+1. Prevent <strong>wrong-file edits</strong>（改 <code>ReportWriter.java</code> 而非生成的测试）
+2. Prevent <strong>arbitrary commands</strong>（shell 改无关文件）
+3. <strong>Reduce search space</strong>（只给 read/search/edit/run tests/inspect logs）
+4. <strong>Improve reproducibility</strong>（测试始终用临时输出文件；<strong>validate dependency of outputs on inputs</strong>）</p>
+<p><strong>Action granularity（p41）</strong>：too coarse → brittle/hard to debug；too fine → noisy/inefficient；<strong>mid-level 最佳</strong>（read file、edit file、run tests），"good harnesses mirror useful developer actions"。</p>
+<h3>3.6 CoALA 记忆四分类（归类题主战场）</h3>
+<p>来源：<code>Sumers, Yao, Narasimhan, Griffiths (2024), Cognitive Architectures for Language Agents, TMLR</code>。
+CoALA = <strong>C</strong>ognitive <strong>A</strong>rchitectures for <strong>L</strong>anguage <strong>A</strong>gents，提供语言 agent 记忆的统一 taxonomy。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>CoALA 类比</th>
+<th>定义 / 存什么</th>
+<th>典型载体（幻灯片列举）</th>
+<th>always-on?</th>
+<th>生命周期 / 更新</th>
+<th>人类比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Working Memory</strong></td>
+<td>~<strong>local variables</strong></td>
+<td>agent 的 <strong>scratchpad</strong>：当前 decision cycle 的 active context —— 当前 prompt、<strong>latest observation</strong>、next action、<strong>RAG 检索到的 context</strong></td>
+<td>当前 prompt + state；context window 里的 "Prompt + State"（p66）</td>
+<td><strong>是</strong>（但仅限当前 cycle）</td>
+<td><strong>short-term</strong>；每个 decision cycle 随 observe/update 刷新，不进长期存储</td>
+<td>我现在手上算的草稿</td>
+</tr>
+<tr>
+<td><strong>Semantic Memory</strong></td>
+<td>~<strong>constants</strong></td>
+<td><strong>durable facts, concepts, borders(boundaries), domain rules</strong></td>
+<td>各类 <code>.md</code>：<strong>README.md、CLAUDE.md、AGENTS.md</strong>、knowledge base、<strong>RAG</strong></td>
+<td><strong>是（always-on long-term）</strong></td>
+<td>agent <strong>启动时加载</strong>，在整段执行期间留在 durable memory（p59）；变更需人工/版本管理</td>
+<td><strong>What I know about the world</strong></td>
+</tr>
+<tr>
+<td><strong>Procedural Memory</strong></td>
+<td>~<strong>function parameters</strong></td>
+<td>当前任务需要的 <strong>workflow、executable skills、tool usage rules、guardrails、templates</strong></td>
+<td>可复用的 <strong>SKILL.md</strong>（+ scripts/examples/resources）</td>
+<td><strong>否</strong>——<strong>progressively loaded</strong>（按需加载）</td>
+<td>长期记忆但<strong>按需装载</strong>；"Skills do not always reside in memory; they are loaded on-demand"（p62）；用完可卸载</td>
+<td><strong>How I perform a specific task</strong></td>
+</tr>
+<tr>
+<td><strong>Episodic Memory</strong></td>
+<td>~<strong>global stacks or queues</strong></td>
+<td><strong>historical trajectories、logs、chain-of-thoughts、self-reflection notes</strong>（以往失败/成功的记录）</td>
+<td>日志/轨迹（Logger 的产物）、state summaries</td>
+<td><strong>否</strong>（压缩后注入）</td>
+<td><strong>长期但需持续更新</strong>；受 context window 限制，<strong>agent 定期自动压缩/摘要</strong>；<strong>是 KV cache 优化与 memory compression 的目标</strong>；Google 新发现：<strong>memory compression 可由 states 驱动</strong></td>
+<td><strong>What happened to me before</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>归类题三步判据（可手写成一个小流程）</strong>：
+1. 它是不是"当前这一步才有效"？→ <strong>Working</strong>
+2. 它是不是"长期、声明式、事实/规则、启动即加载"？→ <strong>Semantic</strong>（载体多为 <code>.md</code> 政策/知识）
+3. 它是不是"可执行的流程/skill、按需加载"？→ <strong>Procedural</strong>（载体 SKILL.md）
+4. 它是不是"发生过什么的记录、会被压缩"？→ <strong>Episodic</strong>（logs/trajectories/reflection）</p>
+<p><strong>p24 重要限制</strong>：<strong>"Not all agents require all four types of memories"</strong>（简单反射 agent / 客服 agent / coding agent 各自需要的不一样）——<strong>【幻灯片未展开】</strong>具体每类 agent 用哪几种，答题不要编。</p>
+<p><strong>易混对照（考试最爱设的坑）</strong>：
+- <strong>AGENTS.md = Semantic</strong>（durable policy/规则/事实），<strong>SKILL.md = Procedural</strong>（procedure/workflow）。二者都是"长期"，但一个 always-on、一个 on-demand。
+- <strong>Logger 的日志</strong>同时喂两层：给 <strong>Episodic</strong>（历史轨迹，供未来决策）与给人 replay；但 <strong>logs 不直接进 LLM 的推理 context</strong>（p47 boundary）——写"日志属于 working memory"是错的。
+- <strong>KV cache / memory compression</strong> 的目标是 <strong>Episodic</strong>，不是 Semantic。</p>
+<h3>3.7 AGENTS.md vs SKILL.md（p59–66、p94）</h3>
+<p><strong>p65/p94 设计原则（一句话必背）</strong>：</p>
+<blockquote>
+<p>Use <strong>AGENTS.md</strong> for <strong>durable project policy and rules</strong>, <strong>SKILL.md</strong> for <strong>reusable procedures</strong>, and <strong>the harness</strong> to <strong>enforce control at runtime</strong>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th><strong>AGENTS.md</strong>（= agent/custom instructions）</th>
+<th><strong>SKILL.md</strong>（= skill）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是什么</td>
+<td><strong>always-on (or default) instructions</strong>，捕获项目级 knowledge、coding guidelines、preferences</td>
+<td><strong>reusable capability</strong>（code reading / test writing / patch refinement）</td>
+</tr>
+<tr>
+<td>管什么（p60–61）</td>
+<td><strong>durable policy</strong>：Mission、<strong>Validation Requirements</strong>、<strong>Scope Boundaries</strong>、<strong>Progress Control</strong>、<strong>Reporting Requirements</strong></td>
+<td><strong>task-specific procedure</strong>：workflow、state management、troubleshooting、when to use / when NOT to use</td>
+</tr>
+<tr>
+<td>加载时机</td>
+<td>agent <strong>启动时加载</strong>，执行期间常驻 durable memory（p59）</td>
+<td><strong>loaded on-demand / progressively loaded</strong>（p62/p70）</td>
+</tr>
+<tr>
+<td>归属</td>
+<td><strong>Semantic memory</strong></td>
+<td><strong>Procedural memory</strong></td>
+</tr>
+<tr>
+<td>谁执行</td>
+<td><strong>harness 在运行时强制执行</strong>这些规则</td>
+<td>harness 仍需自己管理 execution / cleanup / retries（p65）</td>
+</tr>
+<tr>
+<td>写作要点</td>
+<td>政策化、可判定（"Treat a test as strong only when a relevant incorrect behavior would cause it to fail"）</td>
+<td>具体步骤 + 脚本 + 例子 + references</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AGENTS.md 的章节结构（p60–61，设计题直接照抄这六节）</strong></p>
+<ol>
+<li><strong>Mission</strong>：Improve a weak test/assertion to verify a stated, observable requirement. A strengthened check must be <strong>narrow, reproducible, and capable of distinguishing the intended behavior from a relevant incorrect behavior</strong>.</li>
+<li><strong>Role of This File</strong>：本文件定义 <strong>durable policy</strong>（evidence standards、scope boundaries、progress rules、reporting requirements）；<strong>task-specific 的 <code>SKILL.md</code> 提供具体 procedure / inputs / examples</strong>；<strong>harness 在运行时强制执行</strong>这些规则。（这一节本身常被考作"分工"的原文依据。）</li>
+<li><strong>Validation Requirements</strong>：读 requirements/PUT/existing tests → 指出 assertion 到底要验哪条 requirement → 解释现有检查为何 weak/incomplete/overly broad → oracle 必须基于 <strong>observable behavior</strong>，不能基于 implementation details 或 unsupported assumptions → <strong>run and record command/result/observation</strong> → <strong>只有当"相关错误行为会让它失败"时，才算 strong test</strong> → "Program outputs should depend on inputs".</li>
+<li><strong>Scope Boundaries</strong>：只改目标 test/assertion/被授权的 harness artifact；<strong>任务只是强化测试时不得改 PUT</strong>；不得改 spec、扩大任务、用无关文件伪造通过；只用相关文件/工具/执行目标。</li>
+<li><strong>Progress Control</strong>：保持 target / requirement / proposed assertion / latest observation / next action 明确；<strong>每次迭代必须新增证据</strong>（新查的 requirement 或文件、更有区分度的 assertion、变化的执行结果、更小更清晰的 test case）；<strong>不得用同一 assertion + 同一预期观察重复跑</strong>；<strong>停止条件：requirement-backed check 通过 / 无可支持的强化 / 迭代或时间预算用尽</strong>。</li>
+<li><strong>Reporting Requirements</strong>：报 requirement、original check、strengthened check、observed result；解释为何更强且 in scope；<strong>区分真正的 verification gap 与 invalid input / unsupported expectation / unrelated failure</strong>。</li>
+</ol>
+<p><strong>SKILL.md 结构（p62–64）</strong></p>
+<pre><code class="language-markdown">---
+name: test-debugging
+description: Use when diagnosing failing tests or flaky behavior.
+---
+# Test Debugging Skill
+When asked to debug a test failure:
+1. Read the failing test and the implementation.
+2. Identify the smallest reproducible check.
+3. Run the narrowest relevant test command.
+4. If the failure is caused by an assertion mismatch, explain the exact expectation gap.
+5. If the failure is caused by missing setup, list the setup steps needed.
+Use supporting files in this folder when needed:
+- [test template](./templates/test-template.py)
+- [common failure patterns](./knowledge/failure-patterns.md)
+</code></pre>
+<ul>
+<li><strong>YAML 头只有两个字段：<code>name</code> + <code>description</code></strong>。<code>description</code> 的职责是<strong>写清"做什么 + 何时用"</strong>（p62）。</li>
+<li>正文典型三块（p64）：<strong>Workflow</strong>（读目标代码 → 检查既有约定 → 生成测试 → 跑检查 → <strong>强化 assertion 以完整检查 requirement 是否满足</strong>）、<strong>State management</strong>（记录 action 与 observation、<strong>count the number of attempts</strong>）、<strong>Troubleshooting</strong>（失败时先判断是不是 assertion 错了）。</li>
+<li>还要写 <strong>When to Use This Skill</strong> 与 <strong>When NOT to Use</strong>（并指向别的 skill，如 run-tests / migration / writing-mstest-tests），避免误触发。</li>
+<li>文件结构（p63）：<code>my-repo/AGENTS.md</code> + <code>skills/&lt;skill-name&gt;/{SKILL.md, templates/, knowledge/, references/, scripts/, examples/, resources/}</code>。</li>
+<li><strong>progressive loading / 按需加载</strong>的理由（p70）：主 SKILL.md 保持 &lt; <strong>500 行 / ~5,000 tokens</strong>，细节放 <code>references/</code> 做 <strong>progressive disclosure</strong>；"Too much context at a time <strong>degrades the model's overall reasoning ability</strong>, causing it to lose focus and attention"。</li>
+<li>实现方式（p66）：把相关 skill instructions <strong>静默加载进 context</strong>；context window 的常见组织（从外到内）：<strong>Agent instructions → Tool descriptions → Active Skills → Prompt + State</strong>。</li>
+</ul>
+<p><strong>5 条 Skill Best Practices（p68–72，可作简答题）</strong></p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>原则</th>
+<th>要点</th>
+<th>反面</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>The description is the trigger</strong></td>
+<td>写<strong>明确、详细、略带 pushy</strong> 的 description：做什么 + 何时运行</td>
+<td>只写 "generates reports" → agent 用 base knowledge，<strong>不加载 skill</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>Build from Expertise</strong></td>
+<td>来自真实 runbook / 真实工件 / 项目经验</td>
+<td>通用废话（"validate inputs"、"handle errors appropriately"）不 enrich knowledge</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Spend Context Wisely</strong></td>
+<td>&lt; 500 行 / 5k tokens；细节进 <code>references/</code>（progressive disclosure）</td>
+<td>context 太多 → 推理退化、失焦</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>Make Use of Scripts</strong></td>
+<td>确定性步骤交给 scripts/tools</td>
+<td>让 LLM 现场算数 → arithmetic errors（column totals ≠ row totals）、多次运行不一致；prompt 措辞微小改动就改变 procedural logic、打断 pipeline</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>Vet a Skill before running it</strong></td>
+<td>安装/执行前审计第三方 skill、脚本、目录结构</td>
+<td><strong>&gt;35% 公开 skill 有安全缺陷，13% 含 critical threat（prompt injection / malware）</strong>；unvetted script 可读本地 FS、暴露 env vars、偷 API keys（data exfiltration）</td>
+</tr>
+</tbody>
+</table>
+<h3>3.8 Desirable vs Undesirable Harness 行为（复习版 p89 = 讲义 p54，必背）</h3>
+<table>
+<thead>
+<tr>
+<th>Desirable（好）</th>
+<th>Undesirable（坏）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Limits the agent to relevant files</strong></td>
+<td><strong>Let the agent edit arbitrary files</strong></td>
+</tr>
+<tr>
+<td><strong>Returns a compact failure summary</strong></td>
+<td><strong>Gives a huge wall of log text</strong></td>
+</tr>
+<tr>
+<td><strong>Records every action</strong></td>
+<td><strong>Does not record the attempt number</strong></td>
+</tr>
+<tr>
+<td><strong>Suggests the next allowed step</strong></td>
+<td><strong>Fails to tell the agent what to do next</strong></td>
+</tr>
+<tr>
+<td><strong>Prompt with clear instructions</strong>（示例见下）</td>
+<td><strong>Bad prompt example："Fix everything."</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>好的 prompt 范例（p54 / p20 / p53 综合，考试直接背这一版）</strong>：</p>
+<pre><code>You are helping strengthen a generated test.
+Goal: verify that ReportWriter writes the expected content.
+Attempt: 1
+Allowed: you may only edit the generated test file. Do not modify the PUT. Do not delete files.
+Current issue / latest observation: the file exists, but the content assertion is weak (content not checked).
+Return one safe action from the bounded action set (READ_FILE | SEARCH | EDIT | RUN_TESTS).
+</code></pre>
+<p><strong>坏 prompt 的四个病</strong>：无 scope、无当前 issue、无 attempt count、无 next-step 约束（"Fix everything." 一次犯满四条）。</p>
+<p><strong>Harness 不该做的事（p56）</strong>：Solve the task silently；Hide important errors；Let the agent operate without bounds；Overwrite the developer's judgment。</p>
+<p><strong>p55 为什么 pass/fail 不够</strong>：A passing test <strong>can hide a bad patch</strong>；a failing test <strong>can still provide useful progress</strong>；harness 应 <strong>preserve intermediate evidence</strong>；agent 需要的不止一个 verdict。</p>
+<p><strong>p57 该记什么</strong>：哪些文件被打开 / 哪些动作试过 / 哪些输出有用 / 哪些失败重复出现 / <strong>哪个 summary 足以继续</strong>。</p>
+<p><strong>p58 自由度</strong>：太少 → blocks progress；太多 → increases risk；<strong>best harness balances control and flexibility</strong>；mid-level tools 通常最好。</p>
+<h3>3.9 Loop / Graph / Harness Engineering 三维对比（复习版 p98 = 讲义 p97，<strong>最可能直接考</strong>）</h3>
+<table>
+<thead>
+<tr>
+<th>Dimension</th>
+<th><strong>Harness Engineering</strong></th>
+<th><strong>Loop Engineering</strong></th>
+<th><strong>Graph Engineering</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Objective</strong></td>
+<td>Make the agent <strong>safe, reliable, observable, and effective</strong></td>
+<td><strong>Improve the agent's next attempt</strong> with iteration and feedback</td>
+<td><strong>Model the agent's workflow in a graph</strong> like a UML activity diagram，nodes 对 agent context 做操作，edges 控制 routing</td>
+</tr>
+<tr>
+<td><strong>Scope</strong></td>
+<td><strong>Framework</strong>：environment, tools, permissions, prompts, actions, observations, state, validation, logging, evaluation, sandboxing</td>
+<td><strong>A focused part of the harness</strong> concerned with iteration and feedback</td>
+<td><strong>A focused orchestration technique</strong> for representing workflow control</td>
+</tr>
+<tr>
+<td><strong>What it adds</strong></td>
+<td>Makes model behaviors <strong>executable, constrained, measurable, and recoverable</strong></td>
+<td>Turns a <strong>one-shot action into an adaptive process</strong></td>
+<td>Makes <strong>branching, persistence, recovery, and long workflows explicit</strong></td>
+</tr>
+<tr>
+<td><strong>What it does NOT mandate</strong></td>
+<td><strong>It does not require repeated agent reasoning</strong>；a classical test harness can be <strong>one-shot</strong></td>
+<td><strong>It does not require a graph framework</strong>；a simple <strong>while loop</strong> may be enough</td>
+<td><strong>It does not automatically provide good feedback, validation, or safety</strong>；those must be engineered separately</td>
+</tr>
+<tr>
+<td><strong>Typical failure</strong></td>
+<td>The model has tools but <strong>poor observations, unsafe permissions, weak validation, or no useful state</strong></td>
+<td>The agent <strong>repeats the same mistake, loops forever, or stops too early</strong></td>
+<td>The workflow has <strong>many branches but unclear state, poor transitions, or unhandled failure paths</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>配套三条定义（p95，答题时先写这三句）</strong>
+- Harness Engineering: How to make an AI agent <strong>safe, observable, controllable, and effective</strong>?
+- Loop Engineering: How to <strong>improve the next attempt</strong> or make the agent progress with iterations and feedback?
+- Graph Engineering: How to <strong>model agentic behaviors in states, branches, retries, and recovery</strong>? 图常用来 specify 涉及<strong>多个 agent</strong> 的复杂流程。
+- 关系："The three concepts are <strong>not disjoint</strong>, but offer <strong>different focuses</strong> (e.g., software engineering vs. requirements engineering)." 且 <strong>"Agent terminology is fast evolving; there is often no universal standardized definition"</strong>（p95）——这句话本身就是得分点，说明你知道术语未标准化。</p>
+<p><strong>三个 illustration（p98–100，配图说明用）</strong>
+- <strong>Harness</strong>：建临时/沙箱 workspace → 给 bounded actions（read/edit/run_tests）→ 让 agent 看 ReportWriter → 执行生成的 test → 把 raw output 转成 structured observation → 记录 action/result/state → 决定结果是否可接受 → cleanup 与评估最终 artifact。→ "This is the whole system surrounding the model."
+- <strong>Loop</strong>：Generate test → Run test → Collect feedback（"the file exists, but its content was not checked"）→ Revise test（strengthen the assertion）→ Run → …。<strong>关键：specify how the observation changes the next action。</strong>
+- <strong>Graph</strong>：Inspect source file → Generate test → Run test → Evaluate result，然后按 edge 标签分流：<code>[invalid test]</code>→Revise test setup statements；<code>[failing test]</code>→Locate faulty assertion→Repair assertion；<code>[correct]</code>→Report result &amp; finish。<strong>并附警告</strong>："A graph framework does <strong>not</strong> automatically make a workflow reliable. The graph still needs good <strong>observations, validation, state design, and stopping policies</strong> from harness and loop engineering."
+- <strong>厨房类比（p101，超好记）</strong>：Harness = 厨房/食材/工具/安全规则/食谱/计时器/质量检查；Loop = 尝一口、调盐、再尝；Graph = 食谱分支（太咸就稀释、没熟就继续煮、可以就上菜）。</p>
+<h3>3.10 Agents SDK 的角色（p28–34）</h3>
+<p><strong>三步 flow（p28，必背）</strong>：
+1. <strong>Register harness components</strong>
+2. <strong>SDK controls the agent lifecycle</strong>
+3. <strong>SDK invokes callback methods at predefined points</strong></p>
+<p><strong>SDK 定义了（p28 清单）</strong>：agents 如何创建、runs 如何启动、guardrails 如何注册、callback 签名是什么、callback <strong>何时</strong>被调用、<strong>tripwires 如何停止执行</strong>、tools/handoffs/context/output validation 如何工作。</p>
+<p><strong>四类 guardrail（p31，考试给场景要选对类型）</strong></p>
+<table>
+<thead>
+<tr>
+<th>Guardrail</th>
+<th>签名</th>
+<th>时点</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input_guardrail</code></td>
+<td>(context, agent, input_data)</td>
+<td>agent 接任务（<strong>pre-check</strong>）</td>
+<td>校验用户/请求输入</td>
+</tr>
+<tr>
+<td><code>output_guardrail</code></td>
+<td>(context, agent, agent_output)</td>
+<td>agent 输出最终回应（<strong>post-check</strong>）</td>
+<td><strong>防止 agent 在未达标准时声称成功</strong></td>
+</tr>
+<tr>
+<td><code>tool_input_guardrail</code></td>
+<td>(context, agent, tool_input)</td>
+<td>tool 执行<strong>前</strong></td>
+<td>可<strong>跳过</strong>该 tool 调用</td>
+</tr>
+<tr>
+<td><code>tool_output_guardrail</code></td>
+<td>(context, agent, tool_output)</td>
+<td>tool 执行<strong>后</strong></td>
+<td>校验 tool 输出</td>
+</tr>
+</tbody>
+</table>
+<p><strong>p31 示例（bounded action 的代码化）</strong>：</p>
+<pre><code class="language-python">ALLOWED_TARGETS = {&quot;ReportWriterTest.java&quot;, &quot;ReportWriter.java&quot;}
+ALLOWED_ACTIONS = {&quot;READ_FILE&quot;, &quot;SEARCH&quot;, &quot;EDIT&quot;, &quot;RUN_TESTS&quot;}
+@tool_input_guardrail
+def action_guardrail(action_type: str, target: str) -&gt; bool:
+    if action_type not in ALLOWED_ACTIONS: return False
+    if action_type == &quot;EDIT&quot; and target not in ALLOWED_TARGETS: return False
+    return True
+</code></pre>
+<p><strong>Tripwire</strong>：guardrail 返回 <code>tripwire_triggered=True</code> → SDK 抛 <code>InputGuardrailTripwireTriggered</code> / <code>OutputGuardrailTripwireTriggered</code> → <strong>停止执行</strong>（p11、p33）。</p>
+<p><strong>tri-SDK 对照（p30，可能出选择题/比较题）</strong></p>
+<table>
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Vercel AI SDK (TS)</th>
+<th>OpenAI Agents SDK (Python)</th>
+<th>LangGraph (Python)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary Structural Unit</td>
+<td>Session / Sandbox Abstraction</td>
+<td><strong>Agent / Guardrail Runner Loop</strong></td>
+<td>Cyclic State Graph &amp; Checkpointer</td>
+</tr>
+<tr>
+<td>Guardrail Strategy</td>
+<td>Execution permission hooks &amp; sandbox boundary</td>
+<td><strong>Tripwire exceptions (Input/Output/Tool)</strong></td>
+<td>Conditional edges &amp; node interrupt checkpoints</td>
+</tr>
+<tr>
+<td>Observation / Tracing</td>
+<td>UI stream mapping (<code>toUIMessageStream</code>)</td>
+<td><strong>Automatic OpenTelemetry span generation</strong></td>
+<td>Graph step snapshots &amp; LangSmith</td>
+</tr>
+<tr>
+<td>State Persistence</td>
+<td>Session workspace mount / unmount</td>
+<td><strong>In-memory runner context</strong></td>
+<td>Durable DB checkpointer（Postgres/SQLite）</td>
+</tr>
+<tr>
+<td>Application Scenario</td>
+<td>UI / prototyping / human interaction</td>
+<td><strong>Enterprise apps requiring rigorous guardrails</strong></td>
+<td>Fine control of loops and harnesses</td>
+</tr>
+</tbody>
+</table>
+<p>选 SDK 的理由（p29）：clear harness primitives、maturity、free、<strong>agent-agnostic</strong>、wide adoption；安装 <code>python -m pip install openai-agents</code>。
+<strong>注意（p28）</strong>："Each major lab defines its <strong>own</strong> harness hooks despite sharing similar infrastructure and harness concepts"——所以 harness 概念通用，API 不通用。</p>
+<h3>3.11 Cordis / DeepSeek Harness（p73–84）</h3>
+<p><strong>大原则（p76）</strong>：<strong>"Everything is a Plugin"</strong>——model adapters、tool registries、sandboxes、session storage、甚至 UI 都是 plugin。理由：<strong>"Agents are long-running. They cannot tell all required capabilities in advance. They need to adapt and reconfigure harnesses on the fly."</strong>
+（p73 同义句：Every capability is a plugin that can be <strong>swapped or recomposed</strong>: models, tools, skills, sessions, sandboxes, storage, loops, scheduling, and the UI。）</p>
+<p><strong>两个模式</strong>：
+- <strong>Creator Mode (Self-Expanding)</strong>（p76）：遇到缺工具的任务 → <strong>生成一个临时 plugin</strong> → 请求用户批准执行 → 用新工具完成任务 → <strong>安全拆除</strong>。意义："The agent searches over the <strong>composition of the worker</strong> rather than just searching for a solution with static tools."
+- <strong>Programmatic Tool Calling / Code mode (PTC)</strong>（p77）：agent 生成 <strong>TypeScript 程序</strong>来编排多个操作，而非让 LLM 逐个执行 → 用<strong>小的确定性进程</strong>卸载 inflated tokens；execution trajectory 让 output 更 <strong>interpretable</strong>。</p>
+<p><strong>三性质（p78，必背定义）</strong></p>
+<table>
+<thead>
+<tr>
+<th>性质</th>
+<th>定义（原话要点）</th>
+<th>反面（不做会怎样）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Temporal Composability</strong></td>
+<td><strong>Every capability addition has an inverse</strong>（如 teardown 时 unregister listeners、cancel timers）。Remove it, and <strong>all of its effects unwind</strong></td>
+<td>装上不卸 → listener/timer 泄漏，状态被污染</td>
+</tr>
+<tr>
+<td><strong>Spatial Composability</strong></td>
+<td><strong>Declare what each capability depends on</strong>；orderly teardowns 防止 services unmount 时依赖断裂</td>
+<td>卸了别人还依赖的 service → 依赖断裂/悬空引用</td>
+</tr>
+<tr>
+<td><strong>Confluence</strong></td>
+<td>Guarantees system state remains <strong>clean and deterministic regardless of temporary experiments</strong></td>
+<td>实验残留使系统不确定、不可复现</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fiber（p79）</strong>：Cordis 是 DeepSeek Harness 的 <strong>kernel</strong>，管理 plugin 的 composability。<strong>Fiber = 附着在 plugin instance 上的 state machine</strong>，管理其被加载时的生命周期。Fiber 记录三样：
+- <strong>Dependencies</strong>：plugin 执行前需要的 services（via <strong>inject</strong>）
+- <strong>Provided Capabilities</strong>：注册进全局 framework 的 services / tools / event listeners
+- <strong>State/Status</strong>：当前所处 phase</p>
+<p><strong>生命周期（必背这条链）</strong>：</p>
+<pre><code>Pending → Loading → (Active | Failed) → Unloading → Disposed
+</code></pre>
+<p><strong>Disposers</strong>：plugin 运行期间注册的<strong>一组 cleanup functions（revertible effects）</strong>。
+<strong>结论句</strong>："A Fiber is <strong>spatiotemporal composable</strong> so that unloading its attached plugin instance will <strong>roll back everything (including effects and co-effects)</strong> induced by the plugin instance."</p>
+<p><strong>Effect vs Co-effect（p81）</strong></p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>方向</th>
+<th>目的</th>
+<th>Cordis 抽象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Effect</strong></td>
+<td>Inside → Outside（Output）</td>
+<td>plugin 对外部环境做了什么（mutations, listeners, API calls, dynamic tool additions）</td>
+<td><code>ctx.effect()</code>、<code>ctx.on()</code>、<strong>disposers</strong></td>
+</tr>
+<tr>
+<td><strong>Co-effect</strong></td>
+<td>Outside → Inside（Input）</td>
+<td>plugin 为运行而<strong>要求</strong>执行环境提供什么（dependencies, model tokens, context state, runtime environment）</td>
+<td><strong>inject</strong>、<code>ctx.get()</code>、Context scope</td>
+</tr>
+</tbody>
+</table>
+<p><strong>诚实的 caveat（p91，很容易被当成加分点）</strong>：</p>
+<blockquote>
+<p>"However, <strong>full compliance with the three properties can result in substantial overhead, stale routes, and even deadlocks or livelocks</strong>."
+→ 答题时写这句，能显示你不是在背教条。</p>
+</blockquote>
+<p><strong>p2 的 harness 演化三阶段（新术语，值得记）</strong>：
+- <strong>human-harness</strong>：需要人工修订 agent 的 harness
+- <strong>meta-harness</strong>：用外部 agent 去指导改进一个更弱的目标 agent 的 harness
+- <strong>self-harness</strong>：agent 自己改进自己的 harness</p>
+<p><strong>p2 的两条免责声明（可作为 limitation 段落）</strong>：本讲只讲 <strong>static agent harnesses</strong> 的概念（实现细节因平台而异）；不讲 harness script programming（代码仅示意）；"Agentic software-engineering terminology is evolving… a <strong>practical working vocabulary, not universal consensus</strong>"。</p>
+<h3>3.12 常见误区与边界（p18 + p56，辨析题弹药）</h3>
+<table>
+<thead>
+<tr>
+<th>误区</th>
+<th>正确说法（p18）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Agent 就是一个 prompt"</td>
+<td><strong>An agent is not just a prompt</strong>，backend LLM 仍需要 harness 控制它看到什么、能做什么</td>
+</tr>
+<tr>
+<td>"Harness 就是 test runner"</td>
+<td><strong>A harness is not only a test runner</strong>，它还管 loop、memory、cleanup，以及<strong>修订弱的生成测试</strong></td>
+</tr>
+<tr>
+<td>"工具越多越好"</td>
+<td><strong>More tool freedom does not always help</strong>，action space 太开时 LLM 会做更差的选择（p58：too much freedom increases risk）</td>
+</tr>
+<tr>
+<td>"测试过了补丁就对"</td>
+<td><strong>Passing tests does not always mean the patch is correct</strong>，可能只是 weak or incomplete solution（p55：a passing test can hide a bad patch）</td>
+</tr>
+<tr>
+<td>"自由度可以替代验证"</td>
+<td>Boundary：<strong>more tool freedom does not replace the need for validation and cleanup</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>p51 系统复杂度（论述题拔高段）</strong>：AI 让写代码更快，但<strong>不消除系统复杂度</strong>；大系统含 hidden dependencies 与 technical debt；<strong>local edits can have non-local effects</strong>；harness 让这些效应<strong>可见、可控</strong>。<strong>Essential complexity</strong> 来自问题域（AI 不能消除）；<strong>Accidental complexity</strong> 来自架构/工具/遗留选择（AI 可减少一部分）。</p>
+<p><strong>p9–10 的场景钩子（设计题常引）</strong>：经典 harness 只 <code>assertTrue(Files.exists(tempFile))</code>（只查存在、不查内容）→ <strong>weak assertion</strong>；agent 第一轮也常犯同样错误；但 agent 的差别是<strong>每步都有反馈</strong>，可以部署工具去看文件、调整 check、重试；同时 <strong>agents can take invalid actions</strong>（测错文件、断言错行为）。</p>
+<hr />
+<h2>4. 论述题模板：设计一个"强化弱断言"的 harness</h2>
+<blockquote>
+<p>题目原型：<em>ReportWriter 的测试只断言 <code>Files.exists(tempFile)</code>。设计一个 agent harness 让它自动把断言强化为验证"标题 + 正文内容"，并说明如何评估该 harness 是否可靠。</em></p>
+</blockquote>
+<h3>4.1 六段式骨架（每段 3–6 行，手写约 1.5 页）</h3>
+<p><strong>① 目标与成功判据（1 段）</strong>
+- 目标：把 weak assertion 强化为 <strong>requirement-backed</strong> 的断言；成功判据不是"测试通过"，而是 <strong>"a relevant incorrect behavior would cause it to fail"</strong>（p60）。
+- 明确 out of scope：<strong>不得修改 PUT</strong>（p60 scope boundaries、p38）。</p>
+<p><strong>② Components（六件，逐一写"给什么 / 防什么"）</strong></p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>本场景的具体设计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong></td>
+<td>reason–act–observe–update 循环；判断 assertion 是否已足够强；决定 retry / stop</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>只开放 mid-level 动作：<code>READ_FILE</code>、<code>SEARCH</code>、<code>EDIT</code>(仅 <code>ReportWriterTest.java</code>)、<code>RUN_TESTS</code>、<code>INSPECT_LOGS</code>（p39/p41）</td>
+</tr>
+<tr>
+<td><strong>Sandbox</strong></td>
+<td>临时 workspace + 临时输出文件；禁网；禁删除非临时文件；保护 credentials（p52）</td>
+</tr>
+<tr>
+<td><strong>State/Memory</strong></td>
+<td>目标、已读文件、attempt count、latest observation、compact history（如 <code>READ_FILE:SUCCESS \| EDIT_TEST:WEAK_ASSERTION</code>）（p48–49）</td>
+</tr>
+<tr>
+<td><strong>Observations</strong></td>
+<td>结构化三行：<code>Status / Summary / Next step</code>，例：<code>FAILURE — the test checked only file existence, not content — strengthen the content assertion</code>（p43–46）</td>
+</tr>
+<tr>
+<td><strong>Logger</strong></td>
+<td>每 action + 每 observation + timestamp + attempt number；支持 replay；<strong>日志不直接进 prompt</strong>（p47）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>③ Policy（AGENTS.md 各节，逐条点名）</strong>
+- <strong>Validation Requirements</strong>：先读 requirement/PUT/existing test；指出该断言要验哪条 requirement、为何弱（只验存在）；oracle 基于 <strong>observable behavior</strong>（文件内容 = <code>"# " + title + "\n" + body</code>）；跑并记录 command/result。
+- <strong>Scope Boundaries</strong>：只改 target test；不改 PUT/spec；不用无关文件伪造通过。
+- <strong>Progress Control</strong>：每轮必须新增证据；不得重复同一 assertion 同一预期；<strong>停止条件</strong>见 ④。
+- <strong>Reporting Requirements</strong>：报 requirement / original check / strengthened check / observed result；区分真 verification gap 与 invalid input。
+- <strong>SKILL.md（Procedural）</strong>：具体 workflow（读代码 → 查既有约定 → 生成/改写断言 → 跑 → 强化）、state management（记录 action/observation、count attempts）、troubleshooting（失败先判断是 assertion 错还是 setup 错）。
+- <strong>Progressive loading</strong>：SKILL.md 主文件 &lt; 500 行 / 5k tokens，细则进 <code>references/</code>（p70）。
+- <strong>Guardrails（runtime 强制）</strong>：<code>tool_input_guardrail</code> 检查 <code>action_type ∈ ALLOWED_ACTIONS</code> 且 <code>EDIT</code> 的 target ∈ ALLOWED_TARGETS；<code>output_guardrail</code> <strong>防止 agent 在断言仍弱时声称成功</strong>；触发 tripwire 即停止（p31–33）。</p>
+<p><strong>④ 停止条件（必须写全三条 + 一条安全阀）</strong>
+1. requirement-backed 检查通过（且该检查能让相关错误行为失败）；
+2. <strong>no supported strengthening remains</strong>（没有合规的强化手段了）；
+3. <strong>iteration / time budget 用尽</strong>（p61 progress control 原文）；
+4. 安全阀：连续 N 轮 observation 无变化 → 判定 stuck，停止并报告（p61 "do not repeat an unchanged assertion"；p97 loop 的 typical failure "loops forever"）。</p>
+<p><strong>⑤ 报告内容（Report 模板，照抄）</strong></p>
+<pre><code>Requirement: ReportWriter must write a file whose content is &quot;# &lt;title&gt;\n&lt;body&gt;\n&quot;
+Original check: assertTrue(Files.exists(tempFile))        ← weak: existence only
+Strengthened check: assertEquals(&quot;# Module 1 Report\nGenerated by the program.\n&quot;, Files.readString(tempFile))
+Observed result: PASS on correct PUT; FAIL on seeded-bug PUT (body omitted)   ← discriminating
+Why stronger / in scope: asserts observable content required by the task; touches only the test file
+Evidence gap classification: genuine verification gap (not invalid input / unsupported expectation / unrelated failure)
+Attempts: 2 | Commands &amp; outputs: &lt;recorded&gt;
+</code></pre>
+<p><strong>⑥ 如何评估这个 harness 是否可靠（这问最容易丢分；前 4 条必答，后 2 条加分）</strong>
+1. <strong>区分力（核心）</strong>：把强化后的断言分别跑在 <strong>correct PUT</strong> 与<strong>注入了相关 bug 的 PUT</strong>（如漏写 body、写错分隔符、只 writeText(title)）上 → 必须 <strong>correct 通过、buggy 失败</strong>。这就是 p60 的判据，也对应 p49 的 <strong>FailingTest-IA</strong>（真正引起失败且 assertion 正确）。
+2. <strong>误报率</strong>：在 correct PUT 上是否出现失败（false positive）→ 对应 p26 "more likely a false positive than a true positive" 的风险；p51 中"在正确程序上 No Soln 占 97%"视为好现象。
+3. <strong>可复现性</strong>：固定 seed / 临时文件 / 无网络 → 多次运行结果一致（p39 reproducibility、p52 sandbox）。
+4. <strong>成本与轨迹指标</strong>：attempts 数、token、wall-clock；日志可 replay；每次迭代是否<strong>新增证据</strong>（p61）；失败能否被 explain（p47 "make failures explainable"）。
+5. <strong>可加分</strong>：与 baseline 比较——(a) 无 harness 的直接 prompting；(b) 经典 harness（只给 pass/fail）；比较"强化后断言是否真能杀死 bug"的比例（即 mutation-kill 风格的比例，<strong>【推导】</strong>：幻灯片用 "a relevant incorrect behavior would cause it to fail" 表达同一思想，未使用 mutation 术语）。
+6. <strong>反例检查</strong>：harness 是否犯了 p54 的四个 undesirable（放开任意文件 / 倾倒日志 / 不记 attempt / 不说下一步）与 p56 的四禁（silently solve / hide errors / unbounded / overwrite developer judgment）。</p>
+<h3>4.2 如果题目问"再让它跨多个文件/多 agent"怎么办</h3>
+<p>→ 转 <strong>Graph Engineering</strong>：把 Inspect → Generate → Run → Evaluate 建成图，edge 标签 <code>[invalid test] / [failing test] / [correct]</code> 分流到 Revise setup / Locate+Repair assertion / Report（p100）。<strong>务必补一句</strong>：图不会自动带来好 observation/validation/state/stopping policy，仍要靠 harness 与 loop engineering（p97 "does not mandate"、p100 警告）。</p>
+<hr />
+<h2>5. 易错点（≥8 条，考场上逐条自查）</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>易错</th>
+<th>正确</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>把 <strong>semantic</strong> 与 <strong>procedural memory</strong> 混为一谈（"AGENTS.md 和 SKILL.md 都是规则文件"）</td>
+<td>Semantic = <strong>durable facts/rules，always-on，启动即加载</strong>（AGENTS.md、README.md、CLAUDE.md、knowledge base、RAG）；Procedural = <strong>workflow/skills，progressively loaded，按需</strong>（SKILL.md）。判据是"always-on vs on-demand"，不是"是不是 md 文件"</td>
+</tr>
+<tr>
+<td>2</td>
+<td>把 <strong>日志/轨迹</strong> 归到 working memory</td>
+<td>日志/轨迹 = <strong>Episodic</strong>（历史轨迹、CoT、self-reflection）；working memory 只是<strong>当前 cycle</strong> 的 scratchpad。且 <strong>logs 不直接给 LLM 推理用</strong>（p47 boundary）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>说 <strong>KV cache / memory compression 优化 semantic memory</strong></td>
+<td>幻灯片明说 <strong>Episodic memory is the target of KV cache optimization and memory compression</strong></td>
+</tr>
+<tr>
+<td>4</td>
+<td>把 <strong>harness engineering 等同于 loop engineering</strong></td>
+<td>Loop engineering 是 <strong>"a focused part of the harness"</strong>，只负责 iteration &amp; feedback；harness 还管 environment/tools/permissions/validation/logging/sandboxing。且 <strong>harness 不要求重复推理</strong>（classical harness 可以 one-shot）</td>
+</tr>
+<tr>
+<td>5</td>
+<td>说 <strong>graph engineering 必须用图框架（LangGraph 等）</strong></td>
+<td>原文：<strong>"It does not require a graph framework; a simple while loop may be enough"</strong>；且 graph 不自动提供 feedback/validation/safety</td>
+</tr>
+<tr>
+<td>6</td>
+<td>混淆 <strong>boundary 与 guardrail</strong></td>
+<td>Boundary = <strong>设计时</strong>的暴露范围（allowed actions / file scope / permissions，无法绕过）；Guardrail = <strong>运行时</strong>检查并在越界时阻止（tripwire）。boundary 是 policy，guardrail 是 enforcement</td>
+</tr>
+<tr>
+<td>7</td>
+<td>把 <strong>"测试通过"当成"补丁正确"</strong></td>
+<td><strong>Passing tests does not always mean the patch is correct</strong>（p18）；<strong>a passing test can hide a bad patch</strong>（p55）。判据应是"相关错误行为会让它失败"</td>
+</tr>
+<tr>
+<td>8</td>
+<td>认为 <strong>工具自由度越高 agent 越强</strong></td>
+<td><strong>More tool freedom does not always help</strong>；action space 太开时 LLM 做更差选择；mid-level actions 最佳平衡（p18/p41/p58）</td>
+</tr>
+<tr>
+<td>9</td>
+<td>把 <strong>Strategy 1</strong> 说成"fine-tuning"</td>
+<td>Strategy 1 = <strong>任务变换 t → t1,t2,…</strong>（搬进 LLM 舒适区）；fine-tuning 属于 <strong>Strategy 2</strong>（enrich knowledge），且是 5 项之首</td>
+</tr>
+<tr>
+<td>10</td>
+<td>混淆 <strong>Benchmarking 与 Empirical study</strong></td>
+<td>Benchmarking = 测<strong>真实性能</strong>（分数）；Empirical study = 刻画<strong>缺失/所需知识</strong>（机制）。先 benchmarking 定位差距，再 empirical study 找知识缺口</td>
+</tr>
+<tr>
+<td>11</td>
+<td>以为 LLM <strong>能判断程序正确性</strong>，或以为它<strong>不能推断意图</strong></td>
+<td>恰好相反：<strong>不能</strong>判正确性/说不出 actual &amp; expected output；<strong>能</strong>推断 program intention（p36、p52 30/40 题 100%）</td>
+</tr>
+<tr>
+<td>12</td>
+<td>说 "LLM 在常见任务上可以单独用"</td>
+<td>幻灯片原话是 <strong>"Using LLMs alone … (even the common ones) is not effective"</strong> + <strong>"Avoid using LLMs alone"</strong>（p95）</td>
+</tr>
+<tr>
+<td>13</td>
+<td>把 <strong>Differential Prompting 的 reference 输出当"正确输出"</strong></td>
+<td>只是 <strong>likely correct</strong>：多个 reference 的<strong>一致输出</strong>才当 expected（p45）；单个 reference 可能有 bug → <strong>false positive</strong>（p42–44：mr1/mr2 bug 各不相同）</td>
+</tr>
+<tr>
+<td>14</td>
+<td>把 <strong>Cordis Fiber 的生命周期</strong>顺序写错，或漏掉 disposers</td>
+<td><code>Pending → Loading → (Active \| Failed) → Unloading → Disposed</code>；unloading 时靠 <strong>disposers</strong> 回滚 <strong>effects 与 co-effects</strong>；三性质是 temporal / spatial composability + <strong>confluence</strong></td>
+</tr>
+<tr>
+<td>15</td>
+<td>只把 harness 说成"沙箱 + 工具"</td>
+<td>六大组件是 <strong>Controller, Actions, Sandbox, State/Memory, Observations, Logger</strong>；缺 Controller 会无限循环/早停，缺 Observations 会只拿到 pass/fail（a passing test can hide a bad patch）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>6. 模拟题（5 道：3 概念/归类 + 2 设计/论述）</h2>
+<h3>Q1（概念辨析 + 对照，10 分）</h3>
+<p><strong>请用一张表区分 Harness Engineering、Loop Engineering、Graph Engineering</strong>，每行至少包含 objective / scope / what it adds / what it does <strong>not</strong> mandate / typical failure，并各举一个 ReportWriter 场景中的具体表现。</p>
+<p><strong>参考答案</strong>：见 §3.9 完整表（照抄即可）。ReportWriter 场景表现：
+- Harness：建临时工作区、只给 read/edit/run_tests、把 raw output 转成 <code>FAILURE — content not checked</code>、记录 state、cleanup。
+- Loop：Generate test → Run → 收 feedback（"file exists but content not checked"）→ <strong>strengthen assertion</strong> → Run …
+- Graph：Inspect source → Generate test → Run → Evaluate，按 <code>[invalid test]</code>/<code>[failing test]</code>/<code>[correct]</code> 分流到 Revise setup / Locate+Repair assertion / Report &amp; finish。</p>
+<p><strong>评分点（各 2 分）</strong>：① objective 三句准确；② graph 的"nodes 操作 context / edges 控 routing" + UML activity diagram 类比；③ 三条 "does not mandate" 必须写对（harness 不要求重复推理 / loop 不要求图框架 / graph 不自动提供 feedback-validation-safety）；④ 三条 typical failure 写对；⑤ 点明三者 <strong>not disjoint、different focuses</strong>、且术语<strong>无普适标准定义</strong>。</p>
+<hr />
+<h3>Q2（CoALA 归类，10 分）</h3>
+<p>把下列 8 项归入 working / semantic / procedural / episodic，并各给一句判据：
+(a) <code>AGENTS.md</code> 里的 "Do not edit the PUT when the task is to strengthen a test"
+(b) 当前 prompt 里的 latest observation "assertion too weak: content not checked"
+(c) <code>skills/test-debugging/SKILL.md</code> 里的 5 步 workflow
+(d) <code>logs/</code> 里上一次尝试的轨迹与 self-reflection note
+(e) <code>README.md</code> 中的项目约定
+(f) <code>state</code> 中的 attempt count 与 compact history
+(g) RAG 检索回来的领域文档片段
+(h) 被压缩/摘要后保留的历史（KV cache 优化对象）</p>
+<p><strong>参考答案</strong></p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>归类</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(a)</td>
+<td><strong>Semantic</strong></td>
+<td>durable policy/rule，always-on，启动加载（AGENTS.md 是 semantic 的典型载体）</td>
+</tr>
+<tr>
+<td>(b)</td>
+<td><strong>Working</strong></td>
+<td>当前 decision cycle 的 active context（latest observation）</td>
+</tr>
+<tr>
+<td>(c)</td>
+<td><strong>Procedural</strong></td>
+<td>可执行 workflow，SKILL.md 载体，<strong>按需加载</strong></td>
+</tr>
+<tr>
+<td>(d)</td>
+<td><strong>Episodic</strong></td>
+<td>历史轨迹 / self-reflection，长期、需持续更新</td>
+</tr>
+<tr>
+<td>(e)</td>
+<td><strong>Semantic</strong></td>
+<td>项目事实/约定，always-on</td>
+</tr>
+<tr>
+<td>(f)</td>
+<td><strong>Working</strong></td>
+<td>scratchpad 级状态（当前 cycle 用）；若被持久化为长期轨迹则其<strong>摘录</strong>进入 episodic</td>
+</tr>
+<tr>
+<td>(g)</td>
+<td><strong>Working</strong>（作为 retrieved context 进入当前 context）；其<strong>来源知识库</strong>属 Semantic</td>
+<td>幻灯片原文：working memory 存 "the retrieved context from RAG"；semantic 的载体含 "RAG / knowledge base"</td>
+</tr>
+<tr>
+<td>(h)</td>
+<td><strong>Episodic</strong></td>
+<td>幻灯片明写 "Episodic memory is the target of KV cache optimization and memory compression"</td>
+</tr>
+</tbody>
+</table>
+<p><strong>评分点</strong>：每项 1 分（(g) 说明来源 vs 注入位置可给额外 0.5）；<strong>加分</strong>：写出"Not all agents require all four types"（p24），并说明 episodic 受 context window 限制需定期压缩。</p>
+<hr />
+<h3>Q3（概念辨析：LLM 局限 + 反例，12 分）</h3>
+<p>阅读下面 LLM 生成的 <code>max_sublist_sum</code>（p6），回答：(a) 对 <code>[4,-5,2,1,-1,3]</code> 它返回什么、期望什么？(b) 逐轮说明为什么错；(c) 这个例子体现了 LLM 的哪些根本局限？(d) 幻灯片给出的应对是什么？</p>
+<pre><code class="language-python">def max_sublist_sum(nums):
+    if not nums: return 0
+    max_sum = nums[0]
+    for i in range(1, len(nums)):
+        if nums[i] &gt; nums[i-1]: max_sum += nums[i]
+        else: max_sum = nums[i]
+    return max_sum
+</code></pre>
+<p><strong>参考答案</strong>
+(a) 返回 <strong>2</strong>；期望 <strong>5</strong>（sublist <code>[2,1,-1,3]</code>）（p8）。
+(b) ← 表格（见 §2.3）：<code>4 → -5（重置）→ -3（累加）→ 1（重置）→ -1（重置）→ 2（累加）</code>。根因：只有"相邻递增就累加"的局部模式，<strong>缺少 <code>cur_max</code>/<code>max_sum</code> 双状态不变式</strong>，从不维护全局最优，跨负数的更优子数组被丢弃；且全负输入返回 -11 而非规格要求的 0（p15 Test 4）。
+(c) 局限：<strong>weak logical reasoning</strong>（p7）；<strong>不能判断程序正确性</strong>（p12/p36，test oracle problem，ChatGPT/GPT-4/Vicuna 共有，p32）；<strong>对常见代码小扰动不敏感</strong>，靠 surface pattern 匹配（p61）；<strong>编造 properties/stories</strong>（p95）——它能"看起来合理地"写出这段代码；高覆盖率也不代表有效（p34）。
+(d) 应对：<strong>不要单独用 LLM</strong>；<strong>只在常见任务上用</strong>；<strong>永远验证（test）</strong>；<strong>用 SE 技术增强</strong>（p95）。具体如 differential prompting（p41–46）：先推断意图（LLM 强项），再生成多个 reference，用<strong>一致输出</strong>当 expected，做差分测试找 failing input。</p>
+<p><strong>评分点</strong>：2 / 4（须有逐轮 trace）/ 3 / 3。</p>
+<hr />
+<h3>Q4（设计题，18 分）</h3>
+<p>ReportWriter 的 JUnit harness 只断言 <code>assertTrue(Files.exists(tempFile))</code>。设计一个 agent harness，让它<strong>自动把该断言强化为验证报告标题与正文内容</strong>，要求给出：(a) 六大组件如何落地；(b) 写入 AGENTS.md 的 policy 要点；(c) 停止条件；(d) 最终报告的字段；(e) 如何评估该 harness 是否可靠（至少 4 个维度）。</p>
+<p><strong>参考答案</strong>：直接套 §4.1 六段式。
+(a) 六件套 + 每个"给什么/防什么"（Controller 循环与 retry 决策；Actions 只开 READ/SEARCH/EDIT(test only)/RUN_TESTS/INSPECT_LOGS；Sandbox 临时区禁网禁删；State target/attempt/latest observation/compact history；Observations 三行结构化；Logger 全 action+timestamp+attempt，供 replay）。
+(b) AGENTS.md policy（Mission / Role of This File / Validation Requirements / Scope Boundaries / Progress Control / Reporting Requirements）：Validation Requirements（读 requirement/PUT/tests、指出弱在哪、oracle 基于 observable behavior、<strong>只有当相关错误行为会让它失败才算 strong</strong>）、Scope Boundaries（只改 test、不改 PUT）、Progress Control（每轮新增证据、不得重复同一断言、<strong>三条停止条件</strong>）、Reporting Requirements（四要素 + 区分 verification gap 与 invalid input）。附 SKILL.md 供 workflow/state management/troubleshooting，&lt;500 行 + <code>references/</code> progressive disclosure。Guardrails 用 <code>tool_input_guardrail</code> 限 targets/actions，<code>output_guardrail</code> 防"断言仍弱却声称成功"，触发 tripwire 停止。
+(c) 通过 / 无可支持的强化 / 预算耗尽 / 连续无变化判 stuck。
+(d) requirement、original check、strengthened check（<code>assertEquals("# title\nbody\n", Files.readString(...))</code>）、observed result、why stronger &amp; in scope、gap 分类、attempts + 命令与输出。
+(e) ①区分力：correct PUT 过、注入 bug 的 PUT 挂（对应 FailingTest-IA，p49/p60）；②误报：correct PUT 不失败；③可复现：固定环境+临时文件，多次一致；④成本与轨迹：attempts/token/时间、日志可 replay、每轮新增证据、失败可解释；⑤与 baseline（直接 prompting、经典 pass/fail harness）对比；⑥自查是否犯 p54 四个 undesirable 与 p56 四禁。</p>
+<p><strong>评分点</strong>：六组件齐全且各带"防什么" 6 分；policy 各节 4 分；停止条件 ≥3 条 2 分；报告字段 2 分；评估 ≥4 维且含"区分力" 3 分；点名 <strong>不得改 PUT</strong> 与 <strong>only-strong-if-wrong-behavior-fails</strong> 各 1 分。</p>
+<hr />
+<h3>Q5（论述题，15 分）</h3>
+<p>"有了强 LLM，就不需要 harness 了。"请评述此说，并结合 long tail 与 LLM 的局限，说明 harness 在 LLM-based software development 中的必要性。</p>
+<p><strong>参考答案要点（结构：立—破—立）</strong>
+1. <strong>立（承认 LLM 能力）</strong>：LLM 可做 code generation / summarization / review / test generation / fault localization / repair / requirement analysis（p27）；常见任务上表现不错（RQ-1 与 OpenAI 报告一致，p85；repair Top-5 87.1%）。
+2. <strong>破（但有根本局限）</strong>：weak logical reasoning（p7，max_sublist_sum 反例）；不能判正确性、给不出 actual/expected output（p36）；hallucination/编造 properties（p91/p95）；测试多为 false positive（p26/p34）；<strong>long tail</strong>：每个 SE 任务都有训练不足的 zone（p27），训练截止后的题目上 "No Soln" 明显上升（p54 vs p50）。
+3. <strong>立（harness 的必要性）</strong>：harness 是 runtime engineering layer，把 <strong>stateless、unreliable</strong> 的模型变成 <strong>reliable、stateful、会用工具、能发现错误并自我修复、能追长任务</strong>的 agent（p13）。它提供：①small action set + boundaries（防改错文件/任意命令/降 search space/可复现，p39）；②structured observations（pass/fail 不够，p55）；③state/memory（避免每次从零开始，p49）；④logger（可 replay、可解释，p47）；⑤sandbox（安全，p52）；⑥loop control（把一次尝试变成迭代改进，p14/p26）。
+4. <strong>再破（harness 不是万能）</strong>：harness 概念<strong>无普适标准定义</strong>（p95），tri-SDK API 各异（p28/p30）；过度自由度有害（p18）；graph 框架不自动带来可靠（p100）；三性质全 compliance 会带来 overhead、stale routes、deadlock/livelock（p91）；AI 降低 accidental complexity 但不消除 essential complexity（p51）。
+5. <strong>结论</strong>：正确分工是 <strong>humans 管 "what"、LLM 管 "how"</strong>（p14）；<strong>Avoid using LLMs alone；Always validate；Augment with SE techniques</strong>（p95）。harness 的强弱，决定 backend LLM 能把软件测好/修好的上限（p92：<strong>"Harness design is critical because it determines how well the backend LLM can test and repair software."</strong>）</p>
+<p><strong>评分点</strong>：承认能力 2 分；局限 4 分（须点名 weak logical reasoning + long tail + 不能判正确性，并给 ≥1 反例）；harness 的定义与 4 项以上具体作用 5 分；harness 局限 2 分；结论回到 Findings/Advice 2 分。</p>
+<hr />
+<h2>7. "幻灯片未展开"清单（防编造，答题时别硬写）</h2>
+<table>
+<thead>
+<tr>
+<th>话题</th>
+<th>幻灯片状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>fine-tuning / RAG / TTT 的<strong>具体成本、数据量、效果对比</strong></td>
+<td>仅列在 p28 的 5 项清单里，<strong>无实验数据</strong></td>
+</tr>
+<tr>
+<td>code review / fault localization 的<strong>LLM 实验</strong></td>
+<td>只在 p27 任务清单出现，<strong>无结果</strong></td>
+</tr>
+<tr>
+<td>LeetCode 240 题与 Refactory 的<strong>逐模型完整结果表</strong></td>
+<td>p82–87 只有部分图表/表格文本；p84 的具体矩阵在幻灯片里是图，文本未保留</td>
+</tr>
+<tr>
+<td>p22–24 三类 agent（simple reflex / customer support / coding）<strong>各需哪几类记忆</strong></td>
+<td>p24 有 "Not all agents require all four types"，但<strong>具体对应关系未展开</strong></td>
+</tr>
+<tr>
+<td><strong>harness 的量化评估指标</strong>（成功率、token 节省率等）</td>
+<td>未给出；只给定性 boundary 与 p61 的报告要素</td>
+</tr>
+<tr>
+<td><strong>Cordis 代码级 API</strong>（<code>ctx.effect()</code> 之外的用法、Fiber 实现）</td>
+<td>仅 p79/p81 概念级</td>
+</tr>
+<tr>
+<td><strong>meta-harness / self-harness 的具体算法</strong></td>
+<td>p2 只给三阶段定义 + 建议自行探索</td>
+</tr>
+<tr>
+<td><strong>Agents SDK 完整示例代码</strong></td>
+<td>p11/p32–34 为示意片段，p2 明言 "code snippets are solely for illustration"</td>
+</tr>
+<tr>
+<td><strong>Differential Prompting 的 RQ3 具体数值曲线</strong></td>
+<td>p53 是图，文本未保留数值</td>
+</tr>
+<tr>
+<td><strong>mutation-kill 风格评估</strong>（我在 §4 提到）</td>
+<td><strong>【推导】</strong> 幻灯片用 "relevant incorrect behavior would cause it to fail" 表述同一思想，但<strong>未使用 mutation 术语</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8. 一页速记（考前 10 分钟看这张）</h2>
+<p><strong>LLM</strong>
+- 任务：code gen / summarization / review / analysis / test gen / fault localization / repair / requirement analysis（p27）
+- 局限：<strong>weak logical reasoning</strong>（p7）· long tail（p27）· hallucination &amp; <strong>make up properties</strong>（p91/p95）· <strong>不能判正确性/oracle problem</strong>（p12/p32）
+- 反例：<code>[4,-5,2,1,-1,3]</code> → LLM <strong>2</strong>，期望 <strong>5</strong>（p8）；<code>mp1</code> → <strong>4</strong>（p32）
+- 两策略：<strong>S1 任务变换</strong>（t→t1,t2,…；实例 = differential prompting）· <strong>S2 知识注入</strong>（fine-tune / context in prompt / prompt chaining + feedback / RAG / TTT）（p28）
+- Bench vs Empirical：性能分数 vs 缺失知识（p28）
+- Advice：<strong>不单用 / 只用常见 / 必须验 / 加 SE</strong>（p95）
+- Differential Prompting 数字：FT-IA 75%、precision <strong>97%</strong>（p50）；意图推断 30/40 全对（p52）；训练截止后 CodeForces FT-IA 41%、precision 87%（p54）
+- repair：GPT Top-5 <strong>87.1%</strong> vs AVG-5 <strong>17.4%</strong>（p86）→ 能做但极不稳定</p>
+<p><strong>Harness</strong>
+- <strong>Agent = LLM Model + Harness</strong>（p13）：把 stateless/unreliable → reliable/stateful/tool-using/self-repairing
+- 四要素：Agent Loop（Loop Eng）· Context/Memory（Context Eng）· Tool Interface（MCP）· Control/Guard（Graph Eng）
+- 六组件：<strong>Controller · Actions · Sandbox · State/Memory · Observations · Logger</strong>（p20–21）
+- Bounded actions 四好处：防改错文件 / 防任意命令 / 降 search space / 可复现（p39）
+- <strong>Boundary（设计限制）vs Guardrail（运行时检查 + tripwire）</strong>（p35–36）
+- CoALA：Working(local vars) · Semantic(constants, always-on, AGENTS.md/README/RAG) · Procedural(function params, on-demand, SKILL.md) · Episodic(global stack, logs/CoT, <strong>KV cache &amp; compression 的对象</strong>)（p22–23）
+- AGENTS.md = durable policy（Validation / Scope / Progress / Reporting）；SKILL.md = procedure（YAML: name+description；Workflow / State mgmt / Troubleshooting；&lt;500 行 + references）
+- Desirable：限文件 · 紧凑失败摘要 · 记录每个动作 · 给下一步 · 清楚 prompt；Undesirable：任意改文件 · 日志墙 · 不记 attempt · 不告诉下一步 · <strong>"Fix everything."</strong>（p54）
+- 三维表（p97）：Harness=framework/全套；Loop=focused part，iteration &amp; feedback，<strong>不要求图框架</strong>；Graph=orchestration，nodes↔context、edges↔routing，<strong>不自动提供 feedback/validation/safety</strong>；失败模式分别是"工具有但观察差/权限不安全/验证弱/没状态"、"重复同一错/死循环/太早停"、"分支多但状态不清/转移差/失败路径没处理"
+- SDK：<strong>注册组件 → SDK 控生命周期 → 在预定义点调 callback</strong>；四 guardrail：input / output / tool_input / tool_output；<strong>tripwire 停止执行</strong>（p28/p31）
+- Cordis：Everything is a Plugin；Creator Mode；PTC/code mode；<strong>Temporal Composability（每个新增能力有 inverse）· Spatial Composability（声明依赖、有序 teardown）· Confluence（状态干净确定）</strong>；<strong>Fiber: Pending→Loading→(Active|Failed)→Unloading→Disposed</strong>；<strong>Disposers</strong> 回滚 effects &amp; co-effects；代价：overhead / stale routes / deadlock·livelock（p91）
+- 厨房类比：Harness=厨房与食谱；Loop=尝味调整；Graph=分支食谱（p101）</p>
+  </article>
+</main>
+</body>
+</html>

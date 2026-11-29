@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档 · ARIN5305 · Final Review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="docs.html">
+<main class="container">
+
+  <div class="page-head">
+    <div>
+      <h1>文档</h1>
+      <p>速查表 · 整理笔记 · 模拟卷 · 原版课件 · 课程自测题</p>
+    </div>
+    <div class="row" style="margin-left:auto">
+      <a class="btn small" href="content/速查表.pdf" download>下载速查表 PDF</a>
+      <button class="btn small" id="printBtn">打印当前页</button>
+    </div>
+  </div>
+
+  <nav class="subtabs" id="subtabs">
+    <a href="#sheet" class="subtab" data-tab="sheet">速查表</a>
+    <a href="#notes" class="subtab" data-tab="notes">笔记</a>
+    <a href="#mock" class="subtab" data-tab="mock">模拟卷</a>
+    <a href="#slides" class="subtab" data-tab="slides">课件</a>
+    <a href="#self" class="subtab" data-tab="self">自测题</a>
+  </nav>
+
+  <section class="panel" id="panel-sheet" hidden>
+    <div class="card tight no-print" style="margin-bottom:14px">
+      <input class="searchbox" id="search" placeholder="搜索：prime path / Tarantula / CoALA / mutation score …">
+      <div class="row" style="margin-top:8px"><span class="tiny muted" id="searchInfo"></span></div>
+    </div>
+    <article class="sheet" id="sheetContent">
+<h1>ARIN5305 期末速查表 · AI for Software Engineering</h1>
+<blockquote>
+<p>考试：2026-12-10 19:00–21:00 · 2h · open hard-copy notes · 手写
+用法：按题号翻页 · 计算题照模板写中间值 · 论述题用三段式</p>
+</blockquote>
+<section class="sheet-sec"><h2>1 · 基本概念（第一题必考）</h2>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>定义</th>
+<th>一句话记法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Fault</strong>（缺陷）</td>
+<td>软件中的<strong>静态</strong>缺陷（代码里写错的东西）</td>
+<td>写错了</td>
+</tr>
+<tr>
+<td><strong>Error</strong>（错误状态）</td>
+<td>fault 的<strong>表现</strong>：不正确的内部状态</td>
+<td>跑偏了</td>
+</tr>
+<tr>
+<td><strong>Failure</strong>（失效）</td>
+<td>对外可见的<strong>不正确行为</strong>（输出不符合规格）</td>
+<td>露馅了</td>
+</tr>
+<tr>
+<td><strong>Testing</strong></td>
+<td>找输入使软件 <strong>fail</strong></td>
+<td>找会露馅的输入</td>
+</tr>
+<tr>
+<td><strong>Debugging</strong></td>
+<td>给定 failure，找 <strong>fault</strong></td>
+<td>顺藤摸瓜</td>
+</tr>
+</tbody>
+</table>
+<p><strong>RIP 模型</strong>（failure 发生的三个必要条件，缺一不可）
+1. <strong>R</strong>eachability：含 fault 的位置必须被执行到
+2. <strong>I</strong>nfection：执行后程序的<strong>状态</strong>必须变错（error）
+3. <strong>P</strong>ropagation：错的状态必须传播到<strong>输出</strong>（failure）</p>
+<blockquote>
+<p>三者的关系是<strong>蕴含</strong>而不是等价：执行了 fault ≠ error（例：<code>int result = x + x;</code> 当 <code>x=2</code> 时结果 4 与 <code>x*x</code> 相同）；有 error ≠ failure（错误状态被后续语句覆盖/抵消）。<strong>答题必写"完整 state"</strong>：<code>(x=[2,7,0], count=0, i=1, PC=if)</code> —— 含程序计数器 PC 才是完整状态。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Static vs Dynamic</th>
+<th>含义</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Static analysis</strong></td>
+<td><strong>不执行</strong>程序做验证</td>
+<td>代码审查、SpotBugs、抽象解释、指针分析</td>
+</tr>
+<tr>
+<td><strong>Dynamic analysis</strong></td>
+<td><strong>执行</strong>程序（用真实输入）验证</td>
+<td>单元测试、随机测试、符号执行</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Test Oracle（测试预言）</strong>：判定"这次执行结果对不对"的机制。<strong>没有 oracle 的测试只能发现 crash，不能发现错误结果</strong>。来源：规格/spec、断言、内建契约（Randoop）、回归对比、变异生成（EvoSuite）。</p>
+<p><strong>覆盖率的两个概念别混</strong>
+- <strong>Test criterion</strong>：一组规则的集合（如 PPC）
+- <strong>Test requirement (TR)</strong>：该准则要求被覆盖的<strong>具体元素集合</strong>
+- <strong>覆盖率</strong> = <code>|被满足的 TR| / |TR|</code>（不是"代码行数比例"）
+- <strong>Saturation policy</strong>（老师课件）：当 <code>cov(2n) − cov(n) &lt; δ</code> 时停止加测试</p>
+<hr /></section>
+<section class="sheet-sec"><h2>2 · 图覆盖（Graph Coverage）</h2>
+<p><strong>图建模</strong>：控制流图 CFG（节点=语句/基本块，边=控制转移）。测试路径 = 从入口到出口的一条节点序列。</p>
+<table>
+<thead>
+<tr>
+<th>准则</th>
+<th>全称</th>
+<th>TR（要覆盖什么）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>NC</strong></td>
+<td>Node Coverage</td>
+<td>每个<strong>节点</strong>至少一次</td>
+</tr>
+<tr>
+<td><strong>EC</strong></td>
+<td>Edge Coverage</td>
+<td>每条<strong>边</strong>至少一次</td>
+</tr>
+<tr>
+<td><strong>EPC</strong></td>
+<td>Edge-Pair Coverage</td>
+<td>每条<strong>长度为 2 的路径</strong>（相邻两条边）至少一次</td>
+</tr>
+<tr>
+<td><strong>PPC</strong></td>
+<td>Prime Path Coverage</td>
+<td>每条 <strong>prime path</strong> 至少被 tour 一次</td>
+</tr>
+<tr>
+<td><strong>CPC</strong></td>
+<td>Complete Path Coverage</td>
+<td><strong>所有</strong>完整路径（不可行：循环 ⇒ 无限）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键定义</strong>
+- <strong>Simple path</strong>：节点不重复的路径，<strong>唯一例外</strong>是首尾节点可以相同（即 loop 也是 simple path）。
+- <strong>Prime path</strong>：simple path，且<strong>不是任何其它 simple path 的 proper subpath</strong>。
+- <strong>Tour</strong>：测试路径 p 包含子路径 d（可能绕过循环）称 p tours d。</p>
+<h3>2.1 找 prime path 的算法（按长度逐层扩展）</h3>
+<pre><code>Len 0: 每个节点 [n]
+Len k: 对每个 Len k-1 的路径 P，对 P 末尾节点的每个后继 s：
+       若 s 已在 P 中出现（且非首节点）→ 停止扩展，该路径若成环标记 *
+       否则 → 生成 P+[s]
+终止标记 !：该路径无法再扩展（末节点无后继）
+最终：所有 &quot;!&quot; 结尾 或 &quot;*&quot; 结尾 的路径 = prime paths
+</code></pre>
+<blockquote>
+<p>记忆：<strong><code>!</code> 终止（走不动了）、<code>*</code> 成环（首尾相同）</strong>，这两类就是 prime path 的候选；中间那些能被继续扩展的都不是 prime。</p>
+</blockquote>
+<h3>2.2 经典算例（7 节点图，出口 6）</h3>
+<pre><code>0→1, 0→2, 1→2, 2→3, 2→4, 3→6, 4→5, 4→6, 5→4
+</code></pre>
+<ul>
+<li><strong>NC</strong>：TR = {0,1,2,3,4,5,6}；最小测试集例：<code>[0,1,2,3,6]</code>, <code>[0,1,2,4,5,4,6]</code></li>
+<li><strong>EC</strong>：TR = {(0,1),(0,2),(1,2),(2,3),(2,4),(3,6),(4,5),(4,6),(5,4)}</li>
+<li><strong>EPC</strong>：TR = {[0,1,2],[0,2,3],[0,2,4],[1,2,3],[1,2,4],[2,3,6],[2,4,5],[2,4,6],[4,5,4],[5,4,5],[5,4,6]}</li>
+<li><strong>PPC</strong>：共 <strong>9</strong> 条 prime path
+  <code>[0,1,2,3,6] [0,1,2,4,5] [0,1,2,4,6] [0,2,3,6] [0,2,4,5] [0,2,4,6] [5,4,6] [4,5,4] [5,4,5]</code>
+  测试集例（不唯一）：<code>[0,1,2,3,6] [0,1,2,4,6] [0,1,2,4,5,4,6] [0,2,3,6] [0,2,4,6] [0,2,4,5,4,6] [0,2,4,5,4,5,4,6]</code></li>
+</ul>
+<h3>2.3 Subsumption（包含关系，<strong>箭头方向别画反</strong>）</h3>
+<pre><code>（强）                                        （弱）
+CPC ──▶ PPC ──▶ EPC ──▶ EC ──▶ NC        ← 图覆盖链：箭头 = subsumes
+        │
+        └──▶ 长度 0/1/2 的路径 ⇒ PPC 自动 subsumes NC, EC, EPC
+
+ADUP ──▶ AUC ──▶ ADC                      ← 数据流链（与上图不可比）
+</code></pre>
+<p><strong>注意</strong>：① 形式化定义中 EC 的 TR 还要包含<strong>孤立节点</strong>，否则 EC 不 subsumes NC（课件原话 "otherwise, EC will not subsume NC"）。② 数据流侧的方向是 <strong>ADUP ⊒ AUC ⊒ ADC</strong>（ADC 最弱）。③ 图覆盖与数据流覆盖之间<strong>不能</strong>直接比较强弱（不同维度）。</p>
+<hr /></section>
+<section class="sheet-sec"><h2>3 · 数据流覆盖（Data Flow）</h2>
+<ul>
+<li><strong>def(n, v)</strong>：节点 n <strong>定义</strong>变量 v（赋值）</li>
+<li><strong>use(n, v)</strong>：节点 n <strong>使用</strong> v；<strong>p-use</strong>（谓词用，出现在判断里）vs <strong>c-use</strong>（计算用）</li>
+<li><strong>def-clear path w.r.t. v</strong>：从 def 到 use 的路径上<strong>没有</strong>重新定义 v</li>
+<li><strong>Reach</strong>：存在 def-clear path ⇒ def 处的定义"到达"该 use</li>
+<li><strong>du-path</strong>：从某个 def 到某个 use 的<strong>simple path</strong> 且 def-clear</li>
+<li><strong>du(nᵢ, nⱼ, v)</strong>：nᵢ 到 nⱼ 的所有 du-path 集合；<strong>du(n, v)</strong>：从 n 出发的所有 du-path</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>准则</th>
+<th>要求（TR 取法）</th>
+<th>记忆</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ADC</strong> All-defs</td>
+<td>对每个 def，<strong>至少一条</strong> du-path 覆盖它（到某个 use）</td>
+<td>每个 def 至少出门一次</td>
+</tr>
+<tr>
+<td><strong>AUC</strong> All-uses</td>
+<td>对每个 def <strong>和每个 use</strong>（即每个 du(nᵢ,nⱼ,v) 集合），<strong>至少一条</strong> du-path</td>
+<td>每个 def→每个 use 搭一次线</td>
+</tr>
+<tr>
+<td><strong>ADUP</strong> All-du-paths</td>
+<td>对每个 du(nᵢ,nⱼ,v)，<strong>所有</strong> du-path 都要覆盖</td>
+<td>全部路径都走</td>
+</tr>
+</tbody>
+</table>
+<p><strong>算例（Review p20–p23，变量 X）</strong> —— 图：<code>0→1, 0→2, 1→3, 2→3, 3→4, 3→5, 4→5, 4→6, 5→6</code></p>
+<pre><code>def(2) = {X}          X = 0
+use(4) = {X}          Z = X - 8
+use(5) = {X}          Z = X * 2
+</code></pre>
+<ul>
+<li><strong>DU pairs</strong>：(2,4)、(2,5) —— 只有 2 个</li>
+<li><strong>du-paths</strong>：<code>du(2,4,X) = {[2,3,4]}</code>；<code>du(2,5,X) = {[2,3,5], [2,3,4,5]}</code>（<code>4</code> 只 use 不 def X，所以 <code>[2,3,4,5]</code> 仍 def-clear）</li>
+<li><strong>ADC</strong>：只要 1 条 TR，<code>[2,3,4]</code> 或 <code>[2,3,5]</code> 或 <code>[2,3,4,5]</code> <strong>任选其一</strong></li>
+<li><strong>AUC</strong>：2 条 TR，<code>{[2,3,4], [2,3,5]}</code>（也可只写一条 <code>[2,3,4,5]</code>，它同时 tour 两个 pair）</li>
+<li><strong>ADUP</strong>：3 条 TR，<code>{[2,3,4], [2,3,5], [2,3,4,5]}</code> 全要</li>
+</ul>
+<blockquote>
+<p><strong>为什么 AUC 只要 2 条而 ADUP 要 3 条？</strong> 因为 <code>du(2,5,X)</code> 有 <strong>2 条</strong> du-path：AUC 只要求"每个 (def,use) 对至少一条"，ADUP 要求"每条 du-path 都走"。
+<strong>易错</strong>：ADC 只要求"每个 def 至少被一条 du-path 覆盖"，<strong>不要求覆盖每个 use</strong>；变量有<strong>两个 def</strong> 时（如 13-p64：<code>def(0)={X}</code> 与 <code>def(2)={X}</code>），ADC 的 TR 数 = def 的个数，AUC/ADUP 的对数要 ×2。</p>
+</blockquote>
+<hr /></section>
+<section class="sheet-sec"><h2>4 · 覆盖率插桩（Instrumentation）</h2>
+<table>
+<thead>
+<tr>
+<th>目标</th>
+<th>插桩方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Node/Statement</strong></td>
+<td>每个节点插入 <code>nc[i]++</code>；跑完测试后 <code>nc[i]==0</code> 的节点未覆盖</td>
+</tr>
+<tr>
+<td><strong>Edge</strong></td>
+<td>每条边上插入 <code>ec[e]++</code>；<code>ec[e]==0</code> 的边未覆盖（注意：只覆盖节点的测试集可能一条边都没走对）</td>
+</tr>
+<tr>
+<td><strong>All-uses</strong></td>
+<td>每个变量维护"当前 def 位置" <code>defCover[v]=n</code>；每次 def 时更新；每个 use 处插入 <code>useCover[(use_node, v, defCover[v])]++</code>；计数器为 0 的 (def,use) 对未被覆盖</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>计数数组<strong>可以退化成 boolean</strong>（只需知道是否覆盖过）。分支覆盖 = 每条边（if 的两条出边）；条件覆盖 = 每个原子谓词的真/假。</p>
+</blockquote></section>
+<section class="sheet-sec"><h2>5 · 单元测试与 JUnit</h2>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Test</code></td>
+<td>标记测试方法；失败即抛断言异常</td>
+</tr>
+<tr>
+<td><code>@BeforeEach</code> / <code>@AfterEach</code></td>
+<td>每个测试前后执行（<strong>测试夹具 fixture</strong>）</td>
+</tr>
+<tr>
+<td><code>@BeforeAll</code> / <code>@AfterAll</code>（static）</td>
+<td>整个类一次</td>
+</tr>
+<tr>
+<td><code>@ParameterizedTest</code> + <code>@ValueSource</code> / <code>@CsvSource</code></td>
+<td>参数化</td>
+</tr>
+<tr>
+<td><code>assertThrows</code></td>
+<td>断言抛异常（可检查异常类型/消息）</td>
+</tr>
+<tr>
+<td><code>fail("msg")</code></td>
+<td>无条件失败（用于"不该走到这里"）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>弱断言 vs 强断言</strong>（高频考点）</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>例子</th>
+<th>问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>弱</td>
+<td><code>assertNotNull(result)</code> / <code>assertEquals(0, foo(-1158,0))</code>（结果恒为 0）</td>
+<td><strong>对错误实现也通过</strong> ⇒ 无检错力</td>
+</tr>
+<tr>
+<td>强</td>
+<td><code>assertEquals(5, maxSublistSum(new int[]{4,-5,2,1,-1,3}))</code></td>
+<td>能区分正确/错误实现</td>
+</tr>
+</tbody>
+</table>
+<p>判据：<strong>"存在一个合理但错误的实现，会通过这个断言吗？"</strong> 会 ⇒ 断言弱。
+<strong>reachability ≠ observability</strong>：代码被覆盖 ≠ bug 被检出（课件数据：buggy 代码被执行到时仅约 40% 被检出）。</p>
+<hr /></section>
+<section class="sheet-sec"><h2>6 · 随机 / 反馈导向测试生成（Randoop）</h2>
+<p><strong>纯随机</strong>：从输入池随机取值、随机组合方法序列 → 覆盖增长慢、大量非法/冗余输入。
+<strong>反馈导向（Randoop）三机制</strong>：
+1. <strong>增量构造</strong>：把已执行成功的方法调用序列当"积木"扩展出新序列
+2. <strong>用契约做 oracle</strong>（5 条内建）：<code>equals</code>（自反/对称/传递/≠null）、<code>hashCode</code>（与 equals 一致）、<code>toString</code>（非 null、不抛异常）、<code>clone</code>、<code>compareTo</code>（自反/反对称/传递/与 equals 一致）
+3. <strong>丢弃无用输入</strong>：抛异常的（非法）、与已有对象 <code>equals</code> 的（冗余）→ 剪枝输入空间</p>
+<p><strong>Randoop 局限</strong>：① 只有 5 条通用契约 ⇒ 抓不到"结果错但不违反契约"的 bug；② <strong>spurious failure</strong>（不了解隐式前置条件 ⇒ 假阳性）；③ 对 reactive/GUI 程序覆盖率低（不是 coverage-driven）；④ 生成的回归测试需人工筛选。
+<strong>工业数据</strong>：Randoop 在 .NET 上 15 人工时 + 150 CPU 时 → 400 万条序列 → 30 个新 bug。
+<strong>Sapienz</strong>（Facebook）：随机 + 搜索 + 剪枝，100K+ 周代码变更、每月数百 bug report，是反馈导向的工业代表。</p>
+<hr /></section>
+<section class="sheet-sec"><h2>7 · 符号执行（Symbolic Execution）</h2>
+<ul>
+<li><strong>符号状态</strong> = <code>⟨变量 → 符号表达式, 路径条件 PC⟩</code>；PC 是到达该点所需约束的<strong>合取</strong></li>
+<li>遇到分支：PC ∧ 谓词 走 true 分支；PC ∧ ¬谓词 走 false 分支</li>
+<li>每条路径收集完整 PC → <strong>约束求解</strong> → 有解 ⇒ 生成具体输入（可行路径）；无解 ⇒ 不可行路径（剪枝）</li>
+</ul>
+<p><strong>经典例子（必背结论）</strong></p>
+<pre><code class="language-java">void foo(int x, int y) {
+  if (x &gt; y) { x = x + y; y = x - y; x = x - y;
+               if (x - y &gt; 0) assert false; }   // 交换 x,y 三次
+}
+</code></pre>
+<p>取符号值 <code>x=a, y=b</code>：
+1. 进入 true 分支：PC = <code>a &gt; b</code>
+2. <code>x = a+b</code>；<code>y = (a+b) − b = a</code>；<code>x = (a+b) − a = b</code> ⇒ 最终 <strong><code>x = b, y = a</code></strong>
+3. 判定条件是 <strong><code>x − y = b − a &gt; 0</code></strong>（不是 <code>a−b</code>！）
+4. 与 <code>a &gt; b</code> 合取：<code>a&gt;b ∧ b−a&gt;0</code> ⇒ <strong>UNSAT</strong> ⇒ 该 assert <strong>不可达（死代码）</strong></p>
+<blockquote>
+<p>教学含义：符号执行可以<strong>证明"不存在"</strong>这类 bug；随机测试只能徒劳尝试（永远碰不到）。
+注意：<code>17-p26</code> 的 <code>a=0,b=1</code> 只是对单个约束的"what-if"演示，<strong>不是</strong>触发输入。</p>
+</blockquote>
+<p><strong>四条挑战</strong>：① 路径爆炸（循环需 bound/invariant）；② 约束不可解（非线性、浮点、外部 API、库调用）；③ 别名/指针（内存模型复杂）；④ 环境交互（需 mock）。</p>
+<hr /></section>
+<section class="sheet-sec"><h2>8 · Concolic（Concrete + Symbolic / 动态符号执行）</h2>
+<p><strong>算法（5 步，背下来）</strong>
+1. 选<strong>具体输入</strong>执行程序（真实运行）
+2. 同时<strong>收集符号路径条件</strong> PC（具体值代入非线性/库调用，避免不可解）
+3. 走到的某个分支条件 <code>Pᵢ</code>：<strong>取反</strong>它，保留前缀 <code>PC</code>（<code>[C, Pᵢ] → [C, ¬Pᵢ]</code>）
+4. <strong>约束求解</strong>得到新输入
+5. 用新输入<strong>再跑一遍</strong>（回到 1），直到覆盖目标/超时</p>
+<p><strong>幻灯片例子（手算必考）</strong></p>
+<pre><code class="language-java">int z = square(x);
+if (z &gt; 100 &amp;&amp; y &gt; 20) assert false;
+return y * z;
+</code></pre>
+<p>起始 <code>foo(15, 10)</code>：concrete <code>z=225</code>，分支为 false ⇒ 路径 <code>[square(X)&gt;100 ∧ ¬(Y&gt;20)]</code>
+取反 <code>Y&gt;20</code>，保留 <code>square(X)&gt;100</code>：非线性部分用具体值 225 代入 ⇒ 只需解线性 <code>Y &gt; 20</code> ⇒ <strong>新输入 <code>foo(15, 21)</code></strong> ⇒ 触发 assert。
+（若先取反 <code>square(X)&gt;100</code> 则要解非线性约束，这就是 concolic 用具体值规避的难点。）</p>
+<p><strong>局限</strong>：① 只能发现<strong>已走路径附近</strong>的 bug（不能证不存在）；② 依赖初始种子质量（diversified seeds）；③ 路径爆炸仍在；④ 求解器能力决定上限。</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>随机 Randoop</th>
+<th>符号/Concolic</th>
+<th>搜索式 EvoSuite</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入来源</td>
+<td>随机 + 反馈剪枝</td>
+<td>路径条件求解</td>
+<td>遗传算法 + 适应度</td>
+</tr>
+<tr>
+<td>指南针</td>
+<td>覆盖/合法性反馈</td>
+<td>约束可解性</td>
+<td>fitness（覆盖率+分支距离）</td>
+</tr>
+<tr>
+<td>强项</td>
+<td>便宜、能生成合法序列</td>
+<td>能跨过"随机撞不到"的窄条件</td>
+<td>无需约束模型、可优化任意覆盖目标</td>
+</tr>
+<tr>
+<td>弱项</td>
+<td>深条件难到达</td>
+<td>路径爆炸/不可解约束</td>
+<td>可能早熟收敛、需大量执行</td>
+</tr>
+<tr>
+<td>Oracle</td>
+<td>5 条契约</td>
+<td>无（需断言/崩溃）</td>
+<td><strong>mutation 生成断言</strong></td>
+</tr>
+</tbody>
+</table></section>
+<section class="sheet-sec"><h2>9 · 搜索式测试生成（EvoSuite）</h2>
+<p><strong>遗传算法 8 步</strong>：初始化种群 → 计算 fitness → 选择（selection）→ 交叉（crossover）→ 变异（mutation）→ 生成新种群 → 迭代 → 达到停止条件
+<strong>停止条件</strong>：覆盖目标达成 / 代数上限 / 时间上限。</p>
+<p><strong>fitness 公式（越小越 fitter）</strong></p>
+<pre><code>f_B(T)=|F|-|F_T|+Σ_b_k∈ Bd(b_k,T)
+</code></pre>
+<ul>
+<li><code>F</code> 全部方法集合，<code>F_T</code> 被 T 覆盖的方法，<code>B</code> 分支集合，<code>d</code> 到分支的距离</li>
+<li>距离归一化：<code>v(z)=z/(z+1) ∈ (0,1)</code>，<code>d(b,T)=v(d_min(b,T))</code></li>
+<li><strong><code>d=0</code> 若分支已被覆盖</strong>；<code>v(d_min)</code> 若谓词被求值但未走出该分支；<strong><code>1</code> 若谓词从未被执行</strong></li>
+<li>分支内距离：<code>b</code> 是 <code>x&gt;10</code> 的 true 分支，<code>x=5</code> ⇒ <code>d = 10−5+0.1 = 5.1</code></li>
+</ul>
+<p><strong>课件算例</strong>（<code>b₁:i&gt;10, b₂:j&gt;10, b₃:k&gt;10</code>）
+- <code>T = {i=11, j=0, k=0}</code>：<code>0 + 0.91 + 0.91 = 1.82</code>
+- <code>S = {i=10, j=10, k=10}</code>：<code>0.091×3 = 0.273</code> ⇒ <strong>S 更 fitter</strong>（"全都差一点"优于"一个满分其余遥不可及"）</p>
+<blockquote>
+<p>注意：<strong>最后选"覆盖率最高"的个体</strong>，不是单纯 fitness 最小。</p>
+</blockquote>
+<p><strong>断言生成</strong>：对一个测试，用 <strong>mutation analysis</strong> 找"能让该测试失败的 mutant" ⇒ 若某 mutant 改变了被测方法输出而测试没失败 ⇒ 生成断言 kill 它（回归式 + 变异式）。
+<strong>与 concolic 混合</strong>：当某分支的 <code>d</code> 连续多代不降（卡墙）⇒ 调 concolic 求解该谓词得到跨过分支的输入 ⇒ 恢复搜索梯度。<strong>搜索给符号执行供种子，符号执行帮搜索跨墙。</strong></p>
+<hr /></section>
+<section class="sheet-sec"><h2>10 · 变异测试（Mutation Testing）</h2>
+<ul>
+<li><strong>Mutant</strong>：对程序做<strong>小语法改动</strong>得到的新版本；<strong>算子</strong>=改动规则</li>
+<li><strong>Killed</strong>（被杀死）：存在测试使 mutant 失败 ⇒ 测试集够强；<strong>Alive</strong>：没有测试能杀</li>
+<li><strong>Equivalent mutant</strong>：语义与原程序<strong>完全相同</strong>的 mutant（永远杀不死，<strong>必须从分母剔除</strong>）</li>
+<li><strong>Stillborn</strong>：语法/编译不过，直接丢弃（不计数）</li>
+<li><strong>Mutation Score</strong>：<code>MS = killed / (total − equivalent)</code>（等价写法：<code>killed / (killed + alive)</code>）</li>
+<li><strong>Strong vs weak mutation</strong>：strong = 必须最终输出不同（fail）；weak = 只要变异后的中间状态不同即算杀（RIP 只要求 I 层）</li>
+</ul>
+<p><strong>常见算子</strong>（AST 级）：删除（语句）、插入、替换（变量/常量/运算符：<code>&gt;</code> → <code>==</code>，<code>+</code> → <code>-</code>）、<strong>加 if-guard</strong>（<code>if (A == null)</code>）、<strong>收紧条件</strong>（<code>A</code> → <code>A &amp;&amp; B</code>）/ 放松（<code>&amp;&amp;</code> → <code>||</code>）。</p>
+<p><strong>经典例子</strong></p>
+<pre><code class="language-java">public String foo(int i) {
+  if (i &gt; 0) return &quot;Bar&quot;; else return &quot;Foo!&quot;;
+}
+</code></pre>
+<ul>
+<li><code>i &gt; 0</code> → <code>i == 0</code>（替换）、<code>→ i &gt;= 0</code>、<code>return "Bar"</code> → <code>return "Foo!"</code>、删除 <code>else</code> 分支、<code>"Bar"</code> → <code>""</code> …</li>
+<li><strong>等价体提醒</strong>：把 <code>i &gt; 0</code> 改成 <code>i &gt;= 1</code>（整数域下等价）；把 <code>return "Bar"</code> 改成 <code>return null</code> 不是等价体（语义变了）</li>
+</ul>
+<p><strong>算例模板</strong>（给 kill 矩阵）</p>
+<pre><code>mutants: m1 m2 m3 m4 m5
+tests:   t1 t2 t3
+MS = killed / (5 − equivalent)
+若 m3 永远不被杀且语义等价 ⇒ 分母 = 5−1 = 4
+</code></pre>
+<p><strong>用途</strong>：评估测试集强度；为 EvoSuite 生成断言；为 APR 生成候选修复；衡量 fault localization 的有效性。
+<strong>成本控制</strong>：selective mutation（只用部分算子）、mutant sampling、并行执行。</p>
+<hr /></section>
+<section class="sheet-sec"><h2>11 · 故障定位（Fault Localization / SBFL）</h2>
+<p><strong>前提</strong>：bug 所在语句在 <strong>failing</strong> 测试中被执行的比例，高于在 <strong>passing</strong> 测试中（RIP 的必然结果）。SBFL 只给<strong>排名</strong>，不给原因。</p>
+<p><strong>记号</strong>（两套符号都要认）</p>
+<table>
+<thead>
+<tr>
+<th>18 讲</th>
+<th>21-APR 讲</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NEF</code></td>
+<td><code>NFS</code></td>
+<td>执行了该语句的 <strong>failing</strong> 测试<strong>个数</strong></td>
+</tr>
+<tr>
+<td><code>NES</code></td>
+<td><code>NSS</code></td>
+<td>执行了该语句的 <strong>passing</strong> 测试<strong>个数</strong></td>
+</tr>
+<tr>
+<td><code>NF</code></td>
+<td><code>NF</code></td>
+<td><strong>全部</strong> failing 测试数（所有语句共用）</td>
+</tr>
+<tr>
+<td><code>NS</code></td>
+<td><code>NS</code></td>
+<td><strong>全部</strong> passing 测试数（共用）</td>
+</tr>
+</tbody>
+</table>
+<pre><code>X=(NEF)/(NF), Y=(NES)/(NS), Tarantula=(X)/(X+Y)=(NEF/NF)/(NEF/NF+NES/NS)
+</code></pre>
+<pre><code>Ochiai=(NEF)/(√(NF(NEF+NES)))
+</code></pre>
+<p><strong>mid() 算例（6 个 run：1 failing + 5 passing，<code>m = y; // BUG</code> 行）</strong></p>
+<table>
+<thead>
+<tr>
+<th>语句</th>
+<th>覆盖它的 run</th>
+<th>NEF</th>
+<th>NES</th>
+<th>X=NEF/1</th>
+<th>Y=NES/5</th>
+<th>Tarantula</th>
+<th>Ochiai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>read(...)</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.500</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td><code>m = z</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.500</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td><code>if (y&lt;z)</code></td>
+<td>R1–R6</td>
+<td>1</td>
+<td>5</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.500</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td><code>if (x&lt;y)</code></td>
+<td>R1,R2,R5,R6</td>
+<td>1</td>
+<td>3</td>
+<td>1.000</td>
+<td>0.600</td>
+<td><strong>0.625</strong></td>
+<td>0.500</td>
+</tr>
+<tr>
+<td><code>m = y</code>（第 6 行）</td>
+<td>R2</td>
+<td>0</td>
+<td>1</td>
+<td>0.000</td>
+<td>0.200</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td><code>else if (x&lt;z)</code></td>
+<td>R1,R5,R6</td>
+<td>1</td>
+<td>2</td>
+<td>1.000</td>
+<td>0.400</td>
+<td><strong>0.714</strong></td>
+<td>0.577</td>
+</tr>
+<tr>
+<td><strong><code>m = y; // BUG</code></strong></td>
+<td><strong>R1,R5</strong></td>
+<td><strong>1</strong></td>
+<td><strong>1</strong></td>
+<td><strong>1.000</strong></td>
+<td><strong>0.200</strong></td>
+<td><strong>0.833 ← rank 1</strong></td>
+<td><strong>0.707</strong></td>
+</tr>
+<tr>
+<td><code>} else {</code> / <code>if (x&gt;y)</code></td>
+<td>R3,R4</td>
+<td>0</td>
+<td>2</td>
+<td>0.000</td>
+<td>0.400</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td><code>m=y</code>（第 9 行）/ <code>else if(x&gt;z)</code></td>
+<td>R3 / R4</td>
+<td>0</td>
+<td>1</td>
+<td>0.000</td>
+<td>0.200</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td><code>m = x</code></td>
+<td>无</td>
+<td>0</td>
+<td>0</td>
+<td>—</td>
+<td>—</td>
+<td>0/0 记 0.000</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>run 集：R1(1,1,2) R2(0,1,2) R3(2,1,0) R4(0,2,1) R5(1,0,2) <strong>fail</strong> R6(2,0,1) ⇒ <code>NF=1, NS=5</code>。</p>
+</blockquote>
+<p><strong>答题要点</strong>：① 先列表头 <code>NF=1, NS=5</code>；② 每行写 <code>X, Y, X+Y, T</code> 四个中间值；③ 显式处理 <strong>ties</strong>（如 0.5 并列，需说明"按行号/程序顺序"或并列排名）；④ 结论要写"rank 1 是 <code>m = y; // BUG</code>，与真实 bug 一致/不一致"。</p>
+<hr /></section>
+<section class="sheet-sec"><h2>12 · 自动程序修复（APR）</h2>
+<p><strong>通用流水线</strong>（generate-and-validate）</p>
+<pre><code>1. Localization（定位可疑语句，SBFL/mutation）
+2. Fix generation（候选补丁）
+   ├ Mutation-driven: 用变异算子生成（insert/replace/delete/if-guard）
+   └ Semantics-driven: 用约束求解合成表达式
+3. Fix selection（用测试验证 + 优先级排序）
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>核心机制</th>
+<th>关键数字/结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GenProg</strong></td>
+<td>遗传编程：insert / replace / delete + <strong>crossover</strong>；fitness = 通过的测试数</td>
+<td>修复能力有限，补丁常不可读</td>
+</tr>
+<tr>
+<td><strong>SPR</strong></td>
+<td>在语句前加<strong>potentially guarded control statement</strong>（条件修复）；偏好改条件</td>
+<td><strong>修 38/69</strong>；GenProg 16，AE 25</td>
+</tr>
+<tr>
+<td><strong>SemFix</strong></td>
+<td>符号执行 + 约束求解合成 <strong>RHS 表达式</strong></td>
+<td><code>bias = F(a,b,c)</code> → 约束 → <code>F = b + 100</code></td>
+</tr>
+<tr>
+<td><strong>Prophet</strong></td>
+<td>机器学习给补丁<strong>排序</strong>：从 <strong>777</strong> 个人工补丁学特征（modification + program value features）</td>
+<td>把"正确补丁"排到前面</td>
+</tr>
+<tr>
+<td><strong>SapFix</strong>（Facebook）</td>
+<td>模板修复 + revert；配合 Sapienz 触发</td>
+<td>简单 bug 先 revert，复杂 bug 用模板（如加 null check）</td>
+</tr>
+<tr>
+<td><strong>Repairnator</strong></td>
+<td>GitHub/Travis CI 上的机器人，自动修构建失败</td>
+<td>2017-02 起持续运行</td>
+</tr>
+</tbody>
+</table>
+<p><strong>核心论述：plausible ≠ correct（过拟合）</strong>
+- <strong>Plausible fix</strong>：通过所有<strong>已有测试</strong>；<strong>Correct fix</strong>：与规格一致
+- 反例：<code>if (x == 3) return 9;</code> —— 通过所有测试（若测试只覆盖 x=3），但错误
+- 根因：<strong>测试集不完备</strong>（oracle 太弱 / 覆盖不足）⇒ 修复被"测试"绑定而非"规格"
+- <strong>优先级启发式</strong>：① 偏好改条件而非改语句（SPR）；② 正确补丁应用前后 <strong>passing tests 的覆盖率/数据流</strong>相似；③ 通过测试执行到修改点时的<strong>状态</strong>相似；④ 学习人类补丁风格（Prophet）</p></section>
+<section class="sheet-sec"><h2>13 · LLM for Software Engineering</h2>
+<p><strong>能做的任务</strong>：代码生成、代码摘要、代码审查、测试生成、故障定位、程序修复、需求分析、文档生成。
+<strong>三类局限</strong>：① <strong>逻辑推理弱</strong>（<code>max_sublist_sum</code>：输入 <code>[4,-5,2,1,-1,3]</code> LLM 输出 <strong>2</strong>，期望 <strong>5</strong> —— 因为只维护了单状态 <code>max_sum</code>，缺少 <code>cur_max</code> 与最大子数组不变式）；② <strong>long tail</strong>（训练数据在多数 SE 任务上极稀疏，越专业的任务越没数据）；③ <strong>幻觉</strong>（编造 API/属性/规格）——因此<strong>不能可靠判断程序正确性</strong>。</p>
+<p><strong>Long tail 两大策略</strong>
+- <strong>Strategy 1：任务变换</strong> <code>t → t₁, t₂, …</code>（变换成 LLM 擅长的基础任务，如把"缺陷检测"拆成"函数摘要 + 差异描述 + 分类"）
+- <strong>Strategy 2：知识增强</strong>（5 种手段）
+  1. 模型 <strong>fine-tuning</strong>
+  2. <strong>Context in prompts</strong>（把规格/代码/示例放进 prompt）
+  3. <strong>Prompt chaining</strong>（多轮，中间加反馈）
+  4. <strong>RAG</strong>（检索相关知识库/文档）
+  5. <strong>Test-time compute / TTT</strong>（推理时多采样、自检、训练时测试）</p>
+<p><strong>Benchmarking vs Empirical study</strong>：前者测"模型在任务上的<strong>真实能力</strong>"；后者刻画"模型完成任务<strong>缺少什么知识</strong>"。</p>
+<p><strong>Findings / Advice（背）</strong>：LLM 能做常见编码任务，但会编造；<strong>只用 LLM 不可靠</strong>；<strong>只在常见任务上用 LLM</strong>；<strong>永远验证（测试）LLM 的输出</strong>；<strong>用 SE 技术增强 LLM</strong>（测试、约束、静态分析）比单纯调 prompt 有效。</p>
+<hr /></section>
+<section class="sheet-sec"><h2>14 · Harness Engineering</h2>
+<p><strong>Agent = LLM Model + Harness</strong>。Harness 是包住模型的<strong>运行时工程层</strong>，把"无状态、不可靠"的模型变成"可靠、有状态、会用工具、能自检自修、能追长目标"的 agent。</p>
+<p><strong>四个核心要素</strong></p>
+<table>
+<thead>
+<tr>
+<th>要素</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent loop</strong></td>
+<td>Reason → Act → Observe → Update 的循环</td>
+</tr>
+<tr>
+<td><strong>Context/Memory management</strong></td>
+<td>管理上下文与记忆（压缩、检索、状态）</td>
+</tr>
+<tr>
+<td><strong>Tool interface</strong></td>
+<td>让 agent 作用于环境并观察结果（MCP 连接外部服务）</td>
+</tr>
+<tr>
+<td><strong>Control/Guard mechanisms</strong></td>
+<td>限制、验证、约束执行（tripwire、权限、预算）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>六个组件 + "没有它会怎样"</strong></p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+<th>缺了会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Controller</strong></td>
+<td>循环控制：决定是否再试一次、何时停</td>
+<td>死循环 / 过早停止</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>有界的动作集合（read file / edit / run tests）</td>
+<td>agent 乱改任意文件</td>
+</tr>
+<tr>
+<td><strong>Sandbox</strong></td>
+<td>隔离运行环境（可安全写/删临时文件）</td>
+<td>污染真实工作区</td>
+</tr>
+<tr>
+<td><strong>State/Memory</strong></td>
+<td>记住目标 PUT、已生成测试、临时路径</td>
+<td>忘了上下文，重复劳动</td>
+</tr>
+<tr>
+<td><strong>Observations</strong></td>
+<td>结构化结果（测试输出、文件内容、exit code）</td>
+<td>倾倒巨量日志，模型抓不到重点</td>
+</tr>
+<tr>
+<td><strong>Logger</strong></td>
+<td>记录动作、尝试次数、改动</td>
+<td>无法复现、无法归因</td>
+</tr>
+</tbody>
+</table>
+<p><strong>CoALA 四类记忆</strong></p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>内容</th>
+<th>载体</th>
+<th>特征</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Working</strong></td>
+<td>当前决策周期：prompt、最新 observation、下一步动作、RAG 结果</td>
+<td>上下文窗口</td>
+<td><strong>短期</strong>，~局部变量</td>
+</tr>
+<tr>
+<td><strong>Semantic</strong></td>
+<td>持久事实、概念、领域规则</td>
+<td><code>README.md</code>、<code>CLAUDE.md</code>、<strong><code>AGENTS.md</code></strong>、知识库、RAG</td>
+<td><strong>always-on 长期</strong>，~常量</td>
+</tr>
+<tr>
+<td><strong>Procedural</strong></td>
+<td>工作流、可执行技能、工具使用规则、护栏、模板</td>
+<td><strong><code>SKILL.md</code></strong></td>
+<td><strong>按需加载</strong>的长期，~函数参数</td>
+</tr>
+<tr>
+<td><strong>Episodic</strong></td>
+<td>历史轨迹、日志、CoT、自我反思</td>
+<td>轨迹日志</td>
+<td>长期、<strong>持续更新</strong>；<strong>KV cache 优化与压缩的对象</strong>，~全局栈</td>
+</tr>
+</tbody>
+</table>
+<p><strong>AGENTS.md vs SKILL.md（必考对照）</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th><code>AGENTS.md</code></th>
+<th><code>SKILL.md</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>性质</td>
+<td><strong>durable policy（持久策略）</strong></td>
+<td><strong>task-specific procedure（具体流程）</strong></td>
+</tr>
+<tr>
+<td>内容</td>
+<td>使命、验证要求、<strong>scope boundaries</strong>、progress control、reporting requirements</td>
+<td>workflow 步骤、state management、troubleshooting、示例/脚本</td>
+</tr>
+<tr>
+<td>加载</td>
+<td>always-on</td>
+<td>按需（progressive loading）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Desirable vs Undesirable harness 行为</strong></p>
+<table>
+<thead>
+<tr>
+<th>Desirable</th>
+<th>Undesirable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>限定可改的文件范围</td>
+<td>允许改任意文件</td>
+</tr>
+<tr>
+<td>返回<strong>紧凑的失败摘要</strong></td>
+<td>倾倒整墙日志</td>
+</tr>
+<tr>
+<td>记录每个动作/尝试次数</td>
+<td>不记尝试次数</td>
+</tr>
+<tr>
+<td>给出下一步允许的动作</td>
+<td>不告诉 agent 接下来做什么</td>
+</tr>
+<tr>
+<td>prompt 明确有界（"只能改生成的测试文件…"）</td>
+<td>prompt 空泛（"Fix everything"）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三层工程对比（最高频论述题）</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th><strong>Harness Engineering</strong></th>
+<th><strong>Loop Engineering</strong></th>
+<th><strong>Graph Engineering</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标</td>
+<td>让 agent <strong>安全、可靠、可观测、有效</strong></td>
+<td>用<strong>迭代与反馈</strong>改善下一次尝试</td>
+<td>用<strong>图</strong>建模 workflow（类似 UML 活动图）</td>
+</tr>
+<tr>
+<td>范围</td>
+<td>环境、工具、权限、prompt、动作、观察、状态、验证、日志、评估、沙箱</td>
+<td>harness 中专注"迭代+反馈"的部分</td>
+<td>节点=对上下文的操作，边=路由</td>
+</tr>
+<tr>
+<td>新增能力</td>
+<td>让模型行为可执行、受约束、可度量、可恢复</td>
+<td>把一次性动作变成<strong>自适应过程</strong></td>
+<td>让分支、持久化、恢复、长流程<strong>显式化</strong></td>
+</tr>
+<tr>
+<td><strong>不强制</strong></td>
+<td>—</td>
+<td><strong>不需要</strong>图框架；一个 while 循环可能就够</td>
+<td><strong>不需要</strong> agent 反复推理（传统测试 harness 可以一次性）</td>
+</tr>
+<tr>
+<td>典型失败</td>
+<td>有工具但观察差、权限不安全、验证弱、无状态</td>
+<td>agent 重复同一错误、死循环、过早停止</td>
+<td>分支多但状态混乱、转移差、失败路径未处理</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Agents SDK</strong>：注册 harness 组件 → SDK 控制 agent 生命周期 → 在预定义点调用 callback（guardrails、tripwire 停止执行、tools/handoffs/context/output validation）。</p>
+<p><strong>Cordis / DeepSeek Harness</strong>：<strong>temporal composability</strong>（每个能力的添加都有逆操作，卸载即回滚）、<strong>spatial composability</strong>（显式声明依赖，按序卸载）、<strong>confluence</strong>（无论怎么实验，状态都干净确定）。<strong>Fiber</strong> 生命周期：<code>Pending → Loading → (Active | Failed) → Unloading → Disposed</code>；<strong>disposers</strong> 是插件运行期注册的清理函数集合。</p></section>
+<section class="sheet-sec"><h2>15 · 答题模板（照着写）</h2>
+<h3>模板 A · 图覆盖题</h3>
+<pre><code>Step 1  画/抄 CFG，标号节点
+Step 2  写 TR：NC={...}  EC={(...)}  EPC={[...]}  PPC={...}
+Step 3  PPC 用分层算法：Len0 → Len1 → ... ，列出 ! 和 * 的路径
+Step 4  构造测试路径，说明&quot;每条 prime path 被 tour&quot;
+Step 5  说明 subsumption：PPC 满足 ⇒ NC/EC/EPC 自动满足
+</code></pre>
+<h3>模板 B · 数据流题</h3>
+<pre><code>Step 1  标出每个 def 与 use（c-use / p-use）
+Step 2  ADC: 每个 def 选一条 du-path → TR={...}
+Step 3  AUC: 每个 (def,use) 选一条 → TR={...}
+Step 4  ADUP: 每个 (def,use) 的全部 simple def-clear path → TR={...}
+Step 5  写出能覆盖 TR 的测试路径（可为空 ⇒ 不可行路径，说明原因）
+</code></pre>
+<h3>模板 C · Concolic / 符号执行题</h3>
+<pre><code>Step 1  具体执行：记录输入、每步中间值、实际走的分支
+Step 2  符号执行：写 ⟨x→expr, y→expr, PC⟩，逐行更新
+Step 3  取反：选一个分支条件 Pᵢ，PC_new = prefix ∧ ¬Pᵢ
+Step 4  求解：非线性/库调用用具体值代入 → 解线性约束 → 新输入
+Step 5  代回验证：说明新输入是否真的走到目标分支
+</code></pre>
+<h3>模板 D · Tarantula / Mutation 计算题</h3>
+<pre><code>Tarantula: 表头写 NF, NS → 每行 NEF, NES → X=NEF/NF, Y=NES/NS → T=X/(X+Y) → 排名 + ties
+Mutation : 列 mutant × test 的 kill 矩阵 → 判等价体 → MS = killed/(total−equivalent) → 指出该补什么测试
+</code></pre>
+<h3>模板 E · 论述题（三段式，每题 3 点）</h3>
+<pre><code>① 机制：这个技术做什么、为什么有效（一句话 + 一个关键步骤）
+② 假设：它依赖什么前提（如&quot;测试集完备&quot;&quot;oracle 足够强&quot;&quot;约束可解&quot;）
+③ 反例/改进：前提不成立时会发生什么（给具体例子/数字），怎么补
+</code></pre>
+<p><strong>论述题加分句式</strong>："这依赖 …… 的假设；一旦该假设不成立（例如 ……），就会出现 ……。可以通过 …… 缓解，代价是 ……。"</p>
+<hr /></section>
+<section class="sheet-sec"><h2>16 · 数字清单（能背就背，论述题当论据）</h2>
+<table>
+<thead>
+<tr>
+<th>数字</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>9</strong></td>
+<td>7 节点图的 prime path 条数（38 条 simple paths）</td>
+</tr>
+<tr>
+<td><strong>0.833</strong></td>
+<td>mid() 例子中 bug 行的 Tarantula 分数（rank 1），<code>NF=1, NS=5</code></td>
+</tr>
+<tr>
+<td><strong>1.82 vs 0.273</strong></td>
+<td>EvoSuite fitness 算例（S 比 T 更 fitter）</td>
+</tr>
+<tr>
+<td><strong>38/69 / 16 / 25</strong></td>
+<td>SPR / GenProg / AE 修复 bug 数</td>
+</tr>
+<tr>
+<td><strong>777</strong></td>
+<td>Prophet 学习的人工修复补丁数</td>
+</tr>
+<tr>
+<td><strong>40%</strong></td>
+<td>buggy 代码被执行到时被检出的比例（reachability ≠ observability）</td>
+</tr>
+<tr>
+<td><strong>15h / 150h / 4M / 30</strong></td>
+<td>Randoop 在 .NET 上的人工时 / CPU 时 / 序列数 / 新 bug 数</td>
+</tr>
+<tr>
+<td><strong><code>a&gt;b ∧ b−a&gt;0</code> UNSAT</strong></td>
+<td>交换三语句后 assert 不可达</td>
+</tr>
+<tr>
+<td><strong><code>foo(15,21)</code></strong></td>
+<td>concolic 从 <code>foo(15,10)</code> 取反 <code>Y&gt;20</code> 得到的新输入</td>
+</tr>
+<tr>
+<td><strong><code>bias = b + 100</code></strong></td>
+<td>SemFix 合成结果</td>
+</tr>
+</tbody>
+</table></section>
+    </article>
+  </section>
+
+  <section class="panel" id="panel-notes" hidden>
+    <p class="small muted" style="margin-top:0">四份按主题整理的笔记（含手算例题、模拟题与评分点）。点开在阅读页查看，左上角可回到这里。</p>
+    <div class="grid cols-2">
+<a class="card" href="notes/01-测试基础与覆盖.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">01 · 测试基础与覆盖</h3><p class="small muted" style="margin:0 0 8px">fault/error/failure 六小问、图覆盖五准则与 prime path、数据流 ADC/AUC/ADUP、插桩</p><span class="tiny muted">~1386 行 · 01-测试基础与覆盖.md</span></a>
+<a class="card" href="notes/02-自动化测试生成.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">02 · 自动化测试生成</h3><p class="small muted" style="margin:0 0 8px">JUnit 与断言强弱、oracle、Randoop、符号执行树、concolic 手算、EvoSuite fitness</p><span class="tiny muted">~814 行 · 02-自动化测试生成.md</span></a>
+<a class="card" href="notes/03-定位-变异-修复.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">03 · 定位 · 变异 · 修复</h3><p class="small muted" style="margin:0 0 8px">Tarantula / Ochiai 逐行手算、变异算子与 mutation score、GenProg/SPR/SemFix/Prophet</p><span class="tiny muted">~1056 行 · 03-定位-变异-修复.md</span></a>
+<a class="card" href="notes/04-LLM与Harness.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">04 · LLM 与 Harness</h3><p class="small muted" style="margin:0 0 8px">LLM 的局限与两大策略、harness 四要素与六组件、CoALA 四类记忆、三层对比</p><span class="tiny muted">~819 行 · 04-LLM与Harness.md</span></a>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-mock" hidden>
+    <p class="small muted" style="margin-top:0">100 分 / 120 分钟全真模拟（题目与答案分开）。做完可以到 <a href="tests.html#exam">测试 → 机考</a> 用自动判分的版本再练一轮。</p>
+    <div class="grid cols-2">
+<a class="card" href="mock/模拟卷A-答案与评分.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">模拟卷 A · 答案与评分</h3><p class="small muted" style="margin:0 0 8px">逐题标答 + 评分点拆解 + 常见错误清单</p><span class="tiny muted">~892 行 · 模拟卷A-答案与评分.md</span></a>
+<a class="card" href="mock/模拟卷A-题目.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><h3 style="margin:0 0 6px">模拟卷 A · 题目</h3><p class="small muted" style="margin:0 0 8px">100 分 / 120 分钟，11 题覆盖全部模块，适合 D9 全真模拟</p><span class="tiny muted">~515 行 · 模拟卷A-题目.md</span></a>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-slides" hidden>
+    <p class="small muted" style="margin-top:0">课程原版幻灯片（本地文件，不随仓库发布）。标 <span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span> 的是复习课覆盖的模块；标 <span class="tag">附加阅读</span> 的可跳过。</p>
+    <table class="tbl"><thead><tr><th style="width:60px">文件</th><th>主题</th><th style="width:90px">周次</th><th style="width:100px">范围</th></tr></thead>
+      <tbody>
+<tr><td class="mono tiny">10-Intro</td><td><a href="materials/slides/10-Intro.pdf" target="_blank" rel="noopener">Introduction — 课程定位、vibe coding、LLM 的局限</a><div class="tiny muted">2.0 MB</div></td><td>W1</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">11-Pattern</td><td><a href="materials/slides/11-Pattern.pdf" target="_blank" rel="noopener">Pattern-based static analysis — SpotBugs（附加阅读）</a><div class="tiny muted">1.2 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
+<tr><td class="mono tiny">12-OverviewTesting</td><td><a href="materials/slides/12-OverviewTesting.pdf" target="_blank" rel="noopener">Basic concepts of testing — fault/error/failure、RIP、测试与调试</a><div class="tiny muted">1.3 MB</div></td><td>W4–5</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">13-StructuralCoverage</td><td><a href="materials/slides/13-StructuralCoverage.pdf" target="_blank" rel="noopener">Graph & data-flow coverage — NC/EC/EPC/PPC、prime path、ADC/AUC/ADUP</a><div class="tiny muted">2.0 MB</div></td><td>W4–5</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">14-CodeCoverage</td><td><a href="materials/slides/14-CodeCoverage.pdf" target="_blank" rel="noopener">Code coverage — statement / branch / condition（补充）</a><div class="tiny muted">1.2 MB</div></td><td>补充</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">15-JUnit</td><td><a href="materials/slides/15-JUnit.pdf" target="_blank" rel="noopener">JUnit — 单元测试、断言、fixture</a><div class="tiny muted">1.3 MB</div></td><td>W2</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">16-RandomTesting</td><td><a href="materials/slides/16-RandomTesting.pdf" target="_blank" rel="noopener">Random & feedback-directed testing — Randoop、contracts、Sapienz</a><div class="tiny muted">2.8 MB</div></td><td>W3–4</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">17-SymbolicExecution</td><td><a href="materials/slides/17-SymbolicExecution.pdf" target="_blank" rel="noopener">Symbolic execution & concolic — 路径条件、约束求解</a><div class="tiny muted">0.6 MB</div></td><td>W9</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">18-FaultLocalization</td><td><a href="materials/slides/18-FaultLocalization.pdf" target="_blank" rel="noopener">Automated fault localization — Tarantula、Ochiai、GZoltar</a><div class="tiny muted">1.2 MB</div></td><td>W11</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">19-Mutation</td><td><a href="materials/slides/19-Mutation.pdf" target="_blank" rel="noopener">Mutation testing — 算子、equivalent mutant、mutation score</a><div class="tiny muted">1.8 MB</div></td><td>W9</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">20-EvoSuite</td><td><a href="materials/slides/20-EvoSuite.pdf" target="_blank" rel="noopener">Search-based test generation — 遗传算法、fitness、断言生成</a><div class="tiny muted">2.6 MB</div></td><td>W10</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">21-APR</td><td><a href="materials/slides/21-APR.pdf" target="_blank" rel="noopener">Automated program repair — GenProg/SPR/SemFix/Prophet/SapFix</a><div class="tiny muted">4.4 MB</div></td><td>W12</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">22-Regression</td><td><a href="materials/slides/22-Regression.pdf" target="_blank" rel="noopener">Regression testing（本学期未讲）</a><div class="tiny muted">1.9 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
+<tr><td class="mono tiny">23-Pointer</td><td><a href="materials/slides/23-Pointer.pdf" target="_blank" rel="noopener">Pointer analysis（附加阅读）</a><div class="tiny muted">1.4 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
+<tr><td class="mono tiny">24-Slicing</td><td><a href="materials/slides/24-Slicing.pdf" target="_blank" rel="noopener">Program slicing & taint analysis（附加阅读）</a><div class="tiny muted">1.3 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
+<tr><td class="mono tiny">25-Vuln</td><td><a href="materials/slides/25-Vuln.pdf" target="_blank" rel="noopener">Vulnerability analysis（附加阅读）</a><div class="tiny muted">2.5 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
+<tr><td class="mono tiny">26-MSR</td><td><a href="materials/slides/26-MSR.pdf" target="_blank" rel="noopener">Mining software repositories（附加阅读）</a><div class="tiny muted">2.0 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
+<tr><td class="mono tiny">27-Exp</td><td><a href="materials/slides/27-Exp.pdf" target="_blank" rel="noopener">Experimentation & research methodology（附加阅读）</a><div class="tiny muted">1.5 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
+<tr><td class="mono tiny">28-Concurrency</td><td><a href="materials/slides/28-Concurrency.pdf" target="_blank" rel="noopener">Concurrency-based approach（附加阅读）</a><div class="tiny muted">2.7 MB</div></td><td>—</td><td><span class="tag">附加阅读</span></td></tr>
+<tr><td class="mono tiny">30-Review</td><td><a href="materials/slides/30-Review.pdf" target="_blank" rel="noopener">Review — 复习课（考试范围的直接信号）</a><div class="tiny muted">4.4 MB</div></td><td>W13</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">40-LLM</td><td><a href="materials/slides/40-LLM.pdf" target="_blank" rel="noopener">LLM for software engineering — long tail、两大策略</a><div class="tiny muted">3.9 MB</div></td><td>W6</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+<tr><td class="mono tiny">41-Harness</td><td><a href="materials/slides/41-Harness.pdf" target="_blank" rel="noopener">Harness engineering for AI coding agents — 四要素、CoALA、三层对比</a><div class="tiny muted">4.5 MB</div></td><td>W7–8</td><td><span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span></td></tr>
+      </tbody></table>
+  </section>
+
+  <section class="panel" id="panel-self" hidden>
+    <p class="small muted" style="margin-top:0">课程 Self Assessment Center 里与考试相关的 testing 部分（其余 Java/GUI 章节与本课程考试无关，已略去）。</p>
+    <table class="tbl"><thead><tr><th style="width:60px">文件</th><th>内容</th><th style="width:120px">用途</th></tr></thead>
+      <tbody>
+<tr><td class="mono tiny">Ex-Test1A</td><td><a href="materials/self-assessment/Ex-Test1A.pdf" target="_blank" rel="noopener">上面那份的参考答案（含完整 state 写法）</a></td><td>批改</td></tr>
+<tr><td class="mono tiny">Ex-Test1Q</td><td><a href="materials/self-assessment/Ex-Test1Q.pdf" target="_blank" rel="noopener">fault / error / failure 六小问 × 4 个程序（课程自测）</a></td><td>D0 摸底</td></tr>
+<tr><td class="mono tiny">Ex-Test2</td><td><a href="materials/self-assessment/Ex-Test2.pdf" target="_blank" rel="noopener">Graph coverage 练习与解答（Ammann & Offutt Ch.1–2）</a></td><td>D1–D2</td></tr>
+      </tbody></table>
+    <div class="note" style="margin-top:14px">D0 摸底就用 <code>Ex-Test1Q</code> 的四个程序（findLast / lastZero / countPositive / oddOrPos），完整答案见<a href="notes/01-%E6%B5%8B%E8%AF%95%E5%9F%BA%E7%A1%80%E4%B8%8E%E8%A6%86%E7%9B%96.html" target="_blank" rel="noopener">笔记 01</a>。</div>
+  </section>
+
+</main>
+<script src="data/topics.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/cards.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/page-cheatsheet.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

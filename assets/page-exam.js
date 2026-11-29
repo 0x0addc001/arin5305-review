@@ -1,6 +1,8 @@
 /* Exam mode: timed, auto-graded, with review */
-(function () {
-  const { $, $$, escapeHtml, inlineMd, shuffle, topicLabel, fmtDuration, toast } = window.U;
+window.mountExam = function (root) {
+  const $ = (s, r) => (r || root).querySelector(s);
+  const $$ = (s, r) => Array.from((r || root).querySelectorAll(s));
+  const { escapeHtml, inlineMd, shuffle, topicLabel, fmtDuration, toast } = window.U;
   const Store = window.Store;
   const QS = (window.QUESTIONS || []);
 
@@ -261,7 +263,7 @@
       Object.entries(r.byTopic).map(([k, v]) => {
         const p = Math.round((v.right / v.n) * 100);
         return '<tr><td>' + escapeHtml(topicLabel(k)) + '</td><td>' + v.right + ' / ' + v.n + '</td><td>' + p + '%</td>' +
-          '<td><a class="small" href="practice.html?topic=' + k + '">去练</a></td></tr>';
+          '<td><a class="small" href="tests.html?topic=' + k + '#practice">去练</a></td></tr>';
       }).join('') +
       '</tbody></table>' +
       '</div>';
@@ -352,6 +354,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (root.hidden) return;
     if (!exam || exam.submitted) return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key === 'ArrowRight') go(1);
@@ -361,4 +364,5 @@
       if (opt) opt.click();
     }
   });
-})();
+};
+

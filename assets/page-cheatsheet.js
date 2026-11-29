@@ -1,7 +1,7 @@
 /* Cheat sheet search */
 (function () {
   const { $ } = window.U;
-  const sheet = $('#sheet');
+  const sheet = $('#sheetContent');
   const sections = Array.from(sheet.querySelectorAll('section.sheet-sec'));
 
   function clearMarks(root) {

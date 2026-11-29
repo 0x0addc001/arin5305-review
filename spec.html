@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>规格 · ARIN5305 · Final Review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="spec.html">
+<main class="container">
+
+  <div class="page-head">
+    <div>
+      <h1>ARIN5305 · Final Review</h1>
+      <p id="specExamLine">加载中…</p>
+    </div>
+    <div class="row" style="margin-left:auto" id="specHeadStats"></div>
+  </div>
+
+  <nav class="subtabs" id="subtabs">
+    <a href="#overview" class="subtab" data-tab="overview">总览</a>
+    <a href="#plan" class="subtab" data-tab="plan">11 天计划</a>
+    <a href="#progress" class="subtab" data-tab="progress">进度</a>
+  </nav>
+
+  <div id="banner" class="note" hidden></div>
+
+  <!-- ============ 总览 ============ -->
+  <section class="panel" id="panel-overview" hidden>
+    <div class="grid cols-4" style="margin-bottom:16px">
+      <div class="stat"><div class="k">距离考试</div><div class="v" id="specCountdown">—</div><div class="s" id="specCountdownSub">天</div></div>
+      <div class="stat"><div class="k">计划完成度</div><div class="v" id="specPlanPct">0%</div><div class="s" id="specPlanSub">0 / 0 项</div></div>
+      <div class="stat"><div class="k">刷题正确率</div><div class="v" id="specQuizPct">—</div><div class="s" id="specQuizSub">还没开始</div></div>
+      <div class="stat"><div class="k">记忆卡已掌握</div><div class="v" id="specCardsPct">0%</div><div class="s" id="specCardsSub">0 / 0</div></div>
+    </div>
+
+    <div class="grid cols-2">
+      <section class="card">
+        <div class="spread" style="margin-bottom:8px">
+          <h3 style="margin:0">今日任务 <span class="tag" id="specTodayTag">—</span></h3>
+          <a class="btn small ghost" href="#plan">完整计划 →</a>
+        </div>
+        <div id="specTodayTasks" class="stack"></div>
+        <p class="small muted" id="specTodayExit" style="margin:12px 0 0"></p>
+      </section>
+
+      <section class="card">
+        <div class="spread" style="margin-bottom:8px">
+          <h3 style="margin:0">最该补的模块</h3>
+          <a class="btn small ghost" href="#progress">详细进度 →</a>
+        </div>
+        <div id="specWeak"></div>
+        <hr class="sep">
+        <div class="row">
+          <a class="btn primary" href="tests.html#practice">开始刷题</a>
+          <a class="btn" href="tests.html#exam">机考模式</a>
+          <a class="btn" href="tests.html#cards">背记忆卡</a>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px">
+      <div class="spread" style="margin-bottom:10px">
+        <h3 style="margin:0">按模块看覆盖（估计分值 × 你的正确率）</h3>
+        <span class="tiny muted">权重来自课件周数与复习课页数</span>
+      </div>
+      <div id="specTopics"></div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h3>最近成绩</h3>
+      <div id="specRecent"></div>
+    </section>
+  </section>
+
+  <!-- ============ 计划 ============ -->
+  <section class="panel" id="panel-plan" hidden>
+    <div class="card tight" style="margin-bottom:16px">
+      <div class="spread">
+        <div><b id="planPct">0%</b> <span class="muted small" id="planSub">0 / 0</span></div>
+        <div class="row">
+          <span class="tiny muted">先做计算题模块（D1–D6），LLM/Harness 放后面，记忆更新鲜</span>
+          <button class="btn small" id="jumpToday">跳到今天</button>
+          <button class="btn small ghost" id="clearPlan">清空勾选</button>
+        </div>
+      </div>
+      <div class="bar" style="margin-top:8px"><i id="planBar" style="width:0%"></i></div>
+    </div>
+    <div id="planDays"></div>
+  </section>
+
+  <!-- ============ 进度 ============ -->
+  <section class="panel" id="panel-progress" hidden>
+    <div class="row" style="justify-content:flex-end;margin-bottom:12px">
+      <button class="btn small" id="exportBtn">导出 JSON</button>
+      <label class="btn small" style="cursor:pointer">导入<input type="file" id="importFile" accept="application/json" hidden></label>
+      <button class="btn small ghost" id="resetBtn">重置全部</button>
+    </div>
+
+    <section class="grid cols-4" style="margin-bottom:16px">
+      <div class="stat"><div class="k">刷题总数</div><div class="v" id="sSeen">0</div><div class="s" id="sRight">—</div></div>
+      <div class="stat"><div class="k">正确率</div><div class="v" id="sPct">—</div><div class="s">按所有作答次数统计</div></div>
+      <div class="stat"><div class="k">机考次数</div><div class="v" id="sAttempts">0</div><div class="s" id="sBest">—</div></div>
+      <div class="stat"><div class="k">记忆卡</div><div class="v" id="sCards">0%</div><div class="s" id="sCardsSub">—</div></div>
+    </section>
+
+    <div class="grid cols-2">
+      <section class="card">
+        <h3>各模块掌握度</h3>
+        <div id="topicTable"></div>
+      </section>
+      <section class="card">
+        <h3>错题本 <span class="tiny muted" id="wrongCount"></span></h3>
+        <div id="wrongList" style="max-height:420px;overflow:auto"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px">
+      <h3>机考记录</h3>
+      <div id="attempts"></div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h3>学习日历</h3>
+      <p class="small muted">有作答或勾选任务的日期会点亮；连续天数用来判断节奏有没有断。</p>
+      <div id="calendar" class="row" style="gap:6px;flex-wrap:wrap"></div>
+    </section>
+  </section>
+
+</main>
+<script src="data/topics.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/cards.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/spec.js"></script>
+</body>
+</html>

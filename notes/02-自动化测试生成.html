@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>02 · 自动化测试生成（JUnit / Randoop / 符号执行 / Concolic / EvoSuite） · ARIN5305 · Final Review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="container">
+  <p class="small"><a href="../docs.html#notes">← 文档</a> <span class="muted">· 源文件 content/notes/02-自动化测试生成.md</span></p>
+  <div class="page-head"><div><h1>02 · 自动化测试生成（JUnit / Randoop / 符号执行 / Concolic / EvoSuite）</h1><p>三条必背结论：</p></div></div>
+  <article class="sheet">
+<h1>02 · 自动化测试生成（JUnit / Randoop / 符号执行 / Concolic / EvoSuite）</h1>
+<blockquote>
+<p>ARIN5305 <em>Artificial Intelligence in Software Engineering</em>（2026 Fall, Shing-Chi Cheung, HKUST）
+依据幻灯片：<code>15-JUnit.txt</code>、<code>16-RandomTesting.txt</code>、<code>17-SymbolicExecution.txt</code>、<code>20-EvoSuite.txt</code>、<code>30-Review.txt</code> p28–p55。
+标注「幻灯片未展开」= 讲义只提了名字/一句话，考试若考按通用答案写并注明。
+标注「⚠️」= 易错或在幻灯片基础上我自己补的推导（已核对代数）。</p>
+</blockquote>
+<hr />
+<h2>0. 一页速记（考前 5 分钟）</h2>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>一句话机制</th>
+<th>判定“有 bug”的依据</th>
+<th>致命弱点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>随机 / 反馈随机（Randoop）</td>
+<td>从仓库 <code>C</code> 随机取 term，增量拼方法调用序列</td>
+<td>异常 / crash + 5 条内建契约 + 回归断言</td>
+<td>无真 oracle、非覆盖驱动、覆盖率饱和、spurious failure</td>
+</tr>
+<tr>
+<td>符号执行</td>
+<td>用符号值执行，收集 <code>PC</code>，求解</td>
+<td>某条失败路径的 <code>PC</code> 可满足</td>
+<td>路径爆炸、非线性、外部调用、别名</td>
+</tr>
+<tr>
+<td>Concolic</td>
+<td>具体执行 + 收集 <code>PC</code> + 取反一个分支条件求解</td>
+<td>同上，但求解被简化</td>
+<td>仍需种子、仍不能证“无 bug”</td>
+</tr>
+<tr>
+<td>搜索式（EvoSuite）</td>
+<td>遗传算法优化 fitness（覆盖率/变异分数）</td>
+<td>自动生成断言（回归 + 变异）</td>
+<td>断言弱、复杂对象/特定输入难、flaky（靠 mock 缓解）</td>
+</tr>
+</tbody>
+</table>
+<p>三条必背结论：
+1. <strong><code>foo</code> 三语句交换后 <code>x=b, y=a</code>，故 <code>x-y=b-a&lt;0</code> 恒成立 <code>⇒</code> <code>assert(false)</code> 是死代码</strong>（详见 §5.3）。
+2. <strong>Concolic 从 <code>foo(15,10)</code> 出发，取反 <code>Y&gt;20</code> 得 <code>Y&gt;20</code>，<code>X</code> 保留具体值 <code>15</code>，新输入 <code>foo(15,21)</code></strong>（详见 §6.3）。
+3. <strong>EvoSuite 结束时不选 fitness 最小者，而是选覆盖率最高的 test suite</strong>（详见 §7.6）。</p>
+<hr />
+<h2>1. 考点地图</h2>
+<h3>1.1 本主题的题目形态</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>题型</th>
+<th>常见问法</th>
+<th>必须写出的东西</th>
+<th>分值手感</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T1</td>
+<td><strong>手算符号执行树</strong></td>
+<td>“画出完整符号执行树，给每条路径的 <code>PC</code> 与可满足性，判断 bug 能否触发”</td>
+<td>符号状态逐步推导 + 叶子 <code>PC</code> + sat/unsat + 结论</td>
+<td>10–15</td>
+</tr>
+<tr>
+<td>T2</td>
+<td><strong>手算 concolic 下一步</strong></td>
+<td>“从 <code>foo(15,10)</code> 出发，取反哪个条件？约束是什么？新输入是什么？”</td>
+<td>具体执行值表 → <code>PC</code> → 取反目标 → 解 → 新输入 → <strong>验证执行</strong></td>
+<td>8–12</td>
+</tr>
+<tr>
+<td>T3</td>
+<td><strong>三方法对比</strong></td>
+<td>“比较 Randoop / EvoSuite / 符号执行（输入、覆盖目标、可扩展性、oracle、局限）”</td>
+<td>表格 + 各一句“为什么”</td>
+<td>8–10</td>
+</tr>
+<tr>
+<td>T4</td>
+<td><strong>oracle 问题</strong></td>
+<td>“程序跑通≠正确，为什么？Randoop 的 oracle 从哪来？”</td>
+<td>oracle 定义 + 5 条契约 + 回归 oracle 的“固化当前行为”风险</td>
+<td>6–8</td>
+</tr>
+<tr>
+<td>T5</td>
+<td><strong>断言/mutation</strong></td>
+<td>“为什么弱断言无效？如何用 mutation 生成断言？”</td>
+<td>mutant → 只有能 kill 的断言才保留 → 最小化</td>
+<td>6–8</td>
+</tr>
+<tr>
+<td>T6</td>
+<td><strong>JUnit 代码题</strong></td>
+<td>“用 JUnit 5 写参数化测试 / 用 <code>assertThrows</code> / 说明 <code>fail()</code> 语义”</td>
+<td>注解 + 断言 + 消息参数位置</td>
+<td>5–8</td>
+</tr>
+<tr>
+<td>T7</td>
+<td><strong>现象诊断题</strong></td>
+<td>“Randoop 覆盖率饱和 / EvoSuite 卡在某分支 / 符号执行超时，原因与对策”</td>
+<td>对号入座 §8 的“典型局限”列</td>
+<td>6–10</td>
+</tr>
+</tbody>
+</table>
+<h3>1.2 手算题通用答题模板（照抄这 5 步，几乎不会丢分）</h3>
+<pre><code>Step 1  初始化符号状态：σ = {x↦a, y↦b}，PC = ⟨⟩（true）
+Step 2  逐条语句更新 σ：赋值语句把&quot;符号表达式&quot;代进去，做代数化简
+Step 3  遇到分支：把谓词的符号表达式作为新条件，true 分支加 c，false 分支加 ¬c
+Step 4  到叶子：写出 PC，判 sat/unsat（代数化简 / 给出见证解）
+Step 5  结论：sat ⇒ 给具体输入 + 代入执行验证；unsat ⇒ 该路径不可达（dead code）
+</code></pre>
+<p><strong>作答纪律（手写卷面分）</strong>：
+- <code>PC</code> 用 <code>⟨c1, c2, …⟩</code> 列表写，且每个条件标注它来自源码哪一行；
+- 每条路径<strong>都要</strong>给 sat/unsat 判断，只写“fail 分支”会被扣分（题目常要求“完整树”）；
+- 最后<strong>一定</strong>代回执行验证（concolic 题尤其如此）。</p>
+<hr />
+<h2>2. JUnit 基础</h2>
+<h3>2.1 为什么单元测试是 <em>dynamic analysis</em></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Static analysis</th>
+<th><strong>Dynamic analysis（含单元测试）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>是否执行程序</td>
+<td>否</td>
+<td><strong>是</strong>（用具体输入真实跑一遍）</td>
+</tr>
+<tr>
+<td>看到的信息</td>
+<td>源码/字节码结构</td>
+<td><strong>运行时的实际输出、异常、状态</strong></td>
+</tr>
+<tr>
+<td>结论强度</td>
+<td>可证性质（保守）</td>
+<td><strong>只能证“存在 bug”，不能证“无 bug”</strong></td>
+</tr>
+<tr>
+<td>本课例子</td>
+<td>符号执行（在符号域“跑”）</td>
+<td>JUnit、Randoop、EvoSuite、concolic 的具体执行</td>
+</tr>
+</tbody>
+</table>
+<p>单元测试的四要素（<code>15-p10</code>）：<strong>测试输入 → 期望输出 → 调用被测方法 → 比较实际与期望（这一步就是 test oracle）</strong>。因为整条链路依赖“真跑一次”，所以它是 dynamic analysis；符号执行虽不跑具体值，但它是动态分析的符号化推广（幻灯片把两者都归入 automatic software testing 的四类之一）。</p>
+<p>术语：<strong>CUT</strong> (class under test) / <strong>MUT</strong> (method under test) / <strong>test suite</strong> = 选定的 test case 集合。</p>
+<h3>2.2 最小可用 JUnit 5 骨架</h3>
+<pre><code class="language-java">class RectangleTest {
+    Rectangle r;
+    final int height = 4, width = 4;
+    final double tolerance = 0.000001;
+
+    @BeforeAll  static void beforeAll() { /* 整个类一次，必须 static */ }
+    @AfterAll   static void afterAll()  { }
+    @BeforeEach void setUp()    { r = new Rectangle(width, height); } // 每个 @Test 前
+    @AfterEach  void tearDown() { r = null; }
+
+    @Test
+    public void testGetArea() {
+        double expectedArea = width * height;
+        double actualArea   = r.getArea();
+        assertEquals(expectedArea, actualArea, tolerance, &quot;getArea fails&quot;);
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>注解</th>
+<th>语义</th>
+<th>陷阱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@Test</code></td>
+<td>标记测试方法</td>
+<td>方法须 <code>public void</code>、无参</td>
+</tr>
+<tr>
+<td><code>@BeforeEach</code> / <code>@AfterEach</code></td>
+<td><strong>每个</strong> test case 前后各跑一次</td>
+<td>不是一次！每个测试都跑 ⇒ 测试相互独立</td>
+</tr>
+<tr>
+<td><code>@BeforeAll</code> / <code>@AfterAll</code></td>
+<td>整个类一次</td>
+<td>必须 <strong>static</strong></td>
+</tr>
+<tr>
+<td><code>@Disabled</code></td>
+<td>禁用</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>@DisplayName</code></td>
+<td>自定义显示名</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>@Nested</code></td>
+<td>非静态内部类嵌套测试</td>
+<td>可多级嵌套</td>
+</tr>
+<tr>
+<td><code>@Tag</code></td>
+<td>分组过滤（配 <code>@IncludeTags</code> / <code>@SelectClasses</code> 组 suite）</td>
+<td>JUnit 5 用 <code>JUnitPlatform</code> + <code>@SelectClasses</code>；JUnit 4 用 <code>@RunWith(Suite.class)</code> + <code>@Suite.SuiteClasses</code></td>
+</tr>
+<tr>
+<td><code>@ExtendWith(MockitoExtension.class)</code></td>
+<td>注入 mock（<code>@Mock</code>）</td>
+<td>用于“未实现 / 依赖系统时间、随机数”的依赖</td>
+</tr>
+</tbody>
+</table>
+<p><strong>执行顺序</strong>（<code>15-p14</code>）：<code>setUp() → test1 → tearDown() → setUp() → test2 → tearDown() → …</code>
+⇒ <strong>测试之间必须独立</strong>；<strong>JUnit 不保证 test case 的执行顺序</strong>（Don't：假设执行顺序）。</p>
+<h3>2.3 断言清单与“消息参数位置”</h3>
+<table>
+<thead>
+<tr>
+<th>断言</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assertEquals(expected, actual)</code></td>
+<td>8 种 primitive 都有重载</td>
+</tr>
+<tr>
+<td><code>assertEquals(double expected, double actual, double tolerance)</code></td>
+<td><strong>浮点必须给 tolerance</strong></td>
+</tr>
+<tr>
+<td><code>assertSame / assertNotSame</code></td>
+<td>引用同一性（<code>==</code>），不是 <code>equals</code></td>
+</tr>
+<tr>
+<td><code>assertTrue / assertFalse / assertNull / assertNotNull</code></td>
+<td>布尔与空值</td>
+</tr>
+<tr>
+<td><code>assertAll(heading, () -&gt; …, () -&gt; …)</code></td>
+<td><strong>一次报告全部失败</strong>（见下）</td>
+</tr>
+<tr>
+<td><code>assertThrows(X.class, () -&gt; …)</code></td>
+<td>JUnit 5 语句级异常测试；JUnit 4 只有方法级 <code>@Test(expected = X.class)</code></td>
+</tr>
+<tr>
+<td><code>fail()</code> / <code>fail(message)</code></td>
+<td>无条件让测试失败</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>fail()</code> 的语义</strong>：不是“断言失败”的兜底，而是<strong>主动宣告这条执行不该发生</strong>。典型用法：</p>
+<pre><code class="language-java">try {
+    r.resize(-1, 2);
+    fail(&quot;should throw IllegalArgumentException&quot;);   // 走到这里 = 没抛异常 = bug
+} catch (IllegalArgumentException e) { /* expected */ }
+</code></pre>
+<p><code>failNotEquals</code> / <code>failNotSame</code> / <code>failSame</code> 是“带诊断信息的 fail”。</p>
+<p><strong>消息参数位置（JUnit 5 vs 4，必考级细节）</strong>：
+- JUnit 5：<strong>message 放最后</strong> → <code>assertTrue(5 &gt; 6, "message")</code>
+- JUnit 4：<strong>message 放最前</strong> → <code>assertTrue("message", 5 &gt; 6)</code></p>
+<p><strong><code>assertAll</code> 解决什么</strong>：连续多个 <code>assertEquals</code> 时，<strong>第一个失败后 JUnit 就不再检查后面的</strong>，你只看到 1 个失败；<code>assertAll</code> 用 lambda 收集，一次报 3 个失败（<code>MultipleFailuresError</code>）。适合“一个对象的多个字段作为整体校验”（如 address 的 city/street/number）。</p>
+<p><strong><code>@RepeatedTest(5000)</code></strong>：burn-in / 重复压测；幻灯片用它配 <code>Math.random()</code> 造宽/高 → 这类测试<strong>没有断言</strong>（<code>15-p25</code> 原文确实只算 <code>actualPerimeter</code> 就没下文）⚠️ 这正好说明：<strong>没有断言时，测试只能靠“抛异常/crash”发现 bug</strong>。</p>
+<p><strong>参数化测试</strong>（<code>@ParameterizedTest</code>）：写一份测试逻辑，喂一族参数。</p>
+<pre><code class="language-java">@ParameterizedTest(name = &quot;run #{index} with args [{arguments}]&quot;)
+@CsvSource({ &quot;0, 0, 0, 'getArea fails for 0x0'&quot;,
+             &quot;2, 4, 8, 'getArea fails for 2x4'&quot;,
+             &quot;4, 8, 32, 'getArea fails for 4x8'&quot; })
+void testGetArea(double width, double height, double expectedArea, String msg) { … }
+</code></pre>
+<ul>
+<li><code>@ValueSource(doubles = {0, 2, 4, -1})</code>：单参数（string/int/long/double）</li>
+<li><code>@CsvSource</code> / <code>@CsvFileSource(resources = "parameters.csv")</code>：多参数</li>
+<li><strong>加场景 = 加一行参数</strong>，不用加测试方法；参数里应<strong>同时含 corner case 与 normal case</strong>（0、负数、边界）以便顺带测异常处理</li>
+</ul>
+<p><strong>JUnit Theories</strong>（<code>@RunWith(Theories.class)</code> + <code>@DataPoints</code> + <code>@Theory</code> + <code>Assume.assumeTrue</code>）：</p>
+<pre><code class="language-java">@Theory public void testTheory(double r, double w, double h) {
+    assumeTrue(r &gt; 0); assumeTrue(w &gt; 0); assumeTrue(h &gt; 0);
+    assumeTrue(Circle.PI * r &gt; (w + h));            // 前提：圆周长 &gt; 矩形半周长
+    double x = new Circle(r).getArea(), y = new Rectangle(w, h).getArea();
+    assertTrue(x &gt; y);                              // 理论：圆面积 &gt; 矩形面积
+}
+</code></pre>
+<ul>
+<li><strong>theory = 对大范围（可能无限）输入都成立的“测试意图”</strong>，例如 <code>forall e: pop(push(e)) = e</code>；传统 <code>@Test</code> 只覆盖<strong>一个</strong>场景。</li>
+<li>结构是 <strong>Assume（前置条件）→ Act → Assert（后置条件）</strong> 的契约模型；<code>@DataPoints</code> 的笛卡尔积自动实例化出成百上千个测试（幻灯片例：6 个样本点 → 39 个实例化测试）。</li>
+</ul>
+<p><strong>JUnit 设计目标</strong>：简单、极简、TestCase/TestResult 皆为对象、模式密度高（成熟框架）；JUnit 5 向后兼容 JUnit 4（课上：学 5、作业用 4 以兼容工具）。</p>
+<h3>2.4 弱断言 vs 强断言（本节是 T5 的核心）</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>弱断言（weak）</th>
+<th>强断言（strong）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>形态</td>
+<td><code>assertNotNull(x)</code>、<code>assertTrue(x != null)</code>、<code>assertEquals(0, f(...))</code> 这类<strong>几乎恒真</strong>的检查</td>
+<td>把<strong>具体期望值/性质</strong>钉死，任何行为偏差都会失败</td>
+</tr>
+<tr>
+<td>后果</td>
+<td>变异体（mutant）照样通过 → 检测不到 bug</td>
+<td>能 kill mutant</td>
+</tr>
+<tr>
+<td>幻灯片依据</td>
+<td>Randoop 只有 5 条内建契约 ⇒ “weak assert statements”（<code>16-p58</code>）；EvoSuite “Generates stronger assertions” 被列为 open problem（<code>20-p48</code>）</td>
+<td><code>15-p53</code> “Write <strong>strong</strong> assertions in tests”</td>
+</tr>
+</tbody>
+</table>
+<p><strong>⚠️ 极好的反面教材（<code>20-p27</code> / <code>20-p49</code>）</strong>：</p>
+<pre><code class="language-java">public static int foo(int x, int y) { int z = sq(x); if (y &gt; 20 &amp;&amp; z == 144) assert(false); return y*z; }
+…
+int int0 = ClassExampleWithFailure.foo(-1158, 0);
+assertEquals(0, int0);        // 因为 y=0，乘积恒为 0 —— 与 z 是否正确无关！
+</code></pre>
+<p><code>sq(-1158) = 1340964</code>，但 <code>0 * 1340964 = 0</code>，所以 <strong><code>sq</code> 写错也照样通过</strong>。这就是弱断言：<strong>它没有把“被测计算的正确性”暴露到可观测输出上</strong>（reachability ≠ observability）。</p>
+<hr />
+<h2>3. 测试预言（Test Oracle）问题</h2>
+<h3>3.1 为什么“跑通” ≠ “正确”</h3>
+<ul>
+<li>一次执行只有三种可观测结局：<strong>正常返回、抛异常、崩溃（crash）/超时</strong>。程序“正常返回一个错值”时，<strong>没有任何机制会自动报警</strong>——除非你写了 oracle。</li>
+<li>所以 <strong>oracle = 判定“这次执行结果对不对”的机制</strong>。没有 oracle，测试退化成“只能发现 crash/exception 的 fuzzing”。</li>
+<li>这就是 <strong>oracle 问题</strong>：<em>expected output 从哪来？</em> 规格常常不存在、不完备、或本身有错；一般不可判定。</li>
+<li>幻灯片侧的呼应（<code>15-p2/p24</code>）：<strong>“生成合法代码远比检查代码是否合法要难”</strong> ⇒ 生成（generation）便宜、验证（validation）昂贵；测试把“难生成”换成“易检查”，但<strong>瓶颈仍在 oracle</strong>。</li>
+</ul>
+<h3>3.2 Oracle 的分类（<code>16-p46</code> 的树，按两大类记）</h3>
+<pre><code>Test Oracle
+├── Implicit（隐式：不需要写断言，靠运行时“炸不炸”）
+│   ├── Crash
+│   └── Exception
+└── Explicit（显式：需要断言/参照物）
+    ├── Generic          通用契约：equals / hashCode / toString / clone / compareTo（语言无关）
+    │   └── Language Specific / Language Non-specific（幻灯片给到叶子名，未展开定义）
+    ├── Regression       回归：用当前输出当期望（快照）
+    └── Functional / Non-functional（含 App Specific）   应用/领域特定规格
+</code></pre>
+<blockquote>
+<p>注：幻灯片该图是树形，文字抽取后顺序有损；<code>Non-regression</code> 亦作为叶子出现。答题按“<strong>隐式（crash/exception）／显式（generic 契约、regression、functional、non-functional）</strong>”作答即可，并注明“各叶定义幻灯片未展开”。</p>
+</blockquote>
+<h3>3.3 回归（regression）oracle 与断言生成</h3>
+<p><strong>回归 oracle = 把“当前程序的输出”固化成期望值</strong>（<code>16-p44</code>）：</p>
+<pre><code class="language-java">Poly poly1 = …; String str3 = poly1.toString();
+assertEquals(str3, &quot;(0/1)x^0 + (0/1)x^1 + …&quot;);
+</code></pre>
+<p>用途（<code>16-p45</code>）：在版本 <code>P</code> 上生成测试集 <code>\t_1,t_2,dots\</code>，改动得 <code>P'</code> 后再跑；<strong>若 <code>P'</code> 与 <code>P</code> 不 backward compatible，测试就失败</strong>。</p>
+<blockquote>
+<p>⚠️ 关键风险（高频考点）：回归断言<strong>只固化行为、不判断对错</strong>。若 <code>P</code> 本身有 bug，断言会把 bug <strong>一起固化</strong>（“把错误变成规格”）。所以它擅长抓<strong>回归</strong>，不擅长抓<strong>存量缺陷</strong>——必须靠人工判读（这正是 Randoop “需要人工 inspect 生成测试”的原因）。</p>
+</blockquote>
+<p><strong>断言生成（EvoSuite 的两条路）</strong>：
+1. <strong>回归式</strong>：执行测试 → 记录实际输出 → 插 <code>assertEquals</code>（<code>20-p27</code>）。
+2. <strong>变异式</strong>：生成 mutant → 生成测试 → 生成断言 → <strong>选择并最小化</strong>断言，使断言集<strong>能 kill 生成的 mutant</strong>（<code>20-p28</code>）。
+   “先有鸡还是先有蛋”难题：<strong>断言只有在语句序列确定后才能生成；但不知道断言就无法判断该序列能否 kill mutant</strong> ⇒ 用变异分数作为联合优化目标（详见 §7.5）。</p>
+<hr />
+<h2>4. 随机测试与 Randoop（反馈导向随机）</h2>
+<h3>4.1 纯随机测试</h3>
+<ul>
+<li>起源：Myers 1979；工业形态即 <strong>fuzzing</strong>。</li>
+<li>威力（幻灯片数据）：Microsoft 用闲置 PC 跑数百万 fuzzing 用例，在 Office 2010 上发现 <strong>1800+ bugs</strong>。</li>
+<li>三种随机源：随机输入数据 / 随机用户交互序列 / 从数据库随机取数据（可组合）。</li>
+<li>例（<code>16-p9</code>，与 §5 同一程序）：
+  <code>1st trial: x = 1321, y = 456;  2nd: x = -2908, y = 89;  …</code>
+  ⚠️ 这两个 trial 都<strong>不可能</strong>触发 <code>assert(false)</code>：只要 <code>x&gt;y</code>，三语句交换后 <code>x&lt;y</code>，于是 <code>x-y&lt;0</code>。纯随机在这里<strong>永远徒劳</strong>（它不知道“结构性不可达”）。</li>
+<li>纯随机的实验结论（<code>16-p51–p52</code>）：10M 次操作/库、跑几天，仍然
+  ① <strong>无法造出长调用链</strong>（中途抛异常就重启）；
+  ② <strong>失败率随调用深度增加而升高</strong>，而纯随机把预算花在深度最浅、失败率最低的操作上 ⇒ <strong>ineffective</strong>。</li>
+</ul>
+<h3>4.2 Randoop：三个挑战 → 三个机制</h3>
+<blockquote>
+<p>三个挑战（<code>16-p12</code>）：① 复杂数据结构怎么生成？② 怎么避免冗余测试？③ oracle（assert）从哪来？</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>挑战</th>
+<th>洞察</th>
+<th>Randoop 的机制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>① 复杂数据结构</td>
+<td><strong>复杂结构可以由原始值增量拼出来</strong></td>
+<td>维护<strong>对象仓库 <code>C</code></strong>（repository of terms），每步用已有值/<code>null</code>/随机值当参数，<strong>增量</strong>拼接方法调用序列；生成的新对象<strong>回填</strong>仓库供后续复用</td>
+</tr>
+<tr>
+<td>② 冗余测试</td>
+<td><strong>用前置条件 + 等价性剪枝输入空间</strong></td>
+<td>执行每个输入，<strong>丢弃 illegal / redundant</strong> 的：违反前置条件（如 <code>Mono(num,den,exp)</code> 要求 <code>den ne 0 ∧ exp ge 0</code>）就丢；用 <code>t.equals(t')</code> 判等价（如 <code>Mono(1,2,1)</code> ≡ <code>Mono(2,4,1)</code>）就丢</td>
+</tr>
+<tr>
+<td>③ oracle</td>
+<td><strong>通用的（underfitting）+ 回归的（overfitting）oracle</strong></td>
+<td>5 条内建契约检查 + 用当前输出生成回归断言</td>
+</tr>
+</tbody>
+</table>
+<p><strong>随机 vs 反馈导向（feedback-directed）的差别（必考）</strong>：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>纯随机</th>
+<th>反馈导向（Randoop）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入从哪来</td>
+<td>每步随机造</td>
+<td>从<strong>仓库 <code>C</code></strong> 里随机取“已存在且合法”的 term</td>
+</tr>
+<tr>
+<td>序列</td>
+<td>出错/异常即重启 → <strong>链短</strong></td>
+<td>违规 term 不入库 ⇒ 链可以<strong>越接越长</strong></td>
+</tr>
+<tr>
+<td>剪枝</td>
+<td>无</td>
+<td>前置条件 + <code>equals</code> 等价性</td>
+</tr>
+<tr>
+<td>oracle</td>
+<td>基本没有（只看 crash）</td>
+<td>契约 + 回归断言</td>
+</tr>
+<tr>
+<td>结果</td>
+<td>覆盖率/失败发现都低</td>
+<td><strong>同预算下测更长、失败更多</strong></td>
+</tr>
+</tbody>
+</table>
+<p>“反馈”到底反馈了什么：<strong>执行结果（是否抛异常、是否与库中对象等价）决定了候选 term 能否进入仓库</strong>，于是后续生成<strong>偏向可执行、可组合</strong>的输入 ⇒ 覆盖提升。这也是幻灯片 <code>16-p49</code> 对“Why is Randoop more effective?”的三答：<strong>prune useless inputs / generate longer tests / regression oracles</strong>。</p>
+<p><strong>seed</strong>：随机生成器的种子决定整条随机序列。固定 seed ⇒ <strong>可复现</strong>（reproducibility）；换 seed ⇒ 覆盖不同区域（这也是 concolic/EvoSuite 要“多样化种子”的原因，见 §6.4、§7.4）。幻灯片未展开 Randoop 的具体 seed 管理策略。</p>
+<h3>4.3 Randoop 的 5 条内建 oracle（契约）</h3>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>契约</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>自反 <code>o.equals(o)=true</code>；对称 <code>o_1=o_2 ⇔ o_2=o_1</code>；传递；<code>o.equals(null)=false</code>；不抛异常</td>
+</tr>
+<tr>
+<td><code>hashCode</code></td>
+<td><code>o_1.equals(o_2) ⇒ o_1.hashCode()=o_2.hashCode()</code>；不抛异常</td>
+</tr>
+<tr>
+<td><code>toString</code></td>
+<td>不返回 <code>null</code>；不抛异常</td>
+</tr>
+<tr>
+<td><code>clone</code></td>
+<td>不抛异常（含 <code>CloneNotSupportedException</code>）</td>
+</tr>
+<tr>
+<td><code>compareTo</code> / <code>compare</code></td>
+<td>自反 <code>o.compareTo(o)=0</code>；反对称 <code>sgn(o_1too_2)=-sgn(o_2too_1)</code>；传递；与 equals 可替代性 <code>compareTo=0 ⇒</code> 对任意 <code>z</code> 的 <code>sgn</code> 相同；与 equals 一致 <code>x.compareTo(y)=0 ⇒ x.equals(y)</code>；不抛异常</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>记忆口诀：<strong>“等、哈、串、克、比”</strong>（equals / hashCode / toString / clone / compareTo），全部是<strong>通用（generic）</strong> oracle，不需要规格 ⇒ 也因此<strong>只能抓“契约被违反”这一类 bug</strong>（weak oracle 的根源）。</p>
+</blockquote>
+<p><strong>回归测试 oracle 的工业用途（<code>16-p45</code>）</strong>：版本升级后跑同一批带断言的测试，<code>P'</code> 不 backward compatible 即失败。</p>
+<h3>4.4 Randoop 的局限（<code>16-p58</code>，必背 4 条）</h3>
+<ol>
+<li><strong>会产生 spurious failure（假阳性）</strong>：不了解<strong>隐式前置条件</strong>（implicit preconditions，代码里没写的调用约束）⇒ 把“合法但未文档化”的调用当成 bug。（后续工作 PAF/ESEC-FSE 2018 用推断前置条件违反来给失败排序。）</li>
+<li><strong>断言弱</strong>：只有 5 条内建规则。</li>
+<li><strong>对 reactive 程序覆盖率低（&lt; 50%）</strong>：Android app、GUI —— 因为它<strong>不是 coverage-driven</strong>。</li>
+<li>需要<strong>人工判读</strong>生成测试、剔除重复失败。</li>
+</ol>
+<h3>4.5 工业数据（背下来当论据）</h3>
+<table>
+<thead>
+<tr>
+<th>数据</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microsoft .NET 版 Randoop 案例（ISSTA 2008）</td>
+<td>人工 <strong>15 h</strong>，CPU <strong>150 h</strong>，<strong>400 万</strong>条不同方法序列，<strong>30</strong> 个新错误 ⇒ <strong>每 0.5 人工小时 1 个新错误</strong>；对比原团队 <strong>每年 20 个</strong>、<strong>每 100 人工小时 1 个</strong></td>
+</tr>
+<tr>
+<td>一句话结论</td>
+<td>“15 小时发现的错误 &gt; 团队 1 人年”</td>
+</tr>
+<tr>
+<td>（另一研究）Randoop 生成 <strong>21%</strong> flaky 测试（新版本已大幅修复）；AgitarOne <strong>46%</strong> 假阳性；三工具合计只找到 <strong>55.7% (199/357)</strong>，单工具最高 <strong>40.6%</strong></td>
+<td><code>20-p43</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>5. 符号执行（Symbolic Execution）</h2>
+<h3>5.1 核心定义</h3>
+<ul>
+<li><strong>思想</strong>：用<strong>符号值</strong>（而非具体值）执行程序；变量绑定到<strong>符号表达式</strong>。</li>
+<li><strong>符号状态（symbolic state）</strong>：</li>
+</ul>
+<pre><code>sigma: Var harpoonup SymbolicExpr, PC: Path Condition（一阶无量词公式）
+</code></pre>
+<p>即幻灯片里的 <code>langle sigma, PCrangle</code>；一条执行路径 = 一个 <code>sigma</code> + 一个 <code>PC</code>（<code>PC</code> 是该路径上所有分支判定的合取）。
+- <strong>具体执行 vs 符号执行</strong>：具体 <code>x=0,y=1</code> 只走一条路；符号 <code>x=a,y=b</code> 一次走<strong>所有</strong>路（分支即分叉）。
+- <strong>三条流水线</strong>：① 符号化执行、收集 <code>PC</code> → ② 用<strong>约束求解器</strong>判定 <code>PC</code> 可满足性 → ③ 可满足则模型（model）就是<strong>新的具体测试输入</strong>。
+- 幻灯片用了<strong>线性</strong>约束求解器（<code>17-p25</code>：“Efficient linear constraint solvers are available”）；一般可用 SMT（幻灯片未展开具体求解器名字）。</p>
+<h3>5.2 被测程序（<code>17-p4</code>，<code>int&amp;</code> 引用版）</h3>
+<pre><code class="language-java">void foo(int&amp; x, int&amp; y) {
+  if (x &gt; y) {          // L1
+    x = x + y;          // L2
+    y = x - y;          // L3
+    x = x - y;          // L4
+    if (x - y &gt; 0)      // L5
+      assert(false);    // L6  ← 声称的 bug
+  }
+}
+</code></pre>
+<h3>5.3 完整符号执行树（⚠️ 逐步代数已核对）</h3>
+<p><strong>Step 1</strong> 初始化：<code>sigma=\xmapsto a, ymapsto b\</code>，<code>PC=langlerangle</code>。</p>
+<table>
+<thead>
+<tr>
+<th>步</th>
+<th>语句</th>
+<th>符号状态 <code>sigma</code></th>
+<th><code>PC</code></th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>—</td>
+<td><code>xmapsto a, ymapsto b</code></td>
+<td><code>langlerangle</code></td>
+<td>入口</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>if (x&gt;y)</code></td>
+<td>不变</td>
+<td>true: <code>langle a&gt;brangle</code> / false: <code>langle ale brangle</code></td>
+<td>分叉</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>x = x+y</code></td>
+<td><code>xmapsto a+b</code></td>
+<td><code>langle a&gt;brangle</code></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>y = x-y</code></td>
+<td><code>ymapsto (a+b)-b=a</code></td>
+<td><code>langle a&gt;brangle</code></td>
+<td>用<strong>新</strong> <code>x</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>x = x-y</code></td>
+<td><code>xmapsto (a+b)-a=b</code></td>
+<td><code>langle a&gt;brangle</code></td>
+<td>用新 <code>x</code>、新 <code>y</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>if (x-y&gt;0)</code></td>
+<td><code>x-y = b-a</code></td>
+<td>true: <code>langle a&gt;b, b-a&gt;0rangle</code> / false: <code>langle a&gt;b, b-ale 0rangle</code></td>
+<td>分叉</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>assert(false)</code>（true 支）</td>
+<td>—</td>
+<td><code>langle a&gt;b, b-a&gt;0rangle</code></td>
+<td><strong>FAIL</strong></td>
+</tr>
+<tr>
+<td>6'</td>
+<td>退出（false 支 / 外层 false 支）</td>
+<td>—</td>
+<td><code>langle a&gt;b, b-ale 0rangle</code>、<code>langle ale brangle</code></td>
+<td><strong>END</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>树形图</strong></p>
+<pre><code>                          x = a, y = b        PC = &lt;&gt;
+                                  |
+                             [ a &gt; b ] ?
+                ┌─────────────────┴──────────────────┐
+             true │                                  │ false
+   L2: x = a+b                                    PC = &lt;a ≤ b&gt;
+   L3: y = (a+b)-b = a                                 │
+   L4: x = (a+b)-a = b                               END ✔sat
+                │            （此时 x=b, y=a）
+          [ b - a &gt; 0 ] ?   ← L5 的符号化形式
+        ┌───────┴────────┐
+    true│                │false
+PC=&lt;a&gt;b, b-a&gt;0&gt;      PC=&lt;a&gt;b, b-a ≤ 0&gt;
+   assert(false)           │
+      FAIL ✔?              END ✔sat (且是唯一可行支)
+</code></pre>
+<p><strong>可满足性分析（结论部分，必须写）</strong></p>
+<table>
+<thead>
+<tr>
+<th>叶子</th>
+<th>路径条件 <code>PC</code></th>
+<th>化简</th>
+<th>可满足性</th>
+<th>见证输入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fail（L6）</td>
+<td><code>a&gt;b ∧ b-a&gt;0</code></td>
+<td><code>b-a&gt;0 ⇔ a&lt;b</code>，与 <code>a&gt;b</code> 矛盾</td>
+<td><strong>UNSAT</strong></td>
+<td>无</td>
+</tr>
+<tr>
+<td>END（<code>b-ale0</code>）</td>
+<td><code>a&gt;b ∧ b-ale 0</code></td>
+<td><code>a&gt;b ⇒ b-a&lt;0</code> 恒真</td>
+<td><strong>SAT</strong>（等价于 <code>a&gt;b</code>）</td>
+<td><code>a=5,b=3</code></td>
+</tr>
+<tr>
+<td>END（外层 false）</td>
+<td><code>ale b</code></td>
+<td>—</td>
+<td><strong>SAT</strong></td>
+<td><code>a=0,b=1</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论</strong>：唯一可能 FAIL 的路径条件 <code>a&gt;b ∧ b-a&gt;0</code> <strong>不可满足</strong> ⇒ <strong><code>assert(false)</code> 是不可达的 dead code，程序（在无整数溢出的前提下）没有这个 bug</strong>。这就是符号执行相对随机测试的价值：<strong>随机测试只能“试不出来”，符号执行能“证明不存在”</strong>（在该路径上）。</p>
+<p><strong>关于幻灯片 <code>17-p26</code> 的“What-if 分析”</strong>（⚠️ 常见误读）：</p>
+<blockquote>
+<p><code>b-a&gt;0</code> → <code>a = 0, b = 1</code></p>
+</blockquote>
+<p>这是<strong>只解最后一个子约束</strong>得到的模型 <code>a=0,b=1</code>；它<strong>违反了前缀里的 <code>a&gt;b</code></strong>（<code>0 not&gt; 1</code>）。所以它<strong>不是</strong>一个能触发 bug 的测试输入——幻灯片把这一步放在“what-if / 局部求解”的位置，正是要说明<strong>必须把整条 <code>PC</code> 一起求解</strong>，不能只解最后一条。（若题目问“能否触发”，答案仍是<strong>不能</strong>。）</p>
+<p><strong>⚠️ 整数溢出提醒</strong>：Java/<code>int</code> 下 <code>a+b</code> 会回绕（如 <code>a=2^31-1, b=1</code>），此时代数化简 <code>y=(a+b)-b=a</code> 不成立，上表的 UNSAT 结论需加“无溢出”假设。幻灯片未讨论溢出（<code>17</code> 用 <code>int&amp;</code>，<code>30-Review</code> p38 用 <code>int x</code>），答题时<strong>加一句假设</strong>最稳。</p>
+<h3>5.4 为什么符号执行难（四条，按幻灯片顺序）</h3>
+<table>
+<thead>
+<tr>
+<th>难点</th>
+<th>机理</th>
+<th>幻灯片依据</th>
+<th>对策（含幻灯片未展开的通用答案）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>路径爆炸</strong></td>
+<td>每个分支 ×2；循环/递归 ⇒ 路径数指数（或无穷）</td>
+<td>树结构本身；<code>17</code> 全篇</td>
+<td>路径选择启发式（DFS/随机/覆盖率优先）、合并同构状态、<strong>循环界 <code>k</code>（loop bound，只展开 <code>k</code> 次）</strong>、<strong>循环不变式（invariant）摘要</strong>、状态剪枝。<strong>幻灯片未展开</strong></td>
+</tr>
+<tr>
+<td><strong>非线性约束</strong></td>
+<td>乘法、<code>square(X)</code>、浮点 ⇒ 线性求解器无能为力，SMT 也可能 undecidable</td>
+<td><code>17-p29</code> “concrete execution involve external or <strong>non-linear</strong> function calls”；<code>17-p30</code> 例子里 <code>z = square(x)</code></td>
+<td><strong>具体值代入</strong>（concolic 的核心，见 §6.4）；区间/抽象解释近似</td>
+</tr>
+<tr>
+<td><strong>外部调用 / 库函数</strong></td>
+<td>符号执行进不到库内部（native、第三方 jar、<code>Date</code>、I/O） ⇒ 约束里出现“黑盒函数”</td>
+<td>同上，<code>call f(…)</code></td>
+<td><strong>把实际返回值当常量固化成约束的一部分</strong>（concretization，concolic 做法）；建模/摘要（stub）</td>
+</tr>
+<tr>
+<td><strong>别名与指针</strong></td>
+<td>符号表达式要当“内存位置”用；<code>x</code>、<code>y</code> 可能指向同一处 ⇒ 赋值会<strong>同时</strong>改两个名字，符号状态需 memory model</td>
+<td><strong>幻灯片未展开</strong>（<code>17</code> 只给 <code>int&amp;</code> 场景，未讨论 aliasing）</td>
+<td>指针/别名分析 + 带 select/store 的内存模型；具体化别名（concolic）</td>
+</tr>
+</tbody>
+</table>
+<p>补充（幻灯片也点到的规模问题）：约束求解可能<strong>超时</strong>，且<strong>不终止</strong>（不可判定），因此实践中必须有 time budget。</p>
+<hr />
+<h2>6. Concolic（动态符号执行 = Concrete + Symbolic）</h2>
+<h3>6.1 算法（5 步循环，背下来）</h3>
+<pre><code>1. 选一个具体输入（seed）→ 具体执行 program，记录实际输出/异常（可发现 crash）
+2. 同一次执行中同步收集“符号路径条件” PC = ⟨c1, c2, …, cn⟩（按实际走的分支取真/取反）
+3. 取反 PC 中某个 c_i（标准做法：从最后一个往前的某个分支判定），保持前面的 c_1..c_{i-1} 不变
+   → 目标条件 ⟨c1,…,c_{i-1}, ¬c_i⟩
+4. 求解目标条件：
+   - 若纯线性 → 约束求解器给模型，全部输入都换新值
+   - 若含非线性/外部调用 → **把那些表达式用本次具体执行的实际值替换**（concretization），
+     只解“剩下的、通常线性的”那部分
+5. 新输入 → 回到 1；直到覆盖目标 / 时间预算耗尽
+</code></pre>
+<p><strong>关键洞察（<code>17-p33</code>，原文三句）</strong>：</p>
+<blockquote>
+<ul>
+<li>具体测试与目标路径<strong>共享很长的执行前缀</strong> ⇒</li>
+<li>具体测试的输入<strong>已经部分满足</strong>取反后的路径条件 ⇒</li>
+<li><strong>只需要求解剩余的未解约束，而这些通常是线性的</strong>。</li>
+</ul>
+</blockquote>
+<p>这是 concolic 得以工程化的根本原因：<strong>它不用一次性征服整条 <code>PC</code> 里的非线性部分</strong>。</p>
+<h3>6.2 面对的问题形式（<code>17-p29</code> / <code>17-p35</code>）</h3>
+<pre><code>              [C]                     [C] ¬P_i
+        ┌───────┴───────┐        （取反分支，求新输入）
+   x=15,y=10 走的路      Failure point
+        │
+   [C] P_i  ← 需要“解出”的约束
+</code></pre>
+<p><code>[C]</code> 是“前缀约束 + 具体值”的混合体；concolic 用它来<strong>adapt（适配）</strong>非线性约束与外部 API 调用。</p>
+<h3>6.3 幻灯片例子：手算一遍（必考）</h3>
+<pre><code class="language-java">int foo(int x, int y) {
+  int z = square(x);              // z = x*x，非线性/函数调用
+  if (z &gt; 100 &amp;&amp; y &gt; 20)
+    assert(false);                // ← 目标
+  return y * z;
+}
+</code></pre>
+<p><strong>迭代 1：seed = <code>foo(15, 10)</code>（具体执行）</strong></p>
+<table>
+<thead>
+<tr>
+<th>变量</th>
+<th>具体值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x</code></td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>y</code></td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td><code>square(15)</code> = <strong>225</strong></td>
+</tr>
+<tr>
+<td>谓词</td>
+<td><code>225&gt;100</code> = <strong>true</strong>；<code>10&gt;20</code> = <strong>false</strong> ⇒ 合取 <strong>false</strong></td>
+</tr>
+<tr>
+<td>行为</td>
+<td>跳过 <code>assert</code>，<code>return 10*225 = 2250</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>收集符号路径条件</strong>（短路求值：第一个合取为真，第二个为假）</p>
+<pre><code>PC=biglangle underbracesquare(X)&gt;100_取真, underbrace¬(Y&gt;20)_取假 bigrangle
+equiv ¬big(square(X)&gt;100 ∧ Y&gt;20big)
+</code></pre>
+<p>（幻灯片把它整体写成 <code>[!(square(X) &gt; 100 &amp;&amp; Y &gt; 20)]</code>，与上面的原子式在“<code>c_1</code> 为真”的前提下等价；答题写<strong>原子式</strong>更规范。）</p>
+<p><strong>取反哪个条件？</strong> —— 取反<strong>最后一个</strong>分支判定 <code>¬(Y&gt;20) arrow (Y&gt;20)</code>，<strong>保留前缀</strong> <code>square(X)&gt;100</code>：</p>
+<pre><code>Target=biglangle square(X)&gt;100, Y&gt;20 bigrangle
+</code></pre>
+<p>（等价说法：把整个 <code>PC</code> 取反，得 <code>square(X)&gt;100 ∧ Y&gt;20</code>。）</p>
+<p><strong>求解（关键技巧：具体值代入）</strong>
+- <code>square(X)&gt;100</code> 是<strong>非线性/函数调用</strong>，线性求解器解不了；
+- 但本次具体执行已经证明 <code>square(15)=225&gt;100</code> 为真 ⇒ <strong>保留 <code>X=15</code> 不动</strong>；
+- 只剩<strong>线性</strong>约束 <code>Y&gt;20</code> ⇒ 取最小可行整数 <code>Y=21</code>。</p>
+<p><strong>新输入：<code>foo(15, 21)</code></strong></p>
+<p><strong>验证（手算题必须写这一步）</strong>：<code>z=square(15)=225&gt;100</code> ✔；<code>21&gt;20</code> ✔ ⇒ 进入 <code>assert(false)</code> ⇒ <strong>断言失败，2 个测试就抓到了 bug</strong>。幻灯片原文即 <code>Test: foo(15, 10)</code> → <code>Test: foo(15, 21)</code>。</p>
+<p><strong>评分点提醒</strong>：必须写清 ① 取反的是<strong>哪一个</strong>条件（<code>¬(Y&gt;20)to Y&gt;20</code>，不是 <code>z&gt;100</code>）；② <strong>为什么 <code>X</code> 可以保留 15</strong>（非线性部分用具体值代入，且前缀已被满足）；③ 新输入 (15, 21) 及验证。</p>
+<h3>6.4 concolic 如何缓解三类难题</h3>
+<table>
+<thead>
+<tr>
+<th>难题</th>
+<th>纯符号执行</th>
+<th>concolic 的解法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>非线性</strong>（<code>square</code>、乘法、浮点）</td>
+<td>求解器直接放弃/超时</td>
+<td>用<strong>本次具体执行的返回值</strong>替换该子表达式（<code>square(X)to 225</code>），把它降级为<strong>常量</strong>，剩下线性部分可解</td>
+</tr>
+<tr>
+<td><strong>外部调用 / 环境 API</strong></td>
+<td>进不去（native、I/O、<code>Date</code>、随机数）</td>
+<td>同上：实际返回什么就把什么当常量写进约束</td>
+</tr>
+<tr>
+<td><strong>别名 / 指针</strong></td>
+<td>需要完整内存模型，状态爆炸</td>
+<td>具体执行时别名已“定死”，按实际指向取值/具体化</td>
+</tr>
+</tbody>
+</table>
+<p>代价：<strong>具体化会牺牲完备性</strong>——你只沿“这条具体执行附近”的路径走，被 concretize 掉的自由度就再也翻不出来了。</p>
+<h3>6.5 concolic 的局限（4 条）</h3>
+<ol>
+<li><strong>不能证明“不存在 bug”</strong>：只覆盖它走到的路径；没走到的路径（含 unsat 但值得怀疑的分支）它什么也没说。</li>
+<li><strong>需要好的初始 seed</strong>：seed 决定第一批 <code>PC</code>；坏的 seed（例如 §7 中 <code>x=15,y=10</code> 卡在“接近但不触发”）会让搜索效率极低——这正是 EvoSuite 要“找多样化 seed”的动机（<code>20-p5</code>）。</li>
+<li><strong>路径覆盖 ≠ 全路径</strong>：循环、深分支仍会路径爆炸；concretization 让部分约束失真；求解器超时即放弃。</li>
+<li><strong>强依赖可求解性</strong>：非线性/浮点/字符串/数组越界等仍难；求解代价高（每步一次 solver 调用）。</li>
+</ol>
+<hr />
+<h2>7. 搜索式测试生成：EvoSuite</h2>
+<h3>7.1 出发点：Randoop 的四个不足（<code>20-p2</code> / <code>20-p26</code>）</h3>
+<table>
+<thead>
+<tr>
+<th>不足</th>
+<th>EvoSuite 的对策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>覆盖率随用例数<strong>很快饱和</strong></td>
+<td><strong>coverage-driven</strong>（fitness = 覆盖率）</td>
+</tr>
+<tr>
+<td>随机生成，<strong>新用例质量无保证</strong></td>
+<td>遗传算法（selection/crossover/mutation）+ fitness 引导</td>
+</tr>
+<tr>
+<td><strong>oracle 弱</strong>（只有 5 条规则）</td>
+<td><strong>regression + mutation-based oracle</strong></td>
+</tr>
+<tr>
+<td>处理<strong>环境 API</strong>（<code>Date</code>、<code>System.in</code>、<code>InputStream</code>）时会 flaky</td>
+<td><strong>environment API mocking</strong></td>
+</tr>
+</tbody>
+</table>
+<p>历史定位：search-based testing 由 <strong>Mark Harman</strong> 在 2000s 推动；<code>16-p60</code> 的 spectrum：随机 → <strong>search based（由 objective function 引导）</strong>[Fraser 01]。</p>
+<h3>7.2 遗传算法流程（<code>20-p7</code>，8 步原文顺序）</h3>
+<ol>
+<li><strong>初始化</strong>：随机调用方法生成 2 个初始 test suite，放入 current generation（population size 默认 50，每个 suite/chromosome 默认长度 40）。</li>
+<li><strong>选择（selection）</strong>：从当前代选两个 test suite（随机选，或选覆盖率最高的两个）。</li>
+<li><strong>交叉（crossover）</strong>：交换两个 suite 的<strong>最后 <code>n</code> 个 test case</strong>（<code>n</code> 随机）⇒ 得 2 个 offspring（默认 crossover rate 0.75）。</li>
+<li><strong>变异（mutation）</strong>：对 offspring 施加变异算子 <strong>insert / remove / change</strong>（默认每个个体 1 次变异）。</li>
+<li><strong>保留（survival）</strong>：只有当新 suite 的 <strong>coverage 高于其父代</strong>时才放入下一代。</li>
+<li>重复 2–5 直到凑够下一代所需的 suite 数。</li>
+<li>重复 2–6 直到<strong>时间预算耗尽</strong>或<strong>所有分支（或指定覆盖准则）已覆盖</strong>。</li>
+<li><strong>收尾</strong>：选<strong>覆盖率最高</strong>的 test suite，<strong>执行测试并插入断言</strong>。</li>
+</ol>
+<p>三个变异算子（<code>20-p17–p19</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>算子</th>
+<th>行为</th>
+<th>细节/陷阱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>insert</strong></td>
+<td>在随机位置插入一条语句</td>
+<td>① 调用 CUT 的方法；② 调用“该位置可用的对象”的方法；参数从<strong>可用值 / <code>null</code> / 随机值</strong>中选</td>
+</tr>
+<tr>
+<td><strong>remove</strong></td>
+<td>随机删一条语句</td>
+<td>⚠️ 可能把<strong>被后续语句依赖的变量定义</strong>删掉 ⇒ 产生非法语句，需<strong>连带删除</strong>依赖语句（幻灯片明示 “illegal statement removal / illegal statement is also removed”）</td>
+</tr>
+<tr>
+<td><strong>change</strong></td>
+<td>改<strong>被调方法（callee）</strong>或<strong>参数</strong></td>
+<td>callee 必须<strong>返回类型相同</strong>；参数改成“前面语句可得到的值”或随机值。⚠️ 隐含假设：<strong>同返回类型的方法可互换</strong>（这就是 <code>20-p19</code> 问的 “Do you find any assumption?”）</td>
+</tr>
+</tbody>
+</table>
+<p>初始 suite 的生成（<code>20-p11–p13</code>）：对空 test case 随机插入<strong>少量</strong>语句；每条语句的 callee 是 CUT 的方法或“末尾可用对象”的方法；参数取自可用值/<code>null</code>/随机值；<strong>每个 test case 的最大长度是随机小整数</strong>。</p>
+<h3>7.3 适应度函数（fitness，本节必考公式）</h3>
+<pre><code>f_B(T)=|F|-|F_T|+Σ_b_k∈ Bd(b_k,T)
+</code></pre>
+<ul>
+<li><code>T</code>：给定 test suite；<code>F</code>：<strong>所有方法的集合</strong>；<code>F_T</code>：<code>T</code> 覆盖的方法集合；<code>B</code>：<strong>分支集合</strong>；<code>d(b_k,T)ge 0</code>：<code>T</code> 距分支 <code>b_k</code> 的距离。</li>
+<li><strong><code>f_B</code> 越小越 fitter</strong>（⚠️ 别记反）。</li>
+<li>结构解读：<code>|F|-|F_T|</code> 奖励“多覆盖方法”，<code>Σ d</code> 奖励“逼近未覆盖分支”。</li>
+</ul>
+<p><strong>距离函数</strong>（<code>20-p22</code>）：</p>
+<pre><code>v(z)=(z)/(z+1)∈(0,1) （归一化）, d(b,T)=vbig(d_min(b,T)big), d_min=min_t∈ Td(b,t)
+</code></pre>
+<pre><code>d(b,T)=begincases0, &amp; 分支 b 已被 T 覆盖\\[2pt] vbig(d_min(b,T)big), &amp; 该分支的谓词已被求值（但未走出该分支）\\[2pt] 1, &amp; 谓词从未被执行到（otherwise）endcases
+</code></pre>
+<blockquote>
+<p>幻灯片原文第三条写作 “if the predicate for b has been covered twice by T”，措辞有损；按上式计算可复现幻灯片示例数值（见下），故按“谓词已被求值”理解。<strong>幻灯片未进一步展开</strong>。</p>
+</blockquote>
+<p>分支内的距离示例：<code>b</code> 是谓词 <code>x &gt; 10</code> 的 <strong>true</strong> 分支，测试里 <code>x = 5</code> ⇒ <code>d(b,t)=10-5+c</code>，<code>c</code> 取小常数如 <code>0.1</code> ⇒ <code>d=5.1</code>。（谓词为 <code>&gt;</code>，要“跨过去”需要 <code>&gt;10</code>，故差 <code>10-5</code> 再加 <code>c</code>。）</p>
+<p><strong>幻灯片算例（<code>b_1:i&gt;10, b_2:j&gt;10, b_3:k&gt;10</code>，两 suite 覆盖的方法数相同）</strong></p>
+<table>
+<thead>
+<tr>
+<th>suite</th>
+<th>测试</th>
+<th>覆盖情况</th>
+<th>计算</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>T</code></td>
+<td><code>t_1(i=11), t_2(j=0), t_3(k=0)</code></td>
+<td><code>b_1</code> 覆盖（<code>d=0</code>）；<code>j=0</code> ⇒ <code>d=10-0+0.1=10.1</code> ⇒ <code>v=10.1/11.1approx0.91</code>；<code>k</code> 同</td>
+<td><code>0+0.91+0.91</code></td>
+<td><strong><code>1.82</code></strong></td>
+</tr>
+<tr>
+<td><code>S</code></td>
+<td><code>s_1(i=10), s_2(j=10), s_3(k=10)</code></td>
+<td>一个分支都没覆盖，但都“差一点”：<code>d=10-10+0.1=0.1</code> ⇒ <code>v=0.1/1.1approx0.091</code></td>
+<td><code>0.091×3</code></td>
+<td><strong><code>0.273</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p>⇒ <strong><code>S</code> 比 <code>T</code> 更 fitter</strong>（<code>0.273&lt;1.82</code>），EvoSuite 在基因选择时偏好 <code>S</code>。教学含义：<strong>“全都差一点点”优于“一个满分、其余遥不可及”</strong>——搜索需要<strong>梯度</strong>，这正是随机测试给不出的东西。</p>
+<h3>7.4 与 concolic 的混合（<code>20-p24</code>，必考“为什么 EvoSuite 里会有符号执行”）</h3>
+<ul>
+<li><strong>症状</strong>：搜索卡在某些分支上久攻不下 ⇒ <strong>fitness 中这些分支对应的 <code>d</code> 分量在若干代后不再下降</strong>。</li>
+<li><strong>对策</strong>：EvoSuite 调用 <strong>concolic（dynamic symbolic execution）</strong>，用约束求解器<strong>（部分）求解</strong>这些谓词，得到能跨过该分支的具体输入 ⇒ 相应 <code>d</code> 分量继续下降，搜索重新获得梯度。</li>
+<li>同理，<code>20-p5</code> 说 concolic 的困难是“<strong>找多样化的具体执行（seed）去接近触发点</strong>”——两者互补：<strong>搜索给符号执行供种子，符号执行帮搜索跨过墙</strong>。</li>
+</ul>
+<h3>7.5 断言（oracle）生成：回归式 + 变异式</h3>
+<p><strong>回归式</strong>（<code>20-p27</code>）：执行选中的 suite，把实际返回值写成 <code>assertEquals</code>（“Asserts expected regression test outcomes”）。⚠️ 与 §3.3 同样的风险：<strong>固化当前行为</strong>。</p>
+<p><strong>变异式</strong>（<code>20-p28</code>）流水线：</p>
+<pre><code>生成 mutants → 生成 test suite（以 kill mutants 为目标优化）→ 生成 assertions
+            → 选择并最小化 assertions（最终断言集要能 kill 这些 mutant）
+</code></pre>
+<ul>
+<li>依据：<strong>mutation coverage 与 fault detection ability 相关</strong> ⇒ 用变异分数当代理指标。</li>
+<li><strong>鸡生蛋问题</strong>（<code>20-p29</code> 原文）：<em>断言只有在语句序列确定后才能生成；但不知道断言就无法判断该序列能否 kill mutant</em> ⇒ 因此要<strong>联合优化</strong>（test suite 与 assertion 一起进化），并对断言做<strong>选择 + 最小化</strong>（去掉冗余断言）。</li>
+</ul>
+<p><strong>为什么 EvoSuite 能同时做 test generation + oracle generation（本题必答）</strong>：
+1. 它用<strong>覆盖率/变异分数</strong>这个可计算的 fitness 同时衡量“走到没走到”与“能不能区分行为”；
+2. 变异分析给出<strong>可自动判定的“对/错”信号</strong>（mutant 被 kill ⇔ 断言能区分 mutant 与原文）⇒ <strong>把 oracle 问题转化为“断言能否 kill mutant”的可判定子问题</strong>；
+3. 于是 test suite 与 assertion 可以<strong>同一个循环里共同进化</strong>，并用最小化压缩断言集。</p>
+<h3>7.6 停止条件与“最后选谁”（⚠️ 高频陷阱）</h3>
+<ul>
+<li>停止（<code>20-p25</code>）：① 已生成足够多的 suite 达到 <strong>100% 覆盖</strong>（可配置为 branch / exception / weak mutation / strong mutation 覆盖，<strong>默认 branch</strong>）；或 ② <strong>时间预算到</strong>。</li>
+<li><strong>最后选“覆盖率最高”的那个 suite，而不是 fitness 最小的那个</strong>（原文明示 “Select among these test suites the one with the highest coverage (not smallest fitness value)”）。</li>
+<li>理由：fitness 是<strong>搜索用的引导信号</strong>（含距离项，利于爬山），覆盖率才是<strong>交付目标</strong>。</li>
+</ul>
+<p><strong>主要参数（<code>20-p37</code>）</strong>：population 5–99（默认 <strong>50</strong>）；chromosome 长度 5–99（默认 <strong>40</strong>）；#mutations 1–10（默认 1）；#initial tests 1–10（默认 10）；crossover rate 0.01–0.99（默认 <strong>0.75</strong>）；插入 test case 概率 0.01–0.99（默认 0.1）；fitness：statement/branch/mutation/exception（默认 <strong>branch</strong>）。</p>
+<h3>7.7 环境 API mocking 与 flaky test</h3>
+<ul>
+<li><strong>问题</strong>（<code>20-p31</code>）：与环境交互的类的测试结果<strong>不可复现</strong>。环境 = VM 状态（空闲/总内存）、OS 状态（系统时间、文件系统、用户输入）。</li>
+<li><strong>flaky test 定义（必背原句）</strong>：“a test is <strong>flaky</strong> if some of its executions pass while some fail <strong>with the same program and configuration</strong>”。</li>
+<li><strong>mocking</strong>：用行为确定的替身类替换真实类。例：<code>new Date()</code> → <code>MockDate</code>，其 <code>toString()</code> 恒返回 <code>"2014.10.02"</code>。</li>
+<li><strong>实现</strong>（<code>20-p33–p36</code>）：通用 mock 库 = 1 个定制 <code>InputStream</code>（<code>SystemInUtil.addInputLine(String)</code> 编程控制控制台输入）+ <strong>11 个文件 I/O 类</strong>（<code>File</code>、<code>FileInputStream</code>…，其中 <code>File</code> 的 52 个方法被 override 了 37 个，重定向到<strong>虚拟文件系统</strong>）+ <strong>12 个通用 API 类</strong>（<code>System</code>、<code>Runtime</code>、<code>Thread</code>、<code>Date</code>、<code>Calendar</code>、<code>Math</code>、<code>Random</code>、<code>Class</code>、<code>Throwable</code>… 控制时间、随机数、内存、反射顺序）。通过<strong>字节码插桩</strong>把标准库替换为 mock 库。</li>
+<li><strong>收益</strong>（100 个 Java 项目）：提高覆盖率、<strong>降低 flaky</strong>（与虚拟环境的交互是确定性的）；测试之间互相独立，不会污染真实文件系统。</li>
+</ul>
+<h3>7.8 经验结论（背 3 条就够）</h3>
+<table>
+<thead>
+<tr>
+<th>结论</th>
+<th>数据/出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自动生成（AG）vs 手写（MW）：<strong>覆盖率 AG &gt; MW：明确成立</strong>；<strong>检错数 AG &gt; MW：无证据</strong></td>
+<td>AG 能到达 MW 到不了的代码，但<strong>生成的断言太弱，无法断定输出是错的</strong>；结论：<strong>AG 不能替代 MW，只能互补</strong>（<code>20-p60</code>，Almasi et al. ICSE-SEIP 2017）</td>
+</tr>
+<tr>
+<td>大规模评测</td>
+<td>EvoSuite 生成的 suite+oracle 比手写 suite <strong>显著多</strong>地发现 seeded defects（<code>20-p41</code>，TOSEM 2014）</td>
+</tr>
+<tr>
+<td>金融应用实测</td>
+<td>EvoSuite 检出 <strong>56.4%</strong>、Randoop <strong>38.0%</strong> 的 fault；漏掉的 fault 中 <strong>50.0% 需要特定输入值</strong>、<strong>47.6% 需要复杂对象配置</strong> ⇒ open problem：<strong>更强 oracle</strong>、<strong>特定输入值 + 复杂对象构造</strong></td>
+</tr>
+<tr>
+<td>有意思的观察（<code>20-p43</code>）</td>
+<td>三工具合计 55.7%，单工具 ≤40.6%；<strong>146 个 bug 靠断言发现 vs 109 个靠异常发现</strong>，56 个两者皆可；<strong>只有在 buggy code 被覆盖的用例中 40% 才被检出</strong>（路径/变量值不对）；简单 bug 所有工具都能抓</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>8. 横向对比表（T3 的标准答案）</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>随机（Randoop）</th>
+<th>约束式：符号执行 / <strong>concolic</strong></th>
+<th>搜索式（EvoSuite）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>输入从哪来</strong></td>
+<td>从对象仓库 <code>C</code> <strong>随机</strong>取 term，增量拼序列；前置条件+<code>equals</code> 剪枝</td>
+<td>求解 <code>PC</code> 得<strong>模型</strong>；concolic 由具体执行<strong>取反一个分支条件</strong>后求解</td>
+<td><strong>遗传算法</strong>：population 的 crossover + mutation，按 fitness 选择</td>
+</tr>
+<tr>
+<td><strong>用什么做“指南针”</strong></td>
+<td>无（执行是否异常/是否等价，仅用于剪枝）</td>
+<td>路径条件（分支取反）</td>
+<td><strong>fitness</strong> = 覆盖率距离 / 变异分数</td>
+</tr>
+<tr>
+<td><strong>覆盖目标</strong></td>
+<td>不直接优化覆盖（覆盖率很快<strong>饱和</strong>）</td>
+<td>路径覆盖（含分支覆盖），但受限于可求解性</td>
+<td><strong>分支覆盖</strong>（默认）／statement／exception／weak &amp; strong mutation</td>
+</tr>
+<tr>
+<td><strong>可扩展性</strong></td>
+<td><strong>高</strong>：几乎零前提、便宜、可并行；但<strong>链短</strong>、深度上失败率低处浪费预算</td>
+<td><strong>低–中</strong>：路径爆炸、非线性、外部调用、别名；concolic 靠具体化大幅改善</td>
+<td><strong>中</strong>：需反复执行 + 适应度评估，靠时间预算截断；可用 concolic 兜底难分支</td>
+</tr>
+<tr>
+<td><strong>oracle 能力</strong></td>
+<td><strong>弱</strong>：5 条内建契约 + 回归断言（会固化 bug；有 spurious failure）</td>
+<td><strong>弱~无</strong>：机制只负责“造输入”，断言几乎不管（幻灯片未给 concolic 的 oracle 方案）</td>
+<td><strong>强（相对）</strong>：回归 + <strong>mutation-based</strong>，且断言会被<strong>选择与最小化</strong></td>
+</tr>
+<tr>
+<td><strong>数据结构的生成</strong></td>
+<td>增量拼接（强项）</td>
+<td>需把对象字段符号化（难，幻灯片未展开）</td>
+<td>语句级拼接 + insert 算子（强项）</td>
+</tr>
+<tr>
+<td><strong>环境依赖</strong></td>
+<td>不处理 ⇒ flaky</td>
+<td>外部调用被具体化（半解决）</td>
+<td><strong>API mocking</strong>（虚拟文件系统/时间/随机数）⇒ 非 flaky</td>
+</tr>
+<tr>
+<td><strong>工业工具（幻灯片出现的）</strong></td>
+<td><strong>Randoop</strong>（.NET 版在 Microsoft 用过）、JCrasher、Sapienz（Android，Facebook）、Monkey/Stoat、Jubula（GUI）</td>
+<td>幻灯片<strong>只给学术源流</strong>（Koushik Sen, UC Berkeley；Baldoni et al. 综述），<strong>未列工业工具</strong>；求解器方面只说“有高效<strong>线性</strong>约束求解器可用”</td>
+<td><strong>EvoSuite</strong>（evosuite.org）、Sapienz</td>
+</tr>
+<tr>
+<td><strong>典型局限</strong></td>
+<td>无真 oracle、spurious failure、reactive 程序覆盖 &lt;50%、非覆盖驱动</td>
+<td>路径爆炸、循环、非线性、别名、不能证“无 bug”、需好种子</td>
+<td>断言仍偏弱、复杂对象/特定输入难、需时间预算、可能 flaky（无 mock 时）</td>
+</tr>
+<tr>
+<td><strong>一句话人设</strong></td>
+<td>“广撒网的体力劳动者”</td>
+<td>“会推理的数学家用具体值作弊”</td>
+<td>“有目标函数的进化工程师”</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三者关系（很可能出的简答）</strong>：随机提供<strong>广度</strong>；符号/concolic 提供<strong>精确的可行性推理</strong>（能证明 unsat）；搜索式提供<strong>有方向的优化</strong>并把 oracle 一起生成。EvoSuite 同时内嵌 concolic（<code>20-p24</code>）就是三者融合的证据：<strong>搜索为主、符号为辅、随机做初始化</strong>。</p>
+<hr />
+<h2>9. 易错点（10 条，按踩坑概率排序）</h2>
+<ol>
+<li><strong>交换三语句写成 <code>x=a, y=b</code>（等于没换）</strong>。正确是 <code>xarrow a+b</code>，<code>yarrow (a+b)-b=a</code>，<code>xarrow (a+b)-a=b</code> ⇒ <strong>交换后 <code>x=b, y=a</code></strong>。写错这一步，后面 <code>PC</code>、可行性、结论全错（连坐丢分）。</li>
+<li><strong>把最后的分支条件写成 <code>a-b&gt;0</code></strong>。<code>x-y</code> 在交换后是 <code>b-a</code>，<strong>不是</strong> <code>a-b</code>。这是“<code>a&gt;b</code> 且 <code>b-a&gt;0</code>”能否被判 unsat 的关键。</li>
+<li><strong>给 <code>a&gt;b ∧ b-a&gt;0</code> 硬凑一个“见证输入”</strong>（典型错答：<code>a=0,b=1</code>）。注意 <code>a=0,b=1</code> 只满足 <code>b-a&gt;0</code>，<strong>违反 <code>a&gt;b</code></strong>；幻灯片 <code>17-p26</code> 那个 <code>a=0,b=1</code> 是<strong>局部 what-if 求解</strong>，不是可触发 bug 的输入。正确答案是 <strong>UNSAT、死代码</strong>。</li>
+<li><strong>把整条 <code>PC</code> 全部取反</strong>。concolic 只取反<strong>一个</strong>分支判定，<strong>保留前缀</strong>；否则新路径几乎必然不可达（前缀都不成立）。</li>
+<li><strong>取反了错的条件</strong>。<code>foo(15,10)</code> 里要取反的是 <strong><code>¬(Y&gt;20)to(Y&gt;20)</code></strong>（因为第一个合取已经为真），而不是 <code>¬(z&gt;100)</code>。取反第一个会走向“回绕/更小 <code>z</code>”的无关路径。</li>
+<li><strong>忘了说明为什么 <code>X</code> 还能用 15</strong>。必须写出“非线性/外部函数用<strong>具体执行返回值</strong>代入（<code>square(15)=225&gt;100</code> 已成立），只解剩余的线性约束 <code>Y&gt;20</code>”这一句——这是 concolic 的<strong>全部卖点</strong>，漏了等于没答。</li>
+<li><strong>算出新输入却不代回验证</strong>。手算题最后一步必须 <code>foo(15,21)</code> 走一遍：<code>225&gt;100 ∧ 21&gt;20</code> ⇒ 断言失败。同理，任何“新输入”都要验证一遍代数。</li>
+<li><strong>EvoSuite 收尾选错</strong>：结束时选<strong>覆盖率最高</strong>的 test suite，<strong>不是</strong> fitness 最小的。fitness 只是搜索期的引导信号。</li>
+<li><strong>fitness 方向记反</strong>：<code>f_B(T)</code> <strong>越小越 fitter</strong>；<code>d(b,T)</code> 在分支已覆盖时为 <strong>0</strong>、谓词没执行到时为 <strong>1</strong>。</li>
+<li><strong>概念混淆三连</strong>：<ul>
+<li>Randoop 的 <code>equals</code> 是<strong>剪枝工具</strong>（去冗余），<strong>不是</strong> oracle；<code>equals</code> <strong>契约检查</strong>才是 oracle。</li>
+<li>“100% 覆盖” <strong>不等于</strong> 没 bug：<code>20-p43</code> 显示 buggy code 被覆盖时也只有 <strong>40%</strong> 被检出（reachability ≠ observability）。</li>
+<li>回归断言 <strong>不是</strong>“正确性规格”，它会把现状（含 bug）固化；因此 Randoop/EvoSuite 的失败<strong>需要人工判读</strong>。</li>
+</ul>
+</li>
+</ol>
+<p>附加小坑：JUnit 5 的 message 在<strong>最后</strong>、JUnit 4 在<strong>最前</strong>；<code>assertEquals(double,double)</code> 必须带 tolerance；<code>@BeforeEach</code> 每个测试都跑（不是一次），<code>@BeforeAll</code> 必须 <code>static</code>；<code>assertAll</code> 才是一次报多个失败。</p>
+<hr />
+<h2>10. 模拟题（4 道，含手算）</h2>
+<blockquote>
+<p>建议：先遮住答案，限时 8 / 10 / 12 / 8 分钟各做一遍。</p>
+</blockquote>
+<h3>模拟题 1（符号执行树 + 反事实修改，15 分）</h3>
+<p><strong>题干</strong>：对下面程序做符号执行（输入 <code>x</code>、<code>y</code> 为整型，取符号值 <code>a</code>、<code>b</code>）。</p>
+<pre><code class="language-java">void foo(int x, int y) {
+  if (x &gt; y) {            // L1
+    x = x + y;            // L2
+    y = x - y;            // L3
+    x = x - y;            // L4
+    if (x - y &gt; 0)        // L5
+      assert(false);      // L6
+  }
+}
+</code></pre>
+<p>(1) 画出<strong>完整</strong>符号执行树，标出每个节点的符号状态与每条叶子的路径条件。（7 分）
+(2) 判断每条路径的可满足性（给出化简与见证输入），并回答 L6 的 <code>assert(false)</code> 能否被触发。（5 分）
+(3) 若把 L5 改成 <code>if (x - y &lt; 0)</code>，重新给出触发 <code>assert</code> 的路径条件与一个具体输入。（3 分）</p>
+<p><strong>参考答案</strong></p>
+<p>(1) 符号状态递推（每步一行，见 §5.3 表）：入口 <code>sigma=\xmapsto a,ymapsto b\</code>；L2 后 <code>xmapsto a+b</code>；L3 后 <code>ymapsto (a+b)-b=a</code>；L4 后 <code>xmapsto (a+b)-a=b</code>；L5 的谓词符号化为 <code>b-a&gt;0</code>。树：</p>
+<pre><code>                  x=a, y=b   PC=⟨⟩
+                        |
+                   [a &gt; b] ?
+          ┌─────────────┴─────────────┐
+      true│                            │false
+  x=a+b; y=a; x=b                PC=⟨a≤b⟩ → END
+          |
+      [b-a &gt; 0] ?
+    ┌─────┴─────┐
+true│            │false
+PC=⟨a&gt;b,b-a&gt;0⟩  PC=⟨a&gt;b,b-a≤0⟩
+assert(false)        → END
+</code></pre>
+<p>(2) 可满足性：
+- Fail 路径：<code>a&gt;b ∧ b-a&gt;0</code>。因 <code>b-a&gt;0⇔ a&lt;b</code>，与 <code>a&gt;b</code> 矛盾 ⇒ <strong>UNSAT</strong>。
+- <code>b-ale0</code> 路径：<code>a&gt;b⇒ b-a&lt;0</code>，故 <code>PCequiv a&gt;b</code> ⇒ <strong>SAT</strong>，见证 <code>a=5,b=3</code>（交换后 <code>x=3,y=5</code>，<code>x-y=-2</code>）。
+- 外层 false：<code>ale b</code> ⇒ <strong>SAT</strong>，见证 <code>a=0,b=1</code>。
+结论：<strong>L6 不可达（dead code）</strong>，该"bug"不存在（前提：无整数溢出）。符号执行可在不运行的情况下<strong>证明</strong>这一点，而随机测试只能反复试而试不出来（<code>16-p9</code> 的 1321/456、-2908/89 都不会失败）。</p>
+<p>(3) 改后谓词为 <code>b-a&lt;0</code>，Fail 路径 <code>PC=langle a&gt;b, b-a&lt;0rangle</code>；因 <code>a&gt;b ⇔ b-a&lt;0</code>，故 <code>PCequiv a&gt;b</code> ⇒ <strong>SAT</strong>。取 <code>a=5,b=3</code>：<code>xarrow 8</code>，<code>yarrow 5</code>，<code>xarrow 3</code> ⇒ <code>x-y=3-5=-2&lt;0</code> ✔ ⇒ <code>assert</code> 触发。</p>
+<p><strong>评分点</strong>：符号状态每行正确（3 分，错 1 行扣 1）；树结构完整 3 条叶子（2 分）；三条 <code>PC</code> 正确（2 分）；判 unsat 并说明 <code>b-a&gt;0</code> 与 <code>a&gt;b</code> 矛盾（2 分）；两条 END 的 SAT 见证（1 分）；(3) 中 <code>PC</code> 化简为 <code>a&gt;b</code>（2 分）+ 输入与验证（1 分）。<strong>只写 "fail" 支不看其他支扣 2 分。</strong></p>
+<hr />
+<h3>模拟题 2（concolic 手算，12 分）</h3>
+<p><strong>题干</strong>：</p>
+<pre><code class="language-java">int h(int x, int y) {
+  int z = sq(x);                 // z = x * x（非线性/函数调用）
+  if (z &gt; 50 &amp;&amp; y &lt; 10)          // C1 &amp;&amp; C2，短路求值
+    assert(false);
+  return z + y;
+}
+</code></pre>
+<p>初始种子 <code>h(3, 4)</code>。
+(1) 写出具体执行结果与符号路径条件。（3 分）
+(2) 说明下一步取反哪个条件、目标约束是什么。（3 分）
+(3) 解出新的测试输入，并验证它能触发断言。（4 分）
+(4) 若初始种子改为 <code>h(3, 20)</code>，需要几轮迭代？给出每轮取反的条件与最终输入。（2 分）</p>
+<p><strong>参考答案</strong></p>
+<p>(1) 具体执行：<code>z=sq(3)=9</code>；<code>C_1</code>：<code>9&gt;50</code> = <strong>false</strong> ⇒ <strong>短路</strong>，<code>C_2</code> 根本未被求值 ⇒ 整个条件 false，跳过 <code>assert</code>，返回 <code>9+4=13</code>。
+符号 <code>PC</code>（原子式，只含一个约束）：</p>
+<pre><code>PC=biglangle ¬(sq(X)&gt;50) bigrangle （即 sq(X)le 50）
+</code></pre>
+<p>（注意：<code>Y&lt;10</code> <strong>不在</strong> <code>PC</code> 里，因为短路没执行到它。幻灯片把 <code>foo(15,10)</code> 的 <code>PC</code> 整体写成 <code>[!(…) ]</code>，这里若整体写就是 <code>¬(sq(X)&gt;50∧ Y&lt;10)</code>；由于 <code>C_1</code> 为假，两式等价。）</p>
+<p>(2) 取反<strong>唯一</strong>的分支判定 <code>¬(sq(X)&gt;50)to(sq(X)&gt;50)</code>，前缀为空。目标约束：</p>
+<pre><code>Target=biglangle sq(X)&gt;50 bigrangle
+</code></pre>
+<p>(3) 求解：<code>sq(X)&gt;50</code> 是<strong>非线性</strong>，需手工选值；取 <code>X=8</code>（<code>64&gt;50</code> ✔；<code>Xge 8</code> 或 <code>Xle -8</code> 均可）。<code>Y</code> 不出现在目标约束中 ⇒ <strong>保留具体值</strong> <code>Y=4</code>。
+<strong>新输入：<code>h(8, 4)</code></strong>
+验证：<code>z=64&gt;50</code> = true；短路后求值 <code>C_2</code>：<code>4&lt;10</code> = true ⇒ 合取 true ⇒ <strong><code>assert(false)</code> 触发</strong>。
+（注：这里 <code>Y=4</code> 恰好满足 <code>C_2</code>；若原始 <code>Yge 10</code>，则本轮不会触发，需再迭代——见 (4)。这正是“具体化会遗留其他合取项”的体现。）</p>
+<p>(4) <code>h(3,20)</code>：<code>z=9</code>，<code>C_1</code> false ⇒ 同样的 <code>PC=langle¬(sq(X)&gt;50)rangle</code>，第一轮取反得 <code>sq(X)&gt;50</code>，保留 <code>Y=20</code> ⇒ 新输入 <code>h(8,20)</code>：<code>64&gt;50</code> ✔ 但 <code>20&lt;10</code> ✘ ⇒ <strong>不触发</strong>，但这轮执行的 <code>PC</code> 变成 <code>langle sq(X)&gt;50, ¬(Y&lt;10)rangle</code>。
+<strong>第二轮</strong>取反第二个合取：<code>¬(Y&lt;10)to(Y&lt;10)</code>，前缀 <code>sq(X)&gt;50</code> 已由 <code>X=8</code> 满足 ⇒ 只解线性约束 <code>Y&lt;10</code> ⇒ <code>Y=9</code>（或 <code>4</code>）。新输入 <strong><code>h(8, 9)</code></strong> ⇒ <code>64&gt;50 ∧ 9&lt;10</code> ⇒ 触发。
+⇒ <strong>共 2 轮迭代（3 个测试）</strong>。</p>
+<p><strong>评分点</strong>：(1) <code>z=9</code>、短路导致 <code>C_2</code> 未求值（各 1 分）+ <code>PC</code> 正确（1 分）；(2) 明确指出取反 <code>C_1</code> 而非 <code>C_2</code>（2 分）+ 目标约束（1 分）；(3) 用 <code>8</code> 解非线性（2 分）+ 保留 <code>Y=4</code> 的理由（1 分）+ 代回验证（1 分）；(4) 两轮且第二轮取反 <code>C_2</code>、输入 <code>h(8,9)</code>（2 分）。</p>
+<hr />
+<h3>模拟题 3（三方法对比 + 现象诊断，10 分）</h3>
+<p><strong>题干</strong>：某团队用三个工具测同一个 Java 库：
+- Randoop 跑到 3 万条用例后覆盖率<strong>不再上升</strong>，且生成的失败里约 1/5 是“按文档合法使用”的调用导致的；
+- EvoSuite 有一处 <code>if (a*b &gt; 1000 &amp;&amp; flag)</code> 的分支始终覆盖不到，其 <code>d(b,T)</code> 分量多代不降；
+- 自研符号执行器在含 <code>while</code> 循环与 <code>Math.sqrt()</code> 的方法上 10 分钟后仍未产出新输入。
+(1) 分别解释三个现象的原因（6 分）。(2) 各给一条可行的改进措施（4 分）。</p>
+<p><strong>参考答案</strong></p>
+<p>(1)
+- <strong>Randoop 饱和</strong>：它是<strong>随机</strong>生成且<strong>不是 coverage-driven</strong>，新用例质量不保证 ⇒ 覆盖随用例数<strong>快速饱和</strong>（<code>20-p2</code>）；失败中的假阳性源于它<strong>不了解隐式前置条件</strong>（implicit preconditions），会把合法调用判为违规 ⇒ <strong>spurious failure</strong>（<code>16-p58</code>）。
+- <strong>EvoSuite 卡住</strong>：搜索在 fitness 地形上遇到“平台/墙”（如 <code>a*b&gt;1000</code> 与 <code>flag</code> 需<strong>同时</strong>满足，随机变异难以一次跨过），症状正是<strong>该分支的 <code>d</code> 分量多代不降</strong>（<code>20-p24</code>）。
+- <strong>符号执行超时</strong>：① <code>while</code> 循环导致<strong>路径爆炸</strong>（甚至无穷路径）；② <code>Math.sqrt</code> 是<strong>外部/非线性</strong>调用，符号化后约束不可解，求解器超时（<code>17-p29</code>）。</p>
+<p>(2)
+- Randoop：引入<strong>反馈导向</strong>（只把合法/非等价的 term 放进仓库）+ <strong>回归 oracle</strong> + 前置条件剪枝；或换用 <strong>coverage-driven 的 EvoSuite</strong>；对假阳性用<strong>前置条件推断</strong>（PAF）给失败排序。
+- EvoSuite：启用<strong>内嵌 concolic</strong>，对 <code>a*b&gt;1000 &amp;&amp; flag</code> 用约束求解（部分）求解该谓词，令 <code>d</code> 分量继续下降；或调整 fitness/增加时间预算/换 strong mutation 覆盖。
+- 符号执行：对循环加<strong>循环界 <code>k</code></strong>（bounded unrolling）或<strong>循环不变式</strong>摘要；对 <code>sqrt</code> 等外部调用改用 <strong>concolic 的具体值代入</strong>（concretization），只解剩余线性约束。</p>
+<p><strong>评分点</strong>：三个现象各 2 分（原因必须点到关键词：非覆盖驱动/隐式前置条件、fitness 平台、路径爆炸/非线性）；措施各 1 分且<strong>必须与前因对应</strong>（答“多跑一会儿”不给分）。</p>
+<hr />
+<h3>模拟题 4（oracle / 断言 / mutation，10 分）</h3>
+<p><strong>题干</strong>：</p>
+<pre><code class="language-java">public class C {
+  public static int sq(int x) { return x*x; }
+  public static int foo(int x, int y) { int z = sq(x); if (y &gt; 20 &amp;&amp; z == 144) assert(false); return y*z; }
+}
+</code></pre>
+<p>某生成器产出如下测试：</p>
+<pre><code class="language-java">@Test public void t7() { int r = C.foo(-1158, 0); assertEquals(0, r); }
+@Test public void t6() { C.foo(12, 51); }        // 触发 AssertionError
+</code></pre>
+<p>(1) <code>t7</code> 的断言是强还是弱？用具体数值论证。（4 分）
+(2) 为什么“<code>t6</code> 走到了 buggy 行并抛异常”比“断言失败”更容易被误判？给出断言数与异常数的经验数据。（3 分）
+(3) 用 mutation 的观点解释：如何自动得到一个能 kill “<code>x*x</code> → <code>x+x</code>” 这个 mutant 的断言？（3 分）</p>
+<p><strong>参考答案</strong></p>
+<p>(1) <strong>弱（weak）</strong>。<code>sq(-1158)=1340964</code>，但 <code>y=0</code> ⇒ 返回值 <code>ycdot z=0cdot 1340964=0</code>，与 <code>z</code> 是否为 <code>1158^2</code> <strong>无关</strong>。因此即使把 <code>sq</code> 改成 <code>return 0;</code> 或 <code>return x+x;</code>，<code>assertEquals(0, r)</code> 仍通过 ⇒ 该断言<strong>观测不到</strong>被测计算的错误（reachability ≠ observability）。强断言应选 <code>yne 0</code> 的输入并断言具体乘积，如 <code>assertEquals(12*12*51, C.foo(12,51))</code>（<code>=7344</code>）。</p>
+<p>(2) 因为“走到 buggy 行”只保证 <strong>reachability</strong>，不保证 <strong>observability</strong>：异常/断言是否抛出取决于<strong>路径上的具体变量值</strong>。经验数据（<code>20-p43</code>）：<strong>buggy code 被生成测试覆盖时，只有 40% 的 bug 被检出</strong>；且 <strong>146 个 bug 靠断言发现、109 个靠异常发现、56 个两者皆可</strong> ⇒ 断言类 oracle 的贡献大于异常类，不能只靠“抛没抛异常”。（<code>t6</code> 这种 <code>foo(12,51)</code> 里 <code>z=144</code> 且 <code>y=51&gt;20</code>，是<strong>极特定</strong>的离散输入，随机几乎不可能凑到——这也是 EvoSuite 需 concolic 的原因。）</p>
+<p>(3) 变异分析：生成 mutant <code>M</code>（<code>sq</code> 返回 <code>x+x</code>）；找一条测试 <code>t</code> 使 <code>P(t)ne M(t)</code>，即 <code>z_P=x^2 ne 2x = z_M</code>（取 <code>xnotin\0,2\</code>，如 <code>x=12</code>：<code>144ne 24</code>）；再用<strong>能区分两者</strong>的输出位置写断言。由于 <code>foo</code> 返回 <code>ycdot z</code>，取 <code>y=1</code>：<code>P</code> 返回 <code>144</code>，<code>M</code> 返回 <code>24</code> ⇒ <code>assertEquals(144, C.foo(12,1))</code> <strong>kill</strong> 该 mutant（<code>P</code> 通过、<code>M</code> 失败）。一般流程：<strong>生成 mutants → 生成 test suite（以 kill 为目标优化）→ 生成 assertions → 选择并最小化</strong>（<code>20-p28</code>）。</p>
+<p><strong>评分点</strong>：(1) 判“弱”1 分 + 算出 <code>1340964</code> 与 <code>0cdot z=0</code> 指出“与 <code>z</code> 无关”2 分 + 给强断言示例 1 分；(2) reachability≠observability 1 分 + 40% 数据 1 分 + 146/109/56 数据 1 分；(3) 找到区分输入 <code>x=12,y=1</code>（<code>144ne24</code>）2 分 + 写出断言 1 分。</p>
+<hr />
+<h2>附录 A：必背数字清单</h2>
+<table>
+<thead>
+<tr>
+<th>数字</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1800+</strong></td>
+<td>Microsoft Office 2010 用 fuzzing 发现的 bug 数</td>
+</tr>
+<tr>
+<td><strong>15 h / 150 h / 4M / 30</strong></td>
+<td>Randoop(.NET) 人工时/CPU 时/方法序列数/新错误数</td>
+</tr>
+<tr>
+<td><strong>0.5 h vs 100 h</strong></td>
+<td>Randoop 每 0.5 人工小时 1 个新错误 vs 原团队每 100 人工小时 1 个</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Randoop 内建 oracle 条数（equals/hashCode/toString/clone/compareTo）</td>
+</tr>
+<tr>
+<td><strong>&lt; 50%</strong></td>
+<td>Randoop 在 reactive（Android/GUI）程序上的覆盖率</td>
+</tr>
+<tr>
+<td><strong>21% / 46% / 55.7% / 40.6%</strong></td>
+<td>Randoop flaky 比例 / AgitarOne 假阳性 / 三工具合计检出 / 单工具最高检出</td>
+</tr>
+<tr>
+<td><strong>146 / 109 / 56</strong></td>
+<td>断言检出 / 异常检出 / 两者皆可 的 bug 数</td>
+</tr>
+<tr>
+<td><strong>40%</strong></td>
+<td>buggy code 被覆盖时真正被检出的 bug 比例</td>
+</tr>
+<tr>
+<td><strong>56.4% / 38.0%</strong></td>
+<td>金融应用中 EvoSuite / Randoop 的 fault 检出率</td>
+</tr>
+<tr>
+<td><strong>50.0% / 47.6%</strong></td>
+<td>漏检 fault 中“需特定输入值”/“需复杂对象配置”的比例</td>
+</tr>
+<tr>
+<td><strong>50 / 40 / 1 / 10 / 0.75 / 0.1</strong></td>
+<td>EvoSuite 默认 population / chromosome 长度 / #mutations / #initial tests / crossover rate / 插入 test case 概率</td>
+</tr>
+<tr>
+<td><strong>0.91 / 0.091 / 1.82 / 0.273</strong></td>
+<td>幻灯片 fitness 算例的 <code>v(10.1)</code>、<code>v(0.1)</code>、<code>f_B(T)</code>、<code>f_B(S)</code></td>
+</tr>
+</tbody>
+</table>
+<h2>附录 B：术语对照（卷面用英文）</h2>
+<table>
+<thead>
+<tr>
+<th>中文</th>
+<th>英文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单元测试 / 被测类 / 被测方法</td>
+<td>unit testing / CUT / MUT</td>
+</tr>
+<tr>
+<td>测试夹具（前置/后置）</td>
+<td>test fixture（<code>@BeforeEach</code> / <code>@AfterEach</code>）</td>
+</tr>
+<tr>
+<td>测试预言 / 判定问题</td>
+<td>test oracle / oracle problem</td>
+</tr>
+<tr>
+<td>隐式前置条件</td>
+<td>implicit precondition</td>
+</tr>
+<tr>
+<td>假阳性失败</td>
+<td>spurious failure</td>
+</tr>
+<tr>
+<td>回归断言（快照）</td>
+<td>regression oracle</td>
+</tr>
+<tr>
+<td>符号状态 / 路径条件</td>
+<td>symbolic state <code>langlesigma, PCrangle</code> / path condition</td>
+</tr>
+<tr>
+<td>路径爆炸</td>
+<td>path explosion</td>
+</tr>
+<tr>
+<td>循环界 / 循环不变式</td>
+<td>loop bound / loop invariant</td>
+</tr>
+<tr>
+<td>具体化</td>
+<td>concretization</td>
+</tr>
+<tr>
+<td>别名</td>
+<td>aliasing</td>
+</tr>
+<tr>
+<td>适应度函数 / 选择 / 交叉 / 变异</td>
+<td>fitness function / selection / crossover / mutation</td>
+</tr>
+<tr>
+<td>变异分析 / 变异体 / 杀死变异体</td>
+<td>mutation analysis / mutant / kill a mutant</td>
+</tr>
+<tr>
+<td>覆盖率驱动</td>
+<td>coverage-driven</td>
+</tr>
+<tr>
+<td>偶发失败测试</td>
+<td>flaky test</td>
+</tr>
+<tr>
+<td>搜索式软件工程</td>
+<td>search-based software engineering (SBSE)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>笔记完。范围：<code>15/16/17/20</code> + <code>30-Review</code> p28–p55；标「幻灯片未展开」处（路径爆炸对策、别名、oracle 分类叶子定义、concolic 的 oracle 方案）讲义无细节，答题时请沿用上述通用表述并注明。</p>
+</blockquote>
+  </article>
+</main>
+</body>
+</html>

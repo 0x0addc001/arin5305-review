@@ -207,6 +207,22 @@ pre code { background: none; padding: 0; }
 .day.today { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent); }
 .day.past { opacity: .82; }
 
+/* sub tabs + panels */
+.subtabs {
+  display: flex; gap: 4px; margin: -4px 0 18px; border-bottom: 1px solid var(--line);
+}
+.subtab {
+  padding: 9px 18px; font-weight: 600; font-size: 15px; color: var(--ink-2);
+  border: 1px solid transparent; border-bottom: none; border-radius: 10px 10px 0 0;
+}
+.subtab:hover { background: var(--surface-2); text-decoration: none; }
+.subtab.on {
+  background: var(--surface); border-color: var(--line); color: var(--accent);
+  margin-bottom: -1px; box-shadow: 0 1px 0 var(--surface);
+}
+.panel { animation: panelIn .18s ease; }
+@keyframes panelIn { from { opacity: .35; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+
 /* cards (flashcards) */
 .flash {
   min-height: 260px; display: grid; place-items: center; text-align: center;

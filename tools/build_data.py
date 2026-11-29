@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Generate site data files from source material.
+"""Generate the site's data + document pages from the source material.
 
-    questions_*.json  ->  site/data/questions.js
-    cards.json        ->  site/data/cards.js
-    速查表.md          ->  site/cheatsheet.html
+    data/questions_*.json  ->  data/questions.js
+    data/cards.json        ->  data/cards.js
+    content/notes/*.md     ->  notes/*.html      (+ cards on docs.html)
+    content/mock/*.md      ->  mock/*.html       (+ cards on docs.html)
+    content/速查表.md       ->  docs.html#sheet
+    materials/**.pdf       ->  docs.html#slides / #self
 
 Usage:  python3 tools/build_data.py
 """
@@ -15,7 +18,6 @@ from pathlib import Path
 import markdown
 
 BASE = Path(__file__).resolve().parent.parent   # project root (contains index.html)
-SITE = BASE
 DATA = BASE / "data"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -29,6 +31,53 @@ TYPES = {"single", "multi", "numeric", "short"}
 ORDER = ["concepts", "graph", "dataflow", "instrumentation", "junit", "randoop",
          "symbolic", "concolic", "evosuite", "fl", "mutation", "apr", "llm", "harness"]
 
+# file stem -> (title, week, in exam scope)
+SLIDES = {
+    "10-Intro": ("Introduction — 课程定位、vibe coding、LLM 的局限", "W1", True),
+    "12-OverviewTesting": ("Basic concepts of testing — fault/error/failure、RIP、测试与调试", "W4–5", True),
+    "13-StructuralCoverage": ("Graph & data-flow coverage — NC/EC/EPC/PPC、prime path、ADC/AUC/ADUP", "W4–5", True),
+    "14-CodeCoverage": ("Code coverage — statement / branch / condition（补充）", "补充", True),
+    "15-JUnit": ("JUnit — 单元测试、断言、fixture", "W2", True),
+    "16-RandomTesting": ("Random & feedback-directed testing — Randoop、contracts、Sapienz", "W3–4", True),
+    "17-SymbolicExecution": ("Symbolic execution & concolic — 路径条件、约束求解", "W9", True),
+    "18-FaultLocalization": ("Automated fault localization — Tarantula、Ochiai、GZoltar", "W11", True),
+    "19-Mutation": ("Mutation testing — 算子、equivalent mutant、mutation score", "W9", True),
+    "20-EvoSuite": ("Search-based test generation — 遗传算法、fitness、断言生成", "W10", True),
+    "21-APR": ("Automated program repair — GenProg/SPR/SemFix/Prophet/SapFix", "W12", True),
+    "30-Review": ("Review — 复习课（考试范围的直接信号）", "W13", True),
+    "40-LLM": ("LLM for software engineering — long tail、两大策略", "W6", True),
+    "41-Harness": ("Harness engineering for AI coding agents — 四要素、CoALA、三层对比", "W7–8", True),
+    "22-Regression": ("Regression testing（本学期未讲）", "—", False),
+    "23-Pointer": ("Pointer analysis（附加阅读）", "—", False),
+    "24-Slicing": ("Program slicing & taint analysis（附加阅读）", "—", False),
+    "25-Vuln": ("Vulnerability analysis（附加阅读）", "—", False),
+    "26-MSR": ("Mining software repositories（附加阅读）", "—", False),
+    "27-Exp": ("Experimentation & research methodology（附加阅读）", "—", False),
+    "28-Concurrency": ("Concurrency-based approach（附加阅读）", "—", False),
+    "11-Pattern": ("Pattern-based static analysis — SpotBugs（附加阅读）", "—", False),
+}
+
+NOTE_META = {
+    "01-测试基础与覆盖": ("01 · 测试基础与覆盖",
+                      "fault/error/failure 六小问、图覆盖五准则与 prime path、数据流 ADC/AUC/ADUP、插桩"),
+    "02-自动化测试生成": ("02 · 自动化测试生成",
+                      "JUnit 与断言强弱、oracle、Randoop、符号执行树、concolic 手算、EvoSuite fitness"),
+    "03-定位-变异-修复": ("03 · 定位 · 变异 · 修复",
+                      "Tarantula / Ochiai 逐行手算、变异算子与 mutation score、GenProg/SPR/SemFix/Prophet"),
+    "04-LLM与Harness": ("04 · LLM 与 Harness",
+                     "LLM 的局限与两大策略、harness 四要素与六组件、CoALA 四类记忆、三层对比"),
+}
+MOCK_META = {
+    "模拟卷A-题目": ("模拟卷 A · 题目", "100 分 / 120 分钟，11 题覆盖全部模块，适合 D9 全真模拟"),
+    "模拟卷A-答案与评分": ("模拟卷 A · 答案与评分", "逐题标答 + 评分点拆解 + 常见错误清单"),
+}
+
+SELF = {
+    "Ex-Test1Q": ("fault / error / failure 六小问 × 4 个程序（课程自测）", "D0 摸底"),
+    "Ex-Test1A": ("上面那份的参考答案（含完整 state 写法）", "批改"),
+    "Ex-Test2": ("Graph coverage 练习与解答（Ammann & Offutt Ch.1–2）", "D1–D2"),
+}
+
 problems = []
 warnings = []
 
@@ -37,10 +86,27 @@ def err(msg):
     problems.append(msg)
 
 
-def norm_str(v):
-    return v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+def md_to_html(md_text):
+    return markdown.markdown(
+        replace_math(md_text),
+        extensions=["tables", "fenced_code", "sane_lists", "md_in_html"],
+    )
 
 
+def first_heading(md_text, fallback):
+    m = re.search(r"^#\s+(.+)$", md_text, re.M)
+    return m.group(1).strip() if m else fallback
+
+
+def first_para(md_text):
+    lines = [l.strip() for l in md_text.split("\n")]
+    for l in lines:
+        if l and not l.startswith(("#", ">", "|", "-", "*", "`", "1.")):
+            return re.sub(r"[`*_]", "", l)[:110]
+    return ""
+
+
+# ---------------------------------------------------------------- questions
 def validate_q(q, src):
     where = "%s:%s" % (src, q.get("id", "?"))
     for k in ("id", "topic", "type", "stem", "answer"):
@@ -54,11 +120,8 @@ def validate_q(q, src):
         return False
     if not str(q.get("explain", "")).strip():
         warnings.append("%s has empty explain" % where)
-    blob = json.dumps(q, ensure_ascii=False)
-    if "$" in blob:
+    if "$" in json.dumps(q, ensure_ascii=False):
         err("%s contains LaTeX '$'" % where)
-    if not isinstance(q.get("tags", []), list):
-        err("%s tags not a list" % where)
 
     if q["type"] in ("single", "multi"):
         opts = q.get("options")
@@ -67,7 +130,7 @@ def validate_q(q, src):
             return False
         ans = q.get("answer")
         if not isinstance(ans, list) or not ans:
-            err("%s answer must be a non-empty list of indices" % where)
+            err("%s answer must be a non-empty list" % where)
             return False
         if any(not isinstance(i, int) or i < 0 or i >= len(opts) for i in ans):
             err("%s answer index out of range" % where)
@@ -75,14 +138,9 @@ def validate_q(q, src):
             err("%s single must have exactly 1 answer" % where)
         if q["type"] == "multi" and not (2 <= len(ans) < len(opts)):
             err("%s multi should have 2..n-1 answers" % where)
-        if len(set(ans)) != len(ans):
-            err("%s duplicate answer indices" % where)
     elif q["type"] == "numeric":
         if not isinstance(q.get("answer"), str):
             err("%s numeric answer must be a string" % where)
-        acc = q.get("accept", [])
-        if acc and not isinstance(acc, list):
-            err("%s accept must be a list" % where)
     elif q["type"] == "short":
         if not isinstance(q.get("answer"), list) or not q["answer"]:
             err("%s short answer must be a list of key points" % where)
@@ -97,11 +155,7 @@ def load_questions():
         except Exception as e:  # noqa: BLE001
             err("%s: invalid JSON (%s)" % (path.name, e))
             continue
-        group = obj.get("group") or path.stem
         got = obj.get("items") or []
-        if not isinstance(got, list):
-            err("%s: items must be a list" % path.name)
-            continue
         ok = 0
         for q in got:
             if q.get("id") in seen:
@@ -111,7 +165,7 @@ def load_questions():
                 seen.add(q["id"])
                 items.append(q)
                 ok += 1
-        print("  %-28s %3d parsed / %3d" % (path.name, ok, len(got)))
+        print("  %-30s %3d parsed / %3d" % (path.name, ok, len(got)))
     items.sort(key=lambda q: (ORDER.index(q["topic"]), q["id"]))
     return items
 
@@ -121,18 +175,14 @@ def load_cards():
     if not path.exists():
         warnings.append("cards.json not found — cards.js will be empty")
         return []
-    obj = json.loads(path.read_text(encoding="utf-8"))
-    cards = obj.get("cards") or []
-    seen = set()
-    out = []
+    cards = json.loads(path.read_text(encoding="utf-8")).get("cards") or []
+    seen, out = set(), []
     for c in cards:
         cid = c.get("id")
         if not cid or cid in seen:
             err("cards: duplicate/missing id %r" % cid)
             continue
         seen.add(cid)
-        if c.get("topic") not in TOPICS:
-            warnings.append("card %s: unusual topic %r" % (cid, c.get("topic")))
         if not (c.get("front") and c.get("back")):
             err("card %s missing front/back" % cid)
             continue
@@ -148,30 +198,124 @@ def write_js(name, var, payload):
     return len(text)
 
 
-def build_cheatsheet():
+# ---------------------------------------------------------------- doc pages
+PAGE = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · ARIN5305 · Final Review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<main class="container">
+  <p class="small"><a href="../docs.html#{tab}">← 文档</a> <span class="muted">· {source}</span></p>
+  <div class="page-head"><div><h1>{title}</h1><p>{subtitle}</p></div></div>
+  <article class="sheet">
+{body}
+  </article>
+</main>
+</body>
+</html>
+"""
+
+
+def build_doc_pages(folder, tab):
+    """content/<folder>/*.md -> <folder>/<stem>.html ; returns card html list"""
+    src_dir = BASE / "content" / folder
+    out_dir = BASE / folder
+    out_dir.mkdir(exist_ok=True)
+    cards = []
+    files = sorted(src_dir.glob("*.md")) if src_dir.exists() else []
+    for f in files:
+        md = f.read_text(encoding="utf-8")
+        title = first_heading(md, f.stem)
+        body = md_to_html(md)
+        html = PAGE.format(
+            title=title,
+            tab=tab,
+            source="源文件 content/%s/%s" % (folder, f.name),
+            subtitle=first_para(md),
+            body=body,
+        )
+        (out_dir / (f.stem + ".html")).write_text(html, encoding="utf-8")
+        meta_map = NOTE_META if folder == "notes" else MOCK_META
+        short_title, desc = meta_map.get(f.stem, (title, first_para(md)))
+        cards.append({
+            "href": folder + "/" + f.stem + ".html",
+            "title": short_title,
+            "desc": desc,
+            "meta": "~%d 行" % len(md.splitlines()),
+            "file": f.name,
+        })
+    return cards
+
+
+def card_html(c):
+    return ('<a class="card" href="{h}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">'
+            '<h3 style="margin:0 0 6px">{t}</h3>'
+            '<p class="small muted" style="margin:0 0 8px">{d}</p>'
+            '<span class="tiny muted">{m} · {f}</span></a>').format(
+        h=c["href"], t=c["title"], d=c["desc"] or "", m=c["meta"], f=c["file"])
+
+
+def slide_rows():
+    rows = []
+    slide_dir = BASE / "materials" / "slides"
+    files = sorted(slide_dir.glob("*.pdf")) if slide_dir.exists() else []
+    if not files:
+        warnings.append("materials/slides is empty — 课件 tab will show nothing (copy the PDFs there)")
+    for f in files:
+        meta = SLIDES.get(f.stem)
+        title, week, scope = meta if meta else (f.stem, "—", False)
+        size = f.stat().st_size / 1024 / 1024
+        badge = ('<span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span>'
+                 if scope else '<span class="tag">附加阅读</span>')
+        rows.append('<tr><td class="mono tiny">%s</td><td><a href="materials/slides/%s" target="_blank" rel="noopener">%s</a>'
+                    '<div class="tiny muted">%.1f MB</div></td><td>%s</td><td>%s</td></tr>'
+                    % (f.stem, f.name, title, size, week, badge))
+    return "\n".join(rows)
+
+
+def self_rows():
+    rows = []
+    d = BASE / "materials" / "self-assessment"
+    files = sorted(d.glob("*.pdf")) if d.exists() else []
+    if not files:
+        warnings.append("materials/self-assessment is empty")
+    for f in files:
+        title, use = SELF.get(f.stem, (f.stem, "—"))
+        rows.append('<tr><td class="mono tiny">%s</td><td><a href="materials/self-assessment/%s" target="_blank" rel="noopener">%s</a></td>'
+                    '<td>%s</td></tr>' % (f.stem, f.name, title, use))
+    return "\n".join(rows)
+
+
+def sheet_sections():
     src = BASE / "content" / "速查表.md"
-    tpl = BASE / "templates" / "cheatsheet.tpl.html"
-    out = SITE / "cheatsheet.html"
-    if not src.exists() or not tpl.exists():
-        warnings.append("cheatsheet skipped (missing source or template)")
-        return 0
-    md = replace_math(src.read_text(encoding="utf-8"))
-    md = md.replace("<!--PAGEBREAK-->", "")
-    body = markdown.markdown(
-        md, extensions=["tables", "fenced_code", "sane_lists", "md_in_html"]
-    )
+    if not src.exists():
+        warnings.append("content/速查表.md missing — 速查表 tab will be empty")
+        return ""
+    body = md_to_html(src.read_text(encoding="utf-8").replace("<!--PAGEBREAK-->", ""))
     parts = re.split(r"(?=<h2>)", body)
-    sections = []
+    out = []
     for part in parts:
         part = part.strip()
         if not part:
             continue
-        if part.startswith("<h2>"):
-            sections.append('<section class="sheet-sec">%s</section>' % part)
-        else:
-            sections.append(part)
-    html = tpl.read_text(encoding="utf-8").replace("{{SECTIONS}}", "\n".join(sections))
-    out.write_text(html, encoding="utf-8")
+        out.append('<section class="sheet-sec">%s</section>' % part if part.startswith("<h2>") else part)
+    return "\n".join(out)
+
+
+def build_docs(note_cards, mock_cards):
+    tpl = (BASE / "templates" / "docs.tpl.html").read_text(encoding="utf-8")
+    html = (tpl
+            .replace("{{SHEET}}", sheet_sections())
+            .replace("{{NOTES}}", "\n".join(card_html(c) for c in note_cards))
+            .replace("{{MOCK}}", "\n".join(card_html(c) for c in mock_cards))
+            .replace("{{SLIDES}}", slide_rows())
+            .replace("{{SELF}}", self_rows()))
+    (BASE / "docs.html").write_text(html, encoding="utf-8")
     return len(html)
 
 
@@ -188,17 +332,21 @@ def main():
     print("\nQuestions by topic:")
     for t in ORDER:
         c = counts.get(t, {})
-        total = sum(c.values())
-        print("  %-16s %3d  %s" % (t, total, " ".join("%s=%d" % (k, v) for k, v in sorted(c.items()))))
+        print("  %-16s %3d  %s" % (t, sum(c.values()), " ".join("%s=%d" % (k, v) for k, v in sorted(c.items()))))
 
     qsize = write_js("questions.js", "QUESTIONS", questions)
     csize = write_js("cards.js", "CARDS", cards)
-    ssize = build_cheatsheet()
+
+    note_cards = build_doc_pages("notes", "notes")
+    mock_cards = build_doc_pages("mock", "mock")
+    dsize = build_docs(note_cards, mock_cards)
 
     print("\nWrote:")
     print("  data/questions.js        %4d questions (%.1f KB)" % (len(questions), qsize / 1024))
     print("  data/cards.js            %4d cards     (%.1f KB)" % (len(cards), csize / 1024))
-    print("  cheatsheet.html                      (%.1f KB)" % (ssize / 1024))
+    print("  docs.html                %d note + %d mock docs (%.1f KB)" % (len(note_cards), len(mock_cards), dsize / 1024))
+    print("  notes/*.html             %d pages" % len(note_cards))
+    print("  mock/*.html              %d pages" % len(mock_cards))
 
     if warnings:
         print("\nWarnings:")

@@ -1,48 +1,72 @@
-# ARIN5305 Final Review
+# ARIN5305 · Final Review
 
-HKUST **ARIN5305 — Artificial Intelligence in Software Engineering**（2026 Fall）期末复习 / 机考练习站。
+HKUST **ARIN5305 — Artificial Intelligence in Software Engineering**（2026 Fall）期末复习站。
 
 纯静态站点，零依赖、零构建：双击 `index.html` 就能用，也可以直接部署到 GitHub Pages。
 
-> 考试信息：2026-12-10 19:00–21:00 · Rm 1527, Lift 22 · Section L1（open hard-copy notes）
-> 本站用于**复习与自测**；考试现场不能用电脑，所以还配了一份可打印的 6 页 A4 速查表。
+> 考试：**2026-12-10 19:00–21:00 · Rm 1527, Lift 22 · Section L1**（open hard-copy notes）
+> 本站用于**复习与自测**；考场不能带电脑，所以另配了一份可打印的 6 页 A4 速查表。
+
+---
+
+## 结构：三个 section
+
+导航只有三项，每项内部用子标签切换，不来回跳页。
+
+### 规格 — 计划、总览、进度（一处看懂"现在到哪了"）
+
+| 子标签 | 内容 |
+|---|---|
+| **总览** | 距考试天数、计划完成度、刷题正确率、记忆卡掌握度、今日任务（可直接勾）、最该补的模块、按模块的估计分值 × 正确率、最近机考成绩 |
+| **11 天计划** | D0–D11 每日三块任务 + 出口标准 + 当日备注；勾选即存，顶部进度条实时更新 |
+| **进度** | 各模块掌握度、错题本、机考记录、学习日历、导出 / 导入 JSON、重置 |
+
+进度是**动态**的：勾一个任务、答一道题、翻一张卡，头部三个进度徽章与对应面板都会立刻更新。
+
+### 文档 — 所有资料，一个入口
+
+| 子标签 | 内容 |
+|---|---|
+| **速查表** | 全文速查表（与 PDF 同源），关键词搜索高亮、可打印 |
+| **笔记** | 4 份整理笔记（每份 800–1400 行），点开是独立阅读页 |
+| **模拟卷** | 100 分 / 120 分钟模拟卷：题目与答案评分分开 |
+| **课件** | 22 份原版 slide，标注"考试范围 / 附加阅读"、周次与文件大小 |
+| **自测题** | 课程 Self Assessment Center 的 testing 部分（含参考答案） |
+
+### 测试 — 刷题、机考、记忆卡
+
+| 子标签 | 内容 |
+|---|---|
+| **刷题** | 106 题，按模块 / 题型 / 错题本 / 没做过筛选；单选、多选、计算、简答；即时解析与快捷键 |
+| **机考** | 限时 20/60/120 分钟、随机抽题、答题卡与标记、交卷自动判分、逐题回顾 |
+| **记忆卡** | 60 张，Leitner 盒子（box 0–4）推进，按模块或掌握度筛选 |
 
 ---
 
 ## 界面
 
-| 总览（倒计时 / 今日任务 / 薄弱模块） | 刷题（即时解析） |
+| 规格 · 总览 | 规格 · 计划 |
 |---|---|
-| ![dashboard](docs/dashboard.png) | ![practice](docs/practice.png) |
+| ![spec](docs/spec-overview.png) | ![plan](docs/spec-plan.png) |
 
-| 机考（限时 + 答题卡 + 标记） | 交卷后自动判分与逐题回顾 |
+| 测试 · 刷题 | 测试 · 机考（限时 + 答题卡） |
 |---|---|
-| ![exam](docs/exam-running.png) | ![result](docs/exam-result.png) |
+| ![practice](docs/tests-practice.png) | ![exam](docs/tests-exam.png) |
 
-| 记忆卡（Leitner 盒子） | 进度（模块掌握度 / 错题本 / 日历） |
+| 文档 · 速查表 | 文档 · 课件索引 |
 |---|---|
-| ![cards](docs/cards.png) | ![stats](docs/stats.png) |
+| ![sheet](docs/docs-sheet.png) | ![slides](docs/docs-slides.png) |
+
+| 规格 · 进度 | 测试 · 记忆卡 |
+|---|---|
+| ![progress](docs/spec-progress.png) | ![cards](docs/tests-cards.png) |
 
 ---
-
-## 功能
-
-| 页面 | 作用 |
-|---|---|
-| **总览** `index.html` | 倒计时、计划完成度、正确率、记忆卡掌握度、今日任务、最该补的模块 |
-| **11 天计划** `plan.html` | 2026-11-29 → 12-10 的每日三块任务，勾选即存，可写当日备注 |
-| **刷题** `practice.html` | 按模块 / 题型 / 错题本 / 没做过筛选；单选、多选、计算、简答四类；即时解析 |
-| **机考** `exam.html` | 限时（20/60/120 分钟）、随机抽题、答题卡与标记、交卷自动判分、逐题回顾 |
-| **记忆卡** `cards.html` | 60 张卡片，Leitner 盒子（box 0–4）推进，按模块或掌握度筛选 |
-| **进度** `stats.html` | 各模块掌握度、错题本、机考记录、学习日历、导出 / 导入 / 重置 |
-| **速查表** `cheatsheet.html` | 与 PDF 同源的全文速查表，支持关键词搜索与打印 |
-
-小细节：暗色模式、键盘快捷键（刷题 `1`–`5` 选项、`Enter` 检查/下一题；记忆卡 `空格` 翻面）、进度 JSON 导出备份。
 
 ## 本地运行
 
 ```bash
-# 方式一：直接打开（进度仍然可用，但个别浏览器在 file:// 下会禁用 localStorage）
+# 方式一：直接打开（进度仍然可用，但部分浏览器在 file:// 下会禁用 localStorage）
 open index.html
 
 # 方式二（推荐）：起一个本地服务器
@@ -52,53 +76,52 @@ python3 -m http.server 8000
 
 ## 进度存储
 
-- 全部数据存在浏览器的 `localStorage`（键名 `arin5305.v1`），不上传任何服务器。
-- 换设备 / 换浏览器：在 **进度 → 导出 JSON** 备份，在新环境 **导入**。
-- 隐私模式或 `file://` 下可能被禁用，此时页面顶部会提示"进度只保存在内存里"。
+- 全部数据存在浏览器 `localStorage`（键名 `arin5305.v1`），不上传任何服务器。
+- 换设备 / 换浏览器：在 **规格 → 进度 → 导出 JSON** 备份，新环境再导入。
+- 隐私模式或 `file://` 下可能被禁用，页面顶部会提示"进度只保存在内存里"。
 
-## 题库
+## 数据与内容来源
 
-- 约 100 道题，覆盖 14 个模块；每题带 `refs` 字段指回原始材料（例如 `notes/02 §6.3`），方便追查。
-- 题型：`single` / `multi` / `numeric`（计算，支持小数与分数匹配）/ `short`（简答，自评）。
-- 来源：课程课件与复习课 slide 的整理笔记 + 课程自测题 + 原创改编题。**不含**课件原文或教师版 PDF。
+| 内容 | 位置 | 是否进仓库 |
+|---|---|---|
+| 题库源（4 个 JSON）+ 记忆卡 | `data/questions_*.json`、`data/cards.json` | 是 |
+| 笔记、模拟卷、速查表、复习计划 | `content/**/*.md` | 是 |
+| 原版 slide、课程自测题 | `materials/slides/*.pdf`、`materials/self-assessment/*.pdf` | **否**（版权 + 体积，已在 `.gitignore` 中排除） |
 
-### 加题格式
+课件与自测题只在本地可用；如果要部署到 Pages 且仓库是**私有**的，可以把 `.gitignore` 里那两行删掉再提交。
 
-把新题写进 `data/questions_<group>.json`（结构见任意现有文件），然后：
+## 修改内容
 
 ```bash
-python3 tools/build_data.py     # 校验 + 生成 data/questions.js、data/cards.js、cheatsheet.html
+# 改题库 / 记忆卡 / 笔记 / 模拟卷 / 速查表之后：
+python3 tools/build_data.py
+# -> 校验题目 schema、重算 data/questions.js、data/cards.js
+# -> 重新生成 docs.html（速查表/笔记/模拟卷/课件/自测题）与 notes/、mock/ 下的阅读页
 ```
+
+加一道题：写进 `data/questions_<group>.json`，然后跑上面的命令。
 
 ```json
 {
-  "id": "cov-031",
-  "topic": "graph",
-  "type": "single",
-  "difficulty": 2,
+  "id": "cov-031", "topic": "graph", "type": "single", "difficulty": 2,
   "stem": "题干（支持 `行内代码`、**加粗**）",
-  "code": "可选：Java 代码或图的文本描述",
-  "options": ["A", "B", "C", "D"],
-  "answer": [2],
-  "explain": "解析",
-  "tags": ["prime path"],
-  "refs": "notes/01 §3.4"
+  "code": "可选：Java 代码，或以 | 开头的 markdown 表格（会渲染成真表格）",
+  "options": ["A", "B", "C", "D"], "answer": [2],
+  "explain": "解析", "tags": ["prime path"], "refs": "notes/01 §3.4"
 }
 ```
 
 `topic` 取值：`concepts` `graph` `dataflow` `instrumentation` `junit` `randoop` `symbolic` `concolic` `evosuite` `fl` `mutation` `apr` `llm` `harness`。
 
-改完速查表源文件 `content/速查表.md` 后重跑 `build_data.py` 即可刷新页面；若要重新生成打印版 PDF：
+重新生成打印版速查表 PDF（需要本机 Chrome）：
 
 ```bash
-python3 tools/build_pdf.py content/速查表.md content/速查表.pdf   # 需要本机有 Chrome
+python3 tools/build_pdf.py content/速查表.md content/速查表.pdf
 ```
 
 ## 部署到 GitHub Pages
 
-仓库已带 `.github/workflows/pages.yml`：推到 `main` 后会自动发布整站（静态文件，无需构建步骤）。
-
-也可以手动：
+仓库带 `.github/workflows/pages.yml`：推到 `main` 后自动发布整站（纯静态，无构建步骤）。
 
 ```bash
 git init && git add . && git commit -m "ARIN5305 final review site"
@@ -112,26 +135,31 @@ git push -u origin main
 ```bash
 python3 -m http.server 8765 &
 npm i puppeteer-core
-node tests/smoke.cjs          # 7 个页面的渲染 / 判分 / 持久化 / 搜索冒烟测试
+node tests/smoke.cjs        # 三个 section 的渲染 / 判分 / 持久化 / 搜索 冒烟测试
 ```
 
 ## 目录结构
 
 ```
 .
-├── index.html · plan.html · practice.html · exam.html · cards.html · stats.html · cheatsheet.html
-├── assets/            # style.css + 各页面脚本（原生 JS，无框架）
-├── data/              # topics.js, plan.js + 题库源 JSON 与生成的 questions.js / cards.js
-├── content/           # 速查表.md（源）与可下载的 PDF
-├── docs/              # README 用的界面截图
-├── templates/         # cheatsheet.tpl.html
-├── tools/             # build_data.py（校验+生成）、build_pdf.py、mdmath.py
-├── tests/             # smoke.cjs（浏览器冒烟测试）
-└── .github/workflows/ # GitHub Pages 自动发布
+├── index.html                 # → spec.html
+├── spec.html                  # 规格：总览 / 计划 / 进度
+├── docs.html                  # 文档：速查表 / 笔记 / 模拟卷 / 课件 / 自测题（构建生成）
+├── tests.html                 # 测试：刷题 / 机考 / 记忆卡
+├── plan.html stats.html …     # 旧地址，全部 301 式跳转到上面的新结构
+├── assets/                    # style.css、app.js、spec.js、docs.js、tests.js、三个工具模块
+├── data/                      # topics/plan + 题库源 JSON + 生成的 questions.js、cards.js
+├── content/                   # 笔记、模拟卷、速查表、复习计划的 Markdown 源
+├── notes/ mock/               # 由 content/ 生成的阅读页
+├── materials/                 # 原版 slide 与自测题（gitignore，本地使用）
+├── docs/                      # README 用的界面截图
+├── templates/                 # docs.tpl.html
+├── tools/                     # build_data.py、build_pdf.py、mdmath.py
+└── tests/                     # smoke.cjs
 ```
 
 ## 版权与致谢
 
-- 课程、课件、作业与考试内容的版权归 **HKUST / 授课教师（Shing-Chi Cheung）** 所有。仓库**不包含**课件 PDF 原文，仅包含学习者的整理笔记、题目与解析；如用于公开发布，请自行确认符合课程的学术诚信与版权要求。
+- 课程、课件、作业与考试内容的版权归 **HKUST / 授课教师（Shing-Chi Cheung）** 所有。仓库**不提交**课件 PDF 原文，只包含学习者的整理笔记、题目与解析。
 - 题目分值权重是根据课件周数与复习课篇幅的**估计**，非官方。
 - License：MIT（仅覆盖本仓库代码与整理文字）。

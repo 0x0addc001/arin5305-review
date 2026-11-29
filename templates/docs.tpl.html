@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档 · ARIN5305 · Final Review</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="docs.html">
+<main class="container">
+
+  <div class="page-head">
+    <div>
+      <h1>文档</h1>
+      <p>速查表 · 整理笔记 · 模拟卷 · 原版课件 · 课程自测题</p>
+    </div>
+    <div class="row" style="margin-left:auto">
+      <a class="btn small" href="content/速查表.pdf" download>下载速查表 PDF</a>
+      <button class="btn small" id="printBtn">打印当前页</button>
+    </div>
+  </div>
+
+  <nav class="subtabs" id="subtabs">
+    <a href="#sheet" class="subtab" data-tab="sheet">速查表</a>
+    <a href="#notes" class="subtab" data-tab="notes">笔记</a>
+    <a href="#mock" class="subtab" data-tab="mock">模拟卷</a>
+    <a href="#slides" class="subtab" data-tab="slides">课件</a>
+    <a href="#self" class="subtab" data-tab="self">自测题</a>
+  </nav>
+
+  <section class="panel" id="panel-sheet" hidden>
+    <div class="card tight no-print" style="margin-bottom:14px">
+      <input class="searchbox" id="search" placeholder="搜索：prime path / Tarantula / CoALA / mutation score …">
+      <div class="row" style="margin-top:8px"><span class="tiny muted" id="searchInfo"></span></div>
+    </div>
+    <article class="sheet" id="sheetContent">
+{{SHEET}}
+    </article>
+  </section>
+
+  <section class="panel" id="panel-notes" hidden>
+    <p class="small muted" style="margin-top:0">四份按主题整理的笔记（含手算例题、模拟题与评分点）。点开在阅读页查看，左上角可回到这里。</p>
+    <div class="grid cols-2">
+{{NOTES}}
+    </div>
+  </section>
+
+  <section class="panel" id="panel-mock" hidden>
+    <p class="small muted" style="margin-top:0">100 分 / 120 分钟全真模拟（题目与答案分开）。做完可以到 <a href="tests.html#exam">测试 → 机考</a> 用自动判分的版本再练一轮。</p>
+    <div class="grid cols-2">
+{{MOCK}}
+    </div>
+  </section>
+
+  <section class="panel" id="panel-slides" hidden>
+    <p class="small muted" style="margin-top:0">课程原版幻灯片（本地文件，不随仓库发布）。标 <span class="tag" style="background:var(--good-bg);color:var(--good)">考试范围</span> 的是复习课覆盖的模块；标 <span class="tag">附加阅读</span> 的可跳过。</p>
+    <table class="tbl"><thead><tr><th style="width:60px">文件</th><th>主题</th><th style="width:90px">周次</th><th style="width:100px">范围</th></tr></thead>
+      <tbody>
+{{SLIDES}}
+      </tbody></table>
+  </section>
+
+  <section class="panel" id="panel-self" hidden>
+    <p class="small muted" style="margin-top:0">课程 Self Assessment Center 里与考试相关的 testing 部分（其余 Java/GUI 章节与本课程考试无关，已略去）。</p>
+    <table class="tbl"><thead><tr><th style="width:60px">文件</th><th>内容</th><th style="width:120px">用途</th></tr></thead>
+      <tbody>
+{{SELF}}
+      </tbody></table>
+    <div class="note" style="margin-top:14px">D0 摸底就用 <code>Ex-Test1Q</code> 的四个程序（findLast / lastZero / countPositive / oddOrPos），完整答案见<a href="notes/01-%E6%B5%8B%E8%AF%95%E5%9F%BA%E7%A1%80%E4%B8%8E%E8%A6%86%E7%9B%96.html" target="_blank" rel="noopener">笔记 01</a>。</div>
+  </section>
+
+</main>
+<script src="data/topics.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/cards.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/page-cheatsheet.js"></script>
+<script src="assets/docs.js"></script>
+</body>
+</html>

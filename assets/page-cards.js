@@ -1,6 +1,7 @@
 /* Flashcards */
-(function () {
-  const { $, escapeHtml, inlineMd, toast, topicLabel } = window.U;
+window.mountCards = function (root) {
+  const $ = (s, r) => (r || root).querySelector(s);
+  const { escapeHtml, inlineMd, toast, topicLabel } = window.U;
   const Store = window.Store;
   const CARDS = window.CARDS || [];
 
@@ -108,6 +109,7 @@
   $('#restart').addEventListener('click', () => { buildDeck(); render(); toast('已重置本轮'); });
 
   document.addEventListener('keydown', (e) => {
+    if (root.hidden) return;
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
     if (e.key === ' ') { e.preventDefault(); flip(); }
     if (e.key === '1') grade(false);
@@ -119,4 +121,5 @@
   renderChips();
   buildDeck();
   render();
-})();
+};
+

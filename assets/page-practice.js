@@ -1,6 +1,8 @@
 /* Practice engine */
-(function () {
-  const { $, $$, escapeHtml, inlineMd, shuffle, topicLabel, toast } = window.U;
+window.mountPractice = function (root) {
+  const $ = (s, r) => (r || root).querySelector(s);
+  const $$ = (s, r) => Array.from((r || root).querySelectorAll(s));
+  const { escapeHtml, inlineMd, shuffle, topicLabel, toast } = window.U;
   const Store = window.Store;
   const QS = (window.QUESTIONS || []);
 
@@ -114,7 +116,7 @@
     const list = pool();
     $('#countHint').textContent = '符合条件：' + list.length + ' 题';
     $('#startBtn').disabled = list.length === 0;
-    $('#bankInfo').textContent = '题库 ' + QS.length + ' 题 · 已答 ' + Store.overallQuiz().seen + ' 题';
+    if ($('#bankInfo')) $('#bankInfo').textContent = '题库 ' + QS.length + ' 题 · 已答 ' + Store.overallQuiz().seen + ' 题';
   }
 
   /* ---------- session ---------- */
@@ -387,6 +389,7 @@
 
   /* ---------- keyboard ---------- */
   document.addEventListener('keydown', (e) => {
+    if (root.hidden) return;
     if (!session) return;
     const tag = (e.target.tagName || '').toLowerCase();
     const typing = tag === 'input' || tag === 'textarea';
@@ -431,4 +434,5 @@
     $('#countHint').textContent = '题库为空：请先运行 tools/build_data.py 生成数据';
     $('#startBtn').disabled = true;
   }
-})();
+};
+
