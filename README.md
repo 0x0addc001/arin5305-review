@@ -1,76 +1,78 @@
 # ARIN5305: Artificial Intelligence in Software Engineering
 
-## 架构
+<sub>English · [中文](README.zh-CN.md)</sub>
 
-### 1. 规格
+## Architecture
 
-| 标签 | 内容 |
+### 1. Spec
+
+| Tab | Contents |
 |---|---|
-| **总览** | 距考试天数、计划完成度、单测正确率、快测掌握度、今日任务（可直接勾）、最该补的模块、按模块的估计分值 × 正确率、最近集测成绩 |
-| **计划** | D0–D11 每日三块任务 + 出口标准 + 当日备注；勾选即存，进度条实时更新 |
-| **进度** | 各模块掌握度、错题本、集测记录、学习日历、导出 / 导入 JSON、重置 |
+| **Overview** | Days to the exam, plan progress, practice accuracy, card mastery, today's tasks (checkable), modules that need work, estimated marks × accuracy per module, latest timed-exam results |
+| **Plan** | D0–D11, three blocks per day with exit criteria and a daily note; ticks save instantly and the progress bar updates live |
+| **Progress** | Mastery per module, wrong-answer book, exam history, activity calendar, export / import JSON, reset |
 
-进度是**动态**的：勾一个任务、答一道题、翻一张卡，头部徽章与对应面板立刻更新。
+Progress is **live**: tick a task, answer a question or flip a card, and the header badges and the panel update immediately.
 
-### 2. 研发
+### 2. Docs
 
-| 标签 | 内容 |
+| Tab | Contents |
 |---|---|
-| **字典** | 全文速查表（与 PDF 同源），关键词搜索高亮、可打印 |
-| **笔记** | 4 份整理笔记（每份 800–1400 行），点开是独立阅读页 |
-| **课件** | 22 份原版 slide，标注"考试范围 / 附加阅读"、周次与大小 |
+| **Cheat sheet** | Full cheat sheet (same source as the PDF) with keyword search, highlighting and print support |
+| **Notes** | Four topic notes (800–1400 lines each); each opens as its own reading page |
+| **Slides** | 22 original lecture decks, tagged in-scope / extra reading, with week and file size |
 
-### 3. 测试
+### 3. Tests
 
-| 标签 | 内容 |
+| Tab | Contents |
 |---|---|
-| **快测** | 60 张记忆卡，Leitner 盒子（box 0–4）推进，按模块或掌握度筛选 |
-| **单测** | 106 题单题练习，按模块 / 题型 / 错题本 / 没做过筛选；即时解析与快捷键 |
-| **集测** | 限时 20/60/120 分钟、随机抽题、答题卡与标记、交卷自动判分、逐题回顾 |
-| **模考** | 100 分 / 120 分钟模拟卷（题目与答案分开），用于手写练习 |
-| **自测** | 课程 Self Assessment Center 的 testing 部分（含参考答案） |
+| **Flashcards** | 60 cards with Leitner boxes (0–4), filtered by module or mastery |
+| **Practice** | 106 single-question drills, filtered by module / type / wrong-answer book / unseen; instant explanations and keyboard shortcuts |
+| **Timed exam** | 20/60/120 minutes, random selection, answer sheet with flags, auto-grading, per-question review |
+| **Mock paper** | 100-mark / 120-minute paper with questions and answers kept separate, for handwriting practice |
+| **Self-assessment** | The testing part of the course Self Assessment Center (answers included) |
 
-> 模考卷与课程自测题里的题目，与单测 / 集测的题库有重叠：**自动判分版以单测 / 集测为准**，纸质卷只用于练手写速度与时间分配。
+> The mock paper and the self-assessment PDFs overlap with the practice / timed-exam bank: the **auto-graded version is authoritative**; the paper is only for handwriting speed and timing.
 
 ---
 
-## 本地运行
+## Run locally
 
 ```bash
-# 方式一：直接打开（进度仍然可用，但部分浏览器在 file:// 下会禁用 localStorage）
+# Option 1: open it directly (progress still works, though some browsers disable localStorage on file://)
 open index.html
 
-# 方式二（推荐）：起一个本地服务器
+# Option 2 (recommended): serve it
 python3 -m http.server 8000
-# 然后访问 http://localhost:8000
+# then visit http://localhost:8000
 ```
 
-## 进度存储
+## Progress storage
 
-- 全部数据存在浏览器 `localStorage`（键名 `arin5305.v1`），不上传任何服务器。
-- 换设备 / 换浏览器：在 **规格 → 进度 → 导出 JSON** 备份，新环境再导入。
-- 隐私模式或 `file://` 下可能被禁用，页面顶部会提示"进度只保存在内存里"。
+- Everything lives in the browser's `localStorage` (key `arin5305.v1`); nothing is uploaded anywhere.
+- Moving to another device or browser: **Spec → Progress → Export JSON**, then import it there.
+- Private windows or `file://` may block it; the page then shows a banner saying progress is kept in memory only.
 
-## 目录结构
+## Layout
 
 ```
 .
 ├── index.html                 # → spec.html
-├── spec.html                  # 规格：总览 / 计划 / 进度
-├── docs.html                  # 研发：字典 / 笔记 / 课件（构建生成）
-├── tests.html                 # 测试：快测 / 单测 / 集测 / 模考 / 自测
-├── plan.html stats.html …     # 旧地址，全部跳转到上面的新结构
-├── assets/                    # style.css、app.js、spec.js、docs.js、tests.js、三个工具模块
-├── data/                      # topics/plan/materials + 题库源 JSON + 生成的 questions.js、cards.js
-├── content/                   # 笔记、模拟卷、速查表、复习计划的 Markdown 源
-├── notes/ mock/               # 由 content/ 生成的阅读页
-├── materials/                 # 原版 slide 与自测题（gitignore，本地使用）
+├── spec.html                  # Spec: Overview / Plan / Progress
+├── docs.html                  # Docs: Cheat sheet / Notes / Slides (generated)
+├── tests.html                 # Tests: Flashcards / Practice / Timed exam / Mock paper / Self-assessment
+├── plan.html stats.html …     # legacy URLs, all redirect into the structure above
+├── assets/                    # style.css, app.js, spec.js, docs.js, tests.js, three tool modules, i18n.js
+├── data/                      # topics/plan/materials + question JSON sources + generated questions.js, cards.js
+├── content/                   # Markdown sources for notes, mock paper, cheat sheet and plan
+├── notes/ mock/               # reading pages generated from content/
+├── materials/                 # original slides and self-assessment PDFs (gitignored, local only)
 ├── templates/                 # docs.tpl.html
-├── tools/                     # build_data.py、build_pdf.py、mdmath.py
+├── tools/                     # build_data.py, build_pdf.py, mdmath.py
 └── tests/                     # smoke.cjs
 ```
 
-## 版权
+## Copyright
 
-- 课程、课件、作业与考试内容的版权归 **ARIN5305** 所有。仓库**不提交**课件 PDF 原文，只包含学习者的整理笔记、题目与解析。
-- 题目分值权重是根据课件周数与复习课篇幅的**估计**，非官方。
+- The course, its slides, assignments and exams belong to **ARIN5305**. This repository **does not** ship the slide PDFs; it only contains the learner's notes, questions and explanations.
+- The marks per topic are an **estimate** derived from lecture hours and review-deck length, not official.

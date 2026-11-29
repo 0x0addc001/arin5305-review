@@ -199,6 +199,14 @@
       const next = lang === 'zh' ? zh : translate(zh);
       if (n.nodeValue !== next) n.nodeValue = next;
     }
+    // titles (tooltips)
+    root.querySelectorAll('[title]').forEach((el) => {
+      if (el.__zhTitle === undefined) el.__zhTitle = el.getAttribute('title') || '';
+      const t = el.__zhTitle;
+      const next = lang === 'zh' ? t : translate(t);
+      if (el.getAttribute('title') !== next) el.setAttribute('title', next);
+    });
+
     // placeholders (inputs / textareas created at any time)
     root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
       if (el.__zhPh === undefined) el.__zhPh = el.getAttribute('placeholder') || '';
@@ -225,14 +233,16 @@
       window.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
     },
     toggle() { I18N.set(I18N.lang === 'en' ? 'zh' : 'en'); },
+    refresh() { walk(document.body, I18N.lang); updateToggle(); },
     walk
   };
 
   function updateToggle() {
-    const btn = document.getElementById('langBtn');
-    if (btn) btn.textContent = I18N.lang === 'en' ? '中' : 'EN';
-    const b2 = document.getElementById('langBtn2');
-    if (b2) b2.textContent = I18N.lang === 'en' ? '中文' : 'English';
+    document.querySelectorAll('#langMenu [data-lang]').forEach((el) => {
+      const on = el.dataset.lang === I18N.lang;
+      el.classList.toggle('on', on);
+      el.setAttribute('aria-checked', String(on));
+    });
   }
 
   window.I18N = I18N;

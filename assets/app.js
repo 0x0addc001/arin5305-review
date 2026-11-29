@@ -287,12 +287,43 @@
       ).join('') +
       '</nav>' +
       '<button class="icon-btn" id="themeBtn" title="切换主题">◐</button>' +
-      '<button class="icon-btn" id="langBtn" title="切换语言">中</button>' +
+      '<div class="menu-wrap">' +
+      '<button class="icon-btn" id="langBtn" title="切换语言" aria-haspopup="true" aria-expanded="false">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">' +
+      '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.8 2.6 15.2 0 18M12 3c-2.6 2.8-2.6 15.2 0 18"/></svg>' +
+      '</button>' +
+      '<div class="menu" id="langMenu" role="menu" hidden>' +
+      '<button role="menuitemradio" data-lang="en" aria-checked="false">English</button>' +
+      '<button role="menuitemradio" data-lang="zh" aria-checked="false">中文</button>' +
+      '</div></div>' +
       '</div>';
     document.body.insertBefore(bar, document.body.firstChild);
     $('#themeBtn').addEventListener('click', toggleTheme);
     const langBtn = $('#langBtn');
-    if (langBtn && window.I18N) langBtn.addEventListener('click', () => window.I18N.toggle());
+    const langMenu = $('#langMenu');
+    if (langBtn && langMenu) {
+      langBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = langMenu.hidden;
+        langMenu.hidden = !open;
+        langBtn.setAttribute('aria-expanded', String(open));
+      });
+      $$('#langMenu [data-lang]').forEach((b) => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (window.I18N) window.I18N.set(b.dataset.lang);
+          langMenu.hidden = true;
+          langBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.menu-wrap')) { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); }
+      });
+      if (window.I18N) window.I18N.refresh();
+    }
     applyTheme();
   }
 
