@@ -33,8 +33,11 @@
   }
 
   /* ---------------- 总览 ---------------- */
-  function renderOverview() {
+  function examLine() {
     $('#specExamLine').textContent = 'FINAL · ' + examStr + ' · ' + exam.venue + ' · ' + exam.format;
+  }
+
+  function renderOverview() {
 
     const days = daysUntil(exam.date);
     $('#specCountdown').textContent = days > 0 ? days : (days === 0 ? '今天' : '已结束');
@@ -320,6 +323,7 @@
     b.hidden = false;
     b.innerHTML = '⚠️ 当前浏览器禁用了 localStorage（隐私模式，或直接用 <code>file://</code> 打开），进度只保存在内存里，刷新会丢失。建议用 <code>python3 -m http.server</code> 打开。';
   }
+  examLine();
   headStats();
   show(fromHash());
 })();
