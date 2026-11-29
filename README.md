@@ -1,13 +1,6 @@
 # ARIN5305: Artificial Intelligence in Software Engineering
 
-期末复习站。纯静态页面，零依赖、零构建：双击 `index.html` 就能用。
-
-> 考试：**2026-12-10 19:00–21:00 · Rm 1527, Lift 22 · Section L1**（open hard-copy notes）
-> 本站用于**复习与自测**；考场不能带电脑，所以另配了一份可打印的 6 页 A4 速查表。
-
----
-
-## 结构：三个 section
+## 架构
 
 导航只有三项，每项内部用子标签切换。
 
