@@ -79,6 +79,9 @@
     '没想起来': "Didn't recall", '记住了': 'Got it',
     '这个筛选下没有卡片': 'No cards in this filter',
     '没背过': 'New', '已重置本轮': 'Round reset',
+    '不熟 (box ≤ 1)': 'Shaky (box ≤ 1)', '已掌握 (box ≥ 3)': 'Mastered (box ≥ 3)',
+    '点击翻面': 'click to flip', '点击翻面（空格）': 'Click to flip (space)',
+    '点击卡片翻回正面': 'Click to flip back',
     '· 已掌握': '· mastered',
 
     /* --- docs --- */

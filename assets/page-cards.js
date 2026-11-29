@@ -73,9 +73,11 @@ window.mountCards = function (root) {
 
     const flash = $('#flash');
     flash.innerHTML = state.flipped
-      ? '<div class="face back">' + inlineMd(c.back) + '</div><div class="flip-hint">点击卡片翻回正面</div>'
+      ? '<div class="face back">' + inlineMd(c.back) + '</div><div class="flip-hint"><span>点击卡片翻回正面</span></div>'
       : '<div class="face">' + inlineMd(c.front) + '</div>' +
-        (c.hint ? '<div class="flip-hint">提示：' + escapeHtml(c.hint) + ' · 点击翻面</div>' : '<div class="flip-hint">点击翻面（空格）</div>');
+        '<div class="flip-hint">' +
+        (c.hint ? '<span class="muted">提示：' + escapeHtml(c.hint) + '</span> · <span>点击翻面</span>' : '<span>点击翻面（空格）</span>') +
+        '</div>';
   }
 
   function flip() {
