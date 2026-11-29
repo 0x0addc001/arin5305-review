@@ -200,20 +200,27 @@
     return Math.round((a - b) / 86400000);
   }
 
-  // Code fields may hold Java source or a markdown-style pipe table (coverage /
-  // kill matrices). Render tables as real tables so they stay aligned.
+  // Code fields may hold Java source, a pipe table (coverage / kill matrices),
+  // or a table followed by a caption line. Render tables as real tables.
   function renderCode(code) {
-    const lines = String(code == null ? '' : code).replace(/\r/g, '').split('\n').filter((l) => l.trim() !== '');
-    const isTable = lines.length >= 2 && lines.every((l) => l.trim().startsWith('|'));
-    if (!isTable) return '<pre><code>' + escapeHtml(code) + '</code></pre>';
-    const rows = lines.map((l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim()));
-    const body = rows.filter((r, i) => !(i === 1 && r.every((c) => /^:?-{2,}:?$/.test(c))));
-    const head = body.shift();
-    return '<table class="tbl matrix"><thead><tr>' +
+    const all = String(code == null ? '' : code).replace(/\r/g, '').split('\n');
+    let i = 0;
+    while (i < all.length && all[i].trim() === '') i++;
+    const tableLines = [];
+    while (i < all.length && all[i].trim().startsWith('|')) { tableLines.push(all[i].trim()); i++; }
+    const rest = all.slice(i).join('\n').trim();
+
+    if (tableLines.length < 2) return '<pre><code>' + escapeHtml(code) + '</code></pre>';
+
+    const rows = tableLines.map((l) => l.replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim()));
+    const body = rows.filter((r, idx) => !(idx === 1 && r.every((c) => /^:?-{2,}:?$/.test(c))));
+    const head = body.shift() || [];
+    const table = '<table class="tbl matrix"><thead><tr>' +
       head.map((h) => '<th>' + inlineMd(h) + '</th>').join('') +
       '</tr></thead><tbody>' +
       body.map((r) => '<tr>' + r.map((c) => '<td>' + inlineMd(c) + '</td>').join('') + '</tr>').join('') +
       '</tbody></table>';
+    return table + (rest ? '<p class="small muted" style="margin:-6px 0 12px">' + inlineMd(rest) + '</p>' : '');
   }
 
   function toast(msg) {
