@@ -1,0 +1,279 @@
+/* ARIN5305 Review — shared store + utils */
+(function () {
+  'use strict';
+
+  const KEY = 'arin5305.v1';
+  const SCHEMA = 1;
+
+  function blank() {
+    return {
+      v: SCHEMA,
+      started: new Date().toISOString(),
+      plan: {},          // dayId -> { blocks: [bool], note: '' }
+      cards: {},         // cardId -> { box: 0..4, seen, right, wrong, last }
+      quiz: {},          // topic -> { seen, right, wrong, last }
+      seen: {},          // questionId -> { n, ok, last }
+      wrong: {},         // questionId -> { n, last }
+      attempts: [],      // { ts, mode, scope, score, total, dur, byTopic }
+      days: [],          // ISO dates with any activity
+      settings: { theme: 'auto', goal: 30 }
+    };
+  }
+
+  let memory = blank();
+  let available = true;
+  try {
+    localStorage.setItem(KEY + '.probe', '1');
+    localStorage.removeItem(KEY + '.probe');
+  } catch (e) {
+    available = false;
+  }
+
+  function load() {
+    if (!available) return memory;
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return blank();
+      const data = JSON.parse(raw);
+      return Object.assign(blank(), data, { settings: Object.assign(blank().settings, data.settings || {}) });
+    } catch (e) {
+      console.warn('store: bad data, resetting', e);
+      return blank();
+    }
+  }
+
+  let state = load();
+
+  function save() {
+    if (available) {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* quota */ }
+    }
+    memory = state;
+  }
+
+  function touchDay() {
+    const d = todayISO();
+    if (!state.days.includes(d)) { state.days.push(d); state.days.sort(); }
+  }
+
+  const Store = {
+    get state() { return state; },
+    available,
+    save,
+    reset() { state = blank(); save(); },
+    export() { return JSON.stringify(state, null, 2); },
+    import(json) {
+      const data = JSON.parse(json);
+      state = Object.assign(blank(), data);
+      save();
+    },
+
+    /* ---- plan ---- */
+    planDay(dayId) {
+      if (!state.plan[dayId]) state.plan[dayId] = { blocks: [], note: '' };
+      return state.plan[dayId];
+    },
+    planToggle(dayId, i) {
+      const day = Store.planDay(dayId);
+      day.blocks[i] = !day.blocks[i];
+      touchDay(); save();
+      return day.blocks[i];
+    },
+    planNote(dayId, text) {
+      Store.planDay(dayId).note = text;
+      save();
+    },
+    planProgress() {
+      const total = (window.PLAN || []).reduce((n, d) => n + d.tasks.length, 0);
+      let done = 0;
+      (window.PLAN || []).forEach((d) => {
+        const rec = state.plan[d.id];
+        if (!rec) return;
+        d.tasks.forEach((_, i) => { if (rec.blocks[i]) done++; });
+      });
+      return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+    },
+
+    /* ---- quiz ---- */
+    recordAnswer(q, correct, mode) {
+      state.seen = state.seen || {};
+      const rec = state.seen[q.id] || { n: 0, ok: 0, last: 0 };
+      rec.n++; if (correct) rec.ok++; rec.last = Date.now();
+      state.seen[q.id] = rec;
+
+      state.quiz[q.topic] = state.quiz[q.topic] || { seen: 0, right: 0, wrong: 0, last: 0 };
+      const t = state.quiz[q.topic];
+      t.seen++;
+      if (correct) t.right++; else t.wrong++;
+      t.last = Date.now();
+      if (!correct) {
+        const w = state.wrong[q.id] || { n: 0, last: 0 };
+        w.n++; w.last = Date.now();
+        state.wrong[q.id] = w;
+      } else if (state.wrong[q.id]) {
+        state.wrong[q.id].n = Math.max(0, state.wrong[q.id].n - 1);
+        if (state.wrong[q.id].n === 0) delete state.wrong[q.id];
+      }
+      touchDay(); save();
+    },
+    addAttempt(a) {
+      state.attempts.unshift(a);
+      if (state.attempts.length > 60) state.attempts.length = 60;
+      touchDay(); save();
+    },
+
+    /* ---- cards ---- */
+    cardGrade(id, knew) {
+      const c = state.cards[id] || { box: 0, seen: 0, right: 0, wrong: 0, last: 0 };
+      c.seen++; c.last = Date.now();
+      if (knew) { c.right++; c.box = Math.min(4, c.box + 1); }
+      else { c.wrong++; c.box = 0; }
+      state.cards[id] = c;
+      touchDay(); save();
+    },
+
+    /* ---- derived ---- */
+    topicStats(topic) {
+      return state.quiz[topic] || { seen: 0, right: 0, wrong: 0 };
+    },
+    overallQuiz() {
+      let seen = 0, right = 0;
+      Object.values(state.quiz).forEach((t) => { seen += t.seen; right += t.right; });
+      return { seen, right, pct: seen ? Math.round((right / seen) * 100) : 0 };
+    },
+    cardsKnown() {
+      const total = (window.CARDS || []).length;
+      let known = 0, seen = 0;
+      (window.CARDS || []).forEach((c) => {
+        const r = state.cards[c.id];
+        if (r) { seen++; if (r.box >= 3) known++; }
+      });
+      return { known, seen, total, pct: total ? Math.round((known / total) * 100) : 0 };
+    },
+    weakestTopics(n) {
+      const rows = (window.TOPICS || []).map((t) => {
+        const s = Store.topicStats(t.id);
+        const pct = s.seen ? Math.round((s.right / s.seen) * 100) : null;
+        return { topic: t, seen: s.seen, pct };
+      }).filter((r) => r.seen >= 3);
+      rows.sort((a, b) => a.pct - b.pct);
+      return rows.slice(0, n || 3);
+    }
+  };
+
+  /* ---------------- utils ---------------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // tiny inline markdown: `code`, **bold**, *em*
+  function inlineMd(s) {
+    let out = escapeHtml(s);
+    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+    out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    out = out.replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:]|$)/g, '$1<em>$2</em>');
+    return out;
+  }
+
+  function todayISO(d) {
+    const x = d || new Date();
+    return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  }
+
+  function fmtDuration(sec) {
+    sec = Math.max(0, Math.round(sec));
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  function daysUntil(target) {
+    // calendar-day difference in local time (so "tomorrow 19:00" is 1 day, not 2)
+    const t = new Date(target);
+    const a = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+    const n = new Date();
+    const b = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((a - b) / 86400000);
+  }
+
+  function toast(msg) {
+    let el = $('.toast');
+    if (!el) { el = document.createElement('div'); el.className = 'toast'; document.body.appendChild(el); }
+    el.textContent = msg;
+    requestAnimationFrame(() => el.classList.add('show'));
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 1900);
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function topicLabel(id) {
+    const t = (window.TOPICS || []).find((x) => x.id === id);
+    return t ? t.label : id;
+  }
+
+  /* ---------------- theme + nav ---------------- */
+  function applyTheme() {
+    const pref = (Store.state.settings && Store.state.settings.theme) || 'auto';
+    const dark = pref === 'dark' || (pref === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    const btn = $('#themeBtn');
+    if (btn) btn.textContent = dark ? '☀' : '◐';
+  }
+  function toggleTheme() {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    Store.state.settings.theme = dark ? 'light' : 'dark';
+    Store.save(); applyTheme();
+  }
+
+  const NAV = [
+    ['index.html', '总览'],
+    ['plan.html', '11 天计划'],
+    ['practice.html', '刷题'],
+    ['exam.html', '机考'],
+    ['cards.html', '记忆卡'],
+    ['stats.html', '进度'],
+    ['cheatsheet.html', '速查表']
+  ];
+
+  function renderChrome(active) {
+    const bar = document.createElement('div');
+    bar.className = 'topbar';
+    bar.innerHTML =
+      '<div class="topbar-inner">' +
+      '<div class="brand">ARIN5305 <span>· Final Review</span></div>' +
+      '<nav class="nav">' +
+      NAV.map(([href, label]) =>
+        '<a href="' + href + '"' + (href === active ? ' class="active"' : '') + '>' + label + '</a>'
+      ).join('') +
+      '</nav>' +
+      '<button class="icon-btn" id="themeBtn" title="切换主题">◐</button>' +
+      '</div>';
+    document.body.insertBefore(bar, document.body.firstChild);
+    $('#themeBtn').addEventListener('click', toggleTheme);
+    applyTheme();
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    applyTheme();
+    const active = document.body.getAttribute('data-page') || 'index.html';
+    if (!document.querySelector('.topbar')) renderChrome(active);
+  });
+
+  window.Store = Store;
+  window.U = {
+    $, $$, escapeHtml, inlineMd, todayISO, fmtDuration, daysUntil, toast,
+    shuffle, topicLabel, applyTheme, renderChrome
+  };
+})();

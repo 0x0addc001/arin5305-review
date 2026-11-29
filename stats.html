@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>进度 · ARIN5305 Final Review</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="stats.html">
+<main class="container">
+
+  <div class="page-head">
+    <div>
+      <h1>进度与数据</h1>
+      <p>所有数据存在本机浏览器里，可导出备份。</p>
+    </div>
+    <div class="row" style="margin-left:auto">
+      <button class="btn small" id="exportBtn">导出 JSON</button>
+      <label class="btn small" style="cursor:pointer">导入<input type="file" id="importFile" accept="application/json" hidden></label>
+      <button class="btn small ghost" id="resetBtn">重置全部</button>
+    </div>
+  </div>
+
+  <section class="grid cols-4" style="margin-bottom:16px">
+    <div class="stat"><div class="k">刷题总数</div><div class="v" id="sSeen">0</div><div class="s" id="sRight">—</div></div>
+    <div class="stat"><div class="k">正确率</div><div class="v" id="sPct">—</div><div class="s">按所有作答次数统计</div></div>
+    <div class="stat"><div class="k">机考次数</div><div class="v" id="sAttempts">0</div><div class="s" id="sBest">—</div></div>
+    <div class="stat"><div class="k">记忆卡</div><div class="v" id="sCards">0%</div><div class="s" id="sCardsSub">—</div></div>
+  </section>
+
+  <div class="grid cols-2">
+    <section class="card">
+      <h3>各模块掌握度</h3>
+      <div id="topicTable"></div>
+    </section>
+
+    <section class="card">
+      <h3>错题本 <span class="tiny muted" id="wrongCount"></span></h3>
+      <div id="wrongList" style="max-height:420px;overflow:auto"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:14px">
+    <h3>机考记录</h3>
+    <div id="attempts"></div>
+  </section>
+
+  <section class="card" style="margin-top:14px">
+    <h3>学习日历</h3>
+    <p class="small muted">有作答或勾选任务的日期会点亮；连续天数用来判断节奏有没有断。</p>
+    <div id="calendar" class="row" style="gap:6px;flex-wrap:wrap"></div>
+  </section>
+
+</main>
+<script src="data/topics.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/cards.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/page-stats.js"></script>
+</body>
+</html>

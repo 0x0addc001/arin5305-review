@@ -1,0 +1,593 @@
+{
+  "group": "testgen",
+  "items": [
+    {
+      "id": "tg-001",
+      "topic": "randoop",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "与纯随机测试相比，Randoop 被称为反馈导向（feedback-directed）的。下列哪项最准确地说明它的“反馈”来自哪里、以及为什么能生成更长的调用序列？",
+      "options": [
+        "它用遗传算法对 test suite 做 crossover 与 mutation，按 fitness 选择更优个体",
+        "它维护对象仓库 C，每步从 C 中随机取已执行成功的 term 拼接方法调用，并把违反前置条件或与已有对象 equals 的候选丢弃，因此合法序列能持续接长",
+        "它用约束求解器对路径条件求解，把模型当作新的具体输入",
+        "它从输入池里完全随机地取参数与调用顺序，不丢弃任何候选，只靠堆执行次数取胜"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "“反馈”指的是执行结果（是否抛异常、是否与库中对象等价）决定候选 term 能否进入仓库；违规与等价输入被剪枝，于是后续生成偏向可执行、可组合的输入，链可以越接越长。选项 0 是 EvoSuite 的搜索式机制，2 是符号执行/concolic，3 恰好是纯随机的做法（16-p51/52 的结论：链短、把预算花在失败率最低的浅层操作上）。",
+      "tags": [
+        "feedback-directed",
+        "repository",
+        "pruning"
+      ],
+      "refs": "notes/02 §4.2"
+    },
+    {
+      "id": "tg-002",
+      "topic": "randoop",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": "Randoop 的 5 条内建契约（generic oracle）中，下列哪些是它实际检查的契约？多选。",
+      "options": [
+        "o.equals(o) 为 true，o.equals(null) 为 false，且不抛异常",
+        "o1.equals(o2) 为 true 时，o1.hashCode() 必须等于 o2.hashCode()",
+        "toString() 不返回 null，且不抛异常",
+        "x.compareTo(y) == 0 时必须有 x.equals(y)，且符号反对称：sgn(x→y) = -sgn(y→x)",
+        "被测方法的返回值不得为负数，出现负值即视为 bug",
+        "clone() 必须返回深拷贝，返回浅拷贝即视为违约"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explain": "口诀“等、哈、串、克、比”：equals / hashCode / toString / clone / compareTo。clone 的契约只是“不抛异常（含 CloneNotSupportedException）”，并不检查深浅拷贝；返回值范围属于 functional oracle，需要规格，而 Randoop 没有规格可依，所以 4、5 都是编造的，这正是它“只有弱 oracle”的根源。",
+      "tags": [
+        "contract",
+        "oracle"
+      ],
+      "refs": "notes/02 §4.3"
+    },
+    {
+      "id": "tg-003",
+      "topic": "randoop",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "某类 Mono 的构造器要求 den != 0 且 exp >= 0。Randoop 的对象仓库里已有 Mono(1,2,1)，而按 equals 它等价于 Mono(2,4,1)。现有两个候选 term：① Mono(1,0,1)；② Mono(2,4,1)。Randoop 会怎么处理？",
+      "options": [
+        "两者都保留并回填仓库，因为 Randoop 不做任何输入剪枝",
+        "① 因违反前置条件被丢弃（illegal），② 因与仓库已有对象 equals 而被丢弃（redundant）",
+        "① 因与已有对象 equals 被丢弃，② 因违反前置条件被丢弃",
+        "两者都保留，只把它们拿去生成回归断言"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "Randoop 靠“前置条件 + equals 等价性”剪枝输入空间：den=0 违反文档中的前置条件 ⇒ illegal；Mono(2,4,1) 与 Mono(1,2,1) 表示同一个数 ⇒ redundant。剪枝让预算花在“新”输入上，也是它比纯随机更容易接长序列的原因。选项 0 否认了剪枝机制，2 把两类理由对调，3 混淆了剪枝与回归断言。",
+      "tags": [
+        "pruning",
+        "redundant",
+        "illegal input"
+      ],
+      "refs": "notes/02 §4.2"
+    },
+    {
+      "id": "tg-004",
+      "topic": "randoop",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "Randoop 生成的失败里有一部分是 spurious failure（假阳性）。其根本原因是什么？",
+      "options": [
+        "生成的测试本身 flaky：同一程序与配置下有时通过、有时失败",
+        "它不了解代码中未文档化的隐式前置条件（implicit precondition），把“合法但没写进文档”的调用判成违约，报成 bug",
+        "它用了过强的断言（例如断言具体返回值），导致正确实现也失败",
+        "它生成的序列太短，覆盖不到 bug 所在的代码"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "spurious failure 源于隐式前置条件的缺失：契约检查只能看到 equals/hashCode 这类通用性质，不知道“这组参数本来就不该这样调用”，于是把合法调用报成 bug（后续工作 PAF 用推断出的前置条件给失败排序）。选项 0 描述的是 flaky（环境导致，EvoSuite 用 mock 缓解），2 说反了（Randoop 的断言恰恰很弱），3 是纯随机的毛病。",
+      "tags": [
+        "spurious failure",
+        "implicit precondition"
+      ],
+      "refs": "notes/02 §4.4"
+    },
+    {
+      "id": "tg-005",
+      "topic": "randoop",
+      "type": "short",
+      "difficulty": 2,
+      "stem": "列出 Randoop 的四条主要局限，并解释为什么它在 Android app / GUI 这类 reactive 程序上的覆盖率常常低于 50%。",
+      "answer": [
+        "① 会产生 spurious failure（不懂隐式前置条件 ⇒ 假阳性）；② 内建断言弱，只有 5 条通用契约；③ 对 reactive 程序（Android/GUI）覆盖率低；④ 生成的测试与重复失败需要人工判读、筛选",
+        "覆盖率低的原因：它不是 coverage-driven，不用覆盖率或分支距离做引导，也不建模 GUI 的事件序列与界面状态；它只能在“可执行的成功短链”上随机增量拼接，长交互序列与深层状态很难到达",
+        "所以它的定位是便宜地产出大量合法序列、抓契约违约与 crash，既不能证明无 bug，也不能替代手写测试"
+      ],
+      "explain": "评分点：4 条局限各 1 分，必须点到 spurious failure 与“只有 5 条契约”两个关键词；覆盖率原因必须写出“非 coverage-driven / 无覆盖引导”，只答“跑得不够久 / 用例不够多”不给分。",
+      "tags": [
+        "limitation",
+        "reactive",
+        "coverage"
+      ],
+      "refs": "notes/02 §4.4"
+    },
+    {
+      "id": "tg-006",
+      "topic": "randoop",
+      "type": "numeric",
+      "difficulty": 1,
+      "stem": "在 Microsoft .NET 版的 Randoop 案例中，人工投入 15 小时、CPU 150 小时，生成约 400 万条不同方法序列，发现 30 个新错误。按“平均每发现 1 个新错误所需的人工小时”计算（保留 2 位小数），结果是多少？",
+      "answer": "0.50",
+      "accept": [
+        "0.50",
+        "0.5",
+        ".5",
+        "0.500"
+      ],
+      "explain": "15 / 30 = 0.5 人工小时/错误，即每 0.5 个人工小时一个新错误；而原开发团队约为每 100 人工小时 1 个，所以才有“15 小时发现的错误多于团队 1 人年”的说法。注意分母是 30 个新错误，别把 150 CPU 小时或 400 万条序列当分母。",
+      "tags": [
+        "industrial data"
+      ],
+      "refs": "notes/02 §4.5"
+    },
+    {
+      "id": "tg-007",
+      "topic": "symbolic",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "关于符号执行中的符号状态（symbolic state），下列哪项描述正确？",
+      "options": [
+        "σ 把每个变量映射到一个具体值，PC 记录已经执行过的语句编号",
+        "状态写成 ⟨σ, PC⟩：σ 把变量映射到符号表达式，PC 是到达该点所经过的所有分支判定的合取，是一个一阶无量词公式",
+        "PC 是一阶谓词，可以含量词与二阶变量，因此不需要约束求解器",
+        "符号执行必须先给定一个具体输入才能初始化 σ"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "幻灯片把状态写成 ⟨σ, PC⟩：σ 是 Var 到 SymbolicExpr 的映射，PC 是路径条件的合取，属一阶无量词公式，可交给（线性）约束求解器判可满足性。选项 0 把符号值与具体值混淆（具体值是 concolic 的起点），2 加了量词，3 描述的“需要种子”是 concolic 而非符号执行。",
+      "tags": [
+        "symbolic state",
+        "path condition"
+      ],
+      "refs": "notes/02 §5.1"
+    },
+    {
+      "id": "tg-008",
+      "topic": "symbolic",
+      "type": "single",
+      "difficulty": 3,
+      "stem": "取符号值 x=a、y=b，对下面的 foo 做符号执行（L2–L4 三条语句交换 x 与 y）。L6 所在路径的路径条件是 PC = ⟨a>b, b-a>0⟩。关于这条路径，下列哪项正确？",
+      "code": "void foo(int x, int y) {\n  if (x > y) {          // L1\n    x = x + y;          // L2\n    y = x - y;          // L3\n    x = x - y;          // L4\n    if (x - y > 0)      // L5\n      assert(false);    // L6\n  }\n}",
+      "options": [
+        "SAT：取 a=5、b=3 即可触发 L6",
+        "UNSAT：b-a>0 等价于 a<b，与 a>b 矛盾，所以该 assert 是不可达的 dead code；a=0、b=1 只满足 b-a>0 却违反 a>b",
+        "SAT：取 a=0、b=1 即可触发 L6",
+        "UNSAT，因为交换后 x-y 恒等于 0"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "L2–L4 把 x、y 交换：x←a+b，y←(a+b)-b=a，x←(a+b)-a=b，所以 L5 的谓词是 x-y=b-a，不是 a-b。a>b 与 b-a>0（即 a<b）互为否定，合取 UNSAT ⇒ 断言不可达。选项 0 把 x-y 误算成 a-b 才会得到 >0（实际 (5,3) 交换后 x-y=3-5=-2），2 是只解最后一条子约束的 what-if 陷阱，3 结论对但理由错。",
+      "tags": [
+        "swap",
+        "unsat",
+        "dead code"
+      ],
+      "refs": "notes/02 §5.3"
+    },
+    {
+      "id": "tg-009",
+      "topic": "symbolic",
+      "type": "single",
+      "difficulty": 3,
+      "stem": "把上一题 foo 的 L5 改成 if (y - x > 0)，其余不变。此时 L6 所在路径的完整路径条件是什么？结论如何？",
+      "code": "void foo(int x, int y) {\n  if (x > y) {          // L1\n    x = x + y;          // L2\n    y = x - y;          // L3\n    x = x - y;          // L4\n    if (y - x > 0)      // L5 改为 y-x\n      assert(false);    // L6\n  }\n}",
+      "options": [
+        "PC = ⟨a>b, b-a>0⟩，仍然 UNSAT，改动不影响结论",
+        "PC = ⟨a>b, a-b>0⟩，化简后就是 a>b，SAT；例如 (a,b)=(5,3)：交换后 x=3、y=5，y-x=2>0，L6 触发",
+        "PC = ⟨a>b, a-b>0⟩，UNSAT，因为 a>b 与 a-b>0 互相矛盾",
+        "无法判断，必须给定一个具体输入再执行一次才知道"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "交换后 x=b、y=a，所以 y-x=a-b；新条件 a-b>0 与 a>b 是同一个不等式，PC 化简为 a>b，处处可满足。验证 (5,3)：x←8，y←8-3=5，x←8-5=3 ⇒ y-x=5-3=2>0 ⇒ assert 触发。选项 0 是“条件改成了 y-x 但符号表达式没跟着换”的典型错，2 误以为两个不等式矛盾（其实等价），3 忽略了符号执行本来就能判定可行性。",
+      "tags": [
+        "swap",
+        "path condition",
+        "sat"
+      ],
+      "refs": "notes/02 §5.3"
+    },
+    {
+      "id": "tg-010",
+      "topic": "symbolic",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": "下列哪些是符号执行在实践中面临的固有困难？多选。",
+      "options": [
+        "路径爆炸：每个分支都分叉，循环与递归使路径数指数增长甚至无穷",
+        "非线性约束（乘法、平方、浮点）使线性求解器失效，SMT 求解也可能不终止",
+        "外部调用与库函数（native、I/O、Date、第三方 jar）无法符号化，约束里出现黑盒函数",
+        "别名与指针：两个符号变量可能指向同一内存位置，赋值会同时改变两者，需要内存模型",
+        "缺少多样化的具体种子",
+        "生成的断言太弱，无法判定输出对错"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explain": "四条经典困难即 0–3：路径爆炸、约束不可解（非线性/浮点）、外部或库调用、别名指针。4 是 concolic 需要好 seed 的问题，纯符号执行不依赖种子；5 是 Randoop / EvoSuite 的 oracle 弱点，而符号执行的机制只负责“造输入”，属另一维度。",
+      "tags": [
+        "path explosion",
+        "non-linear",
+        "aliasing"
+      ],
+      "refs": "notes/02 §5.4"
+    },
+    {
+      "id": "tg-011",
+      "topic": "symbolic",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "关于符号执行中的别名（aliasing）问题，下列哪项正确？",
+      "options": [
+        "只要参数类型是基本类型 int，别名问题就不存在，无需特别处理",
+        "若两个符号变量可能指向同一内存位置，对其中一个赋值会同时改变两者的值，符号状态需借助内存模型（如 select/store）来表达",
+        "别名只会影响执行性能，不影响路径条件与结论的正确性",
+        "别名问题可以用“把输入具体化”彻底解决，所以符号执行不必建模内存"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "符号执行把变量绑定到符号表达式，但别名让“名字”不再一一对应内存位置：*p 与 x 指向同一处时，写一个就等于改两个，必须用带 select/store 的内存模型（或靠别名分析限制指向）。选项 0 只看类型不看引用/指针（17 的 int& 场景就是引用别名），2 低估了它对 PC 正确性的破坏，3 是 concolic 的具体化缓解手段，会牺牲完备性，并不能“彻底解决”。",
+      "tags": [
+        "aliasing",
+        "memory model"
+      ],
+      "refs": "notes/02 §5.4"
+    },
+    {
+      "id": "tg-012",
+      "topic": "symbolic",
+      "type": "short",
+      "difficulty": 3,
+      "stem": "对“x、y 交换三语句后再判断 x-y>0 就 assert(false)”的 foo：说明为什么符号执行能给出“这个 assert 永远不可达”的结论，而随机测试做不到；并说明幻灯片 17-p26 里由 b-a>0 解出的 a=0、b=1 是什么、能否当作触发输入。",
+      "answer": [
+        "符号执行一次沿所有分支展开，得到每条叶子的完整 PC（FAIL 叶子为 ⟨a>b, b-a>0⟩），再用求解器判可满足性：该 PC 化简为 a<b ∧ a>b，UNSAT ⇒ 该路径不可行，assert 是死代码——这是对“不存在”的证明",
+        "随机测试只能采样具体输入，失败只说明“这一次没触发”，无法排除任何一条窄路径；而 a>b 这类结构性约束下，采样再多也进不了 assert 所在路径，因此得不出结论（只能试，不能证）",
+        "a=0、b=1 只是对最后一个子约束 b-a>0 做局部 what-if 求解得到的模型，它违反了前缀 a>b（0>1 为假）；符号执行/concolic 必须把整条 PC 一起求解，所以它不是可触发 bug 的输入，答案仍是不可达"
+      ],
+      "explain": "评分点：① 完整 PC + 求解结论 UNSAT、判为死代码（3 分）；② 说明随机测试只能证“存在”、不能证“不存在”（2 分）；③ 指出 a=0,b=1 违反前缀 a>b、是局部求解（2 分）。只写“跑了很多次都没崩，所以没有 bug”不给分。",
+      "tags": [
+        "unsat",
+        "what-if",
+        "random vs symbolic"
+      ],
+      "refs": "notes/02 §5.3"
+    },
+    {
+      "id": "tg-013",
+      "topic": "concolic",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "关于 concolic（动态符号执行）的基本做法，下列哪项正确？",
+      "options": [
+        "用具体输入真实执行程序，同时收集符号路径条件 PC，然后取反 PC 中的某一个分支条件、保留其前缀，求解得到新输入后再执行",
+        "必须把整条 PC 的每个条件同时取反，才能保证新路径可达",
+        "全程只用符号值、不需要真实执行，因此也不需要具体种子",
+        "它的作用是替代 oracle：只要执行走到 assert 所在语句就能判定程序有 bug"
+      ],
+      "answer": [
+        0
+      ],
+      "explain": "concolic = concrete + symbolic：真实执行拿到具体值（顺带能发现 crash），同步收集 PC，每轮只取反一个分支判定并保留前缀，于是新路径与当前执行共享很长的前缀，剩余约束通常线性可解。选项 1 同时取反会让新约束与前缀几乎必然矛盾（不可达），2 是纯符号执行，3 混淆了 reachability 与 observability——走到 buggy 行不等于能判定输出错。",
+      "tags": [
+        "negate",
+        "prefix",
+        "seed"
+      ],
+      "refs": "notes/02 §6.1"
+    },
+    {
+      "id": "tg-014",
+      "topic": "concolic",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "初始种子取 h(4, 7)。对下面的 h 做一次具体执行并同步收集符号路径条件，得到的 PC 是下列哪一个？",
+      "code": "int h(int x, int y) {\n  int z = sq(x);              // z = x * x\n  if (z > 120 && y % 3 == 0)  // && 为短路求值\n    assert(false);\n  return z + y;\n}",
+      "options": [
+        "PC = ⟨¬(sq(X)>120), ¬(Y%3==0)⟩",
+        "PC = ⟨¬(sq(X)>120)⟩",
+        "PC = ⟨sq(X)>120⟩",
+        "PC = ⟨¬(sq(X)>120 ∧ Y%3==0)⟩ 且还要把 Y 的具体值 7 写进 PC"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "sq(4)=16，16>120 为假 ⇒ && 短路，第二个合取项根本没被求值，所以 PC 里只有 ⟨¬(sq(X)>120)⟩，Y 完全没进入约束（这也解释了下一轮取反后 Y 只能靠具体值保留）。选项 0 假设两个条件都被求值，2 把实际走的假分支符号化成真，3 把整体取反与原子约束、具体值混在一起。",
+      "tags": [
+        "short circuit",
+        "path condition"
+      ],
+      "refs": "notes/02 §6.3"
+    },
+    {
+      "id": "tg-015",
+      "topic": "concolic",
+      "type": "numeric",
+      "difficulty": 3,
+      "stem": "初始种子 foo(17, 80)，实际执行跳过 assert。按标准 concolic 只取反一个分支判定：非线性部分 sq(X)>200 用本次执行的具体值代入、保留不动，只解剩下的线性约束。若要求新输入里 Y 取满足约束的最大整数，Y 是多少？",
+      "code": "int foo(int x, int y) {\n  int z = sq(x);            // z = x * x，非线性/函数调用\n  if (z > 200 && y < 60)    // C1 && C2\n    assert(false);\n  return y * z;\n}",
+      "answer": "59",
+      "accept": [
+        "59",
+        "y=59",
+        "+59"
+      ],
+      "explain": "sq(17)=289>200 为真、80<60 为假，故 PC=⟨sq(X)>200, ¬(Y<60)⟩；取反最后一个判定得目标 ⟨sq(X)>200, Y<60⟩，X 保留 17（前缀已满足，不必碰非线性），解线性约束 Y<60 得最大整数 59 ⇒ 新输入 foo(17,59)。代回验证：289>200 且 59<60 ⇒ 进入 assert(false)，两个测试就抓到了 bug。注意取反的是 Y<60，不是 z>200，也不能顺手把 X 改成别的值。",
+      "tags": [
+        "negate",
+        "concretization",
+        "hand calc"
+      ],
+      "refs": "notes/02 §6.3"
+    },
+    {
+      "id": "tg-016",
+      "topic": "concolic",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "在上面 foo(17, 80) 的例子里，取反 Y<60 之后为什么可以保留 X=17 不动，而不是把 X 也一起改掉？",
+      "code": "int foo(int x, int y) {\n  int z = sq(x);            // z = x * x，非线性/函数调用\n  if (z > 200 && y < 60)\n    assert(false);\n  return y * z;\n}",
+      "options": [
+        "因为 X 在程序里是常量，本来就不能改",
+        "因为 sq(X)>200 是非线性/函数调用，线性求解器解不了；而本次具体执行已经证明 sq(17)=289>200 成立，于是把这个子表达式 concretize 成常量，只解剩余的线性约束 Y<60——这正是 concolic 用完备性换可解性的地方",
+        "因为求解器随机决定不动 X，与约束形式无关",
+        "因为只要取反的是最后一个条件，前面出现的所有变量都必须保持具体值，这是算法硬性规定"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "关键机制是 concretization：把 sq(X) 的实际返回值当常量写进约束，非线性部分就降级成常量，剩下线性约束可解（17-p33 的洞察：具体执行与目标路径共享长前缀，所以只需解剩余部分）。选项 0 与事实不符，2 编造了随机性，3 看似是规则但机制错了——若前缀里是可解的线性约束，求解器会改那些变量；保留 X 是因为它不可解且已满足。",
+      "tags": [
+        "concretization",
+        "non-linear"
+      ],
+      "refs": "notes/02 §6.3, §6.4"
+    },
+    {
+      "id": "tg-017",
+      "topic": "concolic",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": "关于 concolic 的局限，下列哪些正确？多选。",
+      "options": [
+        "不能证明“不存在 bug”：它只覆盖实际走到及其邻近取反的路径",
+        "强烈依赖初始 seed 的质量，坏的 seed 会让搜索效率极低",
+        "循环与深分支仍会路径爆炸；concretization 还会让部分约束失真、牺牲完备性",
+        "仍强依赖可求解性：非线性、浮点、字符串等约束求解代价高甚至超时",
+        "它能自动生成强断言，因此不再有 oracle 问题",
+        "它必须一次解完整条 PC 的所有非线性约束，否则产生不了新输入"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explain": "0–3 就是四条局限：只证存在、依赖种子、路径爆炸且具体化失真、求解能力上限。4 把 oracle 问题当成已解决（concolic 只负责造输入，断言仍要另想办法）；5 恰好说反——concolic 的整个卖点就是用具体值把非线性部分 concretize，只解剩余的（通常线性的）约束。",
+      "tags": [
+        "limitation",
+        "seed",
+        "solver"
+      ],
+      "refs": "notes/02 §6.5"
+    },
+    {
+      "id": "tg-018",
+      "topic": "concolic",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "符号执行与 concolic 的关键区别，下列哪项最准确？",
+      "options": [
+        "concolic 也从符号状态出发，只是把约束求解器换成了遗传算法",
+        "concolic 必须从一个具体输入真实执行，用执行中的实际值把非线性/外部调用具体化，只对取反后的剩余约束求解；代价是牺牲完备性",
+        "concolic 不收集路径条件，只记录程序是否抛异常",
+        "符号执行需要初始 seed，concolic 不需要"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "两者都收集 PC，但符号执行在符号域一次展开所有分支、对整条 PC 求解；concolic 由具体执行驱动，只沿当前路径的一个取反前进，并用实际值处理不可解部分，所以可扩展性更好但只探索路径邻域。0 把搜索式（EvoSuite 的 GA）混了进来，2 否定了 PC 收集（那就退化成 fuzzing），3 恰好把种子需求说反。",
+      "tags": [
+        "symbolic vs concolic"
+      ],
+      "refs": "notes/02 §6.1, §8"
+    },
+    {
+      "id": "tg-019",
+      "topic": "concolic",
+      "type": "short",
+      "difficulty": 2,
+      "stem": "简述 concolic 如何靠迭代逐步提高覆盖率（写出循环的关键步骤），并说明它什么时候停止、为什么“覆盖到很多路径”仍不等于“没有 bug”。",
+      "answer": [
+        "每轮五步：① 用当前具体输入真实执行并记录输出/异常；② 同步收集符号路径条件 PC=⟨c1,…,cn⟩；③ 取反其中一个分支判定 ci、保留前缀 c1…c(i-1)；④ 求解目标约束（不可解部分用本次执行的实际值 concretize）；⑤ 把模型作为新输入回到 ①",
+        "停止条件：达到目标覆盖（如指定分支/语句）或时间与迭代预算耗尽；实践中还会用多样化 seed 并启发式选择下一个要取反的分支",
+        "不等于没有 bug：它只探索当前路径的邻域，未到达的路径（如需完全不同的 seed 才能进入的深分支）从未被证明安全；而且路径可达不等于错误可观测，断言/oracle 仍可能太弱"
+      ],
+      "explain": "评分点：五步循环要点（只取反一个、保留前缀、concretize、再执行）3 分；停止条件 1 分；两条“不能证无 bug”的理由（未探索路径 + oracle 弱/reachability 不等于 observability）2 分。只写“反复跑直到覆盖率高”不给分。",
+      "tags": [
+        "iteration",
+        "coverage",
+        "stopping"
+      ],
+      "refs": "notes/02 §6.1, §6.5"
+    },
+    {
+      "id": "tg-020",
+      "topic": "evosuite",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "关于 EvoSuite 遗传算法各步骤，下列哪项正确？",
+      "options": [
+        "选择两个 test suite 后做交叉：交换两者末尾 n 个 test case 得到 2 个 offspring；变异算子为 insert / remove / change；只有 offspring 的覆盖率高于其父代时才进入下一代",
+        "每一代都保留 fitness 最大的个体，最后交付的也是 fitness 最大的 suite",
+        "交叉是逐条语句在两个父代之间交换，变异是随机替换整个 test case",
+        "变异算子只有 insert 与 remove，change 属于交叉的一部分"
+      ],
+      "answer": [
+        0
+      ],
+      "explain": "8 步为：初始化种群 → 选择两个 suite → 交叉（交换末尾 n 个 test case，n 随机）→ 变异（insert / remove / change）→ 按覆盖率是否提升决定保留 → 补足下一代 → 迭代 → 停止后收尾。选项 1 把 fitness 方向与交付准则都弄错（fitness 越小越 fitter，交付选覆盖率最高者），2 混淆了交叉的粒度，3 漏掉 change（改 callee 或参数）。",
+      "tags": [
+        "GA",
+        "crossover",
+        "mutation"
+      ],
+      "refs": "notes/02 §7.2"
+    },
+    {
+      "id": "tg-021",
+      "topic": "evosuite",
+      "type": "numeric",
+      "difficulty": 3,
+      "stem": "类 Store 有 5 个方法，被测 suite T 调用了其中 4 个（size、price、label、reset），未调用 stock。只统计三个 if 的 true 分支 B={b1,b2,b3}，约定 d_min = 阈值 - 实际值 + 0.1、v(z)=z/(z+1)、d(b,T)=v(d_min(b,T))，分支已覆盖时 d=0，谓词从未被执行时 d=1。已知：b1 已覆盖；b2（谓词 p>7）的谓词被求值但未走出，测试里 p=4；b3 的谓词从未被执行。求 f_B(T)=|F|-|F_T|+Σd(b_k,T)，保留 3 位小数。",
+      "code": "class Store {\n  int size()  { if (n > 8) return 1; return 0; }   // b1: n > 8 的 true 分支\n  int price() { if (p > 7) return 2; return 1; }   // b2: p > 7 的 true 分支\n  int stock() { if (q < 0) return 0; return 3; }   // b3: q < 0 的 true 分支\n  int label() { return 4; }\n  int reset() { return 0; }\n}",
+      "answer": "2.756",
+      "accept": [
+        "2.756",
+        "2.7560"
+      ],
+      "explain": "|F|-|F_T| = 5-4 = 1；b1 已覆盖 ⇒ d=0；b2 的 d_min = 7-4+0.1 = 3.1 ⇒ v = 3.1/4.1 = 0.7561 ≈ 0.756；b3 谓词从未执行 ⇒ d=1。故 f_B(T) = 1 + 0 + 0.756 + 1 = 2.756。注意 fitness 越小越 fitter（别记反），也别把 0.1 丢掉或把归一化写成 (z+1)/z。",
+      "tags": [
+        "fitness",
+        "distance",
+        "hand calc"
+      ],
+      "refs": "notes/02 §7.3"
+    },
+    {
+      "id": "tg-022",
+      "topic": "evosuite",
+      "type": "numeric",
+      "difficulty": 2,
+      "stem": "EvoSuite 中的分支 b 是谓词 x > 25 的 true 分支，某测试里 x=7。按 d_min = 阈值 - 实际值 + 0.1、v(z)=z/(z+1)、d(b,T)=v(d_min(b,T)) 计算该测试到 b 的距离 d，保留 3 位小数。",
+      "code": "if (x > 25) {   // 分支 b：true 分支\n  ...\n}\n// 测试输入：x = 7",
+      "answer": "0.948",
+      "accept": [
+        "0.948",
+        "0.9476"
+      ],
+      "explain": "d_min = 25-7+0.1 = 18.1，v = 18.1/19.1 = 0.9476 ≈ 0.948。归一化后距离恒在 (0,1)，因此“差一点”的分支（d≈0.09）比“差很远”的分支给搜索的梯度大得多——这就是“全都差一点”的 S 比“一个满分、其余遥不可及”的 T 更 fitter 的原因。",
+      "tags": [
+        "distance",
+        "normalization"
+      ],
+      "refs": "notes/02 §7.3"
+    },
+    {
+      "id": "tg-023",
+      "topic": "evosuite",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "EvoSuite 运行结束时如何选择要交付的 test suite？它什么时候停止？",
+      "options": [
+        "选 fitness 值最小的 suite，因为它最贴近目标分支；停止条件是种群规模达到上限",
+        "选覆盖率最高的 suite（不是 fitness 最小的）；停止条件是达到指定覆盖准则（默认 branch 100%）或时间预算耗尽",
+        "选最后一代里随机挑出的 suite，避免过拟合；停止条件固定为 100 代",
+        "选断言数量最多的 suite；停止条件是所有 mutant 都被 kill"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "原文明示“select the one with the highest coverage (not smallest fitness value)”：fitness 含距离项，只是搜索期的爬山引导信号，覆盖率才是交付目标。把 fitness 最小当作交付标准是最常见的记反（fitness 越小越 fitter，但那是选父代/offspring 的准则）。0/2/3 分别混入了种群上限、固定代数和变异分数这些并非默认停止或选择准则的东西。",
+      "tags": [
+        "stopping",
+        "selection",
+        "coverage"
+      ],
+      "refs": "notes/02 §7.6"
+    },
+    {
+      "id": "tg-024",
+      "topic": "evosuite",
+      "type": "multi",
+      "difficulty": 3,
+      "stem": "关于 EvoSuite 的断言（oracle）生成以及它与 concolic 的混合，下列哪些正确？多选。",
+      "options": [
+        "变异式断言生成的目标是让断言集能 kill 生成的 mutant，并对断言做选择与最小化",
+        "断言只有在语句序列确定后才能生成；但不知道断言又无法判断该序列能否 kill mutant，因此需要把测试与断言联合优化",
+        "当某些分支的 d 分量连续多代不降时，EvoSuite 可调用 concolic 部分求解这些谓词，得到跨过分支的输入，让 d 继续下降",
+        "concolic 在混合中的角色是为 EvoSuite 提供适应度函数",
+        "回归断言把当前输出固化为期望值，因此能判断当前实现是否真的正确",
+        "断言生成的两条路是回归式（记录实际输出）与变异式（kill mutant）"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        5
+      ],
+      "explain": "回归式 + 变异式是两条断言生成路线；变异式把 oracle 问题转化为“断言能否 kill mutant”的可判定子问题，并靠联合优化 + 选择最小化解决“先有鸡还是先有蛋”。3 错：适应度由覆盖率/分支距离（或变异分数）定义，concolic 提供的是跨过卡住分支的输入；4 错：回归断言只固化现状，会把已有 bug 一起固化成“规格”，不能判断正确性。",
+      "tags": [
+        "assertion",
+        "mutation",
+        "concolic hybrid"
+      ],
+      "refs": "notes/02 §7.4, §7.5"
+    },
+    {
+      "id": "tg-025",
+      "topic": "junit",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "下面 t7 中的断言属于强断言还是弱断言？为什么？",
+      "code": "class C {\n  static int sq(int x) { return x * x; }\n  static int foo(int x, int y) { int z = sq(x); return y * z; }\n}\n\n@Test void t7() { int r = C.foo(-37, 0); assertEquals(0, r); }",
+      "options": [
+        "强断言：它把期望值精确锁定为 0",
+        "弱断言：y=0 使返回值 y*z 恒等于 0，与 sq(x) 是否正确无关；把 sq 改成 return x+x 甚至 return 0，它都通过",
+        "弱断言：因为 assertEquals 的两个参数顺序写反了",
+        "强断言：只要覆盖到 sq 与 foo，就能发现 sq 中的错误"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "sq(-37)=1369，但 0*1369=0，返回值与 z 无关 ⇒ 断言没有把被测计算的正确性暴露到可观测输出上（reachability 不等于 observability）。判据是“存在合理但错误的实现也能通过它吗”：mutant sq→x+x 下 foo(-37,1) 得 -74，原程序得 1369，所以强断言要用 y≠0 的输入，如 assertEquals(1369, C.foo(-37,1))。",
+      "tags": [
+        "weak assertion",
+        "observability"
+      ],
+      "refs": "notes/02 §2.4, §3.3"
+    },
+    {
+      "id": "tg-026",
+      "topic": "junit",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "关于 test oracle 的来源与强度，下列哪项正确？",
+      "options": [
+        "只要 CUT 无异常地返回，就说明输出正确",
+        "回归 oracle 把当前输出固化成期望值，能捕捉版本回归，但不能判断现状本身是否正确",
+        "Randoop 的 5 条内建契约是功能规格，任何错误的返回值都会被它检出",
+        "分支覆盖率达到 100% 就说明 oracle 已经足够强"
+      ],
+      "answer": [
+        1
+      ],
+      "explain": "oracle 是判定“这次执行结果对不对”的机制：隐式（crash/exception）、显式（generic 契约、regression、functional/non-functional）。回归断言只固化行为，P 本身有 bug 时会把 bug 一起固化成“规格”，因此必须人工判读。0 混淆了“能跑”与“正确”，2 夸大了 5 条通用契约（抓不到“结果错但不违约”的 bug），3 混淆了 reachability 与 observability（buggy 代码被覆盖时也只有约 40% 被检出）。",
+      "tags": [
+        "oracle",
+        "regression"
+      ],
+      "refs": "notes/02 §3.1, §3.3"
+    }
+  ]
+}

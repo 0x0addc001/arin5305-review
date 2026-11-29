@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>速查表 · ARIN5305 Final Review</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-page="cheatsheet.html">
+<main class="container">
+
+  <div class="page-head">
+    <div>
+      <h1>速查表</h1>
+      <p>和 <code>速查表.pdf</code> 同源。搜索关键词可快速定位；打印时自动隐藏导航。</p>
+    </div>
+    <div class="row" style="margin-left:auto">
+      <a class="btn small" href="content/速查表.pdf" download>下载 PDF</a>
+      <button class="btn small" id="printBtn">打印 / 存 PDF</button>
+    </div>
+  </div>
+
+  <div class="card tight no-print" style="margin-bottom:14px">
+    <input class="searchbox" id="search" placeholder="搜索：prime path / Tarantula / CoALA / mutation score …">
+    <div class="row" style="margin-top:8px">
+      <span class="tiny muted" id="searchInfo"></span>
+    </div>
+  </div>
+
+  <article class="sheet" id="sheet">
+{{SECTIONS}}
+  </article>
+
+</main>
+<script src="data/topics.js"></script>
+<script src="data/plan.js"></script>
+<script src="data/questions.js"></script>
+<script src="data/cards.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/page-cheatsheet.js"></script>
+</body>
+</html>

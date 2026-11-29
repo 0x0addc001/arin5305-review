@@ -1,0 +1,487 @@
+{
+  "group": "coverage",
+  "items": [
+    {
+      "id": "cov-001",
+      "topic": "concepts",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "下列关于 fault / error / failure 以及 testing / debugging 的说法，哪一个是正确的？",
+      "options": [
+        "fault 只在程序运行时才存在，程序不运行就没有 fault",
+        "error 是 fault 在运行中的表现，指某一时刻不正确的内部 state（含 PC）",
+        "failure 是代码里的静态缺陷，error 是它对外可见的表现",
+        "testing 的方向是从 failure 出发找 fault，debugging 的方向是从输入出发找 failure"
+      ],
+      "answer": [1],
+      "explain": "正确项对应幻灯片定义：error 是 an incorrect internal state that is the manifestation of some fault，而且 state 要含程序计数器 PC。选项 A 把 fault 说成运行期产物，但 fault 是 static defect，不运行程序也存在于代码里。选项 C 把 failure 与 fault 对调：failure 是 observable incorrect behavior，静态缺陷才是 fault。选项 D 把两者的方向说反：testing 是 input→failure，debugging 是 failure→fault。",
+      "tags": ["fault", "error", "failure", "debugging"],
+      "refs": "notes/01 §2.1"
+    },
+    {
+      "id": "cov-002",
+      "topic": "concepts",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": "关于 RIP 模型（Reachability–Infection–Propagation），下列哪些说法正确？（多选）",
+      "options": [
+        "R、I、P 三个条件同时成立时才会出现 failure，缺任一都不会有 failure",
+        "执行到 fault 但内部 state 与 golden version 完全一致时，仍然算发生了 error",
+        "描述 infection 时必须给出完整 state，程序计数器 PC 是 state 的一部分",
+        "failure 一旦出现，说明之前一定发生过 error（错误的内部 state）",
+        "只要覆盖率达到 100%，就一定同时满足 infection 与 propagation"
+      ],
+      "answer": [0, 2, 3],
+      "explain": "正确项：RIP 是 failure 发生的三个必要条件，缺一不可；infection 要求 state 与 golden 不同，而 state 含 PC，漏写 PC 就描述不出 infection；failure 是感染后的 state 传播到输出，所以必然先有 error。选项 B 错在把 coincidental correctness 误判成 error：square(2) 里 x+x 与 x*x 都得 4，state 完全相同，连 infection 都没有。选项 E 错在混淆 R 与 I/P：覆盖率只保证 R（执行到 TR），既不保证 state 变错，也不保证传播到输出。",
+      "tags": ["RIP", "infection", "coincidental correctness"],
+      "refs": "notes/01 §2.2"
+    },
+    {
+      "id": "cov-003",
+      "topic": "concepts",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "下面的方法有一个 fault（第 2 行应为 `x * x`）。对测试 `square(2)`，R、I、P 三个条件各自是否成立？",
+      "code": "public static int square (int x) {\n  int result = x + x;   // fault: 应为 x * x\n  return result;\n}\n// test: square(2)",
+      "options": [
+        "R 成立，I 成立，P 不成立 —— 有 error 但没有 failure",
+        "R 成立，I 不成立，P 不成立 —— 连 error 都没有（coincidental correctness）",
+        "R 不成立 —— 执行不到 fault 所在行",
+        "R、I、P 全部成立 —— 属于 failure"
+      ],
+      "answer": [1],
+      "explain": "x = 2 时 faulty 的 x+x 与 golden 的 x*x 都等于 4，返回前的 state（x、result、PC）与 golden 完全一致，所以没有 infection，也就没有 propagation，属于 coincidental correctness。选项 A 描述的是 numZero([2,7,0]) 那种「有 error、无 failure」的情形，本题 state 根本没变错，不能这样答。选项 C 错：fault 所在行确实被执行了。选项 D 错：返回值 4 与期望 4 相同，没有可见的错误行为。",
+      "tags": ["coincidental correctness", "RIP", "square"],
+      "refs": "notes/01 §2.2"
+    },
+    {
+      "id": "cov-004",
+      "topic": "concepts",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "关于 static analysis 与 dynamic analysis，下列说法哪一个是正确的？",
+      "options": [
+        "code inspection、FindBugs 这类不执行程序的检查属 static analysis，可能有较高的 false positive",
+        "单元测试与随机测试属 static analysis，因为它们在编译之后才运行",
+        "static analysis 最多只能发现 5–10% 的质量问题，所以实践中应当完全放弃",
+        "dynamic analysis 可以通过执行程序证明程序里不再有 bug"
+      ],
+      "answer": [0],
+      "explain": "正确项：static analysis 是 validate without program execution（软件审查、FindBugs），幻灯片给出它最多抓 5–10% 的质量问题且 false positive 高。选项 B 把 testing 归为 static，但 testing 用真实输入执行程序，属 dynamic analysis。选项 C 由「最多 5–10%」推出「完全放弃」是过度推论，课程只是说它覆盖面有限。选项 D 违背 Dijkstra 的结论：testing 只能显示 bug 的存在，不能显示其不存在。",
+      "tags": ["static analysis", "dynamic analysis"],
+      "refs": "notes/01 §2.4"
+    },
+    {
+      "id": "cov-005",
+      "topic": "concepts",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "关于 test oracle（测试预言），下列说法哪一个是正确的？",
+      "options": [
+        "oracle 是判定「本次执行的实际结果是否符合预期」的机制，assertEquals(expected, actual) 就是一种 oracle",
+        "oracle 只能由被测程序自身的源代码提供，不能来自规格或契约",
+        "只要覆盖率足够高就不需要 oracle，测试仍然能发现结果算错",
+        "没有 oracle 的测试不仅会发现 crash，也能发现返回值算错的问题"
+      ],
+      "answer": [0],
+      "explain": "正确项：oracle 的作用是把实际结果与预期比较，JUnit 里 compare results 的那一步（assertEquals 等断言）就是 oracle。选项 B 错：oracle 可以来自规格、断言、内建契约（Randoop）、回归对比或变异生成（EvoSuite）。选项 C 错：覆盖率只保证执行到，不能判断结果对不对，没有 oracle 时结果算错不会被发现。选项 D 与事实相反：没有 oracle 时通常只能发现 crash / 抛异常这类明显问题。",
+      "tags": ["oracle", "assertion"],
+      "refs": "速查表 §1 + 15-JUnit p10"
+    },
+    {
+      "id": "cov-006",
+      "topic": "concepts",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": "关于覆盖准则的形式化定义（TR、test criterion、coverage），下列哪些说法正确？（多选）",
+      "options": [
+        "coverage(T, C) = 被 T 满足的 TR 个数 / |TR_C|，是一个分数而不是布尔值",
+        "若 TR_C 中存在 infeasible TR，则 100% 覆盖率不可达，但计算时这些 TR 仍留在分母里",
+        "recognizer（测量已有测试集的覆盖率）比 generator（自动生成满足 TR 的测试）容易实现，所以覆盖率工具多、自动生成器少",
+        "TR 就是「生成 TR 集合的规则」，给定 criterion 就得到该规则",
+        "满足更强 criterion 的测试集一定能发现更弱 criterion 的测试集所发现的 bug"
+      ],
+      "answer": [0, 1, 2],
+      "explain": "正确项：覆盖率是 covered TR 占全部 TR 的比例；infeasible TR（dead code、矛盾条件）使 100% 往往不可达，而分母不剔除它们；课程明确说 recognizer 比 generator 容易得多，因此工具多、生成器少。选项 D 把 TR 与 criterion 说反了：criterion 才是描述一组 TR 的规则，TR 是需要被满足的具体元素。选项 E 错：subsumption 只保证覆盖关系，不保证 fault detection，弱 criterion 的测试集可能恰好踩中 bug。",
+      "tags": ["TR", "test criterion", "infeasible", "recognizer"],
+      "refs": "notes/01 §2.6"
+    },
+    {
+      "id": "cov-007",
+      "topic": "concepts",
+      "type": "numeric",
+      "difficulty": 2,
+      "stem": "某图的 PPC 共有 |TR_PPC| = 9 条 prime path，其中 1 条因方法契约要求 n ≥ 1 而 semantic 不可达（infeasible），其余 8 条都被测试集 T 覆盖。按定义计算 coverage(T, PPC)，保留 3 位小数。",
+      "answer": "0.889",
+      "accept": ["0.889", "0.89", "8/9"],
+      "explain": "coverage = 被满足的 TR 数 / |TR| = 8/9 ≈ 0.889。infeasible 的那条仍计入分母，所以该 criterion 下覆盖率上限就是 8/9，不可能到 1.000。若把 infeasible 从分母剔除会得到 8/8 = 1.000，这是最常见错法：分母是 TR_C 的定义，不能因为不可行而改写。",
+      "tags": ["coverage", "infeasible"],
+      "refs": "notes/01 §2.6、§9.1"
+    },
+    {
+      "id": "cov-008",
+      "topic": "concepts",
+      "type": "short",
+      "difficulty": 3,
+      "stem": "以 numZero（循环写成 `for (int i = 1; ...)`，应为 `i = 0`）为例，说明 fault、error、failure 三者的区别；并解释为什么「覆盖率达到 100%」不能证明程序没有 bug。请分点作答（3–5 点）。",
+      "answer": [
+        "fault 是代码里的静态缺陷：`for (int i = 1; ...)` 应为 `i = 0`，不运行程序也存在于代码中。",
+        "error 是运行中某一时刻不正确的内部 state，且必须写完整，含 x、count、i 与 PC，例如 (x=[2,7,0], count=0, i=1, PC=if) 与 golden 的 i=0 不同。",
+        "failure 是传播到输出的可见错误行为，只有 R 且 I 且 P 同时成立才发生；numZero([2,7,0]) 有 error 却返回正确的 1，属 error but no failure。",
+        "100% 覆盖率只保证 RIP 中的 R（执行到 TR），不保证 I 与 P，因此 coincidental correctness 会让 bug 被覆盖却不被检出（如 square(2)）。",
+        "此外 infeasible TR 使 100% 常常不可达，且 Dijkstra 指出 testing 只能显示 bug 的存在、不能显示其不存在。"
+      ],
+      "explain": "评分点：写出 fault 的静态性（1 分）；error 的完整 state 含 PC 并与 golden 对比（1.5 分）；用 R/I/P 解释 error but no failure 并给出具体返回值 1（1.5 分）；指出覆盖率只对应 R，给出 coincidental correctness 反例（1 分）；提到 infeasible TR 或 Dijkstra（1 分）。",
+      "tags": ["fault", "error", "failure", "RIP", "coverage"],
+      "refs": "notes/01 §2.1–2.3、§2.6"
+    },
+    {
+      "id": "cov-009",
+      "topic": "graph",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "对下面的图（N0 = {0}，Nf = {3}），下列哪一条是 prime path？",
+      "code": "N = {0,1,2,3}, N0 = {0}, Nf = {3}\nE = {(0,1), (1,2), (2,1), (1,3)}",
+      "options": ["[0,1]", "[1,3]", "[0,1,2]", "[0,1,2,1]"],
+      "answer": [2],
+      "explain": "[0,1,2] 节点不重复、首尾不同；左边 0 没有前驱，右边 2 的唯一后继 1 已在 path 中（且不是首节点），无法扩展成更长的 simple path，所以它是 prime。选项 A 可右扩展成 [0,1,2] 或 [0,1,3]。选项 B 的末节点 3 确实是 final、右端接不上，但可左扩展成 [0,1,3] 或 [2,1,3]，「终止」不等于 prime。选项 D 里节点 1 在中间重复出现，不满足 simple path 的定义。",
+      "tags": ["prime path", "simple path"],
+      "refs": "notes/01 §3.3"
+    },
+    {
+      "id": "cov-010",
+      "topic": "graph",
+      "type": "numeric",
+      "difficulty": 2,
+      "stem": "对下面的图，EPC（Edge-Pair Coverage）的 TR 条数是多少？（只填数字）",
+      "code": "N = {1,2,3,4,5,6}, N0 = {1}, Nf = {6}\nE = {(1,2), (1,3), (2,4), (3,4), (2,5), (4,6), (5,6), (6,5)}",
+      "answer": "9",
+      "accept": ["9"],
+      "explain": "规则是对每条边 (u,v) 把 v 的每个后继 w 拼成 [u,v,w]，条数 = Σ|succ(v)|。succ(2) = {4,5} 给出 2 条（[1,2,4]、[1,2,5]）；(1,3)、(2,4)、(3,4)、(2,5)、(4,6)、(5,6)、(6,5) 各给 1 条（[1,3,4]、[2,4,6]、[3,4,6]、[2,5,6]、[4,6,5]、[5,6,5]、[6,5,6]），合计 2 + 7 = 9。常见错法：把 EPC 当成 EC 去数边得 8；漏掉环上的 [5,6,5] 与 [6,5,6]；或把 edge pair 当成两条边来数而导致重复。",
+      "tags": ["EPC", "TR count"],
+      "refs": "notes/01 §3.2"
+    },
+    {
+      "id": "cov-011",
+      "topic": "graph",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "图如下（N0 = {0}，Nf = {4}）。下列候选 path 中哪一条是合法的 test path？",
+      "code": "N = {0,1,2,3,4}, N0 = {0}, Nf = {4}\nE = {(0,1), (0,2), (1,2), (2,3), (3,1), (3,4)}",
+      "options": ["[2,3,4]", "[0,2,3,1]", "[0,1,2,3,4]", "[0,2,3,1,4]"],
+      "answer": [2],
+      "explain": "test path 要同时满足三点：起点 ∈ N0、终点 ∈ Nf、每对相邻节点都是图中的边，[0,1,2,3,4] 三点都满足。选项 A 起点是 2，不在 N0；选项 B 终点是 1，不在 Nf；选项 D 含边 (1,4)，而 1 的后继只有 2，这条边不存在。",
+      "tags": ["test path"],
+      "refs": "notes/01 §2.7"
+    },
+    {
+      "id": "cov-012",
+      "topic": "graph",
+      "type": "numeric",
+      "difficulty": 3,
+      "stem": "对下面的图，prime path 一共有多少条？（只填数字）",
+      "code": "N = {0,1,2,3,4}, N0 = {0}, Nf = {4}\nE = {(0,1), (0,2), (1,2), (2,3), (3,1), (3,4)}",
+      "answer": "6",
+      "accept": ["6"],
+      "explain": "按长度逐层扩展后保留「!」与「*」，再做 proper subpath 过滤，得 6 条：[0,2,3,1]、[0,2,3,4]、[1,2,3,1]、[2,3,1,2]、[3,1,2,3]、[0,1,2,3,4]。易错点：[2,3,4] 的末节点 4 是 final、右端接不上，但它是 [0,2,3,4] 的 proper subpath，所以不是 prime；[3,1] 是 [0,2,3,1] 的 subpath，也不是；而 [0,2,3,4] 确实是 prime，因为 0 没有前驱、4 没有后继，左右都接不上。",
+      "tags": ["prime path", "enumeration"],
+      "refs": "notes/01 §3.4"
+    },
+    {
+      "id": "cov-013",
+      "topic": "graph",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": "关于各覆盖准则之间的 subsumption（包含）关系，下列哪些说法正确？（多选）",
+      "options": [
+        "EC subsumes EPC",
+        "PPC subsumes EPC，因此也 subsumes EC 与 NC",
+        "ADUP subsumes AUC，AUC subsumes ADC",
+        "NC subsumes EC",
+        "EC subsumes NC"
+      ],
+      "answer": [1, 2, 4],
+      "explain": "正确项：PPC tour 每个 prime path 就 tour 了所有长度 0/1/2 的 path，故 subsumes NC、EC、EPC；数据流侧是 ADUP ⊒ AUC ⊒ ADC，因为 ADUP 要每条 du-path、AUC 只要每个 pair 一条、ADC 只要每个 def 一条；EC ⊒ NC 靠「length up to 1」，使单节点无边图的 EC 退化为 {[n]}。选项 A 错：EC 100% 的测试集仍可能漏掉长度 2 的 path（如漏 [5,4,5]）。选项 D 错：方向反了，NC 的测试集可能访问所有 node 却漏掉某条边（if-else 里的 (0,2)）。",
+      "tags": ["subsumption"],
+      "refs": "notes/01 §3.5"
+    },
+    {
+      "id": "cov-014",
+      "topic": "graph",
+      "type": "single",
+      "difficulty": 3,
+      "stem": "仍用图 N = {0,1,2,3,4}、N0 = {0}、Nf = {4}、E = {(0,1), (0,2), (1,2), (2,3), (3,1), (3,4)}。下列哪一条是 prime path？",
+      "code": "N = {0,1,2,3,4}, N0 = {0}, Nf = {4}\nE = {(0,1), (0,2), (1,2), (2,3), (3,1), (3,4)}",
+      "options": ["[1,2,3,4]", "[2,3,1]", "[0,2,3,1]", "[3,1]"],
+      "answer": [2],
+      "explain": "[0,2,3,1] 是 simple path，且 0 没有前驱、1 的唯一后继 2 已在 path 中，左右都接不上，所以是 prime。选项 A 是 [0,1,2,3,4] 的 proper subpath（左边可接 0）；选项 B 是 [0,2,3,1] 的 proper subpath（左边可接 0）；选项 D 同时是 [0,2,3,1] 与 [3,1,2,3] 的 subpath，可左可右扩展。这三条都属「自己右端或左端还能接上」的典型误判。",
+      "tags": ["prime path", "left extension"],
+      "refs": "notes/01 §3.3"
+    },
+    {
+      "id": "cov-015",
+      "topic": "graph",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "图 G 为 N = {1,2,3,4,5,6}、N0 = {1}、Nf = {6}、E = {(1,2), (1,3), (2,4), (3,4), (2,5), (4,6), (5,6), (6,5)}。对测试集 T = { [1,2,4,6], [1,3,4,6], [1,2,5,6] }，NC 与 EC 的覆盖率分别是多少？",
+      "code": "N = {1,2,3,4,5,6}, N0 = {1}, Nf = {6}\nE = {(1,2), (1,3), (2,4), (3,4), (2,5), (4,6), (5,6), (6,5)}\nT = { [1,2,4,6], [1,3,4,6], [1,2,5,6] }",
+      "options": [
+        "NC = 100%，EC = 100%",
+        "NC = 100%，EC = 7/8 = 87.5%",
+        "NC = 6/8 = 75%，EC = 87.5%",
+        "NC = 100%，EC = 6/8 = 75%"
+      ],
+      "answer": [1],
+      "explain": "NC 的 6 个 node 全被访问（1、2、3、4、5、6）⇒ 6/6 = 100%。EC 共 8 条边，三条 test path 合起来覆盖 7 条，唯一没走的是环上的 (6,5)：所有 test 都在 6 结束，没有在 6 之后继续走到 5 ⇒ 7/8 = 87.5%。选项 A 漏了 (6,5)；选项 C 把 NC 的分母错用成边数；选项 D 把 7 条算成 6 条，通常漏数 (3,4) 或 (2,5)。",
+      "tags": ["NC", "EC", "coverage"],
+      "refs": "notes/01 §3.2、§6 例 3"
+    },
+    {
+      "id": "cov-016",
+      "topic": "graph",
+      "type": "short",
+      "difficulty": 3,
+      "stem": "课程把 EC 定义成「每条 length up to 1 的 path」、EPC 定义成「length up to 2」，而不是「exactly 1 / exactly 2」。说明为什么要用 up to；并给出一个「EC 100% 却不满足 EPC」的反例，说明它证明了什么。请分点作答（3–5 点）。",
+      "answer": [
+        "若 EC 写成 exactly length 1，则只有 1 个 node 且没有 edge 的图会得到空 TR 集，任何测试集都「满足」EC，于是 EC 不再 subsumes NC；EPC 同理，只有一条边的图会被漏掉。",
+        "subsumption 要求在每一个 test set 上都成立，所以退化图（单节点、单边）必须由 up to k 覆盖，这就是 up to 的由来。",
+        "反例一：图 E = {(1,2),(1,3),(2,4),(3,4),(2,5),(4,6),(5,6),(6,5)}，T = { [1,2,4,6], [1,3,4,6], [1,2,5,6] } 使 EC 达 7/8，但漏掉以 6 为中间节点的 [5,6,5] 与 [6,5,6]。",
+        "反例二：在 0..6 图上 T = { [0,1,2,3,6], [0,2,4,5,4,6] } 覆盖全部 9 条边（EC 100%），EPC 只有 7/11，缺 [1,2,3]、[1,2,4]、[2,4,5]、[5,4,5]。",
+        "结论：EC ⊒ NC 成立，但 EC 不 subsumes EPC，弱 criterion 的测试集无法自动补齐强 criterion 的 TR。"
+      ],
+      "explain": "评分点：说出单节点/单边退化图会破坏 subsumption（1.5 分）；点明 subsumption 要求对所有测试集成立（1 分）；给出具体反例并列出缺失的 TR（1.5 分）；方向写对（EC ⊒ NC，但 EC 不 ⊒ EPC，1 分）。只写「为了兼容退化图」而不解释为什么会导致不 subsumes，扣一半。",
+      "tags": ["subsumption", "up to", "EC", "EPC"],
+      "refs": "notes/01 §3.5、§6 例 3"
+    },
+    {
+      "id": "cov-017",
+      "topic": "graph",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "有同学枚举图 N = {1,2,3,4,5,6}、N0 = {1}、Nf = {6}、E = {(1,2), (1,3), (2,4), (3,4), (2,5), (4,6), (5,6), (6,5)} 的 prime path，写了 5 条，其中混进了一条不是 prime path 的。是哪一条？",
+      "code": "N = {1,2,3,4,5,6}, N0 = {1}, Nf = {6}\nE = {(1,2), (1,3), (2,4), (3,4), (2,5), (4,6), (5,6), (6,5)}",
+      "options": ["[1,2,5,6]", "[5,6,5]", "[1,2,4,6]", "[1,3,4,6,5]"],
+      "answer": [2],
+      "explain": "本图真正的 5 条 prime path 是 [5,6,5]、[6,5,6]、[1,2,5,6]、[1,2,4,6,5]、[1,3,4,6,5]。[1,2,4,6] 的末节点 6 有不在 path 里的后继 5，可右扩展成 [1,2,4,6,5]，所以它是 proper subpath、不是 prime，这正是「末节点不是 final、还能扩展」的典型误判。选项 A、B、D 都接不上：A 的 6 的后继 5 已在 path 中，B 是闭环，D 的 1 无前驱且 6 的后继 5 已在 path 中，因此都是 prime。",
+      "tags": ["prime path", "right extension"],
+      "refs": "notes/01 §3.4"
+    },
+    {
+      "id": "cov-018",
+      "topic": "dataflow",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "一个 basic block（单个 node）里依次执行 `x = 3;` 与 `y = x;`。关于该 node 上变量 x 的 (node, node) 是否构成 DU pair，下列说法正确的是？",
+      "code": "// 同一个 node\nx = 3;\ny = x;",
+      "options": [
+        "构成 DU pair，同一节点内的 def 与 use 总是构成 DU pair",
+        "不构成 DU pair，因为同一节点内 def 出现在 use 之前",
+        "不构成 DU pair，因为 x 与 y 的作用域不同",
+        "构成 DU pair，只要该 node 出现在循环里"
+      ],
+      "answer": [1],
+      "explain": "幻灯片原话是 defs come before uses, do not count as DU pairs：同一节点内 def 在 use 之前时，这条 def 的取值不会流到该 use，因而不构成 DU pair。选项 A 忽略了这条限制。选项 C 与本题无关，x、y 处在同一作用域。选项 D 方向对但场合错：「def 在 use 之后且在循环中」才算（如 sum += numbers[i] 的 (4,4)），本题 def 在 use 之前。",
+      "tags": ["DU pair", "def/use"],
+      "refs": "notes/01 §4.1"
+    },
+    {
+      "id": "cov-019",
+      "topic": "dataflow",
+      "type": "numeric",
+      "difficulty": 2,
+      "stem": "图如下（N0 = {1}，Nf = {7}），只讨论变量 x：node 1 有 `x = 0`，node 3 有 `x = 100`，node 5 有 `s = s + x`，node 6 有 `t = t + x`。AUC（All-Uses）的 TR 条数是多少？（只填数字）",
+      "code": "N = {1,2,3,4,5,6,7}, N0 = {1}, Nf = {7}\nE = {(1,2), (1,3), (2,4), (3,4), (4,5), (4,6), (5,7), (6,7)}\nnode 1: x = 0      node 3: x = 100\nnode 5: s = s + x  node 6: t = t + x",
+      "answer": "4",
+      "accept": ["4"],
+      "explain": "AUC 的 TR 数 = DU pair 数 = 4：(1,5)、(1,6)、(3,5)、(3,6)。注意 (1,5) 与 (1,6) 只能走 1→2→4→...，因为 1→3→4→... 上 x 在 node 3 被重新定义、不 def-clear，所以不产生额外 du-path；对应 du-path 为 [1,2,4,5]、[1,2,4,6]、[3,4,5]、[3,4,6]。常见错法：只数 def 得 2（那是 ADC）、只数 use 得 2、或按 def × use 数成 8（其中 4 组不 def-clear）。",
+      "tags": ["AUC", "DU pair"],
+      "refs": "notes/01 §4.3"
+    },
+    {
+      "id": "cov-020",
+      "topic": "dataflow",
+      "type": "numeric",
+      "difficulty": 3,
+      "stem": "图如下（N0 = {0}，Nf = {6}），只讨论变量 x：node 0 有 `x = 0`，node 4 有 `z = x - 8`，node 5 有 `w = x * 2`。ADUP（All-DU-Paths）的 TR 条数是多少？（只填数字）",
+      "code": "N = {0,1,2,3,4,5,6}, N0 = {0}, Nf = {6}\nE = {(0,1), (0,2), (1,3), (2,3), (3,4), (4,5), (3,5), (5,6)}\nnode 0: x = 0    node 4: z = x - 8    node 5: w = x * 2",
+      "answer": "6",
+      "accept": ["6"],
+      "explain": "ADUP 的 TR 数 = du-path 总数。du(0,4,x) = { [0,1,3,4], [0,2,3,4] } 两条；du(0,5,x) = { [0,1,3,5], [0,2,3,5], [0,1,3,4,5], [0,2,3,4,5] } 四条（node 4 只 use 不 def x，所以绕经 4 的路径仍 def-clear）⇒ 共 6 条。对照：ADC = 1（只有一个 def 节点）、AUC = 2（两个 DU pair）。只数出 4 条通常是漏掉绕经 node 4 的两条，只数出 2 条是把 ADUP 当成 AUC。",
+      "tags": ["ADUP", "du-path"],
+      "refs": "notes/01 §4.2、§4.3"
+    },
+    {
+      "id": "cov-021",
+      "topic": "dataflow",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "用图 N = {0,1,2,3,4,5,6}、N0 = {0}、Nf = {6}、E = {(0,1), (0,2), (1,3), (2,3), (3,4), (4,5), (3,5), (5,6)}；node 0 定义 x，node 4、5 使用 x。下列哪一条是 du(0, 5, x) 中的一条 du-path？",
+      "code": "N = {0,1,2,3,4,5,6}, N0 = {0}, Nf = {6}\nE = {(0,1), (0,2), (1,3), (2,3), (3,4), (4,5), (3,5), (5,6)}\nnode 0: x = 0    node 4: z = x - 8    node 5: w = x * 2",
+      "options": ["[0,1,3,4,5]", "[0,1,3,4,5,6]", "[1,3,5]", "[0,1,3,4,5,3,5]"],
+      "answer": [0],
+      "explain": "du-path 三要素：从 def 节点出发、到 use 节点结束、且既 simple 又 def-clear。[0,1,3,4,5] 从 node 0（def x）到 node 5（use x），节点不重复、途中没有重定义 x，合法。选项 B 终点是 6 而不是 use 位置，它只是 test path，不是 du-path。选项 C 起点是 1，不是 def 节点。选项 D 中 3、5 都重复出现，不是 simple path。",
+      "tags": ["du-path", "simple", "def-clear"],
+      "refs": "notes/01 §4.2"
+    },
+    {
+      "id": "cov-022",
+      "topic": "dataflow",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": "关于 ADC / AUC / ADUP 三个数据流准则，下列哪些说法正确？（多选）",
+      "options": [
+        "ADC 要求每个 (def, use) pair 至少被一条 du-path 覆盖",
+        "AUC 的 TR 数等于 DU pair 的个数",
+        "ADUP 的 TR 数一定严格大于 AUC 的 TR 数",
+        "du-path 必须同时满足 simple 与 def-clear，且从 def 节点出发、到 use 结束",
+        "ADC 的 TR 数等于 (def 节点, 变量) 对的个数"
+      ],
+      "answer": [1, 3, 4],
+      "explain": "正确项：AUC 对每个 du(ni, nj, v) 至少取一条，所以 TR 数 = DU pair 数；du-path 的定义就是 simple + def-clear + 从 def 到 use；ADC 对每个 du(n, v) 取一条，所以 TR 数 = (def 节点, 变量) 对数。选项 A 描述的是 AUC 而不是 ADC，ADC 只要求每个 def 到达某一个 use。选项 C 错：当每个 pair 只有一条 du-path 时 ADUP 与 AUC 的 TR 数相等，正确关系是 ADUP ≥ AUC，不是严格大于。",
+      "tags": ["ADC", "AUC", "ADUP"],
+      "refs": "notes/01 §4.3"
+    },
+    {
+      "id": "cov-023",
+      "topic": "dataflow",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "图 N = {1,2,3,4,5,6,7}、N0 = {1}、Nf = {7}、E = {(1,2), (1,3), (2,4), (3,4), (4,5), (4,6), (5,7), (6,7)}；node 1 与 node 3 都定义 x，node 5、6 使用 x。对测试路径 [1,3,4,5]，它是否 du-tour 了 DU pair (1,5) 的 du-path？",
+      "code": "N = {1,2,3,4,5,6,7}, N0 = {1}, Nf = {7}\nE = {(1,2), (1,3), (2,4), (3,4), (4,5), (4,6), (5,7), (6,7)}\nnode 1: x = 0      node 3: x = 100\nnode 5: s = s + x  node 6: t = t + x",
+      "options": [
+        "du-tour 了，因为路径经过了 def 节点 1 和 use 节点 5",
+        "没有 du-tour，因为路径经过 node 3、x 在那里被重新定义，所走的这一段不是 def-clear 的",
+        "du-tour 了，因为 node 3 只对 x 做计算而不改变 x",
+        "没有 du-tour，因为 [1,3,4,5] 不是 simple path"
+      ],
+      "answer": [1],
+      "explain": "du-tour 要求 test path 所走的那一段既包含 du-path 又对该变量 def-clear。这里 node 3 重定义 x，从 1 到 5 的取值不是 node 1 那个 def 传过去的，du(1,5,x) 的真正 du-path 是 [1,2,4,5]。选项 A 只看「经过」不看 def-clear，这正是 tour 与 du-tour 的区别。选项 C 与代码矛盾，node 3 执行 x = 100。选项 D 判错，[1,3,4,5] 节点不重复，本身是 simple path。",
+      "tags": ["def-clear", "du-tour"],
+      "refs": "notes/01 §4.2"
+    },
+    {
+      "id": "cov-024",
+      "topic": "dataflow",
+      "type": "single",
+      "difficulty": 3,
+      "stem": "图 N = {0,1,2,3,4,5,6}、N0 = {0}、Nf = {6}、E = {(0,1), (0,2), (1,3), (2,3), (3,4), (4,5), (3,5), (5,6)}；node 0 定义 x，node 4、5 使用 x。取 T = { [0,1,3,4,5,6], [0,2,3,4,5,6] }，此时 ADUP 的覆盖率是多少？",
+      "code": "N = {0,1,2,3,4,5,6}, N0 = {0}, Nf = {6}\nE = {(0,1), (0,2), (1,3), (2,3), (3,4), (4,5), (3,5), (5,6)}\nnode 0: x = 0    node 4: z = x - 8    node 5: w = x * 2\nT = { [0,1,3,4,5,6], [0,2,3,4,5,6] }",
+      "options": [
+        "100%（6/6）",
+        "4/6 ≈ 66.7%",
+        "2/6 ≈ 33.3%",
+        "3/4 = 75%"
+      ],
+      "answer": [1],
+      "explain": "6 条 du-path 中 T 覆盖了 [0,1,3,4]、[0,2,3,4]、[0,1,3,4,5]、[0,2,3,4,5] 这 4 条，漏掉直接走 (3,5) 的两条 [0,1,3,5] 与 [0,2,3,5] ⇒ 4/6 ≈ 66.7%。选项 A 是把 AUC 当成 ADUP：两个 DU pair (0,4)、(0,5) 都已被覆盖，AUC 才是 2/2 = 100%。选项 C 只数了到 use 4 的两条。选项 D 把分母错用成 DU pair 数。",
+      "tags": ["ADUP", "AUC", "coverage"],
+      "refs": "notes/01 §4.3"
+    },
+    {
+      "id": "cov-025",
+      "topic": "instrumentation",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "关于 statement（node）coverage 的插桩，下列哪一句是正确的？",
+      "options": [
+        "给每个 node 一个唯一 id，在每个 node 的入口插入 nodeCover[i]++；跑完测试后 nodeCover[i] == 0 的 i 就是未被覆盖的 node",
+        "只需在方法入口插入一条 nodeCover[0]++，即可判断所有 node 是否被覆盖",
+        "插桩语句应当放在每条边上，而不是放在 node 入口",
+        "nodeCover 必须是 int 数组，不能用 boolean 数组"
+      ],
+      "answer": [0],
+      "explain": "正确项就是幻灯片给出的四步：每个 node 给唯一 id、建以 id 为下标的数组、每个 node 插一条计数语句、每次执行后保存数组，最后 nodeCover[i] == 0 即未覆盖。选项 B 只能知道方法被调用过，无法区分各 node。选项 C 描述的是 edge coverage 的插桩（把 ec[e]++ 放在边上）。选项 D 错：我们只关心「是否 ≥ 1」，所以数组可以退化成 boolean（幻灯片原话 the arrays could be boolean）。",
+      "tags": ["instrumentation", "NC"],
+      "refs": "notes/01 §5.2"
+    },
+    {
+      "id": "cov-026",
+      "topic": "instrumentation",
+      "type": "multi",
+      "difficulty": 2,
+      "stem": "关于三种覆盖率插桩（statement/node、edge、all-uses），下列哪些说法正确？（多选）",
+      "options": [
+        "计数数组可以退化为 boolean 数组，因为我们只关心某元素是否被覆盖过（≥ 1 次）",
+        "all-uses 的插桩可以直接判定 ADUP 是否满足",
+        "插桩结果必须在多个 test case 之间累积（每次执行后保存数组）",
+        "只要最终覆盖率数值准确，插桩可以删除或改变程序原有的功能",
+        "edge 插桩把 edgeCover[e]++ 放在边 (u, v) 上"
+      ],
+      "answer": [0, 2, 4],
+      "explain": "正确项：覆盖率只记录「覆盖过没有」，数组可用 boolean；幻灯片强调 Save nodeCover[] after each execution，必须跨测试累积；edge 插桩就是每条边插 ec[e]++，判定 edgeCover[e] == 0 即该边未覆盖。选项 B 错：all-uses 只记录 (use 位置, 变量, 当前 def 位置)，得到的是 AUC，拿不到「走的是哪条 du-path」，所以测不出 ADUP。选项 D 错：插桩 must not affect the behavior，只能增加功能，不能改变或删除功能（可以影响 timing）。",
+      "tags": ["instrumentation", "AUC", "boolean"],
+      "refs": "notes/01 §5.5"
+    },
+    {
+      "id": "cov-027",
+      "topic": "instrumentation",
+      "type": "single",
+      "difficulty": 3,
+      "stem": "下面是为 all-uses coverage 设计的插桩框架（def(1) = {x, y}、def(2) = {y}、use(4) = {x}、use(5) = {x}、use(6) = {y}）。为了正确记录「哪个 def 到达了哪个 use」，应当选哪一种写法？",
+      "code": "int[] defCover = new int[NUM_VARS];                 // 每个变量当前 def 的 location id\nint[][][] useCover = new int[N+1][NUM_VARS][N+1];   // [use 位置][变量][def 位置]\n\n// node 1:  def(1) = {x, y}\n// node 2:  def(2) = {y}\n// node 4:  use(4) = {x}\n// node 5:  use(5) = {x}\n// node 6:  use(6) = {y}",
+      "options": [
+        "在 node 4、5、6 处分别写 useCover[4][x][4]++、useCover[5][x][5]++、useCover[6][y][6]++（用 use 位置冒充 def 位置）",
+        "在 def 处写 defCover[id(x)] = 1、defCover[id(y)] = 2，在 use 处写 useCover[4][id(x)][defCover[id(x)]]++ 等",
+        "只在每个 use 处写 useCount[4]++、useCount[5]++、useCount[6]++",
+        "在 use 处写 defCover[id(x)] = 4，把当前 use 位置记成新的 def 位置"
+      ],
+      "answer": [1],
+      "explain": "幻灯片的核心思想是：为每个变量维护「当前 def 是哪个 location」，在每个 use 处按 (use 位置, 变量, 那个 def 位置) 三元组计数。选项 A 用 use 位置冒充 def 位置，永远只得到对角线上的计数，无法区分 def 1 与 def 2 到达同一个 use。选项 C 只记 use 被执行的次数，丢掉 def 信息，连 AUC 都测不了。选项 D 把 use 当成 def 写回，会污染后续所有计数。",
+      "tags": ["instrumentation", "all-uses", "defCover"],
+      "refs": "notes/01 §5.4"
+    },
+    {
+      "id": "cov-028",
+      "topic": "junit",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "下面测试类中 setUp()、beforeAll() 与 tearDown() 各被执行多少次？",
+      "code": "public class StackTest {\n  @BeforeAll\n  static void beforeAll() { /* ... */ }\n\n  @BeforeEach\n  void setUp() { /* ... */ }\n\n  @AfterEach\n  void tearDown() { /* ... */ }\n\n  @Test void testPush() { /* ... */ }\n  @Test void testPop()  { /* ... */ }\n  @Test void testPeek() { /* ... */ }\n}",
+      "options": [
+        "setUp() 3 次，beforeAll() 1 次，tearDown() 3 次",
+        "setUp() 1 次，beforeAll() 1 次，tearDown() 1 次",
+        "setUp() 3 次，beforeAll() 3 次，tearDown() 3 次",
+        "setUp() 0 次，beforeAll() 3 次，tearDown() 0 次"
+      ],
+      "answer": [0],
+      "explain": "@BeforeEach / @AfterEach 在每个 test case 前后各执行一次，3 个测试 ⇒ setUp 与 tearDown 各 3 次；@BeforeAll / @AfterAll 必须声明为 static，整个类只执行一次。执行顺序是 setUp → test1 → tearDown → setUp → test2 → tearDown …，这也是「测试之间必须独立」的原因。选项 B 把 @BeforeEach 当成只跑一次，选项 C 把 @BeforeAll 当成每个测试跑一次，选项 D 完全错位。",
+      "tags": ["@BeforeEach", "@BeforeAll", "fixture"],
+      "refs": "15-JUnit p13–p14 + 速查表 §5"
+    },
+    {
+      "id": "cov-029",
+      "topic": "junit",
+      "type": "single",
+      "difficulty": 2,
+      "stem": "被测方法 `maxSublistSum(int[] a)` 返回数组 a 中最大连续子数组之和。下列关于四个断言强弱判断，哪一条正确？",
+      "code": "@Test void t1() { assertNotNull(maxSublistSum(new int[]{4,-5,2,1,-1,3})); }\n@Test void t2() { assertTrue(maxSublistSum(new int[]{4,-5,2,1,-1,3}) > 0); }\n@Test void t3() { assertEquals(5, maxSublistSum(new int[]{4,-5,2,1,-1,3})); }\n@Test void t4() { assertTrue(maxSublistSum(new int[]{1,2,3}) >= 0); }",
+      "options": [
+        "t1 最强，因为非空结果是硬性要求",
+        "t2 最强，因为它检查了结果的符号",
+        "t3 最强，因为它给出了具体期望值 5，能杀死返回 2 这类错误实现",
+        "t4 最强，因为输入的答案显而易见"
+      ],
+      "answer": [2],
+      "explain": "判断标准是「是否存在一个合理但错误的实现会通过这个断言」。t3 给出精确期望值 5（由 [2,1,-1,3] 这一段得到），而只维护 max_sum、缺少 cur_max 的错误实现会返回 2，在 t3 下失败 ⇒ 最强。t1 只查非 null、t2 只查符号、t4 的 >= 0 对任何非负结果恒真，这三者对返回 2 的错误实现都通过，属弱断言，没有检错力。",
+      "tags": ["assertion", "weak assertion"],
+      "refs": "速查表 §5 + 15-JUnit p9"
+    },
+    {
+      "id": "cov-030",
+      "topic": "junit",
+      "type": "single",
+      "difficulty": 1,
+      "stem": "关于 JUnit 的异常测试（assertThrows），下列说法哪一个是正确的？",
+      "options": [
+        "JUnit 5 的 assertThrows 可以在语句级别断言某段代码抛出指定异常，并返回该异常对象以便进一步检查消息",
+        "assertThrows 用来断言某段代码不抛异常",
+        "JUnit 4 只能用 assertThrows，不能用 @Test(expected = SomeException.class)",
+        "assertThrows 一旦失败，说明被测代码没有执行"
+      ],
+      "answer": [0],
+      "explain": "幻灯片 p31：JUnit 4 支持方法级的 exception testing（@Test(expected = SomeException.class)），JUnit 5 引入 assertThrows 支持语句级的异常测试，并能检查异常类型/消息。选项 B 把「断言抛出异常」说成「断言不抛」，语义相反。选项 C 把两个版本的能力对调了。选项 D 错：断言失败只说明没有抛出期望的异常（或抛了别的类型），被测代码通常已经执行。",
+      "tags": ["assertThrows", "exception testing"],
+      "refs": "15-JUnit p31 + 速查表 §5"
+    }
+  ]
+}
