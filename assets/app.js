@@ -287,9 +287,12 @@
       ).join('') +
       '</nav>' +
       '<button class="icon-btn" id="themeBtn" title="切换主题">◐</button>' +
+      '<button class="icon-btn" id="langBtn" title="切换语言">中</button>' +
       '</div>';
     document.body.insertBefore(bar, document.body.firstChild);
     $('#themeBtn').addEventListener('click', toggleTheme);
+    const langBtn = $('#langBtn');
+    if (langBtn && window.I18N) langBtn.addEventListener('click', () => window.I18N.toggle());
     applyTheme();
   }
 

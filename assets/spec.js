@@ -12,6 +12,9 @@
     month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit'
   });
 
+  const zh = () => !window.I18N || window.I18N.lang === 'zh';
+  const L = (a, b) => (zh() ? a : (b || a));
+
   /* ---------------- shared ---------------- */
   function planState() { return Store.planProgress(); }
 
@@ -34,14 +37,20 @@
 
   /* ---------------- 总览 ---------------- */
   function examLine() {
-    $('#specExamLine').textContent = '考试时间：' + (exam.dateLabel || examStr) + '，考试地点：' + exam.venue;
+    const zh = !window.I18N || window.I18N.lang === 'zh';
+    $('#specExamLine').textContent = zh
+      ? '考试时间：' + (exam.dateLabel || examStr) + '，考试地点：' + exam.venue
+      : 'Exam: ' + (exam.dateLabelEn || examStr) + ' · Venue: ' + exam.venue;
   }
 
   function renderOverview() {
 
     const days = daysUntil(exam.date);
     $('#specCountdown').textContent = days > 0 ? days : (days === 0 ? '今天' : '已结束');
-    $('#specCountdownSub').textContent = days > 0 ? '天 · 12 月 10 日 19:00' : examStr;
+    const zh = !window.I18N || window.I18N.lang === 'zh';
+    $('#specCountdownSub').textContent = days > 0
+      ? (zh ? '天 · ' + (exam.dateShort || '') : 'days · ' + (exam.dateShortEn || ''))
+      : examStr;
 
     const p = planState();
     $('#specPlanPct').textContent = p.pct + '%';
@@ -60,14 +69,14 @@
     let day = (window.PLAN || []).find((x) => x.date === today);
     if (!day) day = (window.PLAN || []).filter((x) => x.date >= today)[0] || null;
     if (day) {
-      $('#specTodayTag').textContent = day.day + ' · ' + day.week + ' · 约 ' + day.hours + 'h';
+      $('#specTodayTag').textContent = day.day + ' · ' + L(day.week, day.weekEn) + ' · ' + L('约 ' + day.hours + 'h', '~' + day.hours + 'h');
       const rec = Store.state.plan[day.id] || { blocks: [] };
       $('#specTodayTasks').innerHTML = day.tasks.map((t, i) =>
         '<label class="task' + (rec.blocks[i] ? ' done' : '') + '">' +
         '<input type="checkbox" data-day="' + day.id + '" data-i="' + i + '"' + (rec.blocks[i] ? ' checked' : '') + '>' +
-        '<span>' + escapeHtml(t.t) + ' <span class="tiny muted">' + escapeHtml(t.m || '') + '</span></span></label>'
+        '<span>' + escapeHtml(L(t.t, t.tEn)) + ' <span class="tiny muted">' + escapeHtml(t.m || '') + '</span></span></label>'
       ).join('');
-      $('#specTodayExit').innerHTML = '<b>出口标准：</b>' + escapeHtml(day.exit);
+      $('#specTodayExit').innerHTML = '<b>出口标准：</b>' + escapeHtml(L(day.exit, day.exitEn));
       $$('#specTodayTasks input').forEach((el) => {
         el.addEventListener('change', () => {
           Store.planToggle(el.dataset.day, Number(el.dataset.i));
@@ -122,23 +131,23 @@
       const isPast = day.date < today;
       const doneCount = day.tasks.filter((_, i) => rec.blocks[i]).length;
       return '<section class="card day ' + (isToday ? 'today' : (isPast ? 'past' : '')) + '" id="' + day.id + '">' +
-        '<div class="date"><div class="d">' + day.day + '</div><div class="w">' + day.week + '</div>' +
+        '<div class="date"><div class="d">' + day.day + '</div><div class="w">' + L(day.week, day.weekEn) + '</div>' +
         '<div class="tiny muted">' + day.date.slice(5).replace('-', '/') + '</div>' +
         '<div class="tiny" style="margin-top:6px">' + (doneCount === day.tasks.length ? '✅' : doneCount + '/' + day.tasks.length) + '</div></div>' +
         '<div>' +
-        '<div class="spread"><h3 style="margin:0">' + escapeHtml(day.title) + '</h3>' +
-        '<span class="tiny muted">约 ' + day.hours + ' 小时</span></div>' +
+        '<div class="spread"><h3 style="margin:0">' + escapeHtml(L(day.title, day.titleEn)) + '</h3>' +
+        '<span class="tiny muted">' + L('约 ' + day.hours + ' 小时', '~' + day.hours + ' h') + '</span></div>' +
         '<div class="tasks">' +
         day.tasks.map((t, i) =>
           '<label class="task' + (rec.blocks[i] ? ' done' : '') + '">' +
           '<input type="checkbox" data-day="' + day.id + '" data-i="' + i + '"' + (rec.blocks[i] ? ' checked' : '') + '>' +
-          '<span>' + escapeHtml(t.t) + ' <span class="tiny muted">' + escapeHtml(t.m || '') + '</span></span></label>'
+          '<span>' + escapeHtml(L(t.t, t.tEn)) + ' <span class="tiny muted">' + escapeHtml(t.m || '') + '</span></span></label>'
         ).join('') +
         '</div>' +
-        '<p class="tiny" style="margin:10px 0 0;color:var(--muted)"><b>出口标准：</b>' + escapeHtml(day.exit) + '</p>' +
+        '<p class="tiny" style="margin:10px 0 0;color:var(--muted)"><b>' + L('出口标准：', 'Exit criteria: ') + '</b>' + escapeHtml(L(day.exit, day.exitEn)) + '</p>' +
         (day.topics && day.topics.length
           ? '<div class="chips" style="margin-top:8px">' + day.topics.map((id) =>
-              '<a class="chip" href="tests.html?topic=' + id + '#practice">练「' + escapeHtml(topicLabel(id)) + '」</a>').join('') + '</div>'
+              '<a class="chip" href="tests.html?topic=' + id + '#practice">' + L('练「' + escapeHtml(topicLabel(id)) + '」', 'Practise “' + escapeHtml(window.I18N ? window.I18N.t(topicLabel(id)) : topicLabel(id)) + '”') + '</a>').join('') + '</div>'
           : '') +
         '<input class="note-input searchbox" style="margin-top:10px;font-size:13px;padding:8px 10px" data-day="' + day.id +
         '" placeholder="当天备注（可选）：卡在哪一步？" value="' + escapeHtml(rec.note || '') + '">' +
@@ -324,5 +333,10 @@
   }
   examLine();
   headStats();
+  window.addEventListener('langchange', () => {
+    examLine();
+    if (!$('#panel-overview').hidden) renderOverview();
+    if (!$('#panel-plan').hidden) renderPlan();
+  });
   show(fromHash());
 })();
