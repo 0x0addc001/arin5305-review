@@ -1,6 +1,5 @@
 /* 文档 section: 速查表 / 笔记 / 模拟卷 / 课件 / 自测题 */
 (function () {
-  const BRAND = 'ARIN5305: Artificial Intelligence in Software Engineering';
   const names = ['sheet', 'notes', 'slides'];
   const labels = { sheet: '字典', notes: '笔记', slides: '课件' };
   const panels = {};
@@ -10,7 +9,6 @@
     if (!panels[name]) name = 'sheet';
     names.forEach((n) => { panels[n].hidden = n !== name; });
     document.querySelectorAll('.subtab').forEach((t) => t.classList.toggle('on', t.dataset.tab === name));
-    document.title = labels[name] + ' · ' + BRAND;
     window.scrollTo({ top: 0 });
     setTimeout(() => window.scrollTo({ top: 0 }), 30);
   }

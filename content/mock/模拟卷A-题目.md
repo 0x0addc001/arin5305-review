@@ -1,5 +1,5 @@
 # ARIN5305 Artificial Intelligence in Software Engineering
-## 期末考试 · 模拟卷 A（2026 Fall）
+## 期末考试 · 模拟卷 A
 
 **考试日期（模拟）**：2026-12-10 19:00–21:00　　**时长**：120 分钟　　**满分**：100 分
 

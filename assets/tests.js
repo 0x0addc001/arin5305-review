@@ -1,6 +1,5 @@
 /* 测试 section: 单测 / 集测 / 快测 as tabs of one page */
 (function () {
-  const BRAND = 'ARIN5305: Artificial Intelligence in Software Engineering';
   const tabs = Array.from(document.querySelectorAll('.subtab'));
   const names = ['cards', 'practice', 'exam', 'mock', 'self'];
   const labels = { cards: '快测', practice: '单测', exam: '集测', mock: '模考', self: '自测' };
@@ -17,7 +16,6 @@
       mounted[name] = true;
       window[mounters[name]](panels[name]);
     }
-    document.title = labels[name] + ' · ' + BRAND;
     window.scrollTo({ top: 0 });
   }
 
