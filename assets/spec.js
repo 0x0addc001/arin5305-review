@@ -175,6 +175,95 @@
     $('#planBar').style.width = p.pct + '%';
   }
 
+
+  /* ---------------- calendar ---------------- */
+  let calCursor = null;   // first day of the displayed month
+
+  function renderCalendar() {
+    const box = $('#calendar');
+    if (!box) return;
+    const now = new Date();
+    const todayS = todayISO(now);
+    if (!calCursor) calCursor = new Date(now.getFullYear(), now.getMonth(), 1);
+    const y = calCursor.getFullYear();
+    const m = calCursor.getMonth();
+    const first = new Date(y, m, 1);
+    const lead = (first.getDay() + 6) % 7;              // Monday-first grid
+    const inMonth = new Date(y, m + 1, 0).getDate();
+    const active = new Set(Store.state.days || []);
+    const examDay = (window.EXAM && window.EXAM.date ? window.EXAM.date.slice(0, 10) : '2026-12-10');
+    const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'];
+    const label = zh() ? (y + ' 年 ' + (m + 1) + ' 月') : (EN_MONTHS[m] + ' ' + y);
+    const wd = zh() ? ['一', '二', '三', '四', '五', '六', '日'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const cells = [];
+    const prevLast = new Date(y, m, 0).getDate();
+    for (let i = lead; i > 0; i--) {
+      cells.push('<div class="cal-cell outside">' + (prevLast - i + 1) + '</div>');
+    }
+    for (let d = 1; d <= inMonth; d++) {
+      const iso = y + '-' + pad(m + 1) + '-' + pad(d);
+      const cls = ['cal-cell'];
+      if (iso < todayS) cls.push('past');
+      if (iso === todayS) cls.push('today');
+      if (active.has(iso)) cls.push('active');
+      if (iso === examDay) cls.push('exam');
+      cells.push('<div class="' + cls.join(' ') + '" title="' + iso + '">' + d + '</div>');
+    }
+    const trail = (7 - ((lead + inMonth) % 7)) % 7;
+    for (let i = 1; i <= trail; i++) {
+      cells.push('<div class="cal-cell outside">' + i + '</div>');
+    }
+
+    // stats for the side panel
+    const inThisMonth = Array.from(active).filter((d) => d.startsWith(y + '-' + pad(m + 1)));
+    let streak = 0;
+    const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!active.has(todayS)) cursor.setDate(cursor.getDate() - 1);   // allow "not yet today"
+    while (active.has(todayISO(cursor))) { streak++; cursor.setDate(cursor.getDate() - 1); }
+    const examLeft = Math.max(0, U.daysUntil(examDay + 'T19:00:00')) || 0;
+
+    box.innerHTML =
+      '<div class="cal-wrap">' +
+      '<div class="cal-main">' +
+      '<div class="cal-head">' +
+      '<button class="cal-nav" id="calPrev" aria-label="previous month">‹</button>' +
+      '<div class="cal-title">' + label + '</div>' +
+      '<button class="cal-nav" id="calNext" aria-label="next month">›</button>' +
+      '</div>' +
+      '<div class="cal-grid">' +
+      wd.map((w) => '<div class="cal-wd">' + w + '</div>').join('') +
+      cells.join('') +
+      '</div>' +
+      '<div class="cal-legend">' +
+      '<span><i class="lg-today"></i>' + (zh() ? '今天' : 'Today') + '</span>' +
+      '<span><i class="lg-active"></i>' + (zh() ? '有学习记录' : 'Activity') + '</span>' +
+      '<span><i class="lg-exam"></i>' + (zh() ? '考试日' : 'Exam day') + '</span>' +
+      '<span><i class="lg-past"></i>' + (zh() ? '已过去' : 'Past') + '</span>' +
+      '</div>' +
+      '</div>' +
+      '<aside class="cal-side">' +
+      '<div class="cal-stat"><span class="k">' + (zh() ? '本月有记录' : 'Active this month') + '</span>' +
+      '<span class="v">' + inThisMonth.length + (zh() ? ' 天' : ' d') + '</span></div>' +
+      '<div class="cal-stat"><span class="k">' + (zh() ? '连续学习' : 'Current streak') + '</span>' +
+      '<span class="v">' + streak + (zh() ? ' 天' : ' d') + '</span></div>' +
+      '<div class="cal-stat"><span class="k">' + (zh() ? '距考试' : 'Days to exam') + '</span>' +
+      '<span class="v">' + examLeft + (zh() ? ' 天' : ' d') + '</span></div>' +
+      '</aside>' +
+      '</div>';
+
+    $('#calPrev').addEventListener('click', () => {
+      calCursor = new Date(y, m - 1, 1);
+      renderCalendar();
+    });
+    $('#calNext').addEventListener('click', () => {
+      calCursor = new Date(y, m + 1, 1);
+      renderCalendar();
+    });
+  }
+
   /* ---------------- 进度 ---------------- */
   function renderProgress() {
     const q = Store.overallQuiz();
@@ -227,19 +316,7 @@
           '</td><td>' + fmtDuration(a.dur) + '</td></tr>').join('') + '</tbody></table>'
       : '<p class="small muted">还没有记录。建议现在跑一次 20 分钟的小测。</p>';
 
-    const days = new Set(Store.state.days || []);
-    const out = [];
-    const now = new Date();
-    for (let i = 27; i >= 0; i--) {
-      const d = new Date(now.getTime() - i * 86400000);
-      const iso = todayISO(d);
-      const on = days.has(iso);
-      const isExamDay = iso === '2026-12-10';
-      out.push('<div title="' + iso + '" style="width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:11px;' +
-        'border:1px solid var(--line);background:' + (on ? 'var(--accent)' : 'var(--surface)') + ';color:' + (on ? 'var(--accent-ink)' : 'var(--muted)') + ';' +
-        (isExamDay ? 'box-shadow:inset 0 0 0 2px var(--warn);' : '') + '">' + d.getDate() + '</div>');
-    }
-    $('#calendar').innerHTML = out.join('');
+    renderCalendar();
   }
 
   /* ---------------- tabs ---------------- */
@@ -337,6 +414,7 @@
     examLine();
     if (!$('#panel-overview').hidden) renderOverview();
     if (!$('#panel-plan').hidden) renderPlan();
+    if (!$('#panel-progress').hidden) renderProgress();
   });
   show(fromHash());
 })();

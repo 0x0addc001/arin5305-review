@@ -31,6 +31,7 @@
     '集测次数': 'Exams taken', '各模块掌握度': 'Mastery by module',
     '错题本': 'Wrong answers', '集测记录': 'Exam history', '学习日历': 'Activity',
     '有作答或勾选任务的日期会点亮；连续天数用来判断节奏有没有断。': 'Days with activity are highlighted — gaps show up fast.',
+    '有作答或勾选任务的日期会点亮；灰色是已经过去的日子，今天带描边。': 'Days with activity are highlighted; past days are greyed out and today is outlined.',
     '今天': 'Today', '已结束': 'Finished', '计划外': 'Off-plan', '未练': 'Untouched',
     '备注已保存': 'Note saved', '答对': 'correct', '次': 'times',
     '还没作答': 'no answers yet', '最高': 'best', '还没考过': 'none yet',
