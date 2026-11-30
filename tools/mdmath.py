@@ -165,3 +165,61 @@ def replace_math(md):
     md = re.sub(r"(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)", lambda m: "`" + tex_to_text(m.group(1)) + "`", md, flags=re.S)
     md = re.sub(r"\\\((.+?)\\\)", lambda m: "`" + tex_to_text(m.group(1)) + "`", md, flags=re.S)
     return md
+
+
+# ---------------------------------------------------------------- 保留原始 TeX，交给 KaTeX
+import html as _html
+
+_TOKEN = "@@KMATH%d@@"
+
+
+def _split_fences(md):
+    """把 markdown 拆成 (是否在代码围栏内, 文本) 段，围栏内不做公式替换。"""
+    out, buf, inside = [], [], False
+    for line in md.split("\n"):
+        if line.strip().startswith("```"):
+            if buf:
+                out.append((inside, "\n".join(buf)))
+                buf = []
+            inside = not inside
+            out.append((True, line))          # 围栏行本身原样保留
+            continue
+        buf.append(line)
+    if buf:
+        out.append((inside, "\n".join(buf)))
+    return out
+
+
+def protect_math(md):
+    """把 $…$ / $$…$$ / \\(…\\) / \\[…\\] 换成占位符，避免 markdown 破坏 TeX。"""
+    store = []
+
+    def keep(tex, display):
+        store.append((tex, display))
+        token = _TOKEN % (len(store) - 1)
+        return ("\n\n" + token + "\n\n") if display else token
+
+    segs = []
+    for inside, text in _split_fences(md):
+        if inside:
+            segs.append(text)
+            continue
+        text = re.sub(r"\$\$(.+?)\$\$", lambda m: keep(m.group(1), True), text, flags=re.S)
+        text = re.sub(r"\\\[(.+?)\\\]", lambda m: keep(m.group(1), True), text, flags=re.S)
+        text = re.sub(r"(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)", lambda m: keep(m.group(1), False), text, flags=re.S)
+        text = re.sub(r"\\\((.+?)\\\)", lambda m: keep(m.group(1), False), text, flags=re.S)
+        segs.append(text)
+    return "\n".join(segs), store
+
+
+def restore_math(html, store):
+    def sub(m):
+        tex, display = store[int(m.group(1))]
+        if not display:
+            # 行内公式里 \dfrac 会撑高行距，降级成 \frac
+            tex = tex.replace("\\dfrac", "\\frac").replace("\\tfrac", "\\frac")
+        body = _html.escape(tex.strip(), quote=False)
+        if display:
+            return '<div class="math-display">\\[%s\\]</div>' % body
+        return '<span class="math-inline">\\(%s\\)</span>' % body
+    return re.sub(r"@@KMATH(\d+)@@", sub, html)

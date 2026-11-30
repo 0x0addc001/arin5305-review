@@ -6,13 +6,14 @@
 <title>ARIN5305</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
 </head>
 <body>
 <main class="container">
-  <p class="small"><a href="../docs.html#notes">← Docs</a> <span class="muted">· English edition</span></p>
-  <div class="page-head"><div><h1>ARIN5305 Final review notes 04 — LLM for SE and Harness Engineering</h1><p>User/review-deck page ↔ original lecture page (the same slide has different numbers in the two decks):</p></div></div>
+  <p class="small"><a href="../%docs.html#notes%">← %Docs%</a> <span class="muted">· %English edition%</span></p>
+  <div class="page-head"><div><h1>%ARIN5305 Final review notes 04 — LLM for SE and Harness Engineering%</h1><p>%User/review-deck page ↔ original lecture page (the same slide has different numbers in the two decks):%</p></div></div>
   <article class="sheet">
-<h1>ARIN5305 Final review notes 04 — LLM for SE and Harness Engineering</h1>
+%<h1>ARIN5305 Final review notes 04 — LLM for SE and Harness Engineering</h1>
 <blockquote>
 <p>Covers: <code>40-LLM.txt</code> (Is LLM a Dependable Coding Copilot?, 95 pages), <code>41-Harness.txt</code> (Foundations of Harness Programming &amp; Engineering, 103 pages), <code>30-Review.txt</code> p76–p98 (the review deck).
 Principle: <strong>the slides only</strong>. Inference that the slides do not give and that I added is always labelled <strong>【mine】</strong>; anything the slides never touch is labelled <strong>【not covered in slides】</strong>.
@@ -1679,7 +1680,7 @@ Attempts: 2 | Commands &amp; outputs: &lt;recorded&gt;
 (a) six components + "what each provides / prevents" (Controller loop and the retry decision; Actions exposing only READ/SEARCH/EDIT(test only)/RUN_TESTS/INSPECT_LOGS; Sandbox temporary area, no network, no deletion; State target/attempt/latest observation/compact history; Observations three structured lines; Logger all actions+timestamps+attempts, for replay).
 (b) AGENTS.md policy (Mission / Role of This File / Validation Requirements / Scope Boundaries / Progress Control / Reporting Requirements): Validation Requirements (read requirement/PUT/tests, say what is weak, oracle on observable behavior, <strong>strong only when a relevant incorrect behaviour would fail</strong>), Scope Boundaries (change the test only, never the PUT), Progress Control (new evidence each round, no repeated assertion, <strong>three stop conditions</strong>), Reporting Requirements (four elements + distinguish a verification gap from an invalid input). Add a SKILL.md for workflow/state management/troubleshooting, &lt;500 lines + <code>references/</code> progressive disclosure. Guardrails: <code>tool_input_guardrail</code> restricting targets/actions, <code>output_guardrail</code> preventing "claiming success while the assertion is still weak", tripwire stops execution.
 (c) passes / no supported strengthening / budget exhausted / N consecutive rounds with no change → stuck.
-(d) requirement, original check, strengthened check (<span class="math">assertEquals("# titlenbodyn", Files.readString(...))</span>), observed result, why stronger &amp; in scope, gap classification, attempts + commands and outputs.
+(d) requirement, original check, strengthened check (<span class="math-inline">\(assertEquals("# title\nbody\n", Files.readString(...))\)</span>), observed result, why stronger &amp; in scope, gap classification, attempts + commands and outputs.
 (e) (1) discriminating power: passes on the correct PUT, fails on the bug-injected PUT (corresponds to FailingTest-IA, p49/p60); (2) false positives: it must not fail on the correct PUT; (3) reproducibility: fixed environment + temporary files, identical across runs; (4) cost and trajectory: attempts/tokens/time, replayable logs, new evidence each round, explainable failures; (5) comparison with baselines (direct prompting, the classical pass/fail harness); (6) self-check against the four p54 undesirables and the four p56 prohibitions.</p>
 <p><strong>Marking points</strong>: all six components with "what it prevents" 6 marks; each policy section 4 marks; stop conditions ≥3 2 marks; report fields 2 marks; evaluation ≥4 dimensions including "discriminating power" 3 marks; naming <strong>do not modify the PUT</strong> and <strong>only-strong-if-wrong-behavior-fails</strong> 1 mark each.</p>
 <hr />
@@ -1767,8 +1768,11 @@ Attempts: 2 | Commands &amp; outputs: &lt;recorded&gt;
 - Three-way table (p97): Harness=framework/the whole set; Loop=a focused part, iteration &amp; feedback, <strong>does not require a graph framework</strong>; Graph=orchestration, nodes↔context, edges↔routing, <strong>does not automatically provide feedback/validation/safety</strong>; the failure modes are respectively "tools but poor observations/insecure permissions/weak validation/no state", "repeats the same mistake/loops forever/stops too early", "many branches but unclear state/poor transitions/unhandled failure paths"
 - SDK: <strong>register components → the SDK controls the lifecycle → invoke callbacks at predefined points</strong>; four guardrails: input / output / tool_input / tool_output; <strong>a tripwire stops execution</strong> (p28/p31)
 - Cordis: Everything is a Plugin; Creator Mode; PTC/code mode; <strong>Temporal Composability (every addition has an inverse) · Spatial Composability (declare dependencies, ordered teardown) · Confluence (clean deterministic state)</strong>; <strong>Fiber: Pending→Loading→(Active|Failed)→Unloading→Disposed</strong>; <strong>Disposers</strong> roll back effects &amp; co-effects; costs: overhead / stale routes / deadlock·livelock (p91)
-- Kitchen analogy: Harness = the kitchen and the recipe; Loop = tasting and adjusting; Graph = the branching recipe (p101)</p>
+- Kitchen analogy: Harness = the kitchen and the recipe; Loop = tasting and adjusting; Graph = the branching recipe (p101)</p>%
   </article>
 </main>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/math-render.js"></script>
 </body>
 </html>

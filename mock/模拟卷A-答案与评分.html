@@ -6,13 +6,14 @@
 <title>ARIN5305</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
 </head>
 <body>
 <main class="container">
-  <p class="small"><a href="../tests.html#mock">← 测试</a> <span class="muted">· 源文件 content/mock/模拟卷A-答案与评分.md</span></p>
-  <div class="page-head"><div><h1>ARIN5305 模拟卷 A · 答案与评分标准</h1><p>而正确的状态应为</p></div></div>
+  <p class="small"><a href="../%tests.html#mock%">← %测试%</a> <span class="muted">· %源文件 content/mock/模拟卷A-答案与评分.md%</span></p>
+  <div class="page-head"><div><h1>%ARIN5305 模拟卷 A · 答案与评分标准%</h1><p>%而正确的状态应为%</p></div></div>
   <article class="sheet">
-<h1>ARIN5305 模拟卷 A · 答案与评分标准</h1>
+%<h1>ARIN5305 模拟卷 A · 答案与评分标准</h1>
 <blockquote>
 <p>使用说明
 1. 每题先给<strong>标答</strong>（含全部中间值），再给<strong>评分点拆解</strong>，最后给 <strong>常见错误</strong>。
@@ -29,17 +30,15 @@
 <li><strong>第一个 error state</strong>（给定测试 <code>x = [-5, -2, -9]</code>）：</li>
 </ul>
 <p><strong>L1 执行完、尚未执行 L2 的那一刻</strong>，状态为</p>
-<pre><code>(x=[-5,-2,-9], m=0, i 尚未定义, PC=L2)
-</code></pre>
+<p><div class="math-display">\[(\;x=[-5,-2,-9],\ m=0,\ i\ \text{尚未定义},\ PC=L2\;)\]</div></p>
 <p>而<strong>正确</strong>的状态应为</p>
-<pre><code>(x=[-5,-2,-9], m=-5, i 尚未定义, PC=L2)
-</code></pre>
+<p><div class="math-display">\[(\;x=[-5,-2,-9],\ m=-5,\ i\ \text{尚未定义},\ PC=L2\;)\]</div></p>
 <p>两者在 <code>m</code> 上已经不同 ⇒ 感染（infection）在此刻发生。</p>
 <blockquote>
-<p>若把"第一个完整可观测的迭代状态"写成 <code>(x=[-5,-2,-9], m=0, i=0, PC=L3)</code>（正确为 <code>m=-5</code>），同样满分。</p>
+<p>若把"第一个完整可观测的迭代状态"写成 <span class="math-inline">\((x=[-5,-2,-9],\ m=0,\ i=0,\ PC=L3)\)</span>（正确为 <span class="math-inline">\(m=-5\)</span>），同样满分。</p>
 </blockquote>
 <ul>
-<li><strong>Failure</strong>：<strong>发生</strong>。返回 <code>0</code>，而期望 <code>-2</code>。原因不是"循环没跑"，而是 <code>m</code> 从未被任何元素更新（没有任何元素 <code>&gt;0</code>）。</li>
+<li><strong>Failure</strong>：<strong>发生</strong>。返回 <code>0</code>，而期望 <code>-2</code>。原因不是"循环没跑"，而是 <code>m</code> 从未被任何元素更新（没有任何元素 <span class="math-inline">\(&gt;0\)</span>）。</li>
 </ul>
 <p><strong>(b)（2 分）</strong></p>
 <table>
@@ -56,17 +55,17 @@
 <td>(i) 执行 fault 但<strong>无</strong> error</td>
 <td><code>x = [0, 3]</code></td>
 <td>无 error</td>
-<td>L1 得到 <code>m=0</code>，而正确的初值 <code>m=x[0]=0</code>，<strong>两者状态完全相同</strong> ⇒ 没有感染。之后 <code>3&gt;0</code> 把 <code>m</code> 更新为 3，返回 3 ✓</td>
+<td>L1 得到 <span class="math-inline">\(m=0\)</span>，而正确的初值 <span class="math-inline">\(m=x[0]=0\)</span>，<strong>两者状态完全相同</strong> ⇒ 没有感染。之后 <span class="math-inline">\(3&gt;0\)</span> 把 <span class="math-inline">\(m\)</span> 更新为 3，返回 3 ✓</td>
 </tr>
 <tr>
 <td>(ii) 有 error 但<strong>无</strong> failure</td>
 <td><code>x = [7, 3]</code></td>
 <td>有 error、无 failure</td>
-<td>L1 处 <code>m=0≠ 7</code> ⇒ <strong>已感染</strong>；但循环第一次迭代 <code>7&gt;0</code> 立即把 <code>m</code> 改成 7，错误状态被<strong>后续赋值修复</strong>，返回 7 = 最大值 ✓</td>
+<td>L1 处 <span class="math-inline">\(m=0\neq 7\)</span> ⇒ <strong>已感染</strong>；但循环第一次迭代 <span class="math-inline">\(7&gt;0\)</span> 立即把 <span class="math-inline">\(m\)</span> 改成 7，错误状态被<strong>后续赋值修复</strong>，返回 7 = 最大值 ✓</td>
 </tr>
 </tbody>
 </table>
-<p><strong>(c)（2 分）</strong> 对给定测试 <code>x=[-5,-2,-9]</code>：</p>
+<p><strong>(c)（2 分）</strong> 对给定测试 <span class="math-inline">\(x=[-5,-2,-9]\)</span>：</p>
 <table>
 <thead>
 <tr>
@@ -83,12 +82,12 @@
 </tr>
 <tr>
 <td><strong>I</strong>nfection</td>
-<td><code>m=0</code>，正确应为 <code>m=-5</code>（<code>-5 ≠ 0</code>）⇒ 内部状态错误</td>
+<td><span class="math-inline">\(m=0\)</span>，正确应为 <span class="math-inline">\(m=-5\)</span>（<span class="math-inline">\(-5 \ne 0\)</span>）⇒ 内部状态错误</td>
 <td>✅</td>
 </tr>
 <tr>
 <td><strong>P</strong>ropagation</td>
-<td>三个元素都 <code>≤ 0</code>，<code>x[i] &gt; m</code> 恒为假 ⇒ 错误的 <code>m=0</code> 一路传到 <code>return</code>，输出 0 ≠ −2</td>
+<td>三个元素都 <span class="math-inline">\(\le 0\)</span>，<code>x[i] &gt; m</code> 恒为假 ⇒ 错误的 <span class="math-inline">\(m=0\)</span> 一路传到 <code>return</code>，输出 0 ≠ −2</td>
 <td>✅</td>
 </tr>
 </tbody>
@@ -98,7 +97,7 @@
 <p><strong>(d)（3 分）</strong></p>
 <ol>
 <li><strong>Static vs dynamic</strong>：静态分析<strong>不执行</strong>程序（代码审查、数据流分析、抽象解释、类型检查）；动态分析<strong>用真实输入执行</strong>（测试）。对本程序：静态分析可以从 <code>m = 0</code> 与循环体 <code>if (x[i] &gt; m)</code> 推断"全负输入会返回 0"（不需要运行）；动态分析用 <code>[-5,-2,-9]</code> 实际跑出 <code>0</code>，直接给出 failure 的<strong>证据</strong>。静态分析可能误报/漏报且不给出具体输入；动态分析只对其执行过的输入负责。</li>
-<li><strong>Testing vs debugging</strong>：<strong>testing = 找输入让程序失败</strong>（本测试 <code>[-5,-2,-9]</code>）；<strong>debugging = 由一个 failure 出发去找 fault</strong>（从返回值 0 回溯到 <code>m</code> 从未被赋值，再回溯到 L1 的初值）。</li>
+<li><strong>Testing vs debugging</strong>：<strong>testing = 找输入让程序失败</strong>（本测试 <span class="math-inline">\([-5,-2,-9]\)</span>）；<strong>debugging = 由一个 failure 出发去找 fault</strong>（从返回值 0 回溯到 <code>m</code> 从未被赋值，再回溯到 L1 的初值）。</li>
 <li><strong>Oracle</strong>：oracle = 判定"这次执行结果对不对"的机制。本题的 oracle 是 <strong><code>-2</code> 这个期望值</strong>，它来自<strong>规格</strong>（<code>// Effects: ... return the largest element of x</code>），<strong>不是</strong>来自程序输出。若没有这条规格，返回值 0 本身"看起来完全正常"，测试只能发现 crash/异常，无法发现这个 bug。</li>
 </ol>
 <h3>评分点拆解</h3>
@@ -114,7 +113,7 @@
 <tr>
 <td>(a)</td>
 <td>3</td>
-<td>fault 定位到 L1 且说明"应取 x[0]" <strong>1</strong>；首次 error state 写出 <code>m=0</code> 且<strong>同时给出正确的 <code>m=-5</code></strong> 与 <strong>PC</strong> <strong>1.5</strong>（缺 PC 扣 0.5，缺"正确状态"扣 0.5）；failure 判定"发生"<strong>0.5</strong></td>
+<td>fault 定位到 L1 且说明"应取 x[0]" <strong>1</strong>；首次 error state 写出 <span class="math-inline">\(m=0\)</span> 且<strong>同时给出正确的 <span class="math-inline">\(m=-5\)</span></strong> 与 <strong>PC</strong> <strong>1.5</strong>（缺 PC 扣 0.5，缺"正确状态"扣 0.5）；failure 判定"发生"<strong>0.5</strong></td>
 </tr>
 <tr>
 <td>(b)</td>
@@ -144,15 +143,14 @@
 <h3>标答</h3>
 <p><strong>(i)（2 分）</strong></p>
 <ul>
-<li><strong>NC</strong>：<code>TR_NC=0,1,2,3,4,5,6,7</code>（8 条）。</li>
-<li><strong>EC</strong>：<code>TR_EC=(0,1),(1,2),(2,3),(2,5),(3,4),(4,2),(5,6),(5,7)</code>（8 条）。</li>
+<li><strong>NC</strong>：<span class="math-inline">\(\mathrm{TR}_{NC}=\{0,1,2,3,4,5,6,7\}\)</span>（8 条）。</li>
+<li><strong>EC</strong>：<span class="math-inline">\(\mathrm{TR}_{EC}=\{(0,1),(1,2),(2,3),(2,5),(3,4),(4,2),(5,6),(5,7)\}\)</span>（8 条）。</li>
 <li><strong>EC ⇒ NC 成立</strong>：touring 一条边必然访问它的两个端点；本图无孤立结点，故覆盖全部边 ⇒ 覆盖全部结点。</li>
 <li><strong>NC ⇒ EC 一般不成立</strong>：反例是"<code>if (c) S;</code> 无 else"的图——只走 false 支就能覆盖所有结点，但 true 支那条边从未被 tour。</li>
-<li><strong>但就本图而言</strong>：要覆盖结点 3 与 4，必须走 <code>(2,3),(3,4),(4,2)</code>；要覆盖 6 与 7，必须走 <code>(5,6),(5,7)</code>；而要到达 5 又必须走 <code>(2,5)</code>，到达 2 必须走 <code>(1,2)</code> 与 <code>(0,1)</code>。因此<strong>覆盖所有结点必然覆盖所有 8 条边</strong>，本图上 NC 与 EC <strong>等价</strong>（这是退化情形，不是一般规律）。</li>
+<li><strong>但就本图而言</strong>：要覆盖结点 3 与 4，必须走 <span class="math-inline">\((2,3),(3,4),(4,2)\)</span>；要覆盖 6 与 7，必须走 <span class="math-inline">\((5,6),(5,7)\)</span>；而要到达 5 又必须走 <span class="math-inline">\((2,5)\)</span>，到达 2 必须走 <span class="math-inline">\((1,2)\)</span> 与 <span class="math-inline">\((0,1)\)</span>。因此<strong>覆盖所有结点必然覆盖所有 8 条边</strong>，本图上 NC 与 EC <strong>等价</strong>（这是退化情形，不是一般规律）。</li>
 </ul>
 <p><strong>(ii)（2 分）</strong> 长度 2 的子路径共 <strong>9</strong> 条：</p>
-<pre><code>[0,1,2], [1,2,3], [1,2,5], [2,3,4], [2,5,6], [2,5,7], [3,4,2], [4,2,3], [4,2,5]
-</code></pre>
+<p><div class="math-display">\[[0,1,2],\ [1,2,3],\ [1,2,5],\ [2,3,4],\ [2,5,6],\ [2,5,7],\ [3,4,2],\ [4,2,3],\ [4,2,5]\]</div></p>
 <ul>
 <li><strong>EPC subsumes EC</strong>：成立。每条边都包含在至少一个 edge-pair 中，且 tour 一个 edge-pair 必然 tour 它的两条边。</li>
 <li><strong>PPC subsumes EPC</strong>：成立。每个 edge-pair 都是某个 simple path 的子路径，而任何 simple path 都含于某个 prime path；tour prime path 即 tour 其全部子路径（slides：PPC subsumes NC, EC, EPC）。</li>
@@ -169,49 +167,49 @@
 <tbody>
 <tr>
 <td>1</td>
-<td><code>[0,1,2,3,4]</code></td>
+<td><span class="math-inline">\([0,1,2,3,4]\)</span></td>
 <td>4→2 会重访 2，不能再延伸 ⇒ 终止</td>
 </tr>
 <tr>
 <td>2</td>
-<td><code>[0,1,2,5,6]</code></td>
+<td><span class="math-inline">\([0,1,2,5,6]\)</span></td>
 <td>到 final 6</td>
 </tr>
 <tr>
 <td>3</td>
-<td><code>[0,1,2,5,7]</code></td>
+<td><span class="math-inline">\([0,1,2,5,7]\)</span></td>
 <td>到 final 7</td>
 </tr>
 <tr>
 <td>4</td>
-<td><code>[2,3,4,2]</code></td>
+<td><span class="math-inline">\([2,3,4,2]\)</span></td>
 <td>环（loop 至少执行一次）</td>
 </tr>
 <tr>
 <td>5</td>
-<td><code>[3,4,2,3]</code></td>
+<td><span class="math-inline">\([3,4,2,3]\)</span></td>
 <td>环的旋转</td>
 </tr>
 <tr>
 <td>6</td>
-<td><code>[4,2,3,4]</code></td>
+<td><span class="math-inline">\([4,2,3,4]\)</span></td>
 <td>环的旋转</td>
 </tr>
 <tr>
 <td>7</td>
-<td><code>[3,4,2,5,6]</code></td>
+<td><span class="math-inline">\([3,4,2,5,6]\)</span></td>
 <td>绕一圈后从 3 出发退出到 6</td>
 </tr>
 <tr>
 <td>8</td>
-<td><code>[3,4,2,5,7]</code></td>
+<td><span class="math-inline">\([3,4,2,5,7]\)</span></td>
 <td>绕一圈后从 3 出发退出到 7</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p>推导要点：先枚举所有 simple paths（长度 ≤ 8），再删掉"是别人真子路径"的。所有长度 ≤ 3 的路径（如 <code>[2,3,4]</code>、<code>[4,2]</code>、<code>[5,6]</code>、<code>[2,5,6]</code>）都能被上面 8 条之一包含，故都不是 prime。
-注意环的三个<strong>旋转</strong>都算不同的 prime path（与 slides 中 <code>[4,5,4]</code> 与 <code>[5,4,5]</code> 同时列出同理）。</p>
+<p>推导要点：先枚举所有 simple paths（长度 ≤ 8），再删掉"是别人真子路径"的。所有长度 ≤ 3 的路径（如 <span class="math-inline">\([2,3,4]\)</span>、<span class="math-inline">\([4,2]\)</span>、<span class="math-inline">\([5,6]\)</span>、<span class="math-inline">\([2,5,6]\)</span>）都能被上面 8 条之一包含，故都不是 prime。
+注意环的三个<strong>旋转</strong>都算不同的 prime path（与 slides 中 <span class="math-inline">\([4,5,4]\)</span> 与 <span class="math-inline">\([5,4,5]\)</span> 同时列出同理）。</p>
 </blockquote>
 <p><strong>(iv)（2 分）</strong> PPC 的测试路径（<strong>不要求 simple</strong>）：</p>
 <table>
@@ -226,31 +224,31 @@
 </thead>
 <tbody>
 <tr>
-<td><code>t_1</code></td>
-<td><code>[0,1,2,5,7]</code></td>
+<td><span class="math-inline">\(t_1\)</span></td>
+<td><span class="math-inline">\([0,1,2,5,7]\)</span></td>
 <td><code>[]</code></td>
 <td>0</td>
 <td>#3</td>
 </tr>
 <tr>
-<td><code>t_2</code></td>
-<td><code>[0,1,2,3,4,2,3,4,2,5,7]</code></td>
-<td><code>[3,4]</code>（<code>s=7≤ 10</code>）</td>
+<td><span class="math-inline">\(t_2\)</span></td>
+<td><span class="math-inline">\([0,1,2,3,4,2,3,4,2,5,7]\)</span></td>
+<td><code>[3,4]</code>（<span class="math-inline">\(s=7\le 10\)</span>）</td>
 <td>0</td>
 <td>#1, #4, #5, #6, #8</td>
 </tr>
 <tr>
-<td><code>t_3</code></td>
-<td><code>[0,1,2,3,4,2,5,6]</code></td>
-<td><code>[15]</code>（<code>s=15&gt;10</code>）</td>
+<td><span class="math-inline">\(t_3\)</span></td>
+<td><span class="math-inline">\([0,1,2,3,4,2,5,6]\)</span></td>
+<td><code>[15]</code>（<span class="math-inline">\(s=15&gt;10\)</span>）</td>
 <td>15</td>
 <td>#1, #7</td>
 </tr>
 </tbody>
 </table>
-<p><strong>(v)（1 分）</strong> <strong>不能。</strong> 无法被 tour 的是 <strong><code>[0,1,2,5,6]</code></strong>（表中 #2）。理由：要 tour 它必须以子路径 <code>[0,1,2,5]</code> 出现，即走边 <code>(2,5)</code>（循环<strong>零次</strong>迭代）；但零次迭代意味着 <code>s</code> 仍是初值 <code>0</code>，而边 <code>(5,6)</code> 要求 <code>s&gt;10</code> —— 矛盾。故它是 <strong>infeasible test requirement</strong>。</p>
+<p><strong>(v)（1 分）</strong> <strong>不能。</strong> 无法被 tour 的是 <strong><span class="math-inline">\([0,1,2,5,6]\)</span></strong>（表中 #2）。理由：要 tour 它必须以子路径 <span class="math-inline">\([0,1,2,5]\)</span> 出现，即走边 <span class="math-inline">\((2,5)\)</span>（循环<strong>零次</strong>迭代）；但零次迭代意味着 <span class="math-inline">\(s\)</span> 仍是初值 <span class="math-inline">\(0\)</span>，而边 <span class="math-inline">\((5,6)\)</span> 要求 <span class="math-inline">\(s&gt;10\)</span> —— 矛盾。故它是 <strong>infeasible test requirement</strong>。</p>
 <blockquote>
-<p>结论：本图 PPC 无法 100% 满足；标准处理是标注该 TR 不可行，并保证其它 7 条被 tour（本题 <code>t_1,t_2,t_3</code> 已做到）。"是否所有 TR 可行"一般是<strong>不可判定</strong>的，只能对具体 TR 给出论证。</p>
+<p>结论：本图 PPC 无法 100% 满足；标准处理是标注该 TR 不可行，并保证其它 7 条被 tour（本题 <span class="math-inline">\(t_1,t_2,t_3\)</span> 已做到）。"是否所有 TR 可行"一般是<strong>不可判定</strong>的，只能对具体 TR 给出论证。</p>
 </blockquote>
 <h3>评分点拆解</h3>
 <table>
@@ -270,7 +268,7 @@
 <tr>
 <td>(ii)</td>
 <td>2</td>
-<td>9 条 edge-pair <strong>1.5</strong>（漏 1–2 条扣 0.5，漏 <code>[1,2,5]</code> 或 <code>[1,2,3]</code> 这类入口边对扣 1）；两条 subsumption 判断各 0.25</td>
+<td>9 条 edge-pair <strong>1.5</strong>（漏 1–2 条扣 0.5，漏 <span class="math-inline">\([1,2,5]\)</span> 或 <span class="math-inline">\([1,2,3]\)</span> 这类入口边对扣 1）；两条 subsumption 判断各 0.25</td>
 </tr>
 <tr>
 <td>(iii)</td>
@@ -285,28 +283,27 @@
 <tr>
 <td>(v)</td>
 <td>1</td>
-<td>指出 <code>[0,1,2,5,6]</code> <strong>0.5</strong>；给出"零次迭代 ⇒ s=0，与 s&gt;10 矛盾"<strong>0.5</strong>。只说"不可行"不解释得 0</td>
+<td>指出 <span class="math-inline">\([0,1,2,5,6]\)</span> <strong>0.5</strong>；给出"零次迭代 ⇒ s=0，与 s&gt;10 矛盾"<strong>0.5</strong>。只说"不可行"不解释得 0</td>
 </tr>
 </tbody>
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong>EPC 漏掉 <code>[1,2,3]</code> 与 <code>[1,2,5]</code></strong>：这两条是"循环入口"的边对，很多人只从结点 2 开始列而漏掉结点 1。</li>
-<li><strong>把 prime path 与 simple path 混为一谈</strong>：<code>[2,3,4]</code>、<code>[0,1,2]</code> 都是 simple 但<strong>不是 prime</strong>（被更长路径包含）。</li>
-<li><strong>PPC 测试路径只用 simple path</strong>：<code>[0,1,2,3,4,2,5,7]</code> 之类必然重复结点 2 —— test path <strong>允许多次访问结点</strong>，这是本题的考点之一。</li>
-<li>把 infeasible 的 <code>[0,1,2,5,6]</code> 硬构造一个"输入"（例如说 <code>a=[15]</code> 走 <code>[0,1,2,5,6]</code>）—— <code>a=[15]</code> 会先经过结点 3、4，路径是 <code>[0,1,2,3,4,2,5,6]</code>。</li>
+<li><strong>EPC 漏掉 <span class="math-inline">\([1,2,3]\)</span> 与 <span class="math-inline">\([1,2,5]\)</span></strong>：这两条是"循环入口"的边对，很多人只从结点 2 开始列而漏掉结点 1。</li>
+<li><strong>把 prime path 与 simple path 混为一谈</strong>：<span class="math-inline">\([2,3,4]\)</span>、<span class="math-inline">\([0,1,2]\)</span> 都是 simple 但<strong>不是 prime</strong>（被更长路径包含）。</li>
+<li><strong>PPC 测试路径只用 simple path</strong>：<span class="math-inline">\([0,1,2,3,4,2,5,7]\)</span> 之类必然重复结点 2 —— test path <strong>允许多次访问结点</strong>，这是本题的考点之一。</li>
+<li>把 infeasible 的 <span class="math-inline">\([0,1,2,5,6]\)</span> 硬构造一个"输入"（例如说 <code>a=[15]</code> 走 <span class="math-inline">\([0,1,2,5,6]\)</span>）—— <code>a=[15]</code> 会先经过结点 3、4，路径是 <span class="math-inline">\([0,1,2,3,4,2,5,6]\)</span>。</li>
 </ol>
 <hr />
 <h2>Q2(b)（8 分）数据流覆盖</h2>
 <h3>标答</h3>
 <p><strong>(i)（1.5 分）</strong></p>
-<pre><code>def(r)=0, 4, use(r)=4, 6
-</code></pre>
-<p>DU pairs（<code>r</code>）：<code>(0,4), (0,6), (4,4), (4,6)</code> —— 共 <strong>4</strong> 对。</p>
+<p><div class="math-display">\[\mathrm{def}(r)=\{0,\ 4\},\qquad \mathrm{use}(r)=\{4,\ 6\}\]</div></p>
+<p>DU pairs（<span class="math-inline">\(r\)</span>）：<span class="math-inline">\((0,4),\ (0,6),\ (4,4),\ (4,6)\)</span> —— 共 <strong>4</strong> 对。</p>
 <blockquote>
-<p>说明：<code>(4,4)</code> 是合法的 DU pair（第一轮定义、下一轮在 4 使用）；<code>(0,4)</code> 只在"第一轮就走 3→4"时存在。</p>
+<p>说明：<span class="math-inline">\((4,4)\)</span> 是合法的 DU pair（第一轮定义、下一轮在 4 使用）；<span class="math-inline">\((0,4)\)</span> 只在"第一轮就走 3→4"时存在。</p>
 </blockquote>
-<p><strong>(ii)（2.5 分）</strong> 变量 <code>r</code> 的 <strong>du-paths 共 6 条</strong>：</p>
+<p><strong>(ii)（2.5 分）</strong> 变量 <span class="math-inline">\(r\)</span> 的 <strong>du-paths 共 6 条</strong>：</p>
 <table>
 <thead>
 <tr>
@@ -316,27 +313,27 @@
 </thead>
 <tbody>
 <tr>
-<td><code>(0,4)</code></td>
-<td><code>[0,1,2,3,4]</code></td>
+<td><span class="math-inline">\((0,4)\)</span></td>
+<td><span class="math-inline">\([0,1,2,3,4]\)</span></td>
 </tr>
 <tr>
-<td><code>(0,6)</code></td>
-<td><code>[0,1,2,6]</code>；<code>[0,1,2,3,6]</code></td>
+<td><span class="math-inline">\((0,6)\)</span></td>
+<td><span class="math-inline">\([0,1,2,6]\)</span>；<span class="math-inline">\([0,1,2,3,6]\)</span></td>
 </tr>
 <tr>
-<td><code>(4,4)</code></td>
-<td><code>[4,5,2,3,4]</code></td>
+<td><span class="math-inline">\((4,4)\)</span></td>
+<td><span class="math-inline">\([4,5,2,3,4]\)</span></td>
 </tr>
 <tr>
-<td><code>(4,6)</code></td>
-<td><code>[4,5,2,6]</code>；<code>[4,5,2,3,6]</code></td>
+<td><span class="math-inline">\((4,6)\)</span></td>
+<td><span class="math-inline">\([4,5,2,6]\)</span>；<span class="math-inline">\([4,5,2,3,6]\)</span></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p>为什么 <code>(0,6)</code> 有两条：从 0 到 6 有两条<strong>def-clear</strong>（不重定义 <code>r</code>）的 simple path —— 循环零次（2→6）与"第一轮就 break"（2→3→6，3 是 <code>x[i] &lt; 0</code> 的 true 支）。
-为什么 <code>(4,4)</code> 只有一条：从 4 出发、不经 6（6 是终结点，出去就回不来）、又要在回到 4 之前保持简单，唯一走法是 <code>4→5→2→3→4</code>；若从 4 经 5→2 直接退出（→6）就再也到不了 4。<code>[4,5,2,3,4]</code> 既 simple 又 def-clear。
-为什么 <code>[0,1,2,3,4]</code> 不能延伸到 6：再走 4→5→2 会重访 2，破坏 simple。</p>
+<p>为什么 <span class="math-inline">\((0,6)\)</span> 有两条：从 0 到 6 有两条<strong>def-clear</strong>（不重定义 <span class="math-inline">\(r\)</span>）的 simple path —— 循环零次（2→6）与"第一轮就 break"（2→3→6，3 是 <code>x[i] &lt; 0</code> 的 true 支）。
+为什么 <span class="math-inline">\((4,4)\)</span> 只有一条：从 4 出发、不经 6（6 是终结点，出去就回不来）、又要在回到 4 之前保持简单，唯一走法是 <span class="math-inline">\(4\to5\to2\to3\to4\)</span>；若从 4 经 5→2 直接退出（→6）就再也到不了 4。<span class="math-inline">\([4,5,2,3,4]\)</span> 既 simple 又 def-clear。
+为什么 <span class="math-inline">\([0,1,2,3,4]\)</span> 不能延伸到 6：再走 4→5→2 会重访 2，破坏 simple。</p>
 </blockquote>
 <p><strong>(iii)（3 分）</strong></p>
 <p><strong>ADC</strong>（2 个 def：0 和 4）—— <strong>1 条测试路径</strong>即可：</p>
@@ -351,10 +348,10 @@
 </thead>
 <tbody>
 <tr>
-<td><code>[0,1,2,3,4,5,2,6]</code></td>
+<td><span class="math-inline">\([0,1,2,3,4,5,2,6]\)</span></td>
 <td><code>[2]</code></td>
 <td>2</td>
-<td>def 0 → use 4（经 <code>[0,1,2,3,4]</code>）；def 4 → use 6（经 <code>[4,5,2,6]</code>）</td>
+<td>def 0 → use 4（经 <span class="math-inline">\([0,1,2,3,4]\)</span>）；def 4 → use 6（经 <span class="math-inline">\([4,5,2,6]\)</span>）</td>
 </tr>
 </tbody>
 </table>
@@ -370,16 +367,16 @@
 </thead>
 <tbody>
 <tr>
-<td><code>p_1=[0,1,2,6]</code></td>
+<td><span class="math-inline">\(p_1=[0,1,2,6]\)</span></td>
 <td><code>[]</code></td>
 <td>0</td>
-<td><code>(0,6)</code></td>
+<td><span class="math-inline">\((0,6)\)</span></td>
 </tr>
 <tr>
-<td><code>p_2=[0,1,2,3,4,5,2,3,4,5,2,6]</code></td>
+<td><span class="math-inline">\(p_2=[0,1,2,3,4,5,2,3,4,5,2,6]\)</span></td>
 <td><code>[2,4]</code></td>
 <td>6</td>
-<td><code>(0,4)</code>、<code>(4,4)</code>、<code>(4,6)</code></td>
+<td><span class="math-inline">\((0,4)\)</span>、<span class="math-inline">\((4,4)\)</span>、<span class="math-inline">\((4,6)\)</span></td>
 </tr>
 </tbody>
 </table>
@@ -395,38 +392,37 @@
 </thead>
 <tbody>
 <tr>
-<td><code>q_1=[0,1,2,6]</code></td>
+<td><span class="math-inline">\(q_1=[0,1,2,6]\)</span></td>
 <td><code>[]</code></td>
 <td>0</td>
-<td><code>[0,1,2,6]</code></td>
+<td><span class="math-inline">\([0,1,2,6]\)</span></td>
 </tr>
 <tr>
-<td><code>q_2=[0,1,2,3,6]</code></td>
+<td><span class="math-inline">\(q_2=[0,1,2,3,6]\)</span></td>
 <td><code>[-5]</code></td>
 <td>0</td>
-<td><code>[0,1,2,3,6]</code></td>
+<td><span class="math-inline">\([0,1,2,3,6]\)</span></td>
 </tr>
 <tr>
-<td><code>q_3=[0,1,2,3,4,5,2,3,4,5,2,6]</code></td>
+<td><span class="math-inline">\(q_3=[0,1,2,3,4,5,2,3,4,5,2,6]\)</span></td>
 <td><code>[2,4]</code></td>
 <td>6</td>
-<td><code>[0,1,2,3,4]</code>、<code>[4,5,2,3,4]</code>、<code>[4,5,2,6]</code>（第二个 4 之后退出）</td>
+<td><span class="math-inline">\([0,1,2,3,4]\)</span>、<span class="math-inline">\([4,5,2,3,4]\)</span>、<span class="math-inline">\([4,5,2,6]\)</span>（第二个 4 之后退出）</td>
 </tr>
 <tr>
-<td><code>q_4=[0,1,2,3,4,5,2,3,6]</code></td>
+<td><span class="math-inline">\(q_4=[0,1,2,3,4,5,2,3,6]\)</span></td>
 <td><code>[2,-5]</code></td>
 <td>2</td>
-<td><code>[4,5,2,3,6]</code></td>
+<td><span class="math-inline">\([4,5,2,3,6]\)</span></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><code>q_4</code> 的走法：<code>x[0]=2≥ 0</code> → <code>r=2</code>，<code>i=1</code>；<code>x[1]=-5&lt;0</code> → <strong>break</strong> → 直接到 6。</p>
+<p><span class="math-inline">\(q_4\)</span> 的走法：<span class="math-inline">\(x[0]=2\ge 0\)</span> → <span class="math-inline">\(r=2\)</span>，<span class="math-inline">\(i=1\)</span>；<span class="math-inline">\(x[1]=-5&lt;0\)</span> → <strong>break</strong> → 直接到 6。</p>
 </blockquote>
 <p><strong>(iv)（1 分）</strong></p>
-<pre><code>ADUP Longrightarrow AUC Longrightarrow ADC
-</code></pre>
-<p>（ADUP 蕴含 AUC 蕴含 ADC；反向均不成立。）测试路径条数 <code>1 &lt; 2 &lt; 4</code> <strong>与之一致</strong>：准则越强，要求越多、所需测试路径越多。</p>
+<p><div class="math-display">\[\text{ADUP}\ \Longrightarrow\ \text{AUC}\ \Longrightarrow\ \text{ADC}\]</div></p>
+<p>（ADUP 蕴含 AUC 蕴含 ADC；反向均不成立。）测试路径条数 <span class="math-inline">\(1 &lt; 2 &lt; 4\)</span> <strong>与之一致</strong>：准则越强，要求越多、所需测试路径越多。</p>
 <h3>评分点拆解</h3>
 <table>
 <thead>
@@ -445,12 +441,12 @@
 <tr>
 <td>(ii)</td>
 <td>2.5</td>
-<td>6 条 du-path 每条 0.4；另 0.1 给"注明每条对应哪个 DU pair"。<strong>写出 <code>[0,1,2,3,4]</code> 却漏掉两条 <code>(0,6)</code> 变体，本小问最多 1.5 分</strong></td>
+<td>6 条 du-path 每条 0.4；另 0.1 给"注明每条对应哪个 DU pair"。<strong>写出 <span class="math-inline">\([0,1,2,3,4]\)</span> 却漏掉两条 <span class="math-inline">\((0,6)\)</span> 变体，本小问最多 1.5 分</strong></td>
 </tr>
 <tr>
 <td>(iii)</td>
 <td>3</td>
-<td>ADC 1 分（路径 + 说明覆盖了 def 0 与 def 4）；AUC 1 分（必须含 <code>p_1</code>，否则漏 <code>(0,6)</code>）；ADUP 1 分（必须含 4 条，缺 <code>q_2</code> 或 <code>q_4</code> 即扣完）</td>
+<td>ADC 1 分（路径 + 说明覆盖了 def 0 与 def 4）；AUC 1 分（必须含 <span class="math-inline">\(p_1\)</span>，否则漏 <span class="math-inline">\((0,6)\)</span>）；ADUP 1 分（必须含 4 条，缺 <span class="math-inline">\(q_2\)</span> 或 <span class="math-inline">\(q_4\)</span> 即扣完）</td>
 </tr>
 <tr>
 <td>(iv)</td>
@@ -461,43 +457,43 @@
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong>把非 def-clear 的路径当 du-path</strong>：如 <code>[0,1,2,3,4,5,2,6]</code> 用来说明 <code>(0,6)</code> —— 中间经过 4，<code>r</code> 被重定义，<strong>不是</strong> def-clear，不能算 <code>(0,6)</code> 的 du-path。</li>
-<li><strong>ADUP 只给 AUC 的那 2 条</strong>：漏掉 <code>(0,6)</code> 与 <code>(4,6)</code> 的另一个变体，说明没有真正区分 AUC 与 ADUP。</li>
-<li><strong>忘了 test path 可以重复结点</strong>：<code>q_3</code> 中结点 2 出现 3 次是允许的（du-path 必须 simple，test path 不必）。</li>
+<li><strong>把非 def-clear 的路径当 du-path</strong>：如 <span class="math-inline">\([0,1,2,3,4,5,2,6]\)</span> 用来说明 <span class="math-inline">\((0,6)\)</span> —— 中间经过 4，<span class="math-inline">\(r\)</span> 被重定义，<strong>不是</strong> def-clear，不能算 <span class="math-inline">\((0,6)\)</span> 的 du-path。</li>
+<li><strong>ADUP 只给 AUC 的那 2 条</strong>：漏掉 <span class="math-inline">\((0,6)\)</span> 与 <span class="math-inline">\((4,6)\)</span> 的另一个变体，说明没有真正区分 AUC 与 ADUP。</li>
+<li><strong>忘了 test path 可以重复结点</strong>：<span class="math-inline">\(q_3\)</span> 中结点 2 出现 3 次是允许的（du-path 必须 simple，test path 不必）。</li>
 </ol>
 <hr />
 <h2>Q3（7 分）JUnit 与覆盖率</h2>
 <h3>标答</h3>
 <p><strong>(a)（5 分）</strong></p>
 <p><strong>1. Statement coverage</strong></p>
-<p>可执行语句：<code>s_1</code>（<code>if</code>）、<code>s_2</code>（<code>return true</code>）、<code>s_3</code>（<code>return false</code>）。</p>
+<p>可执行语句：<span class="math-inline">\(s_1\)</span>（<code>if</code>）、<span class="math-inline">\(s_2\)</span>（<code>return true</code>）、<span class="math-inline">\(s_3\)</span>（<code>return false</code>）。</p>
 <table>
 <thead>
 <tr>
 <th>语句</th>
-<th><code>t_1</code></th>
-<th><code>t_2</code></th>
-<th><code>t_3</code></th>
+<th><span class="math-inline">\(t_1\)</span></th>
+<th><span class="math-inline">\(t_2\)</span></th>
+<th><span class="math-inline">\(t_3\)</span></th>
 <th>是否覆盖</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>s_1</code></td>
+<td><span class="math-inline">\(s_1\)</span></td>
 <td>✓</td>
 <td>✓</td>
 <td>✓</td>
 <td>✅</td>
 </tr>
 <tr>
-<td><code>s_2</code></td>
+<td><span class="math-inline">\(s_2\)</span></td>
 <td>✓</td>
 <td>—</td>
 <td>✓</td>
 <td>✅</td>
 </tr>
 <tr>
-<td><code>s_3</code></td>
+<td><span class="math-inline">\(s_3\)</span></td>
 <td>—</td>
 <td>✓</td>
 <td>—</td>
@@ -505,8 +501,7 @@
 </tr>
 </tbody>
 </table>
-<pre><code>statement coverage=(3)/(3)=100.0%
-</code></pre>
+<p><div class="math-display">\[\text{statement coverage}=\frac{3}{3}=100.0\%\]</div></p>
 <p><strong>2. Branch (decision) coverage</strong>：只有 1 个判定（<code>if</code>）。</p>
 <table>
 <thead>
@@ -518,31 +513,30 @@
 <tbody>
 <tr>
 <td>true</td>
-<td><code>t_1</code>、<code>t_3</code></td>
+<td><span class="math-inline">\(t_1\)</span>、<span class="math-inline">\(t_3\)</span></td>
 </tr>
 <tr>
 <td>false</td>
-<td><code>t_2</code></td>
+<td><span class="math-inline">\(t_2\)</span></td>
 </tr>
 </tbody>
 </table>
-<pre><code>branch coverage=(2)/(2)=100.0%
-</code></pre>
+<p><div class="math-display">\[\text{branch coverage}=\frac{2}{2}=100.0\%\]</div></p>
 <p><strong>3. Condition coverage</strong>（三个原子子句，忽略短路，各按输入真值计一次）</p>
 <table>
 <thead>
 <tr>
 <th>子句</th>
-<th><code>t_1</code></th>
-<th><code>t_2</code></th>
-<th><code>t_3</code></th>
+<th><span class="math-inline">\(t_1\)</span></th>
+<th><span class="math-inline">\(t_2\)</span></th>
+<th><span class="math-inline">\(t_3\)</span></th>
 <th>取到的取值</th>
 <th>是否 2/2</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>c_1</code>: <code>age &gt;= 18</code></td>
+<td><span class="math-inline">\(c_1\)</span>: <code>age &gt;= 18</code></td>
 <td>T</td>
 <td>F</td>
 <td>T</td>
@@ -550,7 +544,7 @@
 <td>✅</td>
 </tr>
 <tr>
-<td><code>c_2</code>: <code>member</code></td>
+<td><span class="math-inline">\(c_2\)</span>: <code>member</code></td>
 <td>T</td>
 <td>T</td>
 <td>T</td>
@@ -558,7 +552,7 @@
 <td>❌ 缺 F</td>
 </tr>
 <tr>
-<td><code>c_3</code>: <code>books &lt; 3</code></td>
+<td><span class="math-inline">\(c_3\)</span>: <code>books &lt; 3</code></td>
 <td>T</td>
 <td>F</td>
 <td>T</td>
@@ -567,13 +561,12 @@
 </tr>
 </tbody>
 </table>
-<pre><code>condition coverage=(5)/(6)=83.3%
-</code></pre>
+<p><div class="math-display">\[\text{condition coverage}=\frac{5}{6}=83.3\%\]</div></p>
 <p><strong>(b)（1 分）</strong></p>
 <ul>
 <li><strong>branch coverage 只看整个谓词的真假</strong>：它只要求 <code>if</code> 一次为 true、一次为 false。<strong>复合谓词可以在"某个子句从不取某个值"的情况下整体仍取到 true 与 false</strong>，所以 branch <strong>不蕴含</strong> condition。</li>
-<li>本程序缺的是 <code>c_2</code> = <code>member</code> 的 <strong>false</strong>：<code>t_1</code>–<code>t_3</code> 中 <code>member</code> 全是 <code>true</code>。</li>
-<li>补法：加一条 <code>canBorrow(20, false, 2)</code>（<code>c_1</code>=T, <code>c_2</code>=F, <code>c_3</code>=T，谓词为 false ⇒ 仍走 <code>return false</code>，statement/branch 保持 100%），condition 即达 <code>6/6=100%</code>。</li>
+<li>本程序缺的是 <span class="math-inline">\(c_2\)</span> = <code>member</code> 的 <strong>false</strong>：<span class="math-inline">\(t_1\)</span>–<span class="math-inline">\(t_3\)</span> 中 <code>member</code> 全是 <code>true</code>。</li>
+<li>补法：加一条 <code>canBorrow(20, false, 2)</code>（<span class="math-inline">\(c_1\)</span>=T, <span class="math-inline">\(c_2\)</span>=F, <span class="math-inline">\(c_3\)</span>=T，谓词为 false ⇒ 仍走 <code>return false</code>，statement/branch 保持 100%），condition 即达 <span class="math-inline">\(6/6=100\%\)</span>。</li>
 </ul>
 <p><strong>(c)（1 分）</strong></p>
 <ul>
@@ -603,12 +596,12 @@
 <tr>
 <td>(a)-3</td>
 <td>2</td>
-<td>三条子句的取值表 1.25（每行约 0.4）；<code>5/6</code>、<code>83.3%</code> 0.75</td>
+<td>三条子句的取值表 1.25（每行约 0.4）；<span class="math-inline">\(5/6\)</span>、<span class="math-inline">\(83.3\%\)</span> 0.75</td>
 </tr>
 <tr>
 <td>(b)</td>
 <td>1</td>
-<td>"branch 只看整个谓词真假"<strong>0.5</strong>；指出缺 <code>c_2</code> 的 <strong>F</strong> <strong>0.5</strong>（答"缺 membership 的 false"即可）</td>
+<td>"branch 只看整个谓词真假"<strong>0.5</strong>；指出缺 <span class="math-inline">\(c_2\)</span> 的 <strong>F</strong> <strong>0.5</strong>（答"缺 membership 的 false"即可）</td>
 </tr>
 <tr>
 <td>(c)</td>
@@ -619,7 +612,7 @@
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong>把 condition coverage 算成 6/6</strong>：以为"<code>t_2</code> 里 <code>member</code> 参与了短路所以算 F"。按题目约定（忽略短路，各按输入真值计），<code>t_2</code> 的 <code>member</code> 输入值是 <code>true</code>，仍是 T。</li>
+<li><strong>把 condition coverage 算成 6/6</strong>：以为"<span class="math-inline">\(t_2\)</span> 里 <code>member</code> 参与了短路所以算 F"。按题目约定（忽略短路，各按输入真值计），<span class="math-inline">\(t_2\)</span> 的 <code>member</code> 输入值是 <code>true</code>，仍是 T。</li>
 <li><strong>把 branch coverage 与 condition coverage 说成"后者蕴含前者"</strong>：实际关系是 <strong>condition ⇏ branch</strong>（各子句都取过 T/F 仍可能整体只取一个值，例如 <code>a &amp;&amp; !a</code>），<strong>branch ⇏ condition</strong>（本题即反例：branch 100%，condition 83.3%）。二者互不蕴含。</li>
 <li>认为 <code>assertNotNull</code> 能发现 null 返回 —— 本方法返回 <code>boolean</code>，<strong>不可能</strong>为 null，这条断言是"假测试"。</li>
 </ol>
@@ -638,34 +631,34 @@
 </thead>
 <tbody>
 <tr>
-<td><code>s_1</code> <code>new Interval(0,10)</code></td>
+<td><span class="math-inline">\(s_1\)</span> <code>new Interval(0,10)</code></td>
 <td><strong>legal</strong></td>
-<td>满足隐式前置条件 <code>lo≤ hi</code></td>
-<td>新对象进仓库 <code>C</code>；生成回归断言</td>
+<td>满足隐式前置条件 <span class="math-inline">\(lo\le hi\)</span></td>
+<td>新对象进仓库 <span class="math-inline">\(C\)</span>；生成回归断言</td>
 </tr>
 <tr>
-<td><code>s_2</code> <code>new Interval(7,3)</code></td>
+<td><span class="math-inline">\(s_2\)</span> <code>new Interval(7,3)</code></td>
 <td><strong>illegal</strong></td>
-<td>违反隐式前置条件 <code>lo≤ hi</code>（<code>7&gt;3</code>）</td>
+<td>违反隐式前置条件 <span class="math-inline">\(lo\le hi\)</span>（<span class="math-inline">\(7&gt;3\)</span>）</td>
 <td><strong>丢弃</strong>（prune），否则会产生 <strong>spurious failure</strong>（假阳性：把"合法但未文档化"的调用当 bug）</td>
 </tr>
 <tr>
-<td><code>s_3</code> <code>i1.shift(4)</code> → <code>[4,14]</code></td>
+<td><span class="math-inline">\(s_3\)</span> <code>i1.shift(4)</code> → <code>[4,14]</code></td>
 <td><strong>legal</strong></td>
-<td><code>4≤ 14</code>，且与新对象不等价</td>
-<td>进 <code>C</code>；序列可继续加长</td>
+<td><span class="math-inline">\(4\le 14\)</span>，且与新对象不等价</td>
+<td>进 <span class="math-inline">\(C\)</span>；序列可继续加长</td>
 </tr>
 <tr>
-<td><code>s_4</code> <code>i3.shift(-4)</code> → <code>[0,10]</code></td>
+<td><span class="math-inline">\(s_4\)</span> <code>i3.shift(-4)</code> → <code>[0,10]</code></td>
 <td><strong>redundant</strong></td>
-<td>结果与 <code>C</code> 中已有的 <code>i1</code>（<code>[0,10]</code>）<strong><code>equals</code> 相等</strong></td>
+<td>结果与 <span class="math-inline">\(C\)</span> 中已有的 <code>i1</code>（<code>[0,10]</code>）<strong><code>equals</code> 相等</strong></td>
 <td><strong>丢弃</strong>（判等剪枝），避免生成大量重复测试</td>
 </tr>
 <tr>
-<td><code>s_5</code> <code>i1.intersect(new Interval(2,6))</code> → <code>[2,6]</code></td>
+<td><span class="math-inline">\(s_5\)</span> <code>i1.intersect(new Interval(2,6))</code> → <code>[2,6]</code></td>
 <td><strong>legal</strong></td>
-<td><code>max(0,2)=2≤ min(10,6)=6</code></td>
-<td>进 <code>C</code></td>
+<td><span class="math-inline">\(\max(0,2)=2\le \min(10,6)=6\)</span></td>
+<td>进 <span class="math-inline">\(C\)</span></td>
 </tr>
 </tbody>
 </table>
@@ -677,7 +670,7 @@
 <li><strong>显式 oracle — 回归（regression）</strong>：把当前实际输出固化成 <code>assertEquals</code>。</li>
 </ul>
 <p><strong><code>equals</code> 的双重角色（易混点）</strong>：
-1. <strong>剪枝工具</strong>：判断新对象与仓库中已有对象是否"等价"，等价则丢弃该序列（<code>s_4</code> 属于这一类）；
+1. <strong>剪枝工具</strong>：判断新对象与仓库中已有对象是否"等价"，等价则丢弃该序列（<span class="math-inline">\(s_4\)</span> 属于这一类）；
 2. <strong>被检验的契约（oracle）</strong>：检查实现是否满足 equals 的数学性质（自反/对称/传递/与 hashCode 一致）。</p>
 <blockquote>
 <p>二者是<strong>不同用途</strong>：前者是"输入的等价类化简"，后者才是"判定对错"。</p>
@@ -692,7 +685,7 @@
 // 或者直接断言规格：
 assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </code></pre>
-<p>更强的原因：期望值由<strong>规格</strong> <code>intersect([l_1,h_1],[l_2,h_2]) = [max(l_1,l_2), min(h_1,h_2)]</code> 推出，而不是抄当前输出；因此当实现把 <code>Math.max</code> 写错、或处理边界（<code>l_2&gt;h_1</code>，空交集）出错时，这条断言会失败，而回归断言不会。</p>
+<p>更强的原因：期望值由<strong>规格</strong> <span class="math-inline">\(\text{intersect}([l_1,h_1],[l_2,h_2]) = [\max(l_1,l_2),\ \min(h_1,h_2)]\)</span> 推出，而不是抄当前输出；因此当实现把 <code>Math.max</code> 写错、或处理边界（<span class="math-inline">\(l_2&gt;h_1\)</span>，空交集）出错时，这条断言会失败，而回归断言不会。</p>
 <h3>评分点拆解</h3>
 <table>
 <thead>
@@ -727,7 +720,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong>把 redundant 与 illegal 混为一谈</strong>：<code>s_4</code> 是<strong>合法但冗余</strong>（<code>equals</code> 判等），<code>s_2</code> 是<strong>违反前置条件</strong>（illegal）。二者的剪枝依据不同（<code>equals</code> vs 前置条件）。</li>
+<li><strong>把 redundant 与 illegal 混为一谈</strong>：<span class="math-inline">\(s_4\)</span> 是<strong>合法但冗余</strong>（<code>equals</code> 判等），<span class="math-inline">\(s_2\)</span> 是<strong>违反前置条件</strong>（illegal）。二者的剪枝依据不同（<code>equals</code> vs 前置条件）。</li>
 <li><strong>把 <code>equals</code> 剪枝当成 oracle</strong>：<code>equals</code> 被用来"去重"时，它并不判定"程序是否正确"；只有<strong>契约检查</strong>（自反/对称/传递…）才是 oracle。</li>
 <li>认为回归断言"能验证正确性"：它只固化现状，对<strong>存量 bug</strong> 无能为力。</li>
 </ol>
@@ -744,23 +737,23 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </thead>
 <tbody>
 <tr>
-<td><code>x, y</code></td>
+<td><span class="math-inline">\(x,\ y\)</span></td>
 <td>5, 2</td>
 </tr>
 <tr>
-<td><code>w=f(5)=25-20</code></td>
+<td><span class="math-inline">\(w=f(5)=25-20\)</span></td>
 <td><strong>5</strong></td>
 </tr>
 <tr>
-<td><code>w&gt;0</code></td>
+<td><span class="math-inline">\(w&gt;0\)</span></td>
 <td><strong>true</strong></td>
 </tr>
 <tr>
-<td><code>y≠ 3</code></td>
-<td><strong>true</strong>（<code>2≠ 3</code>）</td>
+<td><span class="math-inline">\(y\neq 3\)</span></td>
+<td><strong>true</strong>（<span class="math-inline">\(2\neq 3\)</span>）</td>
 </tr>
 <tr>
-<td><code>y· x = 2· 5=10&gt;100</code></td>
+<td><span class="math-inline">\(y\cdot x = 2\cdot 5=10&gt;100\)</span></td>
 <td><strong>false</strong></td>
 </tr>
 <tr>
@@ -768,24 +761,22 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td><strong>否</strong></td>
 </tr>
 <tr>
-<td>返回 <code>w+y</code></td>
-<td><code>5+2=</code> <strong>7</strong></td>
+<td>返回 <span class="math-inline">\(w+y\)</span></td>
+<td><span class="math-inline">\(5+2=\)</span> <strong>7</strong></td>
 </tr>
 </tbody>
 </table>
 <p><strong>符号路径条件</strong>（原子式合取，按实际走过的分支取真/取反）：</p>
-<pre><code>PC=⟨ f(X)&gt;0, Y≠ 3, ¬(Y· X&gt;100) ⟩
-</code></pre>
-<p>在 <code>(X,Y)=(5,2)</code> 下取值为 <code>⟨ T,T,F⟩</code>；等价于整条式 <code>¬(f(X)&gt;0 ∧ Y≠3 ∧ Y· X&gt;100)</code>。</p>
+<p><div class="math-display">\[PC=\big\langle\ f(X)&gt;0,\quad Y\neq 3,\quad \neg(Y\cdot X&gt;100)\ \big\rangle\]</div></p>
+<p>在 <span class="math-inline">\((X,Y)=(5,2)\)</span> 下取值为 <span class="math-inline">\(\langle \text{T},\text{T},\text{F}\rangle\)</span>；等价于整条式 <span class="math-inline">\(\neg\big(f(X)&gt;0 \wedge Y\neq3 \wedge Y\cdot X&gt;100\big)\)</span>。</p>
 <p><strong>(b)（3 分）</strong></p>
 <ul>
-<li><strong>取反哪一个</strong>：取反<strong>最后一个被求值的分支判定</strong>，即 <code>¬(Y· X&gt;100) longrightarrow (Y· X&gt;100)</code>，并<strong>保留前缀</strong> <code>f(X)&gt;0 ∧ Y≠ 3</code>。</li>
+<li><strong>取反哪一个</strong>：取反<strong>最后一个被求值的分支判定</strong>，即 <span class="math-inline">\(\neg(Y\cdot X&gt;100)\ \longrightarrow\ (Y\cdot X&gt;100)\)</span>，并<strong>保留前缀</strong> <span class="math-inline">\(f(X)&gt;0 \wedge Y\neq 3\)</span>。</li>
 <li>理由：① 前缀与种子执行的路径<strong>共享很长的前缀</strong>，因此前缀已被具体输入满足，新路径<strong>最可能可行</strong>；② 取反靠后的判定，改动只影响最后一个分支，搜索代价最小。（若取反靠前的判定，前缀之外的约束会全部作废，新路径常常不可达。）</li>
-<li><strong>为什么 <code>X</code> 可以保持 5</strong>：<code>f(X)</code> 是<strong>非线性/外部函数</strong>，线性求解器无法处理；但本次具体执行已经<strong>证明</strong> <code>f(5)=5&gt;0</code> 为真。concolic 的做法是 <strong>concretization</strong>：把这个子表达式用本次执行的<strong>实际返回值</strong>替换，<code>f(X)</code> 降级成常量 <code>5</code>，前缀约束自动满足。</li>
+<li><strong>为什么 <span class="math-inline">\(X\)</span> 可以保持 5</strong>：<span class="math-inline">\(f(X)\)</span> 是<strong>非线性/外部函数</strong>，线性求解器无法处理；但本次具体执行已经<strong>证明</strong> <span class="math-inline">\(f(5)=5&gt;0\)</span> 为真。concolic 的做法是 <strong>concretization</strong>：把这个子表达式用本次执行的<strong>实际返回值</strong>替换，<span class="math-inline">\(f(X)\)</span> 降级成常量 <span class="math-inline">\(5\)</span>，前缀约束自动满足。</li>
 <li><strong>剩余约束与解</strong>：</li>
 </ul>
-<pre><code>5· Y&gt;100 Longrightarrow Y&gt;20 Longrightarrow Y_min=21
-</code></pre>
+<p><div class="math-display">\[5\cdot Y&gt;100\ \Longrightarrow\ Y&gt;20\ \Longrightarrow\ Y_{\min}=21\]</div></p>
 <p><strong>(c)（2 分）</strong> 新输入 <strong><code>bar(5, 21)</code></strong>，逐步回放：</p>
 <table>
 <thead>
@@ -797,24 +788,24 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </thead>
 <tbody>
 <tr>
-<td><code>w=f(5)</code></td>
-<td><code>25-20</code></td>
+<td><span class="math-inline">\(w=f(5)\)</span></td>
+<td><span class="math-inline">\(25-20\)</span></td>
 <td>5</td>
 </tr>
 <tr>
-<td><code>w&gt;0</code></td>
-<td><code>5&gt;0</code></td>
+<td><span class="math-inline">\(w&gt;0\)</span></td>
+<td><span class="math-inline">\(5&gt;0\)</span></td>
 <td>T</td>
 </tr>
 <tr>
-<td><code>y≠ 3</code></td>
-<td><code>21≠ 3</code></td>
+<td><span class="math-inline">\(y\neq 3\)</span></td>
+<td><span class="math-inline">\(21\neq 3\)</span></td>
 <td>T</td>
 </tr>
 <tr>
-<td><code>y· x</code></td>
-<td><code>21× 5=105</code></td>
-<td><code>105&gt;100</code> ⇒ <strong>T</strong></td>
+<td><span class="math-inline">\(y\cdot x\)</span></td>
+<td><span class="math-inline">\(21\times 5=105\)</span></td>
+<td><span class="math-inline">\(105&gt;100\)</span> ⇒ <strong>T</strong></td>
 </tr>
 <tr>
 <td>进入 <code>if</code></td>
@@ -825,14 +816,13 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </table>
 <p>⇒ <code>assert false</code> <strong>被执行 ⇒ 断言失败</strong>，两个测试（<code>(5,2)</code>、<code>(5,21)</code>）就抓到了这个 bug。</p>
 <p><strong>(d)（4 分）</strong></p>
-<p><strong>1. 取反第一个原子条件</strong>（要求 <code>f(X)≤ 0</code>）：</p>
-<pre><code>X^2-4X≤ 0iff X(X-4)≤ 0iff 0≤ X≤ 4
-</code></pre>
-<p>取 <code>X=2</code>（<code>Y</code> 任意，如 2）：<code>w=f(2)=4-8=-4≤ 0</code> ⇒ 外层 <code>if</code> 为假 ⇒ 直接 <code>return -4+2=-2</code>，<strong>永远不可能触发断言</strong>。</p>
+<p><strong>1. 取反第一个原子条件</strong>（要求 <span class="math-inline">\(f(X)\le 0\)</span>）：</p>
+<p><div class="math-display">\[X^2-4X\le 0\iff X(X-4)\le 0\iff 0\le X\le 4\]</div></p>
+<p>取 <span class="math-inline">\(X=2\)</span>（<span class="math-inline">\(Y\)</span> 任意，如 2）：<span class="math-inline">\(w=f(2)=4-8=-4\le 0\)</span> ⇒ 外层 <code>if</code> 为假 ⇒ 直接 <code>return -4+2=-2</code>，<strong>永远不可能触发断言</strong>。</p>
 <p>说明的性质：
 - <strong>取反得到的路径"可行"≠"有用的路径"</strong>：新输入能执行，但它通不到目标点；concolic 只保证"覆盖新路径"，不保证"覆盖目标语句"。
 - 因此需要<strong>选择取反哪个分支</strong>的启发式（通常从最后一个判定往前逐个尝试），以及把"目标导向"的搜索（fitness / 覆盖率）与 concolic 结合。
-- 也说明：取反靠前的判定会要求求解更复杂的约束（这里是二次约束；若 <code>f</code> 是外部 API，则<strong>根本无法解</strong>）。</p>
+- 也说明：取反靠前的判定会要求求解更复杂的约束（这里是二次约束；若 <span class="math-inline">\(f\)</span> 是外部 API，则<strong>根本无法解</strong>）。</p>
 <p><strong>2. 四条主要局限</strong>（每条 1 分，任答四条即可）：</p>
 <table>
 <thead>
@@ -851,7 +841,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>L2</td>
 <td><strong>非线性 / 外部调用</strong></td>
-<td><code>f(X)=X^2-4X</code> 线性求解器解不了，若 <code>f</code> 是外部 API 更进不去 ⇒ 只能 concretization，<strong>牺牲完备性</strong>（被具体化的自由度再也翻不回来）</td>
+<td><span class="math-inline">\(f(X)=X^2-4X\)</span> 线性求解器解不了，若 <span class="math-inline">\(f\)</span> 是外部 API 更进不去 ⇒ 只能 concretization，<strong>牺牲完备性</strong>（被具体化的自由度再也翻不回来）</td>
 </tr>
 <tr>
 <td>L3</td>
@@ -861,12 +851,12 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>L4</td>
 <td><strong>依赖好的初始 seed / 求解器可能超时</strong></td>
-<td>本题种子 <code>(5,2)</code> 恰好"差一点"（只差 <code>y</code> 不够大）才有用；若种子是 <code>(0,0)</code>，<code>w=0</code> 连第一层都进不去</td>
+<td>本题种子 <span class="math-inline">\((5,2)\)</span> 恰好"差一点"（只差 <span class="math-inline">\(y\)</span> 不够大）才有用；若种子是 <span class="math-inline">\((0,0)\)</span>，<span class="math-inline">\(w=0\)</span> 连第一层都进不去</td>
 </tr>
 <tr>
 <td>L5</td>
 <td>（可选）<strong>具体化导致约束失真</strong></td>
-<td>用 <code>f(5)=5</code> 替换后，我们只探索 <code>X=5</code> 附近，<code>X</code> 的其它取值被固定死</td>
+<td>用 <span class="math-inline">\(f(5)=5\)</span> 替换后，我们只探索 <span class="math-inline">\(X=5\)</span> 附近，<span class="math-inline">\(X\)</span> 的其它取值被固定死</td>
 </tr>
 </tbody>
 </table>
@@ -883,103 +873,101 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>(a)</td>
 <td>3</td>
-<td>具体执行表（<code>w</code>、3 个谓词、返回值）<strong>1.5</strong>；<code>PC</code> 三个原子式 <strong>1.5</strong>（写成整条 <code>!(...)</code> 扣 0.5；漏 <code>Y≠3</code> 扣 0.5）</td>
+<td>具体执行表（<span class="math-inline">\(w\)</span>、3 个谓词、返回值）<strong>1.5</strong>；<span class="math-inline">\(PC\)</span> 三个原子式 <strong>1.5</strong>（写成整条 <code>!(...)</code> 扣 0.5；漏 <span class="math-inline">\(Y\neq3\)</span> 扣 0.5）</td>
 </tr>
 <tr>
 <td>(b)</td>
 <td>3</td>
-<td><strong>指出取反"最后一个"</strong>（并说明保留前缀）<strong>1</strong>；<strong>concretization 的理由</strong>（非线性/外部函数 + 前缀已满足）<strong>1</strong>；解出 <code>Y&gt;20</code>、<code>Y_min=21</code> <strong>1</strong></td>
+<td><strong>指出取反"最后一个"</strong>（并说明保留前缀）<strong>1</strong>；<strong>concretization 的理由</strong>（非线性/外部函数 + 前缀已满足）<strong>1</strong>；解出 <span class="math-inline">\(Y&gt;20\)</span>、<span class="math-inline">\(Y_{\min}=21\)</span> <strong>1</strong></td>
 </tr>
 <tr>
 <td>(c)</td>
 <td>2</td>
-<td>新输入 <code>(5,21)</code> 0.5；逐步回放 1.5（必须写出 <code>105&gt;100</code>）</td>
+<td>新输入 <span class="math-inline">\((5,21)\)</span> 0.5；逐步回放 1.5（必须写出 <span class="math-inline">\(105&gt;100\)</span>）</td>
 </tr>
 <tr>
 <td>(d)</td>
 <td>4</td>
-<td>第 1 问 2（解出 <code>0≤ X≤4</code> <strong>1</strong>，验证不触发 <strong>0.5</strong>，说明性质 <strong>0.5</strong>）；第 2 问四条局限各 0.5</td>
+<td>第 1 问 2（解出 <span class="math-inline">\(0\le X\le4\)</span> <strong>1</strong>，验证不触发 <strong>0.5</strong>，说明性质 <strong>0.5</strong>）；第 2 问四条局限各 0.5</td>
 </tr>
 </tbody>
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong>把三个原子条件整体取反</strong>（<code>¬(f(X)&gt;0∧ Y≠3∧ YX&gt;100)</code> 直接取反）——那得到的是"原路径的补"，几乎不可达。concolic 只取反<strong>一个</strong>判定，保留前缀。</li>
-<li><strong>取反错条件</strong>：取反 <code>f(X)&gt;0</code>（第一个），得到 <code>X∈[0,4]</code>，这条路根本到不了断言 —— 本题的正确答案是取反最后一个。</li>
-<li><strong>给一个违反前缀的解</strong>：例如只解 <code>Y· X&gt;100</code> 得 <code>X=1,Y=101</code>（<code>w=-3≤0</code> 仍进不去）。<strong>必须把前缀一起满足</strong>。</li>
-<li><strong>漏写"为什么 <code>X</code> 还能是 5"</strong>：这是 concolic 的<strong>全部卖点</strong>（concretization），不写等于没答第 (b) 问的后半。</li>
+<li><strong>把三个原子条件整体取反</strong>（<span class="math-inline">\(\neg(f(X)&gt;0\wedge Y\neq3\wedge YX&gt;100)\)</span> 直接取反）——那得到的是"原路径的补"，几乎不可达。concolic 只取反<strong>一个</strong>判定，保留前缀。</li>
+<li><strong>取反错条件</strong>：取反 <span class="math-inline">\(f(X)&gt;0\)</span>（第一个），得到 <span class="math-inline">\(X\in[0,4]\)</span>，这条路根本到不了断言 —— 本题的正确答案是取反最后一个。</li>
+<li><strong>给一个违反前缀的解</strong>：例如只解 <span class="math-inline">\(Y\cdot X&gt;100\)</span> 得 <span class="math-inline">\(X=1,Y=101\)</span>（<span class="math-inline">\(w=-3\le0\)</span> 仍进不去）。<strong>必须把前缀一起满足</strong>。</li>
+<li><strong>漏写"为什么 <span class="math-inline">\(X\)</span> 还能是 5"</strong>：这是 concolic 的<strong>全部卖点</strong>（concretization），不写等于没答第 (b) 问的后半。</li>
 </ol>
 <hr />
 <h2>Q6（6 分）搜索式生成</h2>
 <h3>标答</h3>
 <p><strong>(a)（3 分）</strong></p>
-<p>对 <code>T</code>（<code>a=12, b=1, c=40</code>）：</p>
+<p>对 <span class="math-inline">\(T\)</span>（<span class="math-inline">\(a=12,\ b=1,\ c=40\)</span>）：</p>
 <table>
 <thead>
 <tr>
 <th>分支</th>
-<th><code>d(b_k,t_1)</code></th>
-<th><code>v=d/(d+1)</code></th>
+<th><span class="math-inline">\(d(b_k,t_1)\)</span></th>
+<th><span class="math-inline">\(v=d/(d+1)\)</span></th>
 <th>说明</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>b_1</code>: <code>a&gt;10</code></td>
-<td>已覆盖（<code>12&gt;10</code>）</td>
-<td><code>d=0, v=0.000</code></td>
-<td>已覆盖则 <code>d=0</code></td>
+<td><span class="math-inline">\(b_1\)</span>: <code>a&gt;10</code></td>
+<td>已覆盖（<span class="math-inline">\(12&gt;10\)</span>）</td>
+<td><span class="math-inline">\(d=0,\ v=0.000\)</span></td>
+<td>已覆盖则 <span class="math-inline">\(d=0\)</span></td>
 </tr>
 <tr>
-<td><code>b_2</code>: <code>b&gt;=5</code></td>
-<td><code>5-1+0.1=4.1</code></td>
-<td><code>4.1/5.1=0.80392</code></td>
+<td><span class="math-inline">\(b_2\)</span>: <code>b&gt;=5</code></td>
+<td><span class="math-inline">\(5-1+0.1=4.1\)</span></td>
+<td><span class="math-inline">\(4.1/5.1=0.80392\)</span></td>
 <td>差 4 再跨过边界</td>
 </tr>
 <tr>
-<td><code>b_3</code>: <code>c&lt;0</code></td>
-<td><code>40-0+0.1=40.1</code></td>
-<td><code>40.1/41.1=0.97567</code></td>
+<td><span class="math-inline">\(b_3\)</span>: <code>c&lt;0</code></td>
+<td><span class="math-inline">\(40-0+0.1=40.1\)</span></td>
+<td><span class="math-inline">\(40.1/41.1=0.97567\)</span></td>
 <td>差 40，几乎"遥不可及"</td>
 </tr>
 </tbody>
 </table>
-<pre><code>f_B(T)=(5-2)+(0+0.80392+0.97567)=3+1.77959=4.77959≈ 4.780
-</code></pre>
-<p>对 <code>S</code>（<code>a=9, b=4, c=1</code>）：</p>
+<p><div class="math-display">\[f_B(T)=(5-2)+(0+0.80392+0.97567)=3+1.77959=\mathbf{4.77959\approx 4.780}\]</div></p>
+<p>对 <span class="math-inline">\(S\)</span>（<span class="math-inline">\(a=9,\ b=4,\ c=1\)</span>）：</p>
 <table>
 <thead>
 <tr>
 <th>分支</th>
-<th><code>d(b_k,s_1)</code></th>
-<th><code>v</code></th>
+<th><span class="math-inline">\(d(b_k,s_1)\)</span></th>
+<th><span class="math-inline">\(v\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>b_1</code>: <code>a&gt;10</code></td>
-<td><code>10-9+0.1=1.1</code></td>
-<td><code>1.1/2.1=0.52381</code></td>
+<td><span class="math-inline">\(b_1\)</span>: <code>a&gt;10</code></td>
+<td><span class="math-inline">\(10-9+0.1=1.1\)</span></td>
+<td><span class="math-inline">\(1.1/2.1=0.52381\)</span></td>
 </tr>
 <tr>
-<td><code>b_2</code>: <code>b&gt;=5</code></td>
-<td><code>5-4+0.1=1.1</code></td>
-<td><code>0.52381</code></td>
+<td><span class="math-inline">\(b_2\)</span>: <code>b&gt;=5</code></td>
+<td><span class="math-inline">\(5-4+0.1=1.1\)</span></td>
+<td><span class="math-inline">\(0.52381\)</span></td>
 </tr>
 <tr>
-<td><code>b_3</code>: <code>c&lt;0</code></td>
-<td><code>1-0+0.1=1.1</code></td>
-<td><code>0.52381</code></td>
+<td><span class="math-inline">\(b_3\)</span>: <code>c&lt;0</code></td>
+<td><span class="math-inline">\(1-0+0.1=1.1\)</span></td>
+<td><span class="math-inline">\(0.52381\)</span></td>
 </tr>
 </tbody>
 </table>
-<pre><code>f_B(S)=(5-2)+3×0.52381=3+1.57143=4.57143≈ 4.571
-</code></pre>
+<p><div class="math-display">\[f_B(S)=(5-2)+3\times0.52381=3+1.57143=\mathbf{4.57143\approx 4.571}\]</div></p>
 <p><strong>(b)（1.5 分）</strong></p>
 <ul>
-<li><strong><code>S</code> 更 fitter</strong>（<code>4.571&lt;4.780</code>）。</li>
-<li><strong><code>S</code> 覆盖 0 个分支，<code>T</code> 覆盖 1 个分支</strong> —— <code>S</code> 覆盖得更<strong>少</strong>，却更 fitter。这与"<strong>全都差一点点</strong>优于'一个满分、其余遥不可及'"的直觉<strong>完全一致</strong>：<code>T</code> 在 <code>b_3</code> 上距离 40（<code>v=0.976</code>），几乎不提供梯度；<code>S</code> 三条都只差 1（各 <code>v≈0.524</code>）。</li>
-<li>起作用的是 <strong><code>Σ_b_kd(b_k,T)</code> 距离项</strong>：<code>T</code> 的距离项和 <code>1.780</code> &gt; <code>S</code> 的 <code>1.571</code>。方法覆盖项 <code>|F|-|F_T|</code> 在这里<strong>两边相同（都 <code>=3</code>）</strong>，所以没有参与比较。</li>
+<li><strong><span class="math-inline">\(S\)</span> 更 fitter</strong>（<span class="math-inline">\(4.571&lt;4.780\)</span>）。</li>
+<li><strong><span class="math-inline">\(S\)</span> 覆盖 0 个分支，<span class="math-inline">\(T\)</span> 覆盖 1 个分支</strong> —— <span class="math-inline">\(S\)</span> 覆盖得更<strong>少</strong>，却更 fitter。这与"<strong>全都差一点点</strong>优于'一个满分、其余遥不可及'"的直觉<strong>完全一致</strong>：<span class="math-inline">\(T\)</span> 在 <span class="math-inline">\(b_3\)</span> 上距离 40（<span class="math-inline">\(v=0.976\)</span>），几乎不提供梯度；<span class="math-inline">\(S\)</span> 三条都只差 1（各 <span class="math-inline">\(v\approx0.524\)</span>）。</li>
+<li>起作用的是 <strong><span class="math-inline">\(\sum_{b_k}d(b_k,T)\)</span> 距离项</strong>：<span class="math-inline">\(T\)</span> 的距离项和 <span class="math-inline">\(1.780\)</span> &gt; <span class="math-inline">\(S\)</span> 的 <span class="math-inline">\(1.571\)</span>。方法覆盖项 <span class="math-inline">\(|F|-|F_T|\)</span> 在这里<strong>两边相同（都 <span class="math-inline">\(=3\)</span>）</strong>，所以没有参与比较。</li>
 </ul>
 <p><strong>(c)（1.5 分）</strong></p>
 <ul>
@@ -1000,12 +988,12 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>(a)</td>
 <td>3</td>
-<td><code>f_B(T)</code> 1.5（三个 <code>d</code> 各 0.25、三个 <code>v</code> 各 0.15、求和 0.3）；<code>f_B(S)</code> 1.5（同结构）。<strong>未写 <code>|F|-|F_T|=3</code> 项扣 0.5</strong></td>
+<td><span class="math-inline">\(f_B(T)\)</span> 1.5（三个 <span class="math-inline">\(d\)</span> 各 0.25、三个 <span class="math-inline">\(v\)</span> 各 0.15、求和 0.3）；<span class="math-inline">\(f_B(S)\)</span> 1.5（同结构）。<strong>未写 <span class="math-inline">\(|F|-|F_T|=3\)</span> 项扣 0.5</strong></td>
 </tr>
 <tr>
 <td>(b)</td>
 <td>1.5</td>
-<td>判断 <code>S</code> 更 fitter 0.5；指出"覆盖更少却更 fitter"并解释"距离项提供梯度"1</td>
+<td>判断 <span class="math-inline">\(S\)</span> 更 fitter 0.5；指出"覆盖更少却更 fitter"并解释"距离项提供梯度"1</td>
 </tr>
 <tr>
 <td>(c)</td>
@@ -1016,164 +1004,164 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong>fitness 方向记反</strong>：<code>f_B</code> <strong>越小越 fitter</strong>。</li>
-<li><strong>忘记 <code>|F|-|F_T|</code> 项</strong>（直接拿 <code>Σ d</code> 比较）。本题两边都是 3，虽然不改变结论，但<strong>不给分</strong>——公式完整性是评分点。</li>
+<li><strong>fitness 方向记反</strong>：<span class="math-inline">\(f_B\)</span> <strong>越小越 fitter</strong>。</li>
+<li><strong>忘记 <span class="math-inline">\(|F|-|F_T|\)</span> 项</strong>（直接拿 <span class="math-inline">\(\sum d\)</span> 比较）。本题两边都是 3，虽然不改变结论，但<strong>不给分</strong>——公式完整性是评分点。</li>
 <li><strong>在 (c) 里答"选 fitness 最小的"</strong>。这是幻灯片明确警告的陷阱。</li>
-<li><strong>已覆盖分支还加 0.1</strong>：约定是"已覆盖 ⇒ <code>d=0</code>"，不是 <code>0+0.1=0.1</code>。若 <code>T</code> 的 <code>b_1</code> 被算成 <code>v=0.091</code>，<code>f_B(T)</code> 会变成 <code>4.871</code>，虽仍大于 <code>S</code>，但中间值全错。</li>
+<li><strong>已覆盖分支还加 0.1</strong>：约定是"已覆盖 ⇒ <span class="math-inline">\(d=0\)</span>"，不是 <span class="math-inline">\(0+0.1=0.1\)</span>。若 <span class="math-inline">\(T\)</span> 的 <span class="math-inline">\(b_1\)</span> 被算成 <span class="math-inline">\(v=0.091\)</span>，<span class="math-inline">\(f_B(T)\)</span> 会变成 <span class="math-inline">\(4.871\)</span>，虽仍大于 <span class="math-inline">\(S\)</span>，但中间值全错。</li>
 </ol>
 <hr />
 <h2>Q7（8 分）Tarantula</h2>
 <h3>标答</h3>
-<p><strong>(a)（2 分）</strong> <code>NF=3</code>（<code>T_1,T_2,T_3</code>），<code>NS=7</code>（<code>T_4,…,T_10</code>）。</p>
+<p><strong>(a)（2 分）</strong> <span class="math-inline">\(NF=3\)</span>（<span class="math-inline">\(T_1,T_2,T_3\)</span>），<span class="math-inline">\(NS=7\)</span>（<span class="math-inline">\(T_4,\dots,T_{10}\)</span>）。</p>
 <table>
 <thead>
 <tr>
 <th>语句</th>
 <th>覆盖它的测试</th>
-<th><code>NEF</code></th>
-<th><code>NES</code></th>
+<th><span class="math-inline">\(NEF\)</span></th>
+<th><span class="math-inline">\(NES\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>S_1</code></td>
-<td><code>T_1</code>–<code>T_10</code></td>
+<td><span class="math-inline">\(S_1\)</span></td>
+<td><span class="math-inline">\(T_1\)</span>–<span class="math-inline">\(T_{10}\)</span></td>
 <td>3</td>
 <td>7</td>
 </tr>
 <tr>
-<td><code>S_2</code></td>
-<td><code>T_1</code>–<code>T_8</code></td>
+<td><span class="math-inline">\(S_2\)</span></td>
+<td><span class="math-inline">\(T_1\)</span>–<span class="math-inline">\(T_8\)</span></td>
 <td>3</td>
 <td>5</td>
 </tr>
 <tr>
-<td><code>S_3</code></td>
-<td><code>T_1</code>–<code>T_10</code></td>
+<td><span class="math-inline">\(S_3\)</span></td>
+<td><span class="math-inline">\(T_1\)</span>–<span class="math-inline">\(T_{10}\)</span></td>
 <td>3</td>
 <td>7</td>
 </tr>
 <tr>
-<td><code>S_4</code></td>
-<td><code>T_1,T_2,T_3,T_4,T_5,T_6,T_7</code></td>
+<td><span class="math-inline">\(S_4\)</span></td>
+<td><span class="math-inline">\(T_1,T_2,T_3,T_4,T_5,T_6,T_7\)</span></td>
 <td>3</td>
 <td>4</td>
 </tr>
 <tr>
-<td><code>S_5</code></td>
-<td><code>T_1,T_2,T_3,T_5</code></td>
+<td><span class="math-inline">\(S_5\)</span></td>
+<td><span class="math-inline">\(T_1,T_2,T_3,T_5\)</span></td>
 <td><strong>3</strong></td>
 <td><strong>1</strong></td>
 </tr>
 <tr>
-<td><code>S_6</code></td>
-<td><code>T_1,T_2,T_4,T_5,T_6,T_7</code></td>
+<td><span class="math-inline">\(S_6\)</span></td>
+<td><span class="math-inline">\(T_1,T_2,T_4,T_5,T_6,T_7\)</span></td>
 <td>2</td>
 <td>4</td>
 </tr>
 <tr>
-<td><code>S_7</code></td>
-<td><code>T_4,T_8,T_9</code></td>
+<td><span class="math-inline">\(S_7\)</span></td>
+<td><span class="math-inline">\(T_4,T_8,T_9\)</span></td>
 <td>0</td>
 <td>3</td>
 </tr>
 <tr>
-<td><code>S_8</code></td>
-<td><code>T_9,T_10</code></td>
+<td><span class="math-inline">\(S_8\)</span></td>
+<td><span class="math-inline">\(T_9,T_{10}\)</span></td>
 <td>0</td>
 <td>2</td>
 </tr>
 </tbody>
 </table>
-<p><strong>(b)（3 分）</strong> <code>X=NEF/3</code>，<code>Y=NES/7</code>：</p>
+<p><strong>(b)（3 分）</strong> <span class="math-inline">\(X=NEF/3\)</span>，<span class="math-inline">\(Y=NES/7\)</span>：</p>
 <table>
 <thead>
 <tr>
 <th>语句</th>
-<th><code>NEF</code></th>
-<th><code>NES</code></th>
-<th><code>X=NEF/NF</code></th>
-<th><code>Y=NES/NS</code></th>
-<th><code>X+Y</code></th>
-<th>Tarantula <code>=(X)/(X+Y)</code></th>
+<th><span class="math-inline">\(NEF\)</span></th>
+<th><span class="math-inline">\(NES\)</span></th>
+<th><span class="math-inline">\(X=NEF/NF\)</span></th>
+<th><span class="math-inline">\(Y=NES/NS\)</span></th>
+<th><span class="math-inline">\(X+Y\)</span></th>
+<th>Tarantula <span class="math-inline">\(=\frac{X}{X+Y}\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>S_1</code></td>
+<td><span class="math-inline">\(S_1\)</span></td>
 <td>3</td>
 <td>7</td>
-<td><code>3/3=1.000</code></td>
-<td><code>7/7=1.000</code></td>
+<td><span class="math-inline">\(3/3=1.000\)</span></td>
+<td><span class="math-inline">\(7/7=1.000\)</span></td>
 <td>2.000</td>
-<td><code>1/2=</code> <strong>0.500</strong></td>
+<td><span class="math-inline">\(1/2=\)</span> <strong>0.500</strong></td>
 </tr>
 <tr>
-<td><code>S_2</code></td>
+<td><span class="math-inline">\(S_2\)</span></td>
 <td>3</td>
 <td>5</td>
-<td><code>1.000</code></td>
-<td><code>5/7=0.714</code></td>
+<td><span class="math-inline">\(1.000\)</span></td>
+<td><span class="math-inline">\(5/7=0.714\)</span></td>
 <td>1.714</td>
-<td><code>1/1.714=</code> <strong>0.583</strong></td>
+<td><span class="math-inline">\(1/1.714=\)</span> <strong>0.583</strong></td>
 </tr>
 <tr>
-<td><code>S_3</code></td>
+<td><span class="math-inline">\(S_3\)</span></td>
 <td>3</td>
 <td>7</td>
-<td><code>1.000</code></td>
-<td><code>1.000</code></td>
+<td><span class="math-inline">\(1.000\)</span></td>
+<td><span class="math-inline">\(1.000\)</span></td>
 <td>2.000</td>
 <td><strong>0.500</strong></td>
 </tr>
 <tr>
-<td><code>S_4</code></td>
+<td><span class="math-inline">\(S_4\)</span></td>
 <td>3</td>
 <td>4</td>
-<td><code>1.000</code></td>
-<td><code>4/7=0.571</code></td>
+<td><span class="math-inline">\(1.000\)</span></td>
+<td><span class="math-inline">\(4/7=0.571\)</span></td>
 <td>1.571</td>
-<td><code>1/1.571=</code> <strong>0.636</strong></td>
+<td><span class="math-inline">\(1/1.571=\)</span> <strong>0.636</strong></td>
 </tr>
 <tr>
-<td><code>S_5</code></td>
+<td><span class="math-inline">\(S_5\)</span></td>
 <td>3</td>
 <td>1</td>
-<td><code>1.000</code></td>
-<td><code>1/7=0.143</code></td>
+<td><span class="math-inline">\(1.000\)</span></td>
+<td><span class="math-inline">\(1/7=0.143\)</span></td>
 <td>1.143</td>
-<td><code>1/1.143=</code> <strong>0.875</strong></td>
+<td><span class="math-inline">\(1/1.143=\)</span> <strong>0.875</strong></td>
 </tr>
 <tr>
-<td><code>S_6</code></td>
+<td><span class="math-inline">\(S_6\)</span></td>
 <td>2</td>
 <td>4</td>
-<td><code>2/3=0.667</code></td>
-<td><code>0.571</code></td>
+<td><span class="math-inline">\(2/3=0.667\)</span></td>
+<td><span class="math-inline">\(0.571\)</span></td>
 <td>1.238</td>
-<td><code>0.667/1.238=</code> <strong>0.538</strong></td>
+<td><span class="math-inline">\(0.667/1.238=\)</span> <strong>0.538</strong></td>
 </tr>
 <tr>
-<td><code>S_7</code></td>
+<td><span class="math-inline">\(S_7\)</span></td>
 <td>0</td>
 <td>3</td>
-<td><code>0.000</code></td>
-<td><code>0.429</code></td>
+<td><span class="math-inline">\(0.000\)</span></td>
+<td><span class="math-inline">\(0.429\)</span></td>
 <td>0.429</td>
 <td><strong>0.000</strong></td>
 </tr>
 <tr>
-<td><code>S_8</code></td>
+<td><span class="math-inline">\(S_8\)</span></td>
 <td>0</td>
 <td>2</td>
-<td><code>0.000</code></td>
-<td><code>0.286</code></td>
+<td><span class="math-inline">\(0.000\)</span></td>
+<td><span class="math-inline">\(0.286\)</span></td>
 <td>0.286</td>
 <td><strong>0.000</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong><code>0/0</code> 的处理</strong>：本题没有语句出现 <code>NEF=NES=0</code>；若出现（语句从未被执行），按惯例记 <strong>0.0</strong>（幻灯片做法）。</p>
+<p><strong><span class="math-inline">\(0/0\)</span> 的处理</strong>：本题没有语句出现 <span class="math-inline">\(NEF=NES=0\)</span>；若出现（语句从未被执行），按惯例记 <strong>0.0</strong>（幻灯片做法）。</p>
 <p><strong>(c)（1.5 分）</strong> 排名（<strong>并列规则：同分并列，名次按 competition ranking，下一条跳过已用名次</strong>）：</p>
 <table>
 <thead>
@@ -1186,45 +1174,44 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tbody>
 <tr>
 <td><strong>1</strong></td>
-<td><code>S_5</code></td>
+<td><span class="math-inline">\(S_5\)</span></td>
 <td><strong>0.875</strong></td>
 </tr>
 <tr>
 <td>2</td>
-<td><code>S_4</code></td>
+<td><span class="math-inline">\(S_4\)</span></td>
 <td>0.636</td>
 </tr>
 <tr>
 <td>3</td>
-<td><code>S_2</code></td>
+<td><span class="math-inline">\(S_2\)</span></td>
 <td>0.583</td>
 </tr>
 <tr>
 <td>4</td>
-<td><code>S_6</code></td>
+<td><span class="math-inline">\(S_6\)</span></td>
 <td>0.538</td>
 </tr>
 <tr>
 <td><strong>5（并列）</strong></td>
-<td><code>S_1</code>、<code>S_3</code></td>
+<td><span class="math-inline">\(S_1\)</span>、<span class="math-inline">\(S_3\)</span></td>
 <td>0.500</td>
 </tr>
 <tr>
 <td><strong>7（并列）</strong></td>
-<td><code>S_7</code>、<code>S_8</code></td>
+<td><span class="math-inline">\(S_7\)</span>、<span class="math-inline">\(S_8\)</span></td>
 <td>0.000</td>
 </tr>
 </tbody>
 </table>
-<p><strong>(d)（0.5 分）</strong> rank 1 = <strong><code>S_5</code></strong>。因为它 <strong><code>X=1.000</code></strong>（<strong>全部</strong> 3 个失败测试都执行了它，参与率已到上限，没有扣分空间）而 <strong><code>Y=0.143</code></strong>（7 个通过测试里只有 <code>T_5</code> 执行过它，"陪跑"极少），于是分母 <code>X+Y=1.143</code> 很小 ⇒ 分数被推到 <code>0.875</code>。<strong>"只在失败里出现、很少在通过里出现"是最可疑的形状。</strong></p>
+<p><strong>(d)（0.5 分）</strong> rank 1 = <strong><span class="math-inline">\(S_5\)</span></strong>。因为它 <strong><span class="math-inline">\(X=1.000\)</span></strong>（<strong>全部</strong> 3 个失败测试都执行了它，参与率已到上限，没有扣分空间）而 <strong><span class="math-inline">\(Y=0.143\)</span></strong>（7 个通过测试里只有 <span class="math-inline">\(T_5\)</span> 执行过它，"陪跑"极少），于是分母 <span class="math-inline">\(X+Y=1.143\)</span> 很小 ⇒ 分数被推到 <span class="math-inline">\(0.875\)</span>。<strong>"只在失败里出现、很少在通过里出现"是最可疑的形状。</strong></p>
 <p><strong>(e)（1 分）</strong></p>
 <ul>
-<li><strong><code>T_5</code> 是 coincidental-correctness 的那个通过测试</strong>：它的覆盖谱是 <code>S_1,S_2,S_3,S_4,S_5,S_6</code>，与失败测试 <code>T_1</code>（同样覆盖 <code>S_1,…,S_6</code>）<strong>完全相同</strong> —— 它执行了 <code>S_5</code> 却仍然通过。</li>
-<li>删掉 <code>T_5</code> 后：<code>NS:7→6</code>，<code>S_5</code> 的 <code>NES:1→0</code> ⇒ <code>Y=0</code>，</li>
+<li><strong><span class="math-inline">\(T_5\)</span> 是 coincidental-correctness 的那个通过测试</strong>：它的覆盖谱是 <span class="math-inline">\(\{S_1,S_2,S_3,S_4,S_5,S_6\}\)</span>，与失败测试 <span class="math-inline">\(T_1\)</span>（同样覆盖 <span class="math-inline">\(\{S_1,\dots,S_6\}\)</span>）<strong>完全相同</strong> —— 它执行了 <span class="math-inline">\(S_5\)</span> 却仍然通过。</li>
+<li>删掉 <span class="math-inline">\(T_5\)</span> 后：<span class="math-inline">\(NS:7\to6\)</span>，<span class="math-inline">\(S_5\)</span> 的 <span class="math-inline">\(NES:1\to0\)</span> ⇒ <span class="math-inline">\(Y=0\)</span>，</li>
 </ul>
-<pre><code>T(S_5)=(1/3)/(1/3+0)=1.000
-</code></pre>
-<p>（同时 <code>S_4→0.667</code>、<code>S_2→0.600</code>、<code>S_6→0.571</code> —— 真 bug 的相对优势被整体拉大，这就是幻灯片 <code>0.833→1.0</code> 的同一现象。）</p>
+<p><div class="math-display">\[T(S_5)=\frac{1/3}{1/3+0}=\mathbf{1.000}\]</div></p>
+<p>（同时 <span class="math-inline">\(S_4\to0.667\)</span>、<span class="math-inline">\(S_2\to0.600\)</span>、<span class="math-inline">\(S_6\to0.571\)</span> —— 真 bug 的相对优势被整体拉大，这就是幻灯片 <span class="math-inline">\(0.833\to1.0\)</span> 的同一现象。）</p>
 <h3>评分点拆解</h3>
 <table>
 <thead>
@@ -1238,36 +1225,36 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>(a)</td>
 <td>2</td>
-<td><code>NF=3</code>、<code>NS=7</code> <strong>0.5</strong>；8 行 <code>NEF</code>/<code>NES</code> <strong>1.5</strong>（每错 1 行扣 0.2，<code>S_5</code> 的 <code>NES=1</code> 错则本行全扣）</td>
+<td><span class="math-inline">\(NF=3\)</span>、<span class="math-inline">\(NS=7\)</span> <strong>0.5</strong>；8 行 <span class="math-inline">\(NEF\)</span>/<span class="math-inline">\(NES\)</span> <strong>1.5</strong>（每错 1 行扣 0.2，<span class="math-inline">\(S_5\)</span> 的 <span class="math-inline">\(NES=1\)</span> 错则本行全扣）</td>
 </tr>
 <tr>
 <td>(b)</td>
 <td>3</td>
-<td>8 行的 <code>X</code>、<code>Y</code>、最终值合计 3 分（约每行 0.375；错 1–2 行只扣 0.4，错 <code>S_5</code> 一行扣 0.6）；<strong>只给最终值不给 <code>X,Y</code>：本小问最多 1.5 分</strong></td>
+<td>8 行的 <span class="math-inline">\(X\)</span>、<span class="math-inline">\(Y\)</span>、最终值合计 3 分（约每行 0.375；错 1–2 行只扣 0.4，错 <span class="math-inline">\(S_5\)</span> 一行扣 0.6）；<strong>只给最终值不给 <span class="math-inline">\(X,Y\)</span>：本小问最多 1.5 分</strong></td>
 </tr>
 <tr>
 <td>(c)</td>
 <td>1.5</td>
-<td>顺序正确 1（<code>S_5</code> 必须第 1）；并列写清 0.5（不写并列规则又给出两个不同名次扣 0.5）</td>
+<td>顺序正确 1（<span class="math-inline">\(S_5\)</span> 必须第 1）；并列写清 0.5（不写并列规则又给出两个不同名次扣 0.5）</td>
 </tr>
 <tr>
 <td>(d)</td>
 <td>0.5</td>
-<td>指出 <code>S_5</code> + 用 <code>X=1</code>、<code>Y=1/7</code> 解释</td>
+<td>指出 <span class="math-inline">\(S_5\)</span> + 用 <span class="math-inline">\(X=1\)</span>、<span class="math-inline">\(Y=1/7\)</span> 解释</td>
 </tr>
 <tr>
 <td>(e)</td>
 <td>1</td>
-<td>指出 <code>T_5</code>（覆盖谱与 <code>T_1</code> 相同）0.5；算出 <code>1.000</code> 0.5</td>
+<td>指出 <span class="math-inline">\(T_5\)</span>（覆盖谱与 <span class="math-inline">\(T_1\)</span> 相同）0.5；算出 <span class="math-inline">\(1.000\)</span> 0.5</td>
 </tr>
 </tbody>
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong><code>NES</code> 与 <code>NS</code> 混用</strong>：把 <code>Y</code> 写成 <code>NES/NF</code> 或 <code>NES/(NEF+NES)</code>，整题全错。<code>Y=NES/NS</code>，分母是<strong>全部通过测试数（常量 7）</strong>。</li>
-<li><strong>逐行重算 <code>NF,NS</code></strong>：<code>NF</code>、<code>NS</code> 是<strong>全矩阵常量</strong>，只有 <code>NEF,NES</code> 随语句变。</li>
-<li><strong>不写并列规则</strong>：<code>S_1</code> 与 <code>S_3</code> 同分 0.500，若写成"第 5、第 6"必须说明按行号打破并列；否则扣分。</li>
-<li>把 <code>S_2</code>（0.583）排在 <code>S_4</code>（0.636）前面 —— 都是 <code>X=1</code>，应比较 <code>Y</code>：<code>Y</code> 越小越可疑。</li>
+<li><strong><span class="math-inline">\(NES\)</span> 与 <span class="math-inline">\(NS\)</span> 混用</strong>：把 <span class="math-inline">\(Y\)</span> 写成 <span class="math-inline">\(NES/NF\)</span> 或 <span class="math-inline">\(NES/(NEF+NES)\)</span>，整题全错。<span class="math-inline">\(Y=NES/NS\)</span>，分母是<strong>全部通过测试数（常量 7）</strong>。</li>
+<li><strong>逐行重算 <span class="math-inline">\(NF,NS\)</span></strong>：<span class="math-inline">\(NF\)</span>、<span class="math-inline">\(NS\)</span> 是<strong>全矩阵常量</strong>，只有 <span class="math-inline">\(NEF,NES\)</span> 随语句变。</li>
+<li><strong>不写并列规则</strong>：<span class="math-inline">\(S_1\)</span> 与 <span class="math-inline">\(S_3\)</span> 同分 0.500，若写成"第 5、第 6"必须说明按行号打破并列；否则扣分。</li>
+<li>把 <span class="math-inline">\(S_2\)</span>（0.583）排在 <span class="math-inline">\(S_4\)</span>（0.636）前面 —— 都是 <span class="math-inline">\(X=1\)</span>，应比较 <span class="math-inline">\(Y\)</span>：<span class="math-inline">\(Y\)</span> 越小越可疑。</li>
 </ol>
 <hr />
 <h2>Q8（8 分）变异测试</h2>
@@ -1277,19 +1264,19 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <table>
 <thead>
 <tr>
-<th>输入 <code>v</code></th>
+<th>输入 <span class="math-inline">\(v\)</span></th>
 <th>原程序</th>
-<th><code>M_1</code></th>
-<th><code>M_2</code></th>
-<th><code>M_3</code></th>
-<th><code>M_4</code></th>
-<th><code>M_5</code></th>
-<th><code>M_6</code></th>
+<th><span class="math-inline">\(M_1\)</span></th>
+<th><span class="math-inline">\(M_2\)</span></th>
+<th><span class="math-inline">\(M_3\)</span></th>
+<th><span class="math-inline">\(M_4\)</span></th>
+<th><span class="math-inline">\(M_5\)</span></th>
+<th><span class="math-inline">\(M_6\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>-3</code></td>
+<td><span class="math-inline">\(-3\)</span></td>
 <td>0</td>
 <td>0</td>
 <td><strong>-1</strong></td>
@@ -1299,7 +1286,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td>0</td>
 </tr>
 <tr>
-<td><code>0</code></td>
+<td><span class="math-inline">\(0\)</span></td>
 <td>0</td>
 <td>0</td>
 <td><strong>-1</strong></td>
@@ -1309,7 +1296,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td>0</td>
 </tr>
 <tr>
-<td><code>6</code></td>
+<td><span class="math-inline">\(6\)</span></td>
 <td>6</td>
 <td>6</td>
 <td>6</td>
@@ -1319,7 +1306,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td>6</td>
 </tr>
 <tr>
-<td><code>20</code></td>
+<td><span class="math-inline">\(20\)</span></td>
 <td>10</td>
 <td>10</td>
 <td>10</td>
@@ -1335,16 +1322,16 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <thead>
 <tr>
 <th>Mutant</th>
-<th><code>T_1(-3)</code></th>
-<th><code>T_2(0)</code></th>
-<th><code>T_3(6)</code></th>
-<th><code>T_4(20)</code></th>
+<th><span class="math-inline">\(T_1(-3)\)</span></th>
+<th><span class="math-inline">\(T_2(0)\)</span></th>
+<th><span class="math-inline">\(T_3(6)\)</span></th>
+<th><span class="math-inline">\(T_4(20)\)</span></th>
 <th>结论</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>M_1</code></td>
+<td><span class="math-inline">\(M_1\)</span></td>
 <td></td>
 <td></td>
 <td></td>
@@ -1352,7 +1339,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td><strong>surviving（实为 equivalent）</strong></td>
 </tr>
 <tr>
-<td><code>M_2</code></td>
+<td><span class="math-inline">\(M_2\)</span></td>
 <td><strong>杀</strong></td>
 <td><strong>杀</strong></td>
 <td></td>
@@ -1360,7 +1347,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td>killed</td>
 </tr>
 <tr>
-<td><code>M_3</code></td>
+<td><span class="math-inline">\(M_3\)</span></td>
 <td></td>
 <td></td>
 <td></td>
@@ -1368,7 +1355,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td><strong>surviving</strong></td>
 </tr>
 <tr>
-<td><code>M_4</code></td>
+<td><span class="math-inline">\(M_4\)</span></td>
 <td></td>
 <td></td>
 <td></td>
@@ -1376,7 +1363,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td>killed</td>
 </tr>
 <tr>
-<td><code>M_5</code></td>
+<td><span class="math-inline">\(M_5\)</span></td>
 <td></td>
 <td><strong>杀</strong></td>
 <td><strong>杀</strong></td>
@@ -1384,7 +1371,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td>killed</td>
 </tr>
 <tr>
-<td><code>M_6</code></td>
+<td><span class="math-inline">\(M_6\)</span></td>
 <td></td>
 <td></td>
 <td></td>
@@ -1394,32 +1381,31 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </tbody>
 </table>
 <p><strong>killed 的判定规则</strong>：对该 mutant 的<strong>行</strong>做 <strong>OR</strong> —— <strong>至少一个</strong>测试的输出与该 mutant 不同，就算 killed（不是"所有测试都不同"，也不是"覆盖到就算"）。strongly kill 要求 <strong>R + I + P</strong> 三者同时成立（输出真的不同）。</p>
-<p><strong>(b)（2 分）</strong> <strong><code>M_1</code> 是 equivalent mutant。</strong> 证明（对 <code>v</code> 分三段）：</p>
+<p><strong>(b)（2 分）</strong> <strong><span class="math-inline">\(M_1\)</span> 是 equivalent mutant。</strong> 证明（对 <span class="math-inline">\(v\)</span> 分三段）：</p>
 <ul>
-<li><code>v&lt;0</code>：原程序 <code>v&lt;0</code> 为真 ⇒ <code>r=0</code>；<code>M_1</code> 的 <code>v&lt;=0</code> 也为真 ⇒ <code>r=0</code>。<strong>相同</strong>。</li>
-<li><code>v=0</code>：原程序 <code>v&lt;0</code> 为假、<code>v&gt;10</code> 为假 ⇒ 走 <code>else</code>，<code>r=v=0</code>；<code>M_1</code> 的 <code>v&lt;=0</code> 为真 ⇒ <code>r=0</code>。<strong>相同</strong>。</li>
-<li><code>v&gt;0</code>：原程序 <code>v&lt;0</code> 为假；<code>M_1</code> 的 <code>v&lt;=0</code> 也为假 ⇒ 两者此后执行<strong>完全相同</strong>的代码。<strong>相同</strong>。</li>
+<li><span class="math-inline">\(v&lt;0\)</span>：原程序 <code>v&lt;0</code> 为真 ⇒ <span class="math-inline">\(r=0\)</span>；<span class="math-inline">\(M_1\)</span> 的 <code>v&lt;=0</code> 也为真 ⇒ <span class="math-inline">\(r=0\)</span>。<strong>相同</strong>。</li>
+<li><span class="math-inline">\(v=0\)</span>：原程序 <code>v&lt;0</code> 为假、<code>v&gt;10</code> 为假 ⇒ 走 <code>else</code>，<span class="math-inline">\(r=v=0\)</span>；<span class="math-inline">\(M_1\)</span> 的 <code>v&lt;=0</code> 为真 ⇒ <span class="math-inline">\(r=0\)</span>。<strong>相同</strong>。</li>
+<li><span class="math-inline">\(v&gt;0\)</span>：原程序 <code>v&lt;0</code> 为假；<span class="math-inline">\(M_1\)</span> 的 <code>v&lt;=0</code> 也为假 ⇒ 两者此后执行<strong>完全相同</strong>的代码。<strong>相同</strong>。</li>
 </ul>
-<p>⇒ 对<strong>任意</strong> <code>v</code> 两者输出相同 ⇒ 不存在能杀死它的测试 ⇒ <strong>equivalent</strong>，必须从 <code>MS</code> 的分母中剔除。</p>
+<p>⇒ 对<strong>任意</strong> <span class="math-inline">\(v\)</span> 两者输出相同 ⇒ 不存在能杀死它的测试 ⇒ <strong>equivalent</strong>，必须从 <span class="math-inline">\(MS\)</span> 的分母中剔除。</p>
 <blockquote>
-<p>关键：<code>v=0</code> 时两条路都得到 <code>r=0</code>（边界值上"多覆盖"了但结果不变），这正是"跑测试杀不死"<strong>不等于</strong>"等价"、而等价需要<strong>论证</strong>的原因。</p>
+<p>关键：<code>v=0</code> 时两条路都得到 <span class="math-inline">\(r=0\)</span>（边界值上"多覆盖"了但结果不变），这正是"跑测试杀不死"<strong>不等于</strong>"等价"、而等价需要<strong>论证</strong>的原因。</p>
 </blockquote>
 <p><strong>(c)（2 分）</strong></p>
 <ul>
-<li>killed = <code>M_2,M_4,M_5,M_6</code> = <strong>4</strong> 个。</li>
-<li>有效 mutant 总数 = <code>6</code>；equivalent = <code>1</code>（<code>M_1</code>）。</li>
+<li>killed = <span class="math-inline">\(\{M_2,M_4,M_5,M_6\}\)</span> = <strong>4</strong> 个。</li>
+<li>有效 mutant 总数 = <span class="math-inline">\(6\)</span>；equivalent = <span class="math-inline">\(1\)</span>（<span class="math-inline">\(M_1\)</span>）。</li>
 </ul>
-<pre><code>MS=(#killed)/(#total-#equivalent)=(4)/(6-1)=(4)/(5)=0.800=80.0%
-</code></pre>
+<p><div class="math-display">\[MS=\frac{\#\text{killed}}{\#\text{total}-\#\text{equivalent}}=\frac{4}{6-1}=\frac{4}{5}=\mathbf{0.800=80.0\%}\]</div></p>
 <ul>
 <li>理由：equivalent mutant 在数学上<strong>不可能被杀死</strong>，留在分母会使 100% 永远不可达。</li>
-<li><strong><code>M_7</code>（Deletion，<code>r = v;</code> 被删 ⇒ javac 报 "variable r might not have been initialized"）是 stillborn mutant</strong>：句法/语义上非法、<strong>编译不过</strong>，因此</li>
+<li><strong><span class="math-inline">\(M_7\)</span>（Deletion，<code>r = v;</code> 被删 ⇒ javac 报 "variable r might not have been initialized"）是 stillborn mutant</strong>：句法/语义上非法、<strong>编译不过</strong>，因此</li>
 <li><strong>不计入分子</strong>（它不是 killed）；</li>
 <li><strong>不计入分母</strong>（它不是合法 mutant，既非 killed 也非 alive）。</li>
-<li>此时 <code>MS</code> 仍为 <code>4/(6-1)=80.0%</code>（<code>M_7</code> 完全不参与计算）。若错误地把 <code>M_7</code> 放进分母会得 <code>4/6=66.7%</code>，<strong>低估</strong>测试集。</li>
+<li>此时 <span class="math-inline">\(MS\)</span> 仍为 <span class="math-inline">\(4/(6-1)=\mathbf{80.0\%}\)</span>（<span class="math-inline">\(M_7\)</span> 完全不参与计算）。若错误地把 <span class="math-inline">\(M_7\)</span> 放进分母会得 <span class="math-inline">\(4/6=66.7\%\)</span>，<strong>低估</strong>测试集。</li>
 </ul>
 <p><strong>(d)（2 分）</strong></p>
-<p><strong>(i)</strong> 杀死 <code>M_3</code>（<code>v &gt; 11</code>）需要 <code>v=11</code>：</p>
+<p><strong>(i)</strong> 杀死 <span class="math-inline">\(M_3\)</span>（<code>v &gt; 11</code>）需要 <span class="math-inline">\(v=11\)</span>：</p>
 <table>
 <thead>
 <tr>
@@ -1430,15 +1416,15 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tbody>
 <tr>
 <td>原程序</td>
-<td><code>11&lt;0</code> 假，<code>11&gt;10</code> <strong>真</strong> ⇒ <code>r=10</code></td>
+<td><span class="math-inline">\(11&lt;0\)</span> 假，<span class="math-inline">\(11&gt;10\)</span> <strong>真</strong> ⇒ <span class="math-inline">\(r=10\)</span></td>
 </tr>
 <tr>
-<td><code>M_3</code></td>
-<td><code>11&lt;0</code> 假，<code>11&gt;11</code> <strong>假</strong> ⇒ 走 <code>else</code>，<code>r=v=11</code></td>
+<td><span class="math-inline">\(M_3\)</span></td>
+<td><span class="math-inline">\(11&lt;0\)</span> 假，<span class="math-inline">\(11&gt;11\)</span> <strong>假</strong> ⇒ 走 <code>else</code>，<span class="math-inline">\(r=v=11\)</span></td>
 </tr>
 </tbody>
 </table>
-<p><code>10≠11</code> ⇒ <strong>killed</strong>。原理：<code>M_3</code> 把阈值从 10 挪到 11，只有取<strong>新边界值 11</strong> 才能暴露 —— 这是"变异测试逼出边界值测试"的经典例子。</p>
+<p><span class="math-inline">\(10\neq11\)</span> ⇒ <strong>killed</strong>。原理：<span class="math-inline">\(M_3\)</span> 把阈值从 10 挪到 11，只有取<strong>新边界值 11</strong> 才能暴露 —— 这是"变异测试逼出边界值测试"的经典例子。</p>
 <p><strong>(ii)</strong> 算子归类：</p>
 <table>
 <thead>
@@ -1450,17 +1436,17 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </thead>
 <tbody>
 <tr>
-<td><code>M_1</code>：<code>&lt;</code> → <code>&lt;=</code></td>
+<td><span class="math-inline">\(M_1\)</span>：<code>&lt;</code> → <code>&lt;=</code></td>
 <td><strong>Replacement</strong></td>
 <td><strong>ROR</strong>（Relational Operator Replacement）</td>
 </tr>
 <tr>
-<td><code>M_3</code>：<code>v &gt; 10</code> → <code>v &gt; 11</code></td>
+<td><span class="math-inline">\(M_3\)</span>：<code>v &gt; 10</code> → <code>v &gt; 11</code></td>
 <td><strong>Replacement</strong>（替换整个 InfixExpression / 常量）</td>
 <td><strong>ROR</strong> 的常量变体（也可写 CRP 常量替换）</td>
 </tr>
 <tr>
-<td><code>M_6</code>：<code>v &gt; 10</code> → <code>v &gt; 10 &amp;&amp; v &lt; 15</code></td>
+<td><span class="math-inline">\(M_6\)</span>：<code>v &gt; 10</code> → <code>v &gt; 10 &amp;&amp; v &lt; 15</code></td>
 <td><strong>Tightening Condition</strong></td>
 <td>—（收紧条件；Loosening 就是把 <code>&amp;&amp;</code> 换成 <code>\|\|</code>）</td>
 </tr>
@@ -1484,26 +1470,26 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>(b)</td>
 <td>2</td>
-<td>指出 <code>M_1</code> <strong>0.5</strong>；分三段（<code>&lt;0</code>、<code>=0</code>、<code>&gt;0</code>）论证 <strong>1.5</strong>。只写"测试杀不死它"<strong>得 0 分</strong>（题目明确禁止）</td>
+<td>指出 <span class="math-inline">\(M_1\)</span> <strong>0.5</strong>；分三段（<span class="math-inline">\(&lt;0\)</span>、<span class="math-inline">\(=0\)</span>、<span class="math-inline">\(&gt;0\)</span>）论证 <strong>1.5</strong>。只写"测试杀不死它"<strong>得 0 分</strong>（题目明确禁止）</td>
 </tr>
 <tr>
 <td>(c)</td>
 <td>2</td>
-<td><code>MS=4/5=80%</code> 且写出分子分母 <strong>1.5</strong>（不扣 equivalent 得 0.5）；<code>M_7</code> 属于 stillborn、<strong>分子分母都不计</strong> <strong>0.5</strong></td>
+<td><span class="math-inline">\(MS=4/5=80\%\)</span> 且写出分子分母 <strong>1.5</strong>（不扣 equivalent 得 0.5）；<span class="math-inline">\(M_7\)</span> 属于 stillborn、<strong>分子分母都不计</strong> <strong>0.5</strong></td>
 </tr>
 <tr>
 <td>(d)</td>
 <td>2</td>
-<td>(i) <code>v=11</code> + 两个输出验证 <strong>1</strong>；(ii) 三个算子各 0.33（<code>M_1</code> 与 <code>M_3</code> 都答 ROR/Replacement 即可）</td>
+<td>(i) <span class="math-inline">\(v=11\)</span> + 两个输出验证 <strong>1</strong>；(ii) 三个算子各 0.33（<span class="math-inline">\(M_1\)</span> 与 <span class="math-inline">\(M_3\)</span> 都答 ROR/Replacement 即可）</td>
 </tr>
 </tbody>
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong>把 <code>M_1</code> 标成 surviving 就完事</strong>：surviving 是"现有测试杀不死"，<strong>equivalent</strong> 是"任何测试都杀不死"，需要<strong>证明</strong>。反过来，把每个 surviving 都当成 equivalent 也是错的。</li>
-<li><strong><code>MS</code> 分母不减 equivalent</strong>：得 <code>4/6=66.7%</code>，上限永远到不了 100%。</li>
-<li><strong>把 stillborn 计入</strong>：<code>M_7</code> 编译不过，既不是 killed 也不是 alive，<strong>不进分母</strong>。</li>
-<li><strong><code>M_5</code> 只写被 <code>T_3</code> 杀</strong>：<code>T_2</code>（<code>v=0</code>）也会杀它（<code>r=v-1=-1</code>）。行内 OR，写漏不影响结论，但输出表若把 <code>M_5(0)</code> 算成 0 就错了。</li>
+<li><strong>把 <span class="math-inline">\(M_1\)</span> 标成 surviving 就完事</strong>：surviving 是"现有测试杀不死"，<strong>equivalent</strong> 是"任何测试都杀不死"，需要<strong>证明</strong>。反过来，把每个 surviving 都当成 equivalent 也是错的。</li>
+<li><strong><span class="math-inline">\(MS\)</span> 分母不减 equivalent</strong>：得 <span class="math-inline">\(4/6=66.7\%\)</span>，上限永远到不了 100%。</li>
+<li><strong>把 stillborn 计入</strong>：<span class="math-inline">\(M_7\)</span> 编译不过，既不是 killed 也不是 alive，<strong>不进分母</strong>。</li>
+<li><strong><span class="math-inline">\(M_5\)</span> 只写被 <span class="math-inline">\(T_3\)</span> 杀</strong>：<span class="math-inline">\(T_2\)</span>（<span class="math-inline">\(v=0\)</span>）也会杀它（<span class="math-inline">\(r=v-1=-1\)</span>）。行内 OR，写漏不影响结论，但输出表若把 <span class="math-inline">\(M_5(0)\)</span> 算成 0 就错了。</li>
 </ol>
 <hr />
 <h2>Q9（8 分）自动程序修复</h2>
@@ -1520,25 +1506,25 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </thead>
 <tbody>
 <tr>
-<td><code>P_1</code> <code>return (double) s / a.length;</code></td>
-<td>✅（<code>t_1</code>: <code>6/2=3.0</code>；<code>t_2</code>: <code>3/2.0=1.5</code>）</td>
+<td><span class="math-inline">\(P_1\)</span> <code>return (double) s / a.length;</code></td>
+<td>✅（<span class="math-inline">\(t_1\)</span>: <span class="math-inline">\(6/2=3.0\)</span>；<span class="math-inline">\(t_2\)</span>: <span class="math-inline">\(3/2.0=1.5\)</span>）</td>
 <td>❌</td>
 <td>修好了整数除法，但<strong>空数组</strong>会 <code>0/0</code> 抛 <code>ArithmeticException</code>，违反"空数组返回 0.0"的需求 ⇒ <strong>不完整（latent bug）</strong></td>
 </tr>
 <tr>
-<td><code>P_2</code> <code>return s / 2.0;</code></td>
-<td>✅（<code>6/2.0=3.0</code>；<code>3/2.0=1.5</code>）</td>
+<td><span class="math-inline">\(P_2\)</span> <code>return s / 2.0;</code></td>
+<td>✅（<span class="math-inline">\(6/2.0=3.0\)</span>；<span class="math-inline">\(3/2.0=1.5\)</span>）</td>
 <td>❌</td>
-<td>把"长度"<strong>硬编码为 2</strong>；<code>[1,2,4]</code> 时给 <code>7/2.0=3.5</code> 而期望 <code>2.333</code> ⇒ <strong>overfitting</strong></td>
+<td>把"长度"<strong>硬编码为 2</strong>；<code>[1,2,4]</code> 时给 <span class="math-inline">\(7/2.0=3.5\)</span> 而期望 <span class="math-inline">\(2.333\)</span> ⇒ <strong>overfitting</strong></td>
 </tr>
 <tr>
-<td><code>P_3</code> <code>if (a.length == 2) return s / 2.0; return s / a.length;</code></td>
+<td><span class="math-inline">\(P_3\)</span> <code>if (a.length == 2) return s / 2.0; return s / a.length;</code></td>
 <td>✅（两条测试长度都是 2）</td>
 <td>❌</td>
 <td>只对长度 2 用浮点；其它长度仍整数除法（截断）；空数组仍抛异常</td>
 </tr>
 <tr>
-<td><code>P_4</code> <code>if (a.length == 0) return 0.0; return (double) s / a.length;</code></td>
+<td><span class="math-inline">\(P_4\)</span> <code>if (a.length == 0) return 0.0; return (double) s / a.length;</code></td>
 <td>✅</td>
 <td>✅（在无 <code>int</code> 溢出的前提下）</td>
 <td>既处理空数组，又消除整数除法</td>
@@ -1549,8 +1535,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <p>逻辑关系必写一句：<strong>correct ⇒ plausible，反之不成立</strong>；plausible 集合通常比 correct 集合<strong>大几个数量级</strong>。</p>
 </blockquote>
 <p><strong>(b)（2 分）</strong> 取</p>
-<pre><code>avg(new int1,2,4)期望=7/3=2.333
-</code></pre>
+<p><div class="math-display">\[\texttt{avg(new int}\{1,2,4\}\texttt{)}\quad\text{期望}=7/3=2.333\]</div></p>
 <table>
 <thead>
 <tr>
@@ -1562,40 +1547,40 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </thead>
 <tbody>
 <tr>
-<td><code>P_1</code></td>
-<td><code>7/3.0=2.333</code></td>
+<td><span class="math-inline">\(P_1\)</span></td>
+<td><span class="math-inline">\(7/3.0=2.333\)</span></td>
 <td>通过</td>
 <td>—</td>
 </tr>
 <tr>
-<td><code>P_2</code></td>
-<td><code>7/2.0=3.500</code></td>
+<td><span class="math-inline">\(P_2\)</span></td>
+<td><span class="math-inline">\(7/2.0=\mathbf{3.500}\)</span></td>
 <td><strong>失败</strong></td>
-<td>分母用了常量 <code>2.0</code>（把长度当成 2）</td>
+<td>分母用了常量 <span class="math-inline">\(2.0\)</span>（把长度当成 2）</td>
 </tr>
 <tr>
-<td><code>P_3</code></td>
-<td>长度 <code>3≠2</code> ⇒ 走 <code>s / a.length</code> = <code>7/3</code> = <code>2</code>（<strong>整数截断</strong>）⇒ <strong>2.000</strong></td>
+<td><span class="math-inline">\(P_3\)</span></td>
+<td>长度 <span class="math-inline">\(3\ne2\)</span> ⇒ 走 <code>s / a.length</code> = <span class="math-inline">\(7/3\)</span> = <code>2</code>（<strong>整数截断</strong>）⇒ <strong>2.000</strong></td>
 <td><strong>失败</strong></td>
 <td>只有长度 2 时才是浮点；其它长度仍被截断</td>
 </tr>
 <tr>
-<td><code>P_4</code></td>
-<td><code>2.333</code></td>
+<td><span class="math-inline">\(P_4\)</span></td>
+<td><span class="math-inline">\(2.333\)</span></td>
 <td>通过</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>陷阱</strong>：若选 <code>[1,2,3]</code>（<code>s=6</code>，长度 3），<code>P_3</code> 会返回 <code>6/3=2</code>，恰好等于期望 <code>2.0</code> ⇒ <strong>杀不死 <code>P_3</code></strong>。必须选"<strong>和不能被长度整除</strong>"的数组（这里 <code>7/3</code> 除不尽）。</p>
+<p><strong>陷阱</strong>：若选 <code>[1,2,3]</code>（<span class="math-inline">\(s=6\)</span>，长度 3），<span class="math-inline">\(P_3\)</span> 会返回 <span class="math-inline">\(6/3=2\)</span>，恰好等于期望 <span class="math-inline">\(2.0\)</span> ⇒ <strong>杀不死 <span class="math-inline">\(P_3\)</span></strong>。必须选"<strong>和不能被长度整除</strong>"的数组（这里 <span class="math-inline">\(7/3\)</span> 除不尽）。</p>
 </blockquote>
 <p><strong>(c)（2 分）</strong></p>
 <ul>
-<li><strong><code>P_1</code> = 不完整（incomplete / latent bug）</strong>：它<strong>修对了主症状</strong>（整数除法），但对"空数组"这个<strong>边界情形</strong>没有处理 —— 是"修得不够"，不是"修错了方向"。</li>
-<li><strong><code>P_2</code> = overfitting（过拟合）</strong>：补丁<strong>只对测试集里出现过的输入有效</strong>。它把"长度"这个<strong>自由变量钉死成 2</strong>，恰好命中两条测试（都长度 2），于是通过；换任何其它长度就错。</li>
-<li><strong>overfitting 成立的前提假设</strong>：<em>"通过全部测试 ⇒ 行为正确"</em>，即<strong>测试集是正确性的充分代理</strong>。当测试集<strong>弱</strong>（覆盖不全，或 oracle 太弱——本题 <code>t_1</code> 用 <code>[2,4]</code>，整数除法 <code>6/2=3</code> 恰好等于正确值，所以连"整数除法"这个 bug 都没暴露）时，满足测试的补丁集合（plausible）远大于正确补丁集合（correct），搜索就会落到 <code>P_2</code> 这类解上。</li>
-<li>另一个前提：<code>redundancy assumption</code>（修复原料已在代码其它地方存在）—— <code>P_2</code> 的 <code>2.0</code> 就是"从测试里抄来的常量"，而不是从程序语义里来的。</li>
+<li><strong><span class="math-inline">\(P_1\)</span> = 不完整（incomplete / latent bug）</strong>：它<strong>修对了主症状</strong>（整数除法），但对"空数组"这个<strong>边界情形</strong>没有处理 —— 是"修得不够"，不是"修错了方向"。</li>
+<li><strong><span class="math-inline">\(P_2\)</span> = overfitting（过拟合）</strong>：补丁<strong>只对测试集里出现过的输入有效</strong>。它把"长度"这个<strong>自由变量钉死成 2</strong>，恰好命中两条测试（都长度 2），于是通过；换任何其它长度就错。</li>
+<li><strong>overfitting 成立的前提假设</strong>：<em>"通过全部测试 ⇒ 行为正确"</em>，即<strong>测试集是正确性的充分代理</strong>。当测试集<strong>弱</strong>（覆盖不全，或 oracle 太弱——本题 <span class="math-inline">\(t_1\)</span> 用 <span class="math-inline">\([2,4]\)</span>，整数除法 <span class="math-inline">\(6/2=3\)</span> 恰好等于正确值，所以连"整数除法"这个 bug 都没暴露）时，满足测试的补丁集合（plausible）远大于正确补丁集合（correct），搜索就会落到 <span class="math-inline">\(P_2\)</span> 这类解上。</li>
+<li>另一个前提：<code>redundancy assumption</code>（修复原料已在代码其它地方存在）—— <span class="math-inline">\(P_2\)</span> 的 <code>2.0</code> 就是"从测试里抄来的常量"，而不是从程序语义里来的。</li>
 </ul>
 <p><strong>(d)（2 分）</strong> 两条 fix selection 启发式（任两条）：</p>
 <table>
@@ -1610,26 +1595,26 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>H1</td>
 <td><strong>偏好"改条件/加 guard"的补丁，而非"改纯表达式"的补丁</strong>（真实 bug 多与 if 条件有关）</td>
-<td><code>P_4</code> 引入了 <code>if (a.length == 0)</code> guard（属条件类修复，SPR/Prophet 偏好的形状）；<code>P_2</code> 只是把一个表达式换成常量</td>
+<td><span class="math-inline">\(P_4\)</span> 引入了 <code>if (a.length == 0)</code> guard（属条件类修复，SPR/Prophet 偏好的形状）；<span class="math-inline">\(P_2\)</span> 只是把一个表达式换成常量</td>
 </tr>
 <tr>
 <td>H2</td>
 <td><strong>正确修复前后，passing tests 的覆盖（结构或数据流）应当相似</strong></td>
-<td><code>P_2</code> 把 <code>a.length</code> 从"被使用"变成"完全不用"（数据流 def-use 被删掉一个 use），改动点附近 passing test 的覆盖谱<strong>变化大</strong>；<code>P_4</code> 仍使用 <code>a.length</code>，覆盖谱几乎不变 ⇒ <code>P_4</code> 更可信</td>
+<td><span class="math-inline">\(P_2\)</span> 把 <code>a.length</code> 从"被使用"变成"完全不用"（数据流 def-use 被删掉一个 use），改动点附近 passing test 的覆盖谱<strong>变化大</strong>；<span class="math-inline">\(P_4\)</span> 仍使用 <code>a.length</code>，覆盖谱几乎不变 ⇒ <span class="math-inline">\(P_4\)</span> 更可信</td>
 </tr>
 <tr>
 <td>H3</td>
 <td><strong>正确修复前后，passing test 在改动点处的 program state（值特征）应当相似</strong>；且补丁最好由<strong>与状态相关的表达式</strong>构成</td>
-<td><code>P_2</code> 的 <code>2.0</code> 与运行时状态<strong>无关</strong>（对任何输入都输出 <code>s/2</code>）⇒ value feature 异常；<code>P_4</code> 的条件 <code>a.length == 0</code> 直接由状态决定</td>
+<td><span class="math-inline">\(P_2\)</span> 的 <code>2.0</code> 与运行时状态<strong>无关</strong>（对任何输入都输出 <span class="math-inline">\(s/2\)</span>）⇒ value feature 异常；<span class="math-inline">\(P_4\)</span> 的条件 <code>a.length == 0</code> 直接由状态决定</td>
 </tr>
 <tr>
 <td>H4</td>
 <td><strong>机器学习排序（Prophet）</strong>：用 777 个人工修复训练，学 modification features + program value features</td>
-<td><code>P_2</code> 的"魔法常量"在人类修复中极少出现；<code>P_4</code> 的"空检查 + 类型转换"是常见人类修复风格 ⇒ <code>P_4</code> 排名更高</td>
+<td><span class="math-inline">\(P_2\)</span> 的"魔法常量"在人类修复中极少出现；<span class="math-inline">\(P_4\)</span> 的"空检查 + 类型转换"是常见人类修复风格 ⇒ <span class="math-inline">\(P_4\)</span> 排名更高</td>
 </tr>
 </tbody>
 </table>
-<p>⇒ 综合 H1+H3（或 Prophet 的 modification features），<code>P_4</code> 排在 <code>P_2</code> 之前。</p>
+<p>⇒ 综合 H1+H3（或 Prophet 的 modification features），<span class="math-inline">\(P_4\)</span> 排在 <span class="math-inline">\(P_2\)</span> 之前。</p>
 <h3>评分点拆解</h3>
 <table>
 <thead>
@@ -1643,30 +1628,30 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>(a)</td>
 <td>2</td>
-<td>4 行 plausible 判定 0.75（必须实际代 <code>t_1,t_2</code> 算，只写"通过测试"得 0.25）；4 行 correct 判定 0.75；"correct ⇒ plausible"一句 0.5</td>
+<td>4 行 plausible 判定 0.75（必须实际代 <span class="math-inline">\(t_1,t_2\)</span> 算，只写"通过测试"得 0.25）；4 行 correct 判定 0.75；"correct ⇒ plausible"一句 0.5</td>
 </tr>
 <tr>
 <td>(b)</td>
 <td>2</td>
-<td>选对输入且期望值算对 1（选 <code>[1,2,3]</code> 之类<strong>杀不死 <code>P_3</code></strong> 的输入，本小问 0 分）；两个失败输出 0.5；两个"错在哪"0.5</td>
+<td>选对输入且期望值算对 1（选 <span class="math-inline">\([1,2,3]\)</span> 之类<strong>杀不死 <span class="math-inline">\(P_3\)</span></strong> 的输入，本小问 0 分）；两个失败输出 0.5；两个"错在哪"0.5</td>
 </tr>
 <tr>
 <td>(c)</td>
 <td>2</td>
-<td><code>P_1</code> 命名"不完整/漏边界"0.5；<code>P_2</code> 命名"overfitting"0.5；<strong>前提假设</strong>（测试集是正确性的代理 / 测试弱）1</td>
+<td><span class="math-inline">\(P_1\)</span> 命名"不完整/漏边界"0.5；<span class="math-inline">\(P_2\)</span> 命名"overfitting"0.5；<strong>前提假设</strong>（测试集是正确性的代理 / 测试弱）1</td>
 </tr>
 <tr>
 <td>(d)</td>
 <td>2</td>
-<td>两条启发式各 0.75；具体应用到 <code>P_4</code> 与 <code>P_2</code> 的对比 0.5。只写名字不落到本例最多 1 分</td>
+<td>两条启发式各 0.75；具体应用到 <span class="math-inline">\(P_4\)</span> 与 <span class="math-inline">\(P_2\)</span> 的对比 0.5。只写名字不落到本例最多 1 分</td>
 </tr>
 </tbody>
 </table>
 <h3>常见错误</h3>
 <ol>
-<li><strong>把 plausible 当 correct</strong>：<code>P_1</code> 通过两条测试就判 correct。它是 plausible 但<strong>不完整</strong>（空数组崩）。</li>
-<li><strong>只说"多加测试"</strong>：题目要的是<strong>具体输入</strong>+<strong>为什么它能杀</strong>。答"加一个长度为 3 的数组"而不验证 <code>P_3</code> 是否真的失败（<code>[1,2,3]</code> 就失败不了），不得分。</li>
-<li><strong>把 overfitting 与"不完整"混为一谈</strong>：<code>P_2</code> 是"过度贴合测试"，<code>P_1</code> 是"修得不够"。两者都需要更强的 oracle/更多测试，但<strong>机制不同</strong>。</li>
+<li><strong>把 plausible 当 correct</strong>：<span class="math-inline">\(P_1\)</span> 通过两条测试就判 correct。它是 plausible 但<strong>不完整</strong>（空数组崩）。</li>
+<li><strong>只说"多加测试"</strong>：题目要的是<strong>具体输入</strong>+<strong>为什么它能杀</strong>。答"加一个长度为 3 的数组"而不验证 <span class="math-inline">\(P_3\)</span> 是否真的失败（<span class="math-inline">\([1,2,3]\)</span> 就失败不了），不得分。</li>
+<li><strong>把 overfitting 与"不完整"混为一谈</strong>：<span class="math-inline">\(P_2\)</span> 是"过度贴合测试"，<span class="math-inline">\(P_1\)</span> 是"修得不够"。两者都需要更强的 oracle/更多测试，但<strong>机制不同</strong>。</li>
 </ol>
 <hr />
 <h2>Q10（7 分）LLM for SE</h2>
@@ -1684,7 +1669,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tbody>
 <tr>
 <td><code>[1,2,2,3]</code></td>
-<td><code>i=0</code>: <code>1≠2</code> ⇒ <code>c=1</code>；<code>i=1</code>: <code>2=2</code> ⇒ <code>c=1</code>；<code>i=2</code>: <code>2≠3</code> ⇒ <code>c=2</code> ⇒ <strong>2</strong></td>
+<td><span class="math-inline">\(i=0\)</span>: <span class="math-inline">\(1\ne2\)</span> ⇒ <span class="math-inline">\(c=1\)</span>；<span class="math-inline">\(i=1\)</span>: <span class="math-inline">\(2=2\)</span> ⇒ <span class="math-inline">\(c=1\)</span>；<span class="math-inline">\(i=2\)</span>: <span class="math-inline">\(2\ne3\)</span> ⇒ <span class="math-inline">\(c=2\)</span> ⇒ <strong>2</strong></td>
 <td><strong>3</strong></td>
 <td>少 1</td>
 </tr>
@@ -1696,14 +1681,13 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </tr>
 </tbody>
 </table>
-<p><strong>Fault</strong>：<code>c</code> 从 <code>0</code> 起算，而 <code>range(len(nums)-1)</code> 只比较了 <code>len-1</code> 对相邻元素 ⇒ <strong>最后一组元素没有被计入</strong>（等价地：<code>c</code> 应初始化为 1，或循环应走到最后一个元素并单独处理）。这就是典型的 <strong>off-by-one</strong>。</p>
+<p><strong>Fault</strong>：<code>c</code> 从 <code>0</code> 起算，而 <code>range(len(nums)-1)</code> 只比较了 <span class="math-inline">\(\text{len}-1\)</span> 对相邻元素 ⇒ <strong>最后一组元素没有被计入</strong>（等价地：<code>c</code> 应初始化为 1，或循环应走到最后一个元素并单独处理）。这就是典型的 <strong>off-by-one</strong>。</p>
 <p><strong>(b)（2 分）</strong></p>
 <ul>
 <li><strong>局限名称</strong>：<strong>weak logical reasoning</strong>（弱逻辑推理）。也可写 <em>insensitive to small perturbation / 模式匹配</em>（作为补充）。</li>
 <li><strong>机制</strong>：这段代码的<strong>形状</strong>是训练语料里极高频的"遍历 + 比较相邻元素 + 计数"模板，模型把它<strong>原样复现</strong>了；但正确解需要的不变式是</li>
 </ul>
-<pre><code>不同取值个数=1+#i: nums[i]≠ nums[i-1]
-</code></pre>
+<p><div class="math-display">\[\text{不同取值个数}=1+\#\{i:\ \text{nums}[i]\ne \text{nums}[i-1]\}\]</div></p>
 <p>（第一个元素本身贡献一组），模型<strong>没有推导这个不变式</strong>，所以"形状对、语义差 1"。
 - <strong>为什么 <code>[]</code> 通过不算数</strong>：<code>[]</code> 命中的是 <code>if not nums: return 0</code> 这一句<strong>边界特判</strong>，与循环逻辑<strong>毫无关系</strong>。它只能证明"空列表处理对"，不能证明"计数对"。这正好说明 <strong>reachability ≠ correctness</strong>：代码能被执行到、结果看起来"合理"，都不等于正确；没有 oracle 就无法判定。</p>
 <p><strong>(c)（2 分）</strong></p>
@@ -1718,7 +1702,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tbody>
 <tr>
 <td><strong>Strategy 1</strong></td>
-<td><strong>任务变换</strong> <code>t→ t_1,t_2,…</code>：不改模型，改<strong>任务的表达形式</strong>，把 LLM 不擅长的事拆成它擅长的事，再用 SE 手段合成</td>
+<td><strong>任务变换</strong> <span class="math-inline">\(t\to t_1,t_2,\dots\)</span>：不改模型，改<strong>任务的表达形式</strong>，把 LLM 不擅长的事拆成它擅长的事，再用 SE 手段合成</td>
 <td>见下三步</td>
 </tr>
 <tr>
@@ -1730,8 +1714,8 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </table>
 <p><strong>Strategy 1 在本任务的三步（Differential Prompting）</strong>：</p>
 <ol>
-<li><strong>推断意图（<code>t_1</code>）</strong>：让 LLM 用自己的话写出 <code>count_distinct</code> 的规格 —— "对<strong>非降序</strong>列表，返回不同取值的个数；空列表返回 0"。这是 LLM 的强项。</li>
-<li><strong>生成 reference version（<code>t_2</code>）</strong>：按该意图生成<strong>参考实现</strong>，例如</li>
+<li><strong>推断意图（<span class="math-inline">\(t_1\)</span>）</strong>：让 LLM 用自己的话写出 <code>count_distinct</code> 的规格 —— "对<strong>非降序</strong>列表，返回不同取值的个数；空列表返回 0"。这是 LLM 的强项。</li>
+<li><strong>生成 reference version（<span class="math-inline">\(t_2\)</span>）</strong>：按该意图生成<strong>参考实现</strong>，例如</li>
 </ol>
 <p><code>python
    def ref(nums):
@@ -1760,7 +1744,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>(a)</td>
 <td>2</td>
-<td>两个输入的实际输出 <strong>1</strong>（各 0.5，必须写出中间 <code>c</code>）；指出"最后一组未被计入 / off-by-one" <strong>1</strong></td>
+<td>两个输入的实际输出 <strong>1</strong>（各 0.5，必须写出中间 <span class="math-inline">\(c\)</span>）；指出"最后一组未被计入 / off-by-one" <strong>1</strong></td>
 </tr>
 <tr>
 <td>(b)</td>
@@ -1789,8 +1773,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <h2>Q11（8 分）Harness Engineering</h2>
 <h3>标答</h3>
 <p><strong>(a)（2.5 分）</strong></p>
-<pre><code>Agent=LLM Model+Harness
-</code></pre>
+<p><div class="math-display">\[Agent=LLM\ Model+Harness\]</div></p>
 <table>
 <thead>
 <tr>
@@ -2227,11 +2210,11 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </tr>
 <tr>
 <td>Q7</td>
-<td><code>NF,NS</code> 是常量；<code>Y=NES/NS</code>；并列规则</td>
+<td><span class="math-inline">\(NF,NS\)</span> 是常量；<span class="math-inline">\(Y=NES/NS\)</span>；并列规则</td>
 </tr>
 <tr>
 <td>Q8(c)</td>
-<td><code>MS=(killed)/(total-equivalent)</code>；stillborn 双不计</td>
+<td><span class="math-inline">\(MS=\frac{\text{killed}}{\text{total}-\text{equivalent}}\)</span>；stillborn 双不计</td>
 </tr>
 <tr>
 <td>Q9</td>
@@ -2242,8 +2225,11 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td>三层对比表的 <strong>What it does NOT mandate</strong> 一列（最容易背漏）</td>
 </tr>
 </tbody>
-</table>
+</table>%
   </article>
 </main>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/math-render.js"></script>
 </body>
 </html>

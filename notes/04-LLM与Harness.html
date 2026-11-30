@@ -6,13 +6,14 @@
 <title>ARIN5305</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
 </head>
 <body>
 <main class="container">
-  <p class="small"><a href="../docs.html#notes">← 研发</a> <span class="muted">· 源文件 content/notes/04-LLM与Harness.md</span></p>
-  <div class="page-head"><div><h1>ARIN5305 期末复习笔记 04 — LLM for SE 与 Harness Engineering</h1><p>用户/复习版页码 ↔ 讲义原文页码（同一张幻灯片在两份 deck 里编号不同）：</p></div></div>
+  <p class="small"><a href="../%docs.html#notes%">← %研发%</a> <span class="muted">· %源文件 content/notes/04-LLM与Harness.md%</span></p>
+  <div class="page-head"><div><h1>%ARIN5305 期末复习笔记 04 — LLM for SE 与 Harness Engineering%</h1><p>%用户/复习版页码 ↔ 讲义原文页码（同一张幻灯片在两份 deck 里编号不同）：%</p></div></div>
   <article class="sheet">
-<h1>ARIN5305 期末复习笔记 04 — LLM for SE 与 Harness Engineering</h1>
+%<h1>ARIN5305 期末复习笔记 04 — LLM for SE 与 Harness Engineering</h1>
 <blockquote>
 <p>覆盖：<code>40-LLM.txt</code>（Is LLM a Dependable Coding Copilot?, 95 页）、<code>41-Harness.txt</code>（Foundations of Harness Programming &amp; Engineering, 103 页）、<code>30-Review.txt</code> p76–p98（复习版）。
 原则：<strong>只依据幻灯片</strong>。凡幻灯片没讲、由我补的推理，一律标 <strong>【推导】</strong>；幻灯片完全没涉及的标 <strong>【幻灯片未展开】</strong>。
@@ -1679,7 +1680,7 @@ Attempts: 2 | Commands &amp; outputs: &lt;recorded&gt;
 (a) 六件套 + 每个"给什么/防什么"（Controller 循环与 retry 决策；Actions 只开 READ/SEARCH/EDIT(test only)/RUN_TESTS/INSPECT_LOGS；Sandbox 临时区禁网禁删；State target/attempt/latest observation/compact history；Observations 三行结构化；Logger 全 action+timestamp+attempt，供 replay）。
 (b) AGENTS.md policy（Mission / Role of This File / Validation Requirements / Scope Boundaries / Progress Control / Reporting Requirements）：Validation Requirements（读 requirement/PUT/tests、指出弱在哪、oracle 基于 observable behavior、<strong>只有当相关错误行为会让它失败才算 strong</strong>）、Scope Boundaries（只改 test、不改 PUT）、Progress Control（每轮新增证据、不得重复同一断言、<strong>三条停止条件</strong>）、Reporting Requirements（四要素 + 区分 verification gap 与 invalid input）。附 SKILL.md 供 workflow/state management/troubleshooting，&lt;500 行 + <code>references/</code> progressive disclosure。Guardrails 用 <code>tool_input_guardrail</code> 限 targets/actions，<code>output_guardrail</code> 防"断言仍弱却声称成功"，触发 tripwire 停止。
 (c) 通过 / 无可支持的强化 / 预算耗尽 / 连续无变化判 stuck。
-(d) requirement、original check、strengthened check（<span class="math">assertEquals("# titlenbodyn", Files.readString(...))</span>）、observed result、why stronger &amp; in scope、gap 分类、attempts + 命令与输出。
+(d) requirement、original check、strengthened check（<span class="math-inline">\(assertEquals("# title\nbody\n", Files.readString(...))\)</span>）、observed result、why stronger &amp; in scope、gap 分类、attempts + 命令与输出。
 (e) ①区分力：correct PUT 过、注入 bug 的 PUT 挂（对应 FailingTest-IA，p49/p60）；②误报：correct PUT 不失败；③可复现：固定环境+临时文件，多次一致；④成本与轨迹：attempts/token/时间、日志可 replay、每轮新增证据、失败可解释；⑤与 baseline（直接 prompting、经典 pass/fail harness）对比；⑥自查是否犯 p54 四个 undesirable 与 p56 四禁。</p>
 <p><strong>评分点</strong>：六组件齐全且各带"防什么" 6 分；policy 各节 4 分；停止条件 ≥3 条 2 分；报告字段 2 分；评估 ≥4 维且含"区分力" 3 分；点名 <strong>不得改 PUT</strong> 与 <strong>only-strong-if-wrong-behavior-fails</strong> 各 1 分。</p>
 <hr />
@@ -1767,8 +1768,11 @@ Attempts: 2 | Commands &amp; outputs: &lt;recorded&gt;
 - 三维表（p97）：Harness=framework/全套；Loop=focused part，iteration &amp; feedback，<strong>不要求图框架</strong>；Graph=orchestration，nodes↔context、edges↔routing，<strong>不自动提供 feedback/validation/safety</strong>；失败模式分别是"工具有但观察差/权限不安全/验证弱/没状态"、"重复同一错/死循环/太早停"、"分支多但状态不清/转移差/失败路径没处理"
 - SDK：<strong>注册组件 → SDK 控生命周期 → 在预定义点调 callback</strong>；四 guardrail：input / output / tool_input / tool_output；<strong>tripwire 停止执行</strong>（p28/p31）
 - Cordis：Everything is a Plugin；Creator Mode；PTC/code mode；<strong>Temporal Composability（每个新增能力有 inverse）· Spatial Composability（声明依赖、有序 teardown）· Confluence（状态干净确定）</strong>；<strong>Fiber: Pending→Loading→(Active|Failed)→Unloading→Disposed</strong>；<strong>Disposers</strong> 回滚 effects &amp; co-effects；代价：overhead / stale routes / deadlock·livelock（p91）
-- 厨房类比：Harness=厨房与食谱；Loop=尝味调整；Graph=分支食谱（p101）</p>
+- 厨房类比：Harness=厨房与食谱；Loop=尝味调整；Graph=分支食谱（p101）</p>%
   </article>
 </main>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/math-render.js"></script>
 </body>
 </html>

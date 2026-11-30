@@ -21,7 +21,7 @@ BASE = Path(__file__).resolve().parent.parent   # project root (contains index.h
 DATA = BASE / "data"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mdmath import replace_math, tex_to_text  # noqa: E402
+from mdmath import protect_math, restore_math, tex_to_text  # noqa: E402
 
 TOPICS = {
     "concepts", "graph", "dataflow", "instrumentation", "junit", "randoop",
@@ -118,12 +118,12 @@ def err(msg):
 
 
 def _fix_inline_math(html):
-    """作者把公式写成了行内代码（`\\frac{a}{b}`），这里把它们转成可读文本。"""
+    """作者把公式写成了行内代码（`\\frac{a}{b}`），转成 KaTeX 行内公式。"""
     def convert(seg):
         def repl(m):
             inner = m.group(1)
             if re.search(r"\\[A-Za-z]{2,}", inner):
-                return '<span class="math">%s</span>' % tex_to_text(inner)
+                return '<span class="math-inline">\\(%s\\)</span>' % inner
             return m.group(0)
         return re.sub(r"<code>(.*?)</code>", repl, seg, flags=re.S)
 
@@ -132,11 +132,13 @@ def _fix_inline_math(html):
 
 
 def md_to_html(md_text):
+    protected, store = protect_math(md_text)
     html = markdown.markdown(
-        replace_math(md_text),
+        protected,
         extensions=["tables", "fenced_code", "sane_lists", "md_in_html"],
     )
-    return _fix_inline_math(html)
+    html = _fix_inline_math(html)
+    return restore_math(html, store)
 
 
 def first_heading(md_text, fallback):
@@ -253,18 +255,30 @@ PAGE = """<!doctype html>
 <title>ARIN5305</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
 </head>
 <body>
 <main class="container">
-  <p class="small"><a href="../{back}">← {backlabel}</a> <span class="muted">· {source}</span></p>
-  <div class="page-head"><div><h1>{title}</h1><p>{subtitle}</p></div></div>
+  <p class="small"><a href="../%%BACK%%">← %%BACKLABEL%%</a> <span class="muted">· %%SOURCE%%</span></p>
+  <div class="page-head"><div><h1>%%TITLE%%</h1><p>%%SUBTITLE%%</p></div></div>
   <article class="sheet">
-{body}
+%%BODY%%
   </article>
 </main>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/math-render.js"></script>
 </body>
 </html>
 """
+
+
+def fill(tpl, **kw):
+    """PAGE 用 %%KEY%% 占位（KaTeX 脚本里的花括号不能走 str.format）"""
+    out = tpl
+    for k, v in kw.items():
+        out = out.replace("%%%s%%" % k.upper(), v)
+    return out
 
 
 def build_doc_pages(folder, tab):
@@ -279,9 +293,9 @@ def build_doc_pages(folder, tab):
         title = first_heading(md, f.stem)
         back = "tests.html#" + tab if folder == "mock" else "docs.html#" + tab
         backlabel = "测试" if folder == "mock" else "研发"
-        html = PAGE.format(title=title, back=back, backlabel=backlabel,
-                           source="源文件 content/%s/%s" % (folder, f.name),
-                           subtitle=first_para(md), body=md_to_html(md))
+        html = fill(PAGE, title=title, back=back, backlabel=backlabel,
+                    source="源文件 content/%s/%s" % (folder, f.name),
+                    subtitle=first_para(md), body=md_to_html(md))
         (out_dir / (f.stem + ".html")).write_text(html, encoding="utf-8")
 
         en_file = src_dir / (f.stem + ".en.md")
@@ -290,9 +304,9 @@ def build_doc_pages(folder, tab):
             md_en = en_file.read_text(encoding="utf-8")
             title_en = first_heading(md_en, f.stem)
             desc_en = first_para(md_en)
-            html_en = PAGE.format(title=title_en, back=back, backlabel="Tests" if folder == "mock" else "Docs",
-                                  source="English edition",
-                                  subtitle=desc_en, body=md_to_html(md_en))
+            html_en = fill(PAGE, title=title_en, back=back, backlabel="Tests" if folder == "mock" else "Docs",
+                           source="English edition",
+                           subtitle=desc_en, body=md_to_html(md_en))
             (out_dir / (f.stem + ".en.html")).write_text(html_en, encoding="utf-8")
             href_en = folder + "/" + f.stem + ".en.html"
 

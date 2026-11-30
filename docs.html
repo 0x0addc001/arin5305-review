@@ -6,6 +6,7 @@
 <title>ARIN5305</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
 </head>
 <body data-page="docs.html">
 <main class="container">
@@ -409,8 +410,7 @@ return y * z;
 <p><strong>遗传算法 8 步</strong>：初始化种群 → 计算 fitness → 选择（selection）→ 交叉（crossover）→ 变异（mutation）→ 生成新种群 → 迭代 → 达到停止条件
 <strong>停止条件</strong>：覆盖目标达成 / 代数上限 / 时间上限。</p>
 <p><strong>fitness 公式（越小越 fitter）</strong></p>
-<pre><code>f_B(T)=|F|-|F_T|+Σ_b_k∈ Bd(b_k,T)
-</code></pre>
+<p><div class="math-display">\[f_B(T)=|F|-|F_T|+\sum_{b_k\in B}d(b_k,T)\]</div></p>
 <ul>
 <li><code>F</code> 全部方法集合，<code>F_T</code> 被 T 覆盖的方法，<code>B</code> 分支集合，<code>d</code> 到分支的距离</li>
 <li>距离归一化：<code>v(z)=z/(z+1) ∈ (0,1)</code>，<code>d(b,T)=v(d_min(b,T))</code></li>
@@ -488,10 +488,8 @@ MS = killed / (5 − equivalent)
 </tr>
 </tbody>
 </table>
-<pre><code>X=(NEF)/(NF), Y=(NES)/(NS), Tarantula=(X)/(X+Y)=(NEF/NF)/(NEF/NF+NES/NS)
-</code></pre>
-<pre><code>Ochiai=(NEF)/(√(NF(NEF+NES)))
-</code></pre>
+<p><div class="math-display">\[X=\frac{NEF}{NF},\quad Y=\frac{NES}{NS},\quad \textbf{Tarantula}=\frac{X}{X+Y}=\frac{NEF/NF}{NEF/NF+NES/NS}\]</div></p>
+<p><div class="math-display">\[\textbf{Ochiai}=\frac{NEF}{\sqrt{NF\,(NEF+NES)}}\]</div></p>
 <p><strong>mid() 算例（6 个 run：1 failing + 5 passing，<code>m = y; // BUG</code> 行）</strong></p>
 <table>
 <thead>
@@ -1941,6 +1939,9 @@ Mutation : mutant × test kill matrix → identify equivalent mutants → MS = k
       <tbody id="slidesBody"></tbody></table>
   </section>
 </main>
+<script src="assets/vendor/katex/katex.min.js"></script>
+<script src="assets/vendor/katex/auto-render.min.js"></script>
+<script src="assets/math-render.js"></script>
 <script src="data/topics.js"></script>
 <script src="data/plan.js"></script>
 <script src="data/questions.js"></script>

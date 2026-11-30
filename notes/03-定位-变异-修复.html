@@ -6,13 +6,14 @@
 <title>ARIN5305</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
 </head>
 <body>
 <main class="container">
-  <p class="small"><a href="../docs.html#notes">← 研发</a> <span class="muted">· 源文件 content/notes/03-定位-变异-修复.md</span></p>
-  <div class="page-head"><div><h1>03 · 故障定位 (Fault Localization) · 变异测试 (Mutation Testing) · 自动程序修复 (APR)</h1><p>课件的主线是一条软件维护流水线（18-FaultLocalization p5）：</p></div></div>
+  <p class="small"><a href="../%docs.html#notes%">← %研发%</a> <span class="muted">· %源文件 content/notes/03-定位-变异-修复.md%</span></p>
+  <div class="page-head"><div><h1>%03 · 故障定位 (Fault Localization) · 变异测试 (Mutation Testing) · 自动程序修复 (APR)%</h1><p>%课件的主线是一条软件维护流水线（18-FaultLocalization p5）：%</p></div></div>
   <article class="sheet">
-<h1>03 · 故障定位 (Fault Localization) · 变异测试 (Mutation Testing) · 自动程序修复 (APR)</h1>
+%<h1>03 · 故障定位 (Fault Localization) · 变异测试 (Mutation Testing) · 自动程序修复 (APR)</h1>
 <blockquote>
 <p>ARIN5305 Final 复习笔记（open hard-copy notes，2h，手写作答）
 依据：<code>18-FaultLocalization.txt</code>、<code>19-Mutation.txt</code>、<code>21-APR.txt</code>、<code>30-Review.txt</code> p56–p75
@@ -39,13 +40,13 @@
 <tr>
 <td><strong>(a) 覆盖矩阵 + 测试结果 → 手算 Tarantula/Ochiai 并排名</strong></td>
 <td>18 讲 p9–p22；30-Review p56–p62；21-APR p24–p26</td>
-<td><code>T=(NEF/NF)/(NEF/NF+NES/NS)</code>，<code>O=(NEF)/(√(NF(NEF+NES)))</code></td>
+<td><span class="math-inline">\(T=\frac{NEF/NF}{NEF/NF+NES/NS}\)</span>，<span class="math-inline">\(O=\frac{NEF}{\sqrt{NF(NEF+NES)}}\)</span></td>
 <td>15–20 min</td>
 </tr>
 <tr>
 <td><strong>(b) 程序 + 测试集 + mutant kill 矩阵 → 手算 mutation score</strong></td>
 <td>19 讲 p4–p12、p31–p34；30-Review p64–p66</td>
-<td><code>MS=(#killed)/(#total-#equivalent)</code></td>
+<td><span class="math-inline">\(MS=\frac{\#killed}{\#total-\#equivalent}\)</span></td>
 <td>15–20 min</td>
 </tr>
 <tr>
@@ -57,8 +58,8 @@
 </tbody>
 </table>
 <p><strong>手算三条铁律</strong>
-1. 先把矩阵画成表，在表头写死 <code>NF,NS</code>（分母），再逐行填 <code>NEF,NES</code>。
-2. 每个中间值都写出来（<code>X=1/1=1.000</code>，<code>Y=1/5=0.200</code>，<code>T=1/1.2=0.833</code>）——评分点在这里。
+1. 先把矩阵画成表，在表头写死 <span class="math-inline">\(NF,NS\)</span>（分母），再逐行填 <span class="math-inline">\(NEF,NES\)</span>。
+2. 每个中间值都写出来（<span class="math-inline">\(X=1/1=1.000\)</span>，<span class="math-inline">\(Y=1/5=0.200\)</span>，<span class="math-inline">\(T=1/1.2=0.833\)</span>）——评分点在这里。
 3. 排名表必须写，并且<strong>显式处理并列（ties）</strong>，否则扣分。</p>
 <hr />
 <h2>1. 故障定位 (Spectrum-Based Fault Localization, SBFL)</h2>
@@ -107,38 +108,37 @@
 </thead>
 <tbody>
 <tr>
-<td><code>NEF</code></td>
-<td><code>NFS</code></td>
+<td><span class="math-inline">\(NEF\)</span></td>
+<td><span class="math-inline">\(NFS\)</span></td>
 <td>执行了该语句的 <strong>failing</strong> 测试数</td>
 </tr>
 <tr>
-<td><code>NES</code></td>
-<td><code>NSS</code></td>
+<td><span class="math-inline">\(NES\)</span></td>
+<td><span class="math-inline">\(NSS\)</span></td>
 <td>执行了该语句的 <strong>passing</strong> 测试数</td>
 </tr>
 <tr>
-<td><code>NF</code></td>
-<td><code>NF</code></td>
+<td><span class="math-inline">\(NF\)</span></td>
+<td><span class="math-inline">\(NF\)</span></td>
 <td><strong>全部</strong> failing 测试数（与语句无关，是全矩阵常量）</td>
 </tr>
 <tr>
-<td><code>NS</code></td>
-<td><code>NS</code></td>
+<td><span class="math-inline">\(NS\)</span></td>
+<td><span class="math-inline">\(NS\)</span></td>
 <td><strong>全部</strong> passing 测试数（同上，常量）</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p>陷阱：<code>NES</code> 是“通过测试中执行过该语句的<strong>个数</strong>”，<code>NS</code> 是“通过测试<strong>总数</strong>”。<code>NES/NS</code> 才是比率。写错这一步，整题全错。</p>
+<p>陷阱：<span class="math-inline">\(NES\)</span> 是“通过测试中执行过该语句的<strong>个数</strong>”，<span class="math-inline">\(NS\)</span> 是“通过测试<strong>总数</strong>”。<span class="math-inline">\(NES/NS\)</span> 才是比率。写错这一步，整题全错。</p>
 </blockquote>
 <h3>1.3 Tarantula 公式</h3>
 <p><strong>【幻灯片】</strong> 18 讲 p14 / 30-Review p61：</p>
-<pre><code>X=(NEF)/(NF), Y=(NES)/(NS), Tarantula=(X)/(X+Y)=((NEF)/(NF))/((NEF)/(NF)+(NES)/(NS))
-</code></pre>
+<p><div class="math-display">\[X=\frac{NEF}{NF},\qquad Y=\frac{NES}{NS},\qquad \text{Tarantula}=\frac{X}{X+Y}=\frac{\dfrac{NEF}{NF}}{\dfrac{NEF}{NF}+\dfrac{NES}{NS}}\]</div></p>
 <ul>
-<li><code>X</code> = <em>participation in failing tests</em>（该语句在失败中被“参与”的程度）</li>
-<li><code>Y</code> = <em>participation in passing tests</em>（在成功中的参与程度）</li>
-<li>直觉：<code>X</code> 高、<code>Y</code> 低 ⇒ 该语句“专门陪着 bug 出现” ⇒ 可疑。</li>
+<li><span class="math-inline">\(X\)</span> = <em>participation in failing tests</em>（该语句在失败中被“参与”的程度）</li>
+<li><span class="math-inline">\(Y\)</span> = <em>participation in passing tests</em>（在成功中的参与程度）</li>
+<li>直觉：<span class="math-inline">\(X\)</span> 高、<span class="math-inline">\(Y\)</span> 低 ⇒ 该语句“专门陪着 bug 出现” ⇒ 可疑。</li>
 </ul>
 <h3>1.4 【核心】mid() 例题逐行手算（30-Review p56–p62 / 18 讲 p9–p22）</h3>
 <p><strong>程序与 run 集【幻灯片】</strong></p>
@@ -160,7 +160,7 @@
 <thead>
 <tr>
 <th>Run</th>
-<th>输入 <code>(x,y,z)</code></th>
+<th>输入 <span class="math-inline">\((x,y,z)\)</span></th>
 <th>结果</th>
 </tr>
 </thead>
@@ -197,15 +197,15 @@
 </tr>
 </tbody>
 </table>
-<p>⇒ <strong><code>NF=1</code>，<code>NS=5</code></strong>（p15/p62 明确写 <code>NF : 1, NS : 5</code>）。</p>
+<p>⇒ <strong><span class="math-inline">\(NF=1\)</span>，<span class="math-inline">\(NS=5\)</span></strong>（p15/p62 明确写 <code>NF : 1, NS : 5</code>）。</p>
 <p><strong>Step 1：逐 run 走一遍路径，得到覆盖矩阵</strong>（这是所有分数的唯一来源）</p>
 <ul>
-<li>R1 (1,1,2)：<code>y=1&lt;z=2</code> ✅ → <code>x=1&lt;y=1</code> ❌ → <code>x=1&lt;z=2</code> ✅ → 执行 bug 行 <code>m=y</code> ⇒ m=1，中间值=1 ✓</li>
-<li>R2 (0,1,2)：<code>y&lt;z</code> ✅ → <code>x=0&lt;y=1</code> ✅ → <code>m=y</code>（第 6 行，非 bug 行）⇒ m=1 ✓</li>
-<li>R3 (2,1,0)：<code>y=1&lt;z=0</code> ❌ → else → <code>x=2&gt;y=1</code> ✅ → 第 9 行 <code>m=y</code> ⇒ m=1 ✓</li>
-<li>R4 (0,2,1)：<code>y&lt;z</code> ❌ → else → <code>x&gt;y</code> ❌ → <code>x&gt;z</code> ❌ → 不改 m ⇒ m=z=1 ✓</li>
-<li>R5 (1,0,2)：<code>y&lt;z</code> ✅ → <code>x&lt;y</code> ❌ → <code>x&lt;z</code> ✅ → <strong>bug 行</strong> <code>m=y</code> ⇒ m=0，但中间值应为 1 ✗ <strong>fail</strong></li>
-<li>R6 (2,0,1)：<code>y&lt;z</code> ✅ → <code>x&lt;y</code> ❌ → <code>x&lt;z</code> ❌ → 不改 m ⇒ m=z=1 ✓</li>
+<li>R1 (1,1,2)：<span class="math-inline">\(y=1&lt;z=2\)</span> ✅ → <span class="math-inline">\(x=1&lt;y=1\)</span> ❌ → <span class="math-inline">\(x=1&lt;z=2\)</span> ✅ → 执行 bug 行 <code>m=y</code> ⇒ m=1，中间值=1 ✓</li>
+<li>R2 (0,1,2)：<span class="math-inline">\(y&lt;z\)</span> ✅ → <span class="math-inline">\(x=0&lt;y=1\)</span> ✅ → <code>m=y</code>（第 6 行，非 bug 行）⇒ m=1 ✓</li>
+<li>R3 (2,1,0)：<span class="math-inline">\(y=1&lt;z=0\)</span> ❌ → else → <span class="math-inline">\(x=2&gt;y=1\)</span> ✅ → 第 9 行 <code>m=y</code> ⇒ m=1 ✓</li>
+<li>R4 (0,2,1)：<span class="math-inline">\(y&lt;z\)</span> ❌ → else → <span class="math-inline">\(x&gt;y\)</span> ❌ → <span class="math-inline">\(x&gt;z\)</span> ❌ → 不改 m ⇒ m=z=1 ✓</li>
+<li>R5 (1,0,2)：<span class="math-inline">\(y&lt;z\)</span> ✅ → <span class="math-inline">\(x&lt;y\)</span> ❌ → <span class="math-inline">\(x&lt;z\)</span> ✅ → <strong>bug 行</strong> <code>m=y</code> ⇒ m=0，但中间值应为 1 ✗ <strong>fail</strong></li>
+<li>R6 (2,0,1)：<span class="math-inline">\(y&lt;z\)</span> ✅ → <span class="math-inline">\(x&lt;y\)</span> ❌ → <span class="math-inline">\(x&lt;z\)</span> ❌ → 不改 m ⇒ m=z=1 ✓</li>
 </ul>
 <p><strong>Step 2：建表 —— 每一行都算出来（LaTeX 只写符号，表里写数值）</strong></p>
 <table>
@@ -214,12 +214,12 @@
 <th>#</th>
 <th>语句</th>
 <th>覆盖它的 run</th>
-<th><code>NEF</code></th>
-<th><code>NES</code></th>
-<th><code>X=(NEF)/(1)</code></th>
-<th><code>Y=(NES)/(5)</code></th>
-<th><strong>Tarantula</strong> <code>=(X)/(X+Y)</code></th>
-<th>Ochiai <code>=(NEF)/(√(NF(NEF+NES)))</code></th>
+<th><span class="math-inline">\(NEF\)</span></th>
+<th><span class="math-inline">\(NES\)</span></th>
+<th><span class="math-inline">\(X=\frac{NEF}{1}\)</span></th>
+<th><span class="math-inline">\(Y=\frac{NES}{5}\)</span></th>
+<th><strong>Tarantula</strong> <span class="math-inline">\(=\frac{X}{X+Y}\)</span></th>
+<th>Ochiai <span class="math-inline">\(=\frac{NEF}{\sqrt{NF(NEF+NES)}}\)</span></th>
 </tr>
 </thead>
 <tbody>
@@ -232,7 +232,7 @@
 <td>1.000</td>
 <td>1.000</td>
 <td>1/(1+1) = <strong>0.500</strong></td>
-<td><code>1/√(1· 6)=1/2.449</code> = <strong>0.408</strong></td>
+<td><span class="math-inline">\(1/\sqrt{1\cdot 6}=1/2.449\)</span> = <strong>0.408</strong></td>
 </tr>
 <tr>
 <td>S2</td>
@@ -265,7 +265,7 @@
 <td>1.000</td>
 <td>0.600</td>
 <td>1/(1+0.6) = <strong>0.625</strong></td>
-<td><code>1/√(1·4)=1/2</code> = <strong>0.500</strong></td>
+<td><span class="math-inline">\(1/\sqrt{1\cdot4}=1/2\)</span> = <strong>0.500</strong></td>
 </tr>
 <tr>
 <td>S5</td>
@@ -276,7 +276,7 @@
 <td>0.000</td>
 <td>0.200</td>
 <td>0/(0+0.2) = <strong>0.000</strong></td>
-<td><code>0/√(1)=</code> <strong>0.000</strong></td>
+<td><span class="math-inline">\(0/\sqrt{1}=\)</span> <strong>0.000</strong></td>
 </tr>
 <tr>
 <td>S6</td>
@@ -287,7 +287,7 @@
 <td>1.000</td>
 <td>0.400</td>
 <td>1/(1+0.4) = <strong>0.714</strong></td>
-<td><code>1/√(3)=1/1.732</code> = <strong>0.577</strong></td>
+<td><span class="math-inline">\(1/\sqrt{3}=1/1.732\)</span> = <strong>0.577</strong></td>
 </tr>
 <tr>
 <td><strong>S7</strong></td>
@@ -298,7 +298,7 @@
 <td><strong>1.000</strong></td>
 <td><strong>0.200</strong></td>
 <td><strong>1/(1+0.2) = 1/1.2 = 0.833</strong></td>
-<td><code>1/√(1· 2)=1/1.414</code> = <strong>0.707</strong></td>
+<td><span class="math-inline">\(1/\sqrt{1\cdot 2}=1/1.414\)</span> = <strong>0.707</strong></td>
 </tr>
 <tr>
 <td>S8</td>
@@ -352,7 +352,7 @@
 <td>0</td>
 <td>—</td>
 <td>—</td>
-<td><code>0/0</code> → 记 <strong>0.000</strong></td>
+<td><span class="math-inline">\(0/0\)</span> → 记 <strong>0.000</strong></td>
 <td><strong>0.000</strong></td>
 </tr>
 <tr>
@@ -426,28 +426,25 @@
 <p>并列名次的写法：S1/S2/S3/S13 都写“并列第 4”，下一条直接写“并列第 8”（competition ranking）。<strong>只要写清楚规则就不扣分</strong>；最忌讳的是不写规则又给了两个不同名词。</p>
 </blockquote>
 <h3>1.5 为什么 BUG 行恰好是 0.833？（必须能一句话解释）</h3>
-<pre><code>T(S7)=(1/1)/((1/1)+(1/5))=(1)/(1+0.2)=(1)/(1.2)=(5)/(6)=0.8dot3
-</code></pre>
+<p><div class="math-display">\[T(S7)=\frac{1/1}{(1/1)+(1/5)}=\frac{1}{1+0.2}=\frac{1}{1.2}=\frac{5}{6}=0.8\dot{3}\]</div></p>
 <p><strong>三个要点：</strong>
-1. <strong><code>NEF=1=NF</code></strong>：唯一的失败测试 R5 执行了它 ⇒ <code>X=1</code>，已经是 <code>X</code> 的上限，没有扣分空间。
-2. <strong><code>NES=1</code> 很小</strong>：5 个通过测试里只有 <strong>R1</strong> 执行它 ⇒ <code>Y=1/5=0.2</code> 很小。
-   - R1 (1,1,2) 和 R5 (1,0,2) 走的是<strong>完全相同的路径</strong>（<code>y&lt;z</code> ✅ → <code>x&lt;y</code> ❌ → <code>x&lt;z</code> ✅ → 第 7 行），覆盖向量一模一样，只因为 <code>y=1</code> 恰好让 <code>m=y</code> 得到正确答案而 pass。这就是 <strong>coincidental correctness</strong>（p17）：<em>“a faulty statement is executed but does not lead to a failure”</em>。
-3. 于是 <code>T = (满分 X)/(满分 X+很小的 Y)→</code> 接近 1。对比 S6（<code>NES=2</code>，<code>T=0.714</code>）和 S4（<code>NES=3</code>，<code>T=0.625</code>）：<strong>同样是 <code>X=1</code>，谁“陪跑”的通过测试更少，谁分更高</strong>。</p>
+1. <strong><span class="math-inline">\(NEF=1=NF\)</span></strong>：唯一的失败测试 R5 执行了它 ⇒ <span class="math-inline">\(X=1\)</span>，已经是 <span class="math-inline">\(X\)</span> 的上限，没有扣分空间。
+2. <strong><span class="math-inline">\(NES=1\)</span> 很小</strong>：5 个通过测试里只有 <strong>R1</strong> 执行它 ⇒ <span class="math-inline">\(Y=1/5=0.2\)</span> 很小。
+   - R1 (1,1,2) 和 R5 (1,0,2) 走的是<strong>完全相同的路径</strong>（<code>y&lt;z</code> ✅ → <code>x&lt;y</code> ❌ → <code>x&lt;z</code> ✅ → 第 7 行），覆盖向量一模一样，只因为 <span class="math-inline">\(y=1\)</span> 恰好让 <code>m=y</code> 得到正确答案而 pass。这就是 <strong>coincidental correctness</strong>（p17）：<em>“a faulty statement is executed but does not lead to a failure”</em>。
+3. 于是 <span class="math-inline">\(T = \frac{\text{满分 }X}{\text{满分 }X+\text{很小的 }Y}\to\)</span> 接近 1。对比 S6（<span class="math-inline">\(NES=2\)</span>，<span class="math-inline">\(T=0.714\)</span>）和 S4（<span class="math-inline">\(NES=3\)</span>，<span class="math-inline">\(T=0.625\)</span>）：<strong>同样是 <span class="math-inline">\(X=1\)</span>，谁“陪跑”的通过测试更少，谁分更高</strong>。</p>
 <p><strong>这张表还解释了 Tarantula 的两个结构性缺陷【我的补充】</strong>
-- 被所有测试执行的行（S1/S2/S3/S13）永远得 <code>(1)/(1+1)=0.5</code>，<strong>既不能升也不能降</strong>，构成一大片并列平台（这里 4 条并列）。
-- 只要 <code>NEF=NF</code> 且 <code>NES=0</code>，分数就是 1.0（上限）；所以“只有失败测试执行过”的语句最容易误报（见 §6 模拟题 Q1）。</p>
+- 被所有测试执行的行（S1/S2/S3/S13）永远得 <span class="math-inline">\(\frac{1}{1+1}=0.5\)</span>，<strong>既不能升也不能降</strong>，构成一大片并列平台（这里 4 条并列）。
+- 只要 <span class="math-inline">\(NEF=NF\)</span> 且 <span class="math-inline">\(NES=0\)</span>，分数就是 1.0（上限）；所以“只有失败测试执行过”的语句最容易误报（见 §6 模拟题 Q1）。</p>
 <h3>1.6 Ochiai：更好的排名函数</h3>
 <p><strong>【幻灯片】</strong> 18 讲 p20–p22：</p>
-<pre><code>Ochiai=(NEF)/(√(NF(NEF+NES)))=underbrace(NEF)/(NF)_E 在失败中出现的概率×underbrace(NEF)/(√(NEF+NES))_E 一旦被执行的“失败相关度”
-</code></pre>
+<p><div class="math-display">\[\text{Ochiai}=\frac{NEF}{\sqrt{NF\,(NEF+NES)}}=\underbrace{\frac{NEF}{NF}}_{\text{E 在失败中出现的概率}}\times\underbrace{\frac{NEF}{\sqrt{NEF+NES}}}_{\text{E 一旦被执行的“失败相关度”}}\]</div></p>
 <ul>
-<li><strong>注意：公式里没有 <code>NS</code>。</strong> 幻灯片原文：<em>“It ignores the total number of passing tests”</em>、<em>“ignore this factor?”</em>（p20/p21）。这是 Ochiai 与 Tarantula 的<strong>本质差别</strong>。</li>
-<li>语义（p20）：<code>(NEF)/(NF)</code> = <em>the chances that a statement E is executed in a failure</em>；<code>(NEF)/(NEF+NES)</code> = <em>the chances of failure whenever E is executed</em>；分母开根号则是对“覆盖测试总数”做<strong>次线性（sublinear）惩罚</strong>。</li>
-<li><strong>本例题的特殊性（好用的验算技巧）</strong>：本例 <code>NF=1</code> 且每个被覆盖语句的 <code>NEF=1</code>，于是</li>
+<li><strong>注意：公式里没有 <span class="math-inline">\(NS\)</span>。</strong> 幻灯片原文：<em>“It ignores the total number of passing tests”</em>、<em>“ignore this factor?”</em>（p20/p21）。这是 Ochiai 与 Tarantula 的<strong>本质差别</strong>。</li>
+<li>语义（p20）：<span class="math-inline">\(\frac{NEF}{NF}\)</span> = <em>the chances that a statement E is executed in a failure</em>；<span class="math-inline">\(\frac{NEF}{NEF+NES}\)</span> = <em>the chances of failure whenever E is executed</em>；分母开根号则是对“覆盖测试总数”做<strong>次线性（sublinear）惩罚</strong>。</li>
+<li><strong>本例题的特殊性（好用的验算技巧）</strong>：本例 <span class="math-inline">\(NF=1\)</span> 且每个被覆盖语句的 <span class="math-inline">\(NEF=1\)</span>，于是</li>
 </ul>
-<pre><code>Ochiai=(1)/(√(k)), k=NEF+NES=覆盖该语句的测试总数
-</code></pre>
-<p>验算：<code>k=6⇒0.408</code>；<code>k=4⇒0.500</code>；<code>k=3⇒0.577</code>；<code>k=2⇒0.707</code>。全部对上幻灯片 p22 的数字。
+<p><div class="math-display">\[\text{Ochiai}=\frac{1}{\sqrt{k}},\quad k=NEF+NES=\text{覆盖该语句的测试总数}\]</div></p>
+<p>验算：<span class="math-inline">\(k=6\Rightarrow0.408\)</span>；<span class="math-inline">\(k=4\Rightarrow0.500\)</span>；<span class="math-inline">\(k=3\Rightarrow0.577\)</span>；<span class="math-inline">\(k=2\Rightarrow0.707\)</span>。全部对上幻灯片 p22 的数字。
 - <strong>结论【幻灯片】</strong>：<em>“Empirically, Ochiai outperforms Tarantula in ranking suspicious statements at the top.”</em> 在本例中两者排名一致，但 Ochiai 的<strong>分数间距被拉开</strong>（0.707 vs 0.408，比值 1.73；Tarantula 0.833 vs 0.500，比值 1.67），更利于“从 top-k 里挑”。</p>
 <p><strong>Tarantula vs Ochiai 一句话对比（论述/简答）</strong></p>
 <table>
@@ -460,19 +457,19 @@
 </thead>
 <tbody>
 <tr>
-<td>是否依赖 <code>NS</code></td>
-<td>是（<code>Y=NES/NS</code>）</td>
+<td>是否依赖 <span class="math-inline">\(NS\)</span></td>
+<td>是（<span class="math-inline">\(Y=NES/NS\)</span>）</td>
 <td><strong>否</strong>（忽略总通过数）</td>
 </tr>
 <tr>
 <td>对“全员覆盖”语句</td>
 <td>固定 0.5 平台</td>
-<td>随 <code>k</code> 增大而平滑下降（<code>1/√(k)</code> 量级）</td>
+<td>随 <span class="math-inline">\(k\)</span> 增大而平滑下降（<span class="math-inline">\(1/\sqrt{k}\)</span> 量级）</td>
 </tr>
 <tr>
-<td>对 <code>NES=0</code></td>
+<td>对 <span class="math-inline">\(NES=0\)</span></td>
 <td>直接饱和到 1.0</td>
-<td><code>1/√(NF)</code>，仍受 <code>NF</code> 约束</td>
+<td><span class="math-inline">\(1/\sqrt{NF}\)</span>，仍受 <span class="math-inline">\(NF\)</span> 约束</td>
 </tr>
 <tr>
 <td>实测效果</td>
@@ -493,45 +490,45 @@
 <tbody>
 <tr>
 <td><strong>FaultLoc</strong></td>
-<td><code>0</code> if <code>NSS=0∧ NFS=0</code>；<code>1</code> if <code>NSS=0∧ NFS&gt;0</code>；<code>0.1</code> otherwise</td>
+<td><span class="math-inline">\(0\)</span> if <span class="math-inline">\(NSS=0\wedge NFS=0\)</span>；<span class="math-inline">\(1\)</span> if <span class="math-inline">\(NSS=0\wedge NFS&gt;0\)</span>；<span class="math-inline">\(0.1\)</span> otherwise</td>
 <td>GenProg [ICSE09/12]、AE [ASE13]、PAR [ICSE13]、RSRepair [ICSE14]</td>
 </tr>
 <tr>
 <td><strong>Tarantula</strong></td>
-<td><code>(NFS/NF)/(NFS/NF+NSS/NS)</code></td>
+<td><span class="math-inline">\(\frac{NFS/NF}{NFS/NF+NSS/NS}\)</span></td>
 <td><strong>SemFix</strong> [ICSE13]、MutRepair、<strong>Prophet</strong>（继承 SPR 的 FL 设置）</td>
 </tr>
 <tr>
 <td><strong>Ochiai</strong></td>
-<td><code>(NFS)/(√(NF·(NFS+NSS)))</code></td>
+<td><span class="math-inline">\(\frac{NFS}{\sqrt{NF\cdot(NFS+NSS)}}\)</span></td>
 <td>SearchRepair、Relifix、ASTOR、Nopol</td>
 </tr>
 <tr>
 <td><strong>Jaccard</strong></td>
-<td><code>(NFS)/(NF+NSS)</code></td>
+<td><span class="math-inline">\(\frac{NFS}{NF+NSS}\)</span></td>
 <td>Angelix [ICSE16]</td>
 </tr>
 </tbody>
 </table>
 <ul>
 <li>【幻灯片】21-APR p26：Qi et al. [ISSTA13] 在 GenProg 上比较 15 种 FL 算法 ⇒ <em>“Spectrum-based FL techniques perform well in APR in general. <strong>Jaccard outperforms</strong> other algorithms.”</em> 但 <em>“Ochiai is more popularly used by recent studies”</em>。</li>
-<li><strong>【我的补充】关于 Jaccard</strong>：幻灯片给的是 <code>(NFS)/(NF+NSS)</code> 这一形式；经典 Jaccard 一般写作 <code>(NEF)/(NEF+NES)</code>。<strong>考试按幻灯片写</strong>，若被追问可加一句“经典定义以覆盖计数为分母”。</li>
+<li><strong>【我的补充】关于 Jaccard</strong>：幻灯片给的是 <span class="math-inline">\(\frac{NFS}{NF+NSS}\)</span> 这一形式；经典 Jaccard 一般写作 <span class="math-inline">\(\frac{NEF}{NEF+NES}\)</span>。<strong>考试按幻灯片写</strong>，若被追问可加一句“经典定义以覆盖计数为分母”。</li>
 <li><strong>DStar</strong>：<strong>幻灯片未讲</strong>（四份材料中均未出现），不要主动写进答案；若题目问“还知道哪些 SBFL 公式”，用上表四个即可，并说明“DStar 是文献中的变体，本课未覆盖”。</li>
 </ul>
 <h3>1.8 Coincidental correctness：怎样把 0.833 推到 1.0（p17–p19）</h3>
-<p><strong>定义【幻灯片】</strong> p17：<em>“Occurs when a faulty statement is executed but does not lead to a failure.”</em> 本例中 R1 就是：执行了 S7，但 <code>y=1</code> 恰好等于中间值。</p>
-<p><strong>p18 的修法：ignore successful runs identical to the failing tests（<code>NS:5→4</code>）</strong></p>
+<p><strong>定义【幻灯片】</strong> p17：<em>“Occurs when a faulty statement is executed but does not lead to a failure.”</em> 本例中 R1 就是：执行了 S7，但 <span class="math-inline">\(y=1\)</span> 恰好等于中间值。</p>
+<p><strong>p18 的修法：ignore successful runs identical to the failing tests（<span class="math-inline">\(NS:5\to4\)</span>）</strong></p>
 <ul>
 <li>删掉的是 <strong>R1</strong>，因为它的覆盖谱与失败 run R5 <strong>完全相同</strong>（两者都覆盖 S1,S2,S3,S4,S6,S7,S13）。</li>
-<li>重新计算（<code>NF=1,NS=4</code>）：</li>
+<li>重新计算（<span class="math-inline">\(NF=1,NS=4\)</span>）：</li>
 </ul>
 <table>
 <thead>
 <tr>
 <th>语句</th>
-<th><code>NEF</code></th>
-<th><code>NES</code></th>
-<th><code>Y=NES/4</code></th>
+<th><span class="math-inline">\(NEF\)</span></th>
+<th><span class="math-inline">\(NES\)</span></th>
+<th><span class="math-inline">\(Y=NES/4\)</span></th>
 <th>Tarantula</th>
 <th>幻灯片箭头</th>
 </tr>
@@ -542,7 +539,7 @@
 <td>1</td>
 <td><strong>0</strong>（R1 被删）</td>
 <td>0</td>
-<td><code>1/(1+0)=</code> <strong>1.000</strong></td>
+<td><span class="math-inline">\(1/(1+0)=\)</span> <strong>1.000</strong></td>
 <td>→ <strong>1.0</strong> ✅</td>
 </tr>
 <tr>
@@ -550,7 +547,7 @@
 <td>1</td>
 <td>1（只剩 R6）</td>
 <td>0.250</td>
-<td><code>1/1.25=</code> <strong>0.800</strong></td>
+<td><span class="math-inline">\(1/1.25=\)</span> <strong>0.800</strong></td>
 <td>→ <strong>0.8</strong> ✅</td>
 </tr>
 <tr>
@@ -558,7 +555,7 @@
 <td>1</td>
 <td>2（R2,R6）</td>
 <td>0.500</td>
-<td><code>1/1.5=</code> 0.667</td>
+<td><span class="math-inline">\(1/1.5=\)</span> 0.667</td>
 <td>（幻灯片未标，但确实变了）</td>
 </tr>
 <tr>
@@ -572,11 +569,11 @@
 </tbody>
 </table>
 <p>⇒ <strong>p18 的两个箭头 0.8 与 1.0 完全可复现</strong>：0.714→0.8（S6）、0.833→1.0（S7）。同时注意 S4 从 0.625 变成 0.667（幻灯片省略了这个箭头），说明“删掉 coincidentally-correct 的 run”会<strong>整体抬高真 bug 的相对优势</strong>。</p>
-<p><strong>p19 的修法：use successful runs most similar to the failing tests（<code>NS:5→1</code>）</strong></p>
+<p><strong>p19 的修法：use successful runs most similar to the failing tests（<span class="math-inline">\(NS:5\to1\)</span>）</strong></p>
 <ul>
 <li>原则【幻灯片】：<em>“Successful runs do not equally contribute to fault localization.”</em> 只保留<strong>与失败测试最相似</strong>的那 1 个通过测试。</li>
-<li>结果：<code>Y</code> 的分母变小、但 <code>NES</code> 也变小，分数向两个极端分化 —— 幻灯片给出 <strong>→0.5</strong>（只被 1 个通过测试覆盖的公共前缀行：<code>1/(1+1)=0.5</code>）与 <strong>→1.0</strong>（<code>NES=0</code> 的 bug 行）。</li>
-<li>【未展开】幻灯片没有标明 p19 保留的是哪一条 run，因此 S6 究竟是 0.5 还是 1.0 无法唯一确定。<strong>答题时写原则即可</strong>：<em>保留越少、越相似的通过测试 ⇒ <code>Y</code> 越接近 0 ⇒ 真 bug 的分数被推向 1.0，但同时丧失统计稳定性（少量测试决定排名）。</em></li>
+<li>结果：<span class="math-inline">\(Y\)</span> 的分母变小、但 <span class="math-inline">\(NES\)</span> 也变小，分数向两个极端分化 —— 幻灯片给出 <strong>→0.5</strong>（只被 1 个通过测试覆盖的公共前缀行：<span class="math-inline">\(1/(1+1)=0.5\)</span>）与 <strong>→1.0</strong>（<span class="math-inline">\(NES=0\)</span> 的 bug 行）。</li>
+<li>【未展开】幻灯片没有标明 p19 保留的是哪一条 run，因此 S6 究竟是 0.5 还是 1.0 无法唯一确定。<strong>答题时写原则即可</strong>：<em>保留越少、越相似的通过测试 ⇒ <span class="math-inline">\(Y\)</span> 越接近 0 ⇒ 真 bug 的分数被推向 1.0，但同时丧失统计稳定性（少量测试决定排名）。</em></li>
 </ul>
 <p><strong>⚠ 幻灯片内部小不一致（会被问到时加分的细节）</strong>：30-Review p59 列出的 run 4 与 run 6 是 (1,2,0)、(0,2,1)，而 18 讲 p9 是 (0,2,1)、(2,0,1)。但 p58/p62 的 ●矩阵与 18 讲完全一致（<code>if (x&lt;y)</code> 4 个点、<code>else if (x&lt;z)</code> 3 个点），说明<strong>矩阵用的是 18 讲的 run 集</strong>。⇒ <strong>考试一律以覆盖矩阵为准，不要用 run 列表重算覆盖</strong>（矩阵才是 SBFL 的输入）。</p>
 <h3>1.9 泛化与工具</h3>
@@ -593,11 +590,11 @@
 3. 通用：要求可以是语句/分支/路径/mutant（p24）。</p>
 <p><strong>局限（重点背）</strong>
 1. <strong>只给排名，不给原因</strong>：不解释“为什么错”，也不给修复建议 ⇒ 所以需要 APR（21 讲 Step 1→Step 2）。
-2. <strong>coincidental correctness</strong>（p17）：faulty statement 被执行却没导致失败 ⇒ <code>NES</code> 虚高、<code>Y</code> 变大、分数被压低（正是 0.833 而非 1.0 的原因）。
+2. <strong>coincidental correctness</strong>（p17）：faulty statement 被执行却没导致失败 ⇒ <span class="math-inline">\(NES\)</span> 虚高、<span class="math-inline">\(Y\)</span> 变大、分数被压低（正是 0.833 而非 1.0 的原因）。
 3. <strong>多缺陷（multi-fault）干扰</strong>：一条语句的可疑度是“对所有失败一视同仁”统计出来的；多个 bug 时，不同 bug 的失败路径互相污染，排名显著变差（一个 bug 的语句在另一个 bug 的失败里也“参与”）。
    - 【幻灯片】21-APR p70 的 instructor 注：<em>“5% 的 flaky tests 就能显著降低 fault localization 的准确度”</em>。
-4. <strong>flaky tests</strong>：同一测试时通时不通 ⇒ 覆盖/结果矩阵本身有噪声，<code>NF/NS</code> 都不稳。
-5. <strong>测试集弱（weak oracle）</strong>：通过测试并不真的验证行为，<code>NES</code> 的含义被稀释。
+4. <strong>flaky tests</strong>：同一测试时通时不通 ⇒ 覆盖/结果矩阵本身有噪声，<span class="math-inline">\(NF/NS\)</span> 都不稳。
+5. <strong>测试集弱（weak oracle）</strong>：通过测试并不真的验证行为，<span class="math-inline">\(NES\)</span> 的含义被稀释。
 6. <strong>并列与平台效应</strong>：如本例 4 条语句并列 0.5、7 条并列 0.0；公式本身不给出排序内的次序（见 §5 易错点）。
 7. <strong>单语句假设（上界受限）</strong>：按“语句”粒度统计，对“缺失语句（omission bug）”无能为力——bug 行根本不在矩阵里（本例 S12 <code>m = x</code> 从未执行，得 0.0，正是“缺了一句”的典型）。</p>
 <blockquote>
@@ -623,12 +620,12 @@
 </thead>
 <tbody>
 <tr>
-<td><strong>ground string / original program <code>P</code></strong></td>
+<td><strong>ground string / original program <span class="math-inline">\(P\)</span></strong></td>
 <td>被变异的原程序</td>
 </tr>
 <tr>
-<td><strong>mutant <code>m</code></strong></td>
-<td>对 <code>P</code> 做<strong>一处</strong>小句法改动得到的新程序</td>
+<td><strong>mutant <span class="math-inline">\(m\)</span></strong></td>
+<td>对 <span class="math-inline">\(P\)</span> 做<strong>一处</strong>小句法改动得到的新程序</td>
 </tr>
 <tr>
 <td><strong>mutation operator</strong></td>
@@ -636,7 +633,7 @@
 </tr>
 <tr>
 <td><strong>killed / dead mutant</strong></td>
-<td><code>∃ t: output(P,t)≠output(m,t)</code></td>
+<td><span class="math-inline">\(\exists t:\ \text{output}(P,t)\neq\text{output}(m,t)\)</span></td>
 </tr>
 <tr>
 <td><strong>alive (surviving) mutant</strong></td>
@@ -660,13 +657,12 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Mutation Coverage (MC)【幻灯片】</strong> 19 讲 p7：<code>∀ m∈ M</code>，TR 恰好包含一个要求 —— <strong>kill <code>m</code></strong>。</p>
+<p><strong>Mutation Coverage (MC)【幻灯片】</strong> 19 讲 p7：<span class="math-inline">\(\forall m\in M\)</span>，TR 恰好包含一个要求 —— <strong>kill <span class="math-inline">\(m\)</span></strong>。</p>
 <p><strong>Mutation Score（mutation adequacy）</strong></p>
-<pre><code>boxedMS=(#killed mutants)/(#total mutants-#equivalent mutants)
-</code></pre>
+<p><div class="math-display">\[\boxed{MS=\frac{\#\text{killed mutants}}{\#\text{total mutants}-\#\text{equivalent mutants}}}\]</div></p>
 <ul>
 <li>【幻灯片】的表述是 <em>“counting the proportion of mutants killed (mutation coverage)”</em>（p2）；<strong>减去 equivalent mutant 是标准做法</strong>——因为 equivalent mutant 在数学上不可能被杀死，放进分母会永久压低 100% 上限。【我的补充】考试时先写公式、再写“扣除等价 mutant”的理由，两分都拿到。</li>
-<li>变体（若题目要求）：<code>killed+alive=#total-#equivalent-#stillborn</code>。</li>
+<li>变体（若题目要求）：<span class="math-inline">\(\text{killed}+\text{alive}=\#\text{total}-\#\text{equivalent}-\#\text{stillborn}\)</span>。</li>
 </ul>
 <h3>2.3 Strong vs Weak mutation（与 RIP 精确对应）</h3>
 <p><strong>【幻灯片】</strong> 19 讲 p8：</p>
@@ -682,12 +678,12 @@
 <tr>
 <td><strong>Strongly kill</strong></td>
 <td><strong>R + I + P</strong></td>
-<td><code>output(P,t)≠output(m,t)</code>（输出不同）</td>
+<td><span class="math-inline">\(\text{output}(P,t)\neq\text{output}(m,t)\)</span>（输出不同）</td>
 </tr>
 <tr>
 <td><strong>Weakly kill</strong></td>
 <td><strong>R + I</strong>（无 P）</td>
-<td>在 mutant 修改点 <code>l</code> <strong>之后立刻</strong>，两者执行状态不同</td>
+<td>在 mutant 修改点 <span class="math-inline">\(l\)</span> <strong>之后立刻</strong>，两者执行状态不同</td>
 </tr>
 </tbody>
 </table>
@@ -711,20 +707,20 @@
 </tr>
 <tr>
 <td>Infection</td>
-<td><code>A≠ B</code></td>
+<td><span class="math-inline">\(A\neq B\)</span></td>
 </tr>
 <tr>
 <td>Propagation</td>
-<td><code>(B&lt;A)=false</code>，即 <code>B≥ A</code>（跳过后面那句 <code>minVal = B</code>，否则被覆盖掉）</td>
+<td><span class="math-inline">\((B&lt;A)=\text{false}\)</span>，即 <span class="math-inline">\(B\ge A\)</span>（跳过后面那句 <code>minVal = B</code>，否则被覆盖掉）</td>
 </tr>
 <tr>
 <td><strong>Full test spec</strong></td>
-<td><code>true∧(A≠ B)∧(B≥ A)≡ (B&gt;A)</code></td>
+<td><span class="math-inline">\(\text{true}\wedge(A\neq B)\wedge(B\ge A)\equiv (B&gt;A)\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>⇒ <strong><code>(A=5,B=3)</code> weakly kills mutant 1，但不 strongly kill</strong>：mutant 先算 <code>minVal=3</code>（感染发生：<code>3≠5</code>），但随后 <code>if (3&lt;5)</code> 成立又把 <code>minVal</code> 赋成 <code>B=3</code>，原程序同样返回 3 ⇒ <strong>感染被“同一语句的后续赋值”抹平，无法传播</strong>。</p>
-<p><strong>例 2（p12，isEven 的 <code>Δ4</code>）</strong></p>
+<p>⇒ <strong><span class="math-inline">\((A=5,B=3)\)</span> weakly kills mutant 1，但不 strongly kill</strong>：mutant 先算 <code>minVal=3</code>（感染发生：<span class="math-inline">\(3\neq5\)</span>），但随后 <code>if (3&lt;5)</code> 成立又把 <code>minVal</code> 赋成 <span class="math-inline">\(B=3\)</span>，原程序同样返回 3 ⇒ <strong>感染被“同一语句的后续赋值”抹平，无法传播</strong>。</p>
+<p><strong>例 2（p12，isEven 的 <span class="math-inline">\(\Delta4\)</span>）</strong></p>
 <pre><code class="language-java">1  boolean isEven (int X) {
 3     if (X &lt; 0)  X = 0 - X;
 ∆4               X = 0;            // mutant：把 X = 0 - X 换成 X = 0
@@ -732,9 +728,9 @@
 7     else return false;
 </code></pre>
 <ul>
-<li>Reachability: <code>X&lt;0</code>；Infection: <code>X≠ 0</code>；Propagation: 奇偶性必须真的改变，即 <strong><code>X</code> 是奇数</strong></li>
-<li><code>X=-6</code>：weak kill ✅（执行完第 4 行，状态 <code>-6→0</code> 不同）；<strong>strong kill ❌</strong>（<code>-6</code> 与 <code>0</code> 都是偶数，返回值都是 <code>true</code>）</li>
-<li>想 strong kill：取 <code>X=-3</code>（mutant 返回 true，原程序返回 false）</li>
+<li>Reachability: <span class="math-inline">\(X&lt;0\)</span>；Infection: <span class="math-inline">\(X\neq 0\)</span>；Propagation: 奇偶性必须真的改变，即 <strong><span class="math-inline">\(X\)</span> 是奇数</strong></li>
+<li><span class="math-inline">\(X=-6\)</span>：weak kill ✅（执行完第 4 行，状态 <span class="math-inline">\(-6\to0\)</span> 不同）；<strong>strong kill ❌</strong>（<span class="math-inline">\(-6\)</span> 与 <span class="math-inline">\(0\)</span> 都是偶数，返回值都是 <code>true</code>）</li>
+<li>想 strong kill：取 <span class="math-inline">\(X=-3\)</span>（mutant 返回 true，原程序返回 false）</li>
 </ul>
 <blockquote>
 <p><strong>考试模板</strong>：任何“weak/strong 是否杀死”的题，一律按 <code>Reachability ∧ Infection ∧ Propagation</code> 三行展开，再举一个具体输入。</p>
@@ -859,8 +855,8 @@
 </tbody>
 </table>
 <p><strong>∆3 为什么等价【幻灯片】p11</strong>：
-- Infection 条件：<code>(B&lt;A)≠(B&lt;minVal)</code>
-- 但前一句是 <code>minVal = A;</code>，代入 ⇒ <code>(B&lt;A)≠(B&lt;A)</code>，<strong>恒为假</strong>
+- Infection 条件：<span class="math-inline">\((B&lt;A)\neq(B&lt;\texttt{minVal})\)</span>
+- 但前一句是 <code>minVal = A;</code>，代入 ⇒ <span class="math-inline">\((B&lt;A)\neq(B&lt;A)\)</span>，<strong>恒为假</strong>
 - ⇒ 不存在能杀死它的输入 ⇒ <strong>equivalent mutant</strong>，必须从 MS 的分母中剔除。</p>
 <h3>2.5 【核心】APR 视角的 5 类 AST 级算子（30-Review p64–p66 / 21-APR p30–p36）</h3>
 <p><strong>为什么要变异 AST（21-APR p33）【幻灯片】</strong>：AST 已抽象掉 <code>public</code>、<code>class</code>、<code>(</code>、<code>)</code>、<code>{</code>、<code>}</code>、<code>;</code> 等语法细节——<em>“Such syntax mistakes have already been caught by compiler.”</em> ⇒ 只变异 <strong>Expression / Statement</strong> 相关节点（JDT 共 86 种 node type），才能产生<strong>语义/行为差异</strong>。工具：C 用 <strong>CLI</strong>，Java 用 <strong>Spoon</strong>。</p>
@@ -933,56 +929,56 @@
 <td><code>if (i == 0)</code>（p64 原图）</td>
 <td>Replacement (ROR)</td>
 <td>否</td>
-<td><code>i=5</code>：原 <code>Bar</code>，变体 <code>Foo!</code></td>
+<td><span class="math-inline">\(i=5\)</span>：原 <code>Bar</code>，变体 <code>Foo!</code></td>
 </tr>
 <tr>
 <td><strong>M2</strong></td>
 <td><code>if (i &gt;= 0)</code></td>
 <td>Replacement (ROR)</td>
 <td>否</td>
-<td><code>i=0</code>：原 <code>Foo!</code>，变体 <code>Bar</code>（<strong>边界值 0 才杀得死</strong>）</td>
+<td><span class="math-inline">\(i=0\)</span>：原 <code>Foo!</code>，变体 <code>Bar</code>（<strong>边界值 0 才杀得死</strong>）</td>
 </tr>
 <tr>
 <td><strong>M3</strong></td>
 <td><code>if (i &lt; 0)</code>（negate）</td>
 <td>Replacement (Negate Condition)</td>
 <td>否</td>
-<td><code>i=1</code>：原 <code>Bar</code>，变体 <code>Foo!</code></td>
+<td><span class="math-inline">\(i=1\)</span>：原 <code>Bar</code>，变体 <code>Foo!</code></td>
 </tr>
 <tr>
 <td><strong>M4</strong></td>
 <td><code>if (i &gt; 0 &amp;&amp; i &lt; 10)</code></td>
 <td>Tightening Condition</td>
 <td>否</td>
-<td><code>i=20</code>：原 <code>Bar</code>，变体 <code>Foo!</code>（<code>i∈[1,9]</code> 杀不死）</td>
+<td><span class="math-inline">\(i=20\)</span>：原 <code>Bar</code>，变体 <code>Foo!</code>（<span class="math-inline">\(i\in[1,9]\)</span> 杀不死）</td>
 </tr>
 <tr>
 <td><strong>M5</strong></td>
 <td><code>if (i &gt; -1)</code></td>
 <td>Loosening Condition</td>
 <td>否</td>
-<td><code>i=0</code>：原 <code>Foo!</code>，变体 <code>Bar</code></td>
+<td><span class="math-inline">\(i=0\)</span>：原 <code>Foo!</code>，变体 <code>Bar</code></td>
 </tr>
 <tr>
 <td><strong>M6</strong></td>
 <td><code>return "Bar";</code> → <code>return "Foo!";</code></td>
 <td>Replacement（Node 20←21）</td>
 <td>否</td>
-<td><code>i=1</code></td>
+<td><span class="math-inline">\(i=1\)</span></td>
 </tr>
 <tr>
 <td><strong>M7</strong></td>
 <td>方法入口插 <code>if (i == 0) return "Foo!";</code></td>
 <td><strong>Insertion (Add Guard)</strong></td>
 <td><strong>是（等价）</strong></td>
-<td>无：<code>i=0</code> 时原程序也 <code>Foo!</code>；<code>i≠0</code> 时 guard 不触发 ⇒ 行为完全相同</td>
+<td>无：<span class="math-inline">\(i=0\)</span> 时原程序也 <code>Foo!</code>；<span class="math-inline">\(i\neq0\)</span> 时 guard 不触发 ⇒ 行为完全相同</td>
 </tr>
 <tr>
 <td><strong>M8</strong></td>
 <td>删掉 <code>else return "Foo!";</code></td>
 <td><strong>Deletion</strong></td>
 <td>否（但<strong>编译不过</strong>）</td>
-<td><strong>stillborn mutant</strong>：<code>i≤ 0</code> 时无返回值 ⇒ 不计入 <code>M</code></td>
+<td><strong>stillborn mutant</strong>：<span class="math-inline">\(i\le 0\)</span> 时无返回值 ⇒ 不计入 <span class="math-inline">\(M\)</span></td>
 </tr>
 <tr>
 <td><strong>M9</strong></td>
@@ -994,16 +990,16 @@
 </tbody>
 </table>
 <p><strong>关键教学点</strong>
-- <strong>M7 是 equivalent</strong>：判断方法不是“跑测试没杀死”，而是<strong>论证</strong>——插入的 guard 只影响 <code>i=0</code>，而 <code>i=0</code> 原本已经走 <code>else</code> 返回 <code>Foo!</code>。⇒ 恒等。
-- <strong>M2 必须用 <code>i=0</code> 才能杀</strong>：这是 mutation testing 逼出<strong>边界值测试</strong>的经典例子（condition boundary）。
+- <strong>M7 是 equivalent</strong>：判断方法不是“跑测试没杀死”，而是<strong>论证</strong>——插入的 guard 只影响 <span class="math-inline">\(i=0\)</span>，而 <span class="math-inline">\(i=0\)</span> 原本已经走 <code>else</code> 返回 <code>Foo!</code>。⇒ 恒等。
+- <strong>M2 必须用 <span class="math-inline">\(i=0\)</span> 才能杀</strong>：这是 mutation testing 逼出<strong>边界值测试</strong>的经典例子（condition boundary）。
 - <strong>M8/M9 是 stillborn</strong>：编译不过，<strong>不进统计</strong>；APR 里靠“validation by tests / 编译检查”过滤掉。</p>
 <h3>2.7 【核心】mutation score 计算题模板</h3>
-<p><strong>给定</strong>：程序 <code>P</code>、测试集 <code>T=t_1..t_n</code>、mutant 集 <code>M=m_1..m_k</code>。分四步：</p>
+<p><strong>给定</strong>：程序 <span class="math-inline">\(P\)</span>、测试集 <span class="math-inline">\(T=\{t_1..t_n\}\)</span>、mutant 集 <span class="math-inline">\(M=\{m_1..m_k\}\)</span>。分四步：</p>
 <ol>
 <li><strong>建 kill 矩阵</strong>：行 = mutant，列 = test，格 = 该 test 是否<strong>强杀</strong>该 mutant（输出不同 / 抛异常 / 超时）。</li>
 <li><strong>标等价</strong>：把能<strong>证明</strong>与原程序等价的 mutant 标为 <code>E</code>，从分母剔除（说不出证明的，只能标 <code>surviving</code>）。</li>
 <li><strong>逐行看 OR</strong>：只要<strong>至少一个</strong> test 杀死，该 mutant 就记 killed（不是所有 test 都要杀）。</li>
-<li><strong>算分</strong>：<code>MS=(#killed)/(#total-#equivalent)</code>；若为 1.0 以下，指出<strong>哪个 surviving mutant 需要什么输入</strong>。</li>
+<li><strong>算分</strong>：<span class="math-inline">\(MS=\frac{\#\text{killed}}{\#\text{total}-\#\text{equivalent}}\)</span>；若为 1.0 以下，指出<strong>哪个 surviving mutant 需要什么输入</strong>。</li>
 </ol>
 <p><strong>【我的补充】完整算例</strong>（与 §6 Q2 的 Min 例题互补，这里用另一个程序演示“如何改进测试集”）</p>
 <pre><code class="language-java">1  public static int maxOf(int[] a) {
@@ -1037,7 +1033,7 @@
 <td><strong>杀</strong></td>
 <td>活</td>
 <td>killed</td>
-<td><code>t2</code> 首位取绝对值才会偏</td>
+<td><span class="math-inline">\(t2\)</span> 首位取绝对值才会偏</td>
 </tr>
 <tr>
 <td>M2 <code>i &lt;= a.length</code></td>
@@ -1113,14 +1109,13 @@
 </tr>
 </tbody>
 </table>
-<pre><code>MS=(7)/(9-1)=(7)/(8)=0.875=87.5%
-</code></pre>
-<p><strong>（错答案对照）</strong> <code>7/9=77.8%</code>（把等价 M4 算进分母）；<code>8/9=88.9%</code>（把等价 M4 算成 killed）。</p>
-<p><strong>M5 为什么活？</strong> 初值取最后一个元素：<code>t1</code> 得 3（恰好最大值）、<code>t2</code> 得 <code>-9</code> 但循环把 <code>-2</code> 修回来、<code>t3</code> 单元素。⇒ <strong>要杀 M5，需要“最大值在第 0 位、末位很小”的数组</strong>：<code>[9,5,1]→ 9</code>：mutant 取 <code>m=1</code>，<code>5&gt;1⇒ m=5</code>，<code>1&gt;5</code> 假 ⇒ 返回 5 ≠ 9 ⇒ <strong>killed</strong>。补上 <code>t4</code> 后 <code>MS=8/8=100%</code>。
+<p><div class="math-display">\[MS=\frac{7}{9-1}=\frac{7}{8}=0.875=87.5\%\]</div></p>
+<p><strong>（错答案对照）</strong> <span class="math-inline">\(7/9=77.8\%\)</span>（把等价 M4 算进分母）；<span class="math-inline">\(8/9=88.9\%\)</span>（把等价 M4 算成 killed）。</p>
+<p><strong>M5 为什么活？</strong> 初值取最后一个元素：<span class="math-inline">\(t1\)</span> 得 3（恰好最大值）、<span class="math-inline">\(t2\)</span> 得 <span class="math-inline">\(-9\)</span> 但循环把 <span class="math-inline">\(-2\)</span> 修回来、<span class="math-inline">\(t3\)</span> 单元素。⇒ <strong>要杀 M5，需要“最大值在第 0 位、末位很小”的数组</strong>：<span class="math-inline">\([9,5,1]\to 9\)</span>：mutant 取 <code>m=1</code>，<span class="math-inline">\(5&gt;1\Rightarrow m=5\)</span>，<span class="math-inline">\(1&gt;5\)</span> 假 ⇒ 返回 5 ≠ 9 ⇒ <strong>killed</strong>。补上 <span class="math-inline">\(t4\)</span> 后 <span class="math-inline">\(MS=8/8=100\%\)</span>。
 <strong>（评分点：必须点明“加什么输入、为什么它能杀”——只说“多加测试”不得分。）</strong></p>
 <h3>2.8 mutation testing 的用途（四条）</h3>
 <ol>
-<li><strong>评估测试集强度 / 作为“黄金准则”【幻灯片】</strong>：19 讲 p21 <em>“considered the ‘golden standard’ of testing”</em>；常用来衡量“满足其它准则 <code>C</code> 的测试集”的 mutation coverage。</li>
+<li><strong>评估测试集强度 / 作为“黄金准则”【幻灯片】</strong>：19 讲 p21 <em>“considered the ‘golden standard’ of testing”</em>；常用来衡量“满足其它准则 <span class="math-inline">\(C\)</span> 的测试集”的 mutation coverage。</li>
 <li><strong>比其它准则更强【幻灯片】</strong> p20：mutation <strong>subsumes</strong> node coverage、edge coverage、clause coverage、general/correlated active clause coverage、all-defs data-flow coverage（只要包含相应算子）；同时也是<strong>最贵的</strong>。</li>
 <li><strong>生成 oracle / 断言【幻灯片】</strong> 30-Review p55：<strong>EvoSuite</strong> 用遗传算法生成高覆盖率测试集，然后 <em>“use mutation analysis to generate test oracles (i.e., assertion) for each test”</em>。⇒ 解决“assert 从哪来”的问题。</li>
 <li><strong>为程序修复生成 mutant【幻灯片】</strong> 19 讲 p2：<em>“Generate mutants for program repair”</em>；21 讲 mutation-driven APR 就是“localization → AST mutate → 测试验证 → 排序”。</li>
@@ -1145,12 +1140,12 @@
 </tr>
 <tr>
 <td><strong>selective mutation（选择性算子）</strong></td>
-<td>只保留“有效算子集”<code>O=o_1,o_2,…</code>：为它设计的测试能以极高概率杀掉其余算子产生的 mutant</td>
+<td>只保留“有效算子集”<span class="math-inline">\(O=\{o_1,o_2,…\}\)</span>：为它设计的测试能以极高概率杀掉其余算子产生的 mutant</td>
 <td>19 讲 p19</td>
 </tr>
 <tr>
 <td><strong>mutant sampling（抽样）</strong></td>
-<td>从 <code>M</code> 中随机抽样一批 mutant 估计 MS（<strong>幻灯片未展开</strong>，只可作为“降低成本的常规做法”提及）</td>
+<td>从 <span class="math-inline">\(M\)</span> 中随机抽样一批 mutant 估计 MS（<strong>幻灯片未展开</strong>，只可作为“降低成本的常规做法”提及）</td>
 <td>【未展开】</td>
 </tr>
 <tr>
@@ -1188,15 +1183,15 @@
 - <strong>输入</strong>：buggy program + test outcomes ⇒ <strong>输出</strong>：fixed program
 - 起源：2005 [Jobstmann, CAV05] 首次形式化；2009 GenProg [Weimer, ICSE09] 之后爆发（p11）
 - 动机 p12：<strong>开发者看到高质量候选修复后会显著加快修复</strong>（Tao et al., FSE14 human study）
-- 成本 p9：调试成本约 US`312B/年，开发者 50% 时间在 debug</p>
+- 成本 p9：调试成本约 US$312B/年，开发者 50% 时间在 debug</p>
 <h3>3.2 通用流程（必画，21-APR p20 / 30-Review p63）</h3>
-<pre><code> ┌────────────── generate-and-validate ──────────────┐
- buggy P → 1: Localization → 2: Modify Program → 3: Fix Selection → fixed P'
- + tests (找出可疑语句) (variants/mutants) (排序、挑 plausible)
- ↑ SBFL(Tarantula/ (mutation-driven: ↑ heuristics / ML
- Ochiai/Jaccard/ AST mutate)
- FaultLoc) (semantics-driven:
- behavior analysis → 约束 → 合成)
+<pre><code>             ┌────────────── generate-and-validate ──────────────┐
+  buggy P  → 1: Localization → 2: Modify Program → 3: Fix Selection → fixed P'
+  + tests    (找出可疑语句)      (variants/mutants)     (排序、挑 plausible)
+                ↑ SBFL(Tarantula/ (mutation-driven:      ↑ heuristics / ML
+                 Ochiai/Jaccard/   AST mutate)
+                 FaultLoc)        (semantics-driven:
+                                    behavior analysis → 约束 → 合成)
 </code></pre>
 <ul>
 <li><strong>generate-and-validate</strong>：生成候选 → <strong>用测试验证</strong>（跑全测试集，通过即 plausible）</li>
@@ -1210,14 +1205,13 @@
 <h3>3.3 GenProg（mutation-driven 的代表）</h3>
 <p><strong>【幻灯片】</strong> 21-APR p37–p38：
 - <strong>Mutation operator</strong>：Insertion、Replacement、Deletion（只用这三类）
-- <strong>Crossover operator</strong>：两个 candidate 交叉产生<code>C_1,C_2</code>⇒ 本质是<strong>遗传编程 (Genetic Programming)</strong>
+- <strong>Crossover operator</strong>：两个 candidate 交叉产生 <span class="math-inline">\(C_1,C_2\)</span> ⇒ 本质是<strong>遗传编程 (Genetic Programming)</strong>
 - 流程：<em>“Generate and select a large set of fix candidates by applying mutation and crossover operators. Select fixes using the fitness function.”</em>
 - <strong>Fitness【幻灯片】</strong>：</p>
-<pre><code>Fitness(P)=W_negT·Num_negT+W_posT·Num_posT
-</code></pre>
-<p>读法：<span class="math">Num_posT</span>= <strong>通过的测试数</strong>，<span class="math">Num_negT</span>= <strong>失败的测试数</strong>；<strong>通过越多、失败越少 ⇒ fitness 越高</strong>（预期<code>W_{negT}</code>为负权重，幻灯片未展开符号）。
+<p><div class="math-display">\[\text{Fitness}(P)=W_{negT}\cdot\text{Num}_{negT}+W_{posT}\cdot\text{Num}_{posT}\]</div></p>
+<p>读法：<span class="math-inline">\(\text{Num}_{posT}\)</span> = <strong>通过的测试数</strong>，<span class="math-inline">\(\text{Num}_{negT}\)</span> = <strong>失败的测试数</strong>；<strong>通过越多、失败越少 ⇒ fitness 越高</strong>（预期 <span class="math-inline">\(W_{negT}\)</span> 为负权重，幻灯片未展开符号）。
 - <strong>性能</strong>：号称 55/105 → 实际<strong>只有 2 个正确</strong>；原因：<em>“Documented test suites of open-source projects are often weak.”</em>（→ overfitting）
-- <strong>FaultLoc FL 函数</strong>（p25）：<span class="math">NSS=0∧ NFS&gt;0</span>时给 1，否则 0.1 —— 极粗，正是 GenProg 系列的默认。</p>
+- <strong>FaultLoc FL 函数</strong>（p25）：<span class="math-inline">\(NSS=0\wedge NFS&gt;0\)</span> 时给 1，否则 0.1 —— 极粗，正是 GenProg 系列的默认。</p>
 <h3>3.4 SPR（条件修复 + 搜索空间）[Long et al., ESEC/FSE15]</h3>
 <p><strong>三个修复模板【幻灯片】</strong> 21-APR p44：</p>
 <table>
@@ -1232,7 +1226,7 @@
 <tr>
 <td>1</td>
 <td>Tighten / Loosen a condition</td>
-<td><code>if (cond)</code> → <code>if (cond &amp;&amp; abstract_cond())</code> / <code>if (cond ‖‖ abstract_cond())</code></td>
+<td><code>if (cond)</code> → <code>if (cond &amp;&amp; abstract_cond())</code> / <code>if (cond \|\| abstract_cond())</code></td>
 </tr>
 <tr>
 <td>2</td>
@@ -1249,16 +1243,16 @@
 <p><strong>工作原理【幻灯片】</strong> p45–p46：
 1. 造一个带<strong>抽象条件</strong> <code>_abst_cond()</code> 的模板补丁；
 2. 符号执行时把 <code>_abst_cond()</code> <strong>初值设为 0</strong>，并在每次调用时<strong>记录当时的变量值</strong>；
-3. 若执行 fail ⇒ <strong>翻转</strong>该次取值（<span class="math">0→1</span>）再跑（幻灯片表格中的 <code>0→1</code> 与 <code>F→P</code>）；
+3. 若执行 fail ⇒ <strong>翻转</strong>该次取值（<span class="math-inline">\(0\to1\)</span>）再跑（幻灯片表格中的 <code>0→1</code> 与 <code>F→P</code>）；
 4. 用记录下来的变量取值<strong>合成具体条件</strong>。</p>
 <p><strong>例题（p46，<code>memcpy</code> 的 null/尺寸 bug）</strong></p>
-<pre><code class="language-c">void foo(...) 
- ...
- char *buf = malloc(nsize); // 可能返回 NULL
- if (_abst_cond()) return; // ← SPR 插入的 potentially guarded control statement
- memcpy(buf, a, nsize); // 可疑语句
- ...
-
+<pre><code class="language-c">void foo(...) {
+  ...
+  char *buf = malloc(nsize);     // 可能返回 NULL
+  if (_abst_cond()) return;      // ← SPR 插入的 potentially guarded control statement
+  memcpy(buf, a, nsize);        // 可疑语句
+  ...
+}
 </code></pre>
 <table>
 <thead>
@@ -1302,8 +1296,8 @@
 </tbody>
 </table>
 <p>从记录值可以合成出<strong>两个都 plausible 的候选</strong>：
-- <code>_abst_cond() ≡ buf == 0</code>（对应 2nd、4th 两次翻转，<code>buf=0</code>）
-- <code>_abst_cond() ≡ nsize &gt;= 10000</code>（<code>100000, 200000</code>满足）</p>
+- <code>_abst_cond() ≡ buf == 0</code>（对应 2nd、4th 两次翻转，<span class="math-inline">\(buf=0\)</span>）
+- <code>_abst_cond() ≡ nsize &gt;= 10000</code>（<span class="math-inline">\(100000, 200000\)</span> 满足）</p>
 <p>⇒ <strong>这就是 fix selection 存在的理由</strong>：同一模板可产生多个 plausible fix，需要排序选“更可能 correct”的那个。〔【我的补充】从语义看 <code>buf == 0</code>（malloc 失败）才是真实修复，<code>nsize &gt;= 10000</code> 是与失败测试偶然相关的 overfitting；幻灯片未明说哪条正确。〕</p>
 <p><strong>修复数量对比【幻灯片】</strong> p46（同时出现在 30-Review p68）：</p>
 <blockquote>
@@ -1312,7 +1306,9 @@
 </blockquote>
 <h3>3.5 SemFix：符号执行 + 约束求解合成 RHS [Nguyen et al., ICSE13]</h3>
 <p><strong>核心思想【幻灯片】</strong> p47：把一个表达式<strong>当作函数</strong>来处理，修复只有两种形态：
--<span class="math">x = F_buggy(…) ⇒ x = F_fixed(…)</span>-<span class="math">if(F_buggy…) ⇒ if(F_fixed…)</span>-<code>F</code>的<strong>参数 = 所有可访问变量</strong>（本例即<code>a,b,c</code>）</p>
+- <span class="math-inline">\(x = F_{buggy}(\dots) \Rightarrow x = F_{fixed}(\dots)\)</span>
+- <span class="math-inline">\(if(F_{buggy}\dots) \Rightarrow if(F_{fixed}\dots)\)</span>
+- <span class="math-inline">\(F\)</span> 的<strong>参数 = 所有可访问变量</strong>（本例即 <span class="math-inline">\(a,b,c\)</span>）</p>
 <p><strong>合成模板的层级（p49，按偏好降序，先试简单再试复杂）</strong></p>
 <table>
 <thead>
@@ -1356,25 +1352,25 @@
 </tbody>
 </table>
 <p><strong>【核心】完整走一遍 p48/p69 的 bias 例子</strong></p>
-<pre><code class="language-java">1 int G(int a, int b, int c) 
-2 int bias;
-3 if (a)
-4 bias = c; // ← 这两支要被替换成 bias = F(a, b, c);
-5 else
-6 bias = b;
-7 if (bias &gt; c)
-8 return 1;
-9 else return 0;
-10 
+<pre><code class="language-java">1  int G(int a, int b, int c) {
+2    int bias;
+3    if (a)
+4      bias = c;          // ← 这两支要被替换成  bias = F(a, b, c);
+5    else
+6      bias = b;
+7    if (bias &gt; c)
+8      return 1;
+9    else return 0;
+10 }
 </code></pre>
 <p><strong>Step 1：跑原程序，填测试表【幻灯片】</strong>（p48；p69 的表格因抽取错列，已按 p48 还原）</p>
 <table>
 <thead>
 <tr>
 <th>Test</th>
-<th><code>a</code></th>
-<th><code>b</code></th>
-<th><code>c</code></th>
+<th><span class="math-inline">\(a\)</span></th>
+<th><span class="math-inline">\(b\)</span></th>
+<th><span class="math-inline">\(c\)</span></th>
 <th>Expected</th>
 <th>Observed</th>
 <th>Status</th>
@@ -1430,8 +1426,7 @@
 </table>
 <p><strong>Step 2：在可疑语句处做符号执行，沿路径收集约束</strong></p>
 <p>第 7 行的分支是 <code>bias &gt; c</code>，而修好之后 <code>bias = F(a,b,c)</code>，因此：</p>
-<pre><code>输出=1 iff F(a,b,c)&gt;c, 输出=0 iff F(a,b,c)≤ c
-</code></pre>
+<p><div class="math-display">\[\text{输出}=1 \iff F(a,b,c)&gt;c,\qquad \text{输出}=0 \iff F(a,b,c)\le c\]</div></p>
 <p>逐测试把<strong>具体输入</strong>代进去（这就是 “symbolic execution of suspicious statement” 的含义：路径条件 + 具体输入）：</p>
 <table>
 <thead>
@@ -1445,53 +1440,52 @@
 <tr>
 <td>1</td>
 <td>0</td>
-<td><span class="math">F(1,0,100)≤ 100</span></td>
+<td><span class="math-inline">\(F(1,0,100)\le 100\)</span></td>
 </tr>
 <tr>
 <td>2</td>
 <td>1</td>
-<td><code>F(1,11,110)&gt;110</code></td>
+<td><span class="math-inline">\(F(1,11,110)&gt;110\)</span></td>
 </tr>
 <tr>
 <td>3</td>
 <td>1</td>
-<td><code>F(0,100,50)&gt;50</code></td>
+<td><span class="math-inline">\(F(0,100,50)&gt;50\)</span></td>
 </tr>
 <tr>
 <td>4</td>
 <td>1</td>
-<td><code>F(1,-20,60)&gt;60</code></td>
+<td><span class="math-inline">\(F(1,-20,60)&gt;60\)</span></td>
 </tr>
 <tr>
 <td>5</td>
 <td>0</td>
-<td><span class="math">F(0,0,10)≤ 10</span></td>
+<td><span class="math-inline">\(F(0,0,10)\le 10\)</span></td>
 </tr>
 </tbody>
 </table>
 <p>幻灯片上把前三条连写为（p48）：</p>
-<pre><code>F(1,0,100)≤ 100 ∧ F(1,11,110)&gt;110 ∧ F(1,-20,60)&gt;60
-</code></pre>
-<p>（30-Review p69 又补上<span class="math">∧ F(0,100,50)&gt;50 ∧ F(0,0,10)≤ 10</span>）</p>
+<p><div class="math-display">\[F(1,0,100)\le 100\ \wedge\ F(1,11,110)&gt;110\ \wedge\ F(1,-20,60)&gt;60\]</div></p>
+<p>（30-Review p69 又补上 <span class="math-inline">\(\wedge\ F(0,100,50)&gt;50\ \wedge\ F(0,0,10)\le 10\)</span>）</p>
 <p><strong>Step 3：按模板层级求解</strong></p>
 <ul>
-<li><strong>Level 1（常量）</strong>：<code>F=k</code>⇒<span class="math">k≤100∧ k&gt;110</span>⇒ <strong>UNSAT</strong>，升级模板。</li>
-<li><strong>Level 2（<code>b</code> 的线性式）</strong>：设<code>F=b+k</code>，逐条代入（先只用前四条，即幻灯片 p48 实际列出的那几条）：
- -<span class="math">0+k≤100 ⇒ k≤100</span>（Test 1）
- -<span class="math">11+k&gt;110 ⇒ k&gt;99</span>（Test 2）
- -<span class="math">-20+k&gt;60 ⇒ k&gt;80</span>（Test 4）
- -<span class="math">100+k&gt;50 ⇒</span>恒成立（Test 3）
- ⇒<span class="math">99&lt;k≤100</span>，<code>k</code>取整数 ⇒<span class="math">boxedk=100</span>- （<strong>若把 Test 5 也纳入</strong>：<span class="math">0+k≤10⇒ k≤10</span>，与<code>k&gt;99</code><strong>冲突 ⇒ UNSAT</strong>，见 Step 4）</li>
+<li><strong>Level 1（常量）</strong>：<span class="math-inline">\(F=k\)</span> ⇒ <span class="math-inline">\(k\le100\wedge k&gt;110\)</span> ⇒ <strong>UNSAT</strong>，升级模板。</li>
+<li><strong>Level 2（<code>b</code> 的线性式）</strong>：设 <span class="math-inline">\(F=b+k\)</span>，逐条代入（先只用前四条，即幻灯片 p48 实际列出的那几条）：</li>
+<li><span class="math-inline">\(0+k\le100 \Rightarrow k\le100\)</span>（Test 1）</li>
+<li><span class="math-inline">\(11+k&gt;110 \Rightarrow k&gt;99\)</span>（Test 2）</li>
+<li><span class="math-inline">\(-20+k&gt;60 \Rightarrow k&gt;80\)</span>（Test 4）</li>
+<li><span class="math-inline">\(100+k&gt;50 \Rightarrow\)</span> 恒成立（Test 3）
+  ⇒ <span class="math-inline">\(99&lt;k\le100\)</span>，<span class="math-inline">\(k\)</span> 取整数 ⇒ <span class="math-inline">\(\boxed{k=100}\)</span></li>
+<li>（<strong>若把 Test 5 也纳入</strong>：<span class="math-inline">\(0+k\le10\Rightarrow k\le10\)</span>，与 <span class="math-inline">\(k&gt;99\)</span> <strong>冲突 ⇒ UNSAT</strong>，见 Step 4）</li>
 <li><strong>得到修复</strong>：</li>
 </ul>
-<pre><code>boxedF(a,b,c)=b+100即 bias = b + 100;
-</code></pre>
+<p><div class="math-display">\[\boxed{F(a,b,c)=b+100}\qquad\text{即 } bias = b + 100;\]</div></p>
 <p><strong>Step 4：验证——这里有一处必须讲清楚的张力</strong></p>
 <table>
 <thead>
 <tr>
 <th>Test</th>
-<th>代入<code>b+100</code></th>
+<th>代入 <span class="math-inline">\(b+100\)</span></th>
 <th>是否满足约束</th>
 <th>约束要求</th>
 </tr>
@@ -1499,39 +1493,39 @@
 <tbody>
 <tr>
 <td>1</td>
-<td><code>0+100=100</code></td>
-<td>✅<span class="math">100≤100</span></td>
-<td><span class="math">≤100</span></td>
+<td><span class="math-inline">\(0+100=100\)</span></td>
+<td>✅ <span class="math-inline">\(100\le100\)</span></td>
+<td><span class="math-inline">\(\le100\)</span></td>
 </tr>
 <tr>
 <td>2</td>
-<td><code>11+100=111</code></td>
-<td>✅<code>111&gt;110</code></td>
-<td><code>&gt;110</code></td>
+<td><span class="math-inline">\(11+100=111\)</span></td>
+<td>✅ <span class="math-inline">\(111&gt;110\)</span></td>
+<td><span class="math-inline">\(&gt;110\)</span></td>
 </tr>
 <tr>
 <td>3</td>
-<td><code>100+100=200</code></td>
-<td>✅<code>200&gt;50</code></td>
-<td><code>&gt;50</code></td>
+<td><span class="math-inline">\(100+100=200\)</span></td>
+<td>✅ <span class="math-inline">\(200&gt;50\)</span></td>
+<td><span class="math-inline">\(&gt;50\)</span></td>
 </tr>
 <tr>
 <td>4</td>
-<td><code>-20+100=80</code></td>
-<td>✅<code>80&gt;60</code></td>
-<td><code>&gt;60</code></td>
+<td><span class="math-inline">\(-20+100=80\)</span></td>
+<td>✅ <span class="math-inline">\(80&gt;60\)</span></td>
+<td><span class="math-inline">\(&gt;60\)</span></td>
 </tr>
 <tr>
 <td><strong>5</strong></td>
-<td><code>0+100=100</code></td>
-<td>❌<code>100&gt;10</code></td>
-<td><span class="math">≤ 10</span></td>
+<td><span class="math-inline">\(0+100=100\)</span></td>
+<td>❌ <span class="math-inline">\(100&gt;10\)</span></td>
+<td><span class="math-inline">\(\le 10\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>⇒ <strong><code>b+100</code>在第 5 个测试上会返回 1（期望 0）</strong>，即它<strong>不是</strong>一个“通过全部测试”的修复。
-- 若把测试 5 的约束也放进方程组，则<span class="math">k&gt;99∧ k≤10</span><strong>UNSAT</strong>，Solver 应当<strong>升到更高层模板</strong>继续搜索。
-- 因此【我的补充】：幻灯片给出的<code>b+100</code>实际上只用了前 4 条约束（p48 正文确实只列了三条 + “…”）；<strong>这也是“约束收集不全 / 测试集弱 ⇒ 合成出 plausible 但未必 correct 的修复”的活教材</strong>。考试若被追问，就写：“按幻灯片列出的第 5 条约束，<code>b+100</code>会被测试 5 杀掉，故最终修复需在更高层模板或加入测试 5 后重新求解。”〔幻灯片未展开这处矛盾〕</p>
+<p>⇒ <strong><span class="math-inline">\(b+100\)</span> 在第 5 个测试上会返回 1（期望 0）</strong>，即它<strong>不是</strong>一个“通过全部测试”的修复。
+- 若把测试 5 的约束也放进方程组，则 <span class="math-inline">\(k&gt;99\wedge k\le10\)</span> <strong>UNSAT</strong>，Solver 应当<strong>升到更高层模板</strong>继续搜索。
+- 因此【我的补充】：幻灯片给出的 <span class="math-inline">\(b+100\)</span> 实际上只用了前 4 条约束（p48 正文确实只列了三条 + “…”）；<strong>这也是“约束收集不全 / 测试集弱 ⇒ 合成出 plausible 但未必 correct 的修复”的活教材</strong>。考试若被追问，就写：“按幻灯片列出的第 5 条约束，<span class="math-inline">\(b+100\)</span> 会被测试 5 杀掉，故最终修复需在更高层模板或加入测试 5 后重新求解。”〔幻灯片未展开这处矛盾〕</p>
 <p><strong>SemFix 的定位</strong>：属于 <strong>semantics-driven</strong>，<strong>不需要 test validation</strong>（p42），但需要 symbolic execution + constraint solving ⇒ 效率高、可扩展性差（p56 对比表）。</p>
 <h3>3.6 其它 semantics-driven 技术（一句话级别）</h3>
 <table>
@@ -1561,8 +1555,8 @@
 <ol>
 <li><strong>偏好“改条件”的补丁，而非“改语句”的补丁</strong>（SPR）。理由：真实修复中条件错误占比高（EmSE 2009）。</li>
 <li><strong>正确修复前后，passing tests 的 code coverage 应当相似</strong>。
- - 洞察：<em>“A correct fix should have minimal impact on passing tests.”</em> 而<strong>错误的 plausible fix 会影响 passing tests 的执行，只是 oracle 太弱没能拒绝它</strong>。
- - coverage 可以是 <strong>structural</strong> 或 <strong>dataflow</strong> coverage。</li>
+   - 洞察：<em>“A correct fix should have minimal impact on passing tests.”</em> 而<strong>错误的 plausible fix 会影响 passing tests 的执行，只是 oracle 太弱没能拒绝它</strong>。
+   - coverage 可以是 <strong>structural</strong> 或 <strong>dataflow</strong> coverage。</li>
 <li><strong>正确修复前后，passing test 在“改动点处”的状态应当相似</strong>（program state / value features）。</li>
 </ol>
 <p><strong>机器学习排序：Prophet</strong> [Long et al., POPL16]【幻灯片】p55 / 30-Review p71：
@@ -1600,14 +1594,14 @@
 - <strong>GenProg 严重 overfit</strong>（Long et al., ESEC/FSE15）；Qi et al. [ISSTA15]：<strong>很多建议补丁其实就是“删功能”</strong>（<code>if (condition) return;</code> 式的 deletion，即 <em>pruning the AST</em>）。
 - <strong>经典例子（p52，square）</strong>：</p>
 <pre><code class="language-java">// 原始（buggy）
-int square(int x) product = x + x; return product; 
+int square(int x) { product = x + x; return product; }
 // 测试：test1 x=2 → 4 ✓；test2 x=3 → 9 ✗
 // 极端 overfitting 的“修复”
-int square(int x) 
- if (x == 3) return 9; // 直接针对 test2 的输入硬编码
- product = x + x;
- return product;
-
+int square(int x) {
+  if (x == 3) return 9;      // 直接针对 test2 的输入硬编码
+  product = x + x;
+  return product;
+}
 </code></pre>
 <p>⇒ 测试全过（plausible），但显然不是 <code>x*x</code>（not correct）。</p>
 <p><strong>Search space explosion【幻灯片】</strong> p40：搜索空间 ≈ #suspicious statements × #mutation operators × #argument 组合 ⇒ <em>“The correct fixes are sparse in the huge search space”</em>（Mechtaev ICSE16）。</p>
@@ -1689,16 +1683,16 @@ int square(int x)
 <h2>4. 一句话记忆卡（开考前 5 分钟扫这一页）</h2>
 <ul>
 <li><strong>SBFL 前提</strong>：bug 更多出现在 failing runs 里；RIP 解释。</li>
-<li><strong>Tarantula</strong> =<span class="math">(NEF/NF)/(NEF/NF+NES/NS)</span>；分母含<code>NS</code>。</li>
-<li><strong>Ochiai</strong> =<span class="math">(NEF)/(√(NF(NEF+NES)))</span>；<strong>不含<code>NS</code></strong>；本例<span class="math">=(1)/(√(k))</span>。</li>
-<li><strong>0.833</strong> =<span class="math">(1/1)/(1/1+1/5)=(5)/(6)</span>（<code>NES</code>只有 1 ⇒ "陪跑"少）。</li>
+<li><strong>Tarantula</strong> = <span class="math-inline">\(\frac{NEF/NF}{NEF/NF+NES/NS}\)</span>；分母含 <span class="math-inline">\(NS\)</span>。</li>
+<li><strong>Ochiai</strong> = <span class="math-inline">\(\frac{NEF}{\sqrt{NF(NEF+NES)}}\)</span>；<strong>不含 <span class="math-inline">\(NS\)</span></strong>；本例 <span class="math-inline">\(=\frac{1}{\sqrt{k}}\)</span>。</li>
+<li><strong>0.833</strong> = <span class="math-inline">\(\frac{1/1}{1/1+1/5}=\frac{5}{6}\)</span>（<span class="math-inline">\(NES\)</span> 只有 1 ⇒ "陪跑"少）。</li>
 <li><strong>coincidental correctness</strong> ⇒ R1 与 R5 覆盖谱相同却 pass ⇒ 删掉它，0.833→1.0。</li>
 <li><strong>MS</strong> = killed / (total − equivalent)；stillborn 不计；killed 是“至少一个测试”。</li>
-<li><strong>RIP</strong>：strong = RIP，weak = RI；<code>(A=5,B=3)</code>弱杀 ∆1、不强杀。</li>
+<li><strong>RIP</strong>：strong = RIP，weak = RI；<span class="math-inline">\((A=5,B=3)\)</span> 弱杀 ∆1、不强杀。</li>
 <li><strong>APR 三步</strong>：Localization → Modify（mutate/synthesize）→ Fix Selection。</li>
 <li><strong>GenProg</strong>：Insert/Replace/Delete + crossover，fitness 看通过数；55→2。</li>
 <li><strong>SPR</strong>：3 个条件模板，<code>if (_abst_cond()) return;</code>，38/69 vs GenProg 16 vs AE 25。</li>
-<li><strong>SemFix</strong>：路径条件 → 约束 → 求解<code>F(a,b,c)=b+100</code>。</li>
+<li><strong>SemFix</strong>：路径条件 → 约束 → 求解 <span class="math-inline">\(F(a,b,c)=b+100\)</span>。</li>
 <li><strong>Prophet</strong>：777 human fixes + modification/program-value features → 排序。</li>
 <li><strong>SapFix</strong>：template &gt; mutation &gt; revert full &gt; revert partial；null-deref；25% 落地。</li>
 <li><strong>plausible ≠ correct</strong>；<code>if (x==3) return 9;</code> 是 overfitting 的标配反例。</li>
@@ -1706,23 +1700,23 @@ int square(int x)
 <hr />
 <h2>5. 易错点（12 条，逐条都是失分点）</h2>
 <ol>
-<li><strong><code>NES</code>vs<code>NS</code>混用</strong>。<span class="math">Y=(NES)/(NS)</span>：分子是“执行了该语句的通过测试数”，分母是“<strong>全部</strong>通过测试数”。表里若把<code>Y</code>写成<code>NES/NEF</code>或<code>NES/(NEF+NES)</code>，全题皆错。</li>
-<li><strong>把<code>NF/NS</code>逐行重算</strong>。<code>NF,NS</code>是<strong>全矩阵常量</strong>（本例 1 和 5），只有<code>NEF,NES</code>随语句变化。</li>
-<li><strong><code>0/0</code>不会处理</strong>。未被执行过的语句<code>NEF=NES=0</code>，Tarantula 出现<code>0/0</code>⇒ 幻灯片记 <strong>0.0</strong>（p15 的 <code>m = x</code>、<code>`）。答题时写一句“</code>0/0`按惯例记 0”即得分。</li>
+<li><strong><span class="math-inline">\(NES\)</span> vs <span class="math-inline">\(NS\)</span> 混用</strong>。<span class="math-inline">\(Y=\frac{NES}{NS}\)</span>：分子是“执行了该语句的通过测试数”，分母是“<strong>全部</strong>通过测试数”。表里若把 <span class="math-inline">\(Y\)</span> 写成 <span class="math-inline">\(NES/NEF\)</span> 或 <span class="math-inline">\(NES/(NEF+NES)\)</span>，全题皆错。</li>
+<li><strong>把 <span class="math-inline">\(NF/NS\)</span> 逐行重算</strong>。<span class="math-inline">\(NF,NS\)</span> 是<strong>全矩阵常量</strong>（本例 1 和 5），只有 <span class="math-inline">\(NEF,NES\)</span> 随语句变化。</li>
+<li><strong><span class="math-inline">\(0/0\)</span> 不会处理</strong>。未被执行过的语句 <span class="math-inline">\(NEF=NES=0\)</span>，Tarantula 出现 <span class="math-inline">\(0/0\)</span> ⇒ 幻灯片记 <strong>0.0</strong>（p15 的 <code>m = x</code>、<code>}</code>）。答题时写一句“<span class="math-inline">\(0/0\)</span> 按惯例记 0”即得分。</li>
 <li><strong>忘记排名表 / 不处理 ties</strong>。本例 4 条语句并列 0.5、7 条并列 0.0；必须写明“并列第 4”“并列第 8”或“按行号升序打破并列”。</li>
-<li><strong>Ochiai 漏平方根</strong>。是<span class="math">√(NF·(NEF+NES))</span>，不是<span class="math">NF·(NEF+NES)</span>。若把<code>NF</code>放到根号外，p22 的 0.408/0.5/0.577/0.707 全部对不上（这些数正是<span class="math">1/√(6),1/√()4,1/√()3,1/√()2</span>）。</li>
-<li><strong>mutation score 分母不减 equivalent</strong>。必须<span class="math">MS=(k)/(n-e)</span>；并说明“等价 mutant 永远杀不死，留在分母会使满分不可达”。</li>
+<li><strong>Ochiai 漏平方根</strong>。是 <span class="math-inline">\(\sqrt{NF\cdot(NEF+NES)}\)</span>，不是 <span class="math-inline">\(NF\cdot(NEF+NES)\)</span>。若把 <span class="math-inline">\(NF\)</span> 放到根号外，p22 的 0.408/0.5/0.577/0.707 全部对不上（这些数正是 <span class="math-inline">\(1/\sqrt{6},1/\sqrt4,1/\sqrt3,1/\sqrt2\)</span>）。</li>
+<li><strong>mutation score 分母不减 equivalent</strong>。必须 <span class="math-inline">\(MS=\frac{k}{n-e}\)</span>；并说明“等价 mutant 永远杀不死，留在分母会使满分不可达”。</li>
 <li><strong>把 stillborn mutant 计入</strong>。编译不过的 mutant（如删除 <code>else return</code> 后无返回值）<strong>不是</strong> killed，也不进分母。</li>
 <li><strong>误判 killed 的条件</strong>。killed = <strong>至少一个</strong>测试的输出不同（行内 OR）；不是“每个测试都不同”，也不是“覆盖到就算”。</li>
-<li><strong>把 surviving 当 equivalent</strong>。跑测试杀不死 ≠ 等价；等价需要<strong>证明</strong>（如 ∆3：<code>B&lt;A</code>与<span class="math">B&lt;minVal</span>代入 <code>minVal=A</code> 后恒同）。答题写“surviving，可能等价，等价性需人工/形式化判定”。</li>
-<li><strong>strong/weak 混淆</strong>。weak 只要求 RI（改动点之后状态不同）；<code>(A=5,B=3)</code>弱杀 ∆1 但不能强杀；<code>X=-6</code>弱杀 isEven 的 ∆4 但不能强杀（<code>-6</code>与<code>0</code>同为偶数）。<strong>传播(p)被后续赋值覆盖</strong>是最常见考点。</li>
+<li><strong>把 surviving 当 equivalent</strong>。跑测试杀不死 ≠ 等价；等价需要<strong>证明</strong>（如 ∆3：<span class="math-inline">\(B&lt;A\)</span> 与 <span class="math-inline">\(B&lt;\text{minVal}\)</span> 代入 <code>minVal=A</code> 后恒同）。答题写“surviving，可能等价，等价性需人工/形式化判定”。</li>
+<li><strong>strong/weak 混淆</strong>。weak 只要求 RI（改动点之后状态不同）；<span class="math-inline">\((A=5,B=3)\)</span> 弱杀 ∆1 但不能强杀；<span class="math-inline">\(X=-6\)</span> 弱杀 isEven 的 ∆4 但不能强杀（<span class="math-inline">\(-6\)</span> 与 <span class="math-inline">\(0\)</span> 同为偶数）。<strong>传播(p)被后续赋值覆盖</strong>是最常见考点。</li>
 <li><strong>一次改多处</strong>。mutation 必须<strong>单点</strong>改动；多变异会相互干扰（p22：“几乎肯定不行”）。</li>
 <li><strong>把 plausible 当 correct</strong>。GenProg 的 55/105 中只有 2 个 correct；答题一律用“plausible ≠ correct，需要更强 oracle / 人工审查 / 形式化验证”。另外 GenProg 的 fitness 是<strong>越大越好</strong>（通过多、失败少），别写反。</li>
 </ol>
 <hr />
 <h2>6. 模拟题（2 计算 + 2 论述）</h2>
 <h3>Q1（计算，20 分）SBFL：手算 Tarantula 与 Ochiai，并排名</h3>
-<p>某程序被切成 6 个语句<code>S_1..S_6</code>，在 10 个测试<code>T_1..T_{10}</code>上执行，<strong><code>T_9</code>、<code>T_{10}</code>失败，其余通过</strong>。覆盖矩阵（× = 执行）：</p>
+<p>某程序被切成 6 个语句 <span class="math-inline">\(S_1..S_6\)</span>，在 10 个测试 <span class="math-inline">\(T_1..T_{10}\)</span> 上执行，<strong><span class="math-inline">\(T_9\)</span>、<span class="math-inline">\(T_{10}\)</span> 失败，其余通过</strong>。覆盖矩阵（× = 执行）：</p>
 <table>
 <thead>
 <tr>
@@ -1820,61 +1814,61 @@ int square(int x)
 </tr>
 </tbody>
 </table>
-<p><strong>(a)</strong> 写出<code>NF</code>、<code>NS</code>，并逐行填出<code>NEF</code>、<code>NES</code>。(4)
+<p><strong>(a)</strong> 写出 <span class="math-inline">\(NF\)</span>、<span class="math-inline">\(NS\)</span>，并逐行填出 <span class="math-inline">\(NEF\)</span>、<span class="math-inline">\(NES\)</span>。(4)
 <strong>(b)</strong> 用 Tarantula 计算每条语句的 suspiciousness（保留 3 位小数），给出排名表，并说明并列如何处理。(8)
 <strong>(c)</strong> 用 Ochiai 重算并排名；Tarantula 与 Ochiai 的 top-1 是否一致？若不一致，解释原因并说明你会优先检查哪个语句。(6)
-<strong>(d)</strong> 若实际上 bug 在<code>S_2</code>，两种公式各需检查几个语句才能找到它？(2)</p>
+<strong>(d)</strong> 若实际上 bug 在 <span class="math-inline">\(S_2\)</span>，两种公式各需检查几个语句才能找到它？(2)</p>
 <p><strong>参考答案</strong></p>
-<p><strong>(a)</strong><code>NF=2</code>（<code>T_9,T_{10}</code>），<code>NS=8</code>。</p>
+<p><strong>(a)</strong> <span class="math-inline">\(NF=2\)</span>（<span class="math-inline">\(T_9,T_{10}\)</span>），<span class="math-inline">\(NS=8\)</span>。</p>
 <table>
 <thead>
 <tr>
 <th>语句</th>
 <th>覆盖测试</th>
 <th>覆盖数</th>
-<th><code>NEF</code></th>
-<th><code>NES</code></th>
+<th><span class="math-inline">\(NEF\)</span></th>
+<th><span class="math-inline">\(NES\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>S1</td>
-<td><code>T_1..T_{10}</code></td>
+<td><span class="math-inline">\(T_1..T_{10}\)</span></td>
 <td>10</td>
 <td>2</td>
 <td>8</td>
 </tr>
 <tr>
 <td>S2</td>
-<td><code>T_3,T_5,T_9,T_{10}</code></td>
+<td><span class="math-inline">\(T_3,T_5,T_9,T_{10}\)</span></td>
 <td>4</td>
 <td>2</td>
 <td><strong>2</strong></td>
 </tr>
 <tr>
 <td>S3</td>
-<td><code>T_9</code></td>
+<td><span class="math-inline">\(T_9\)</span></td>
 <td>1</td>
 <td><strong>1</strong></td>
 <td><strong>0</strong></td>
 </tr>
 <tr>
 <td>S4</td>
-<td><code>T_2,T_4,T_7,T_9,T_{10}</code></td>
+<td><span class="math-inline">\(T_2,T_4,T_7,T_9,T_{10}\)</span></td>
 <td>5</td>
 <td>2</td>
 <td>3</td>
 </tr>
 <tr>
 <td>S5</td>
-<td><code>T_1,T_6</code></td>
+<td><span class="math-inline">\(T_1,T_6\)</span></td>
 <td>2</td>
 <td>0</td>
 <td>2</td>
 </tr>
 <tr>
 <td>S6</td>
-<td><code>T_1,T_3,T_8,T_9,T_{10}</code></td>
+<td><span class="math-inline">\(T_1,T_3,T_8,T_9,T_{10}\)</span></td>
 <td>5</td>
 <td>2</td>
 <td>3</td>
@@ -1882,15 +1876,15 @@ int square(int x)
 </tbody>
 </table>
 <blockquote>
-<p>易错核对：<code>S_2</code>覆盖 4 个测试<code>=T_3,T_5</code>（通过）<code>+T_9,T_{10}</code>（失败）⇒<code>NEF=2,\ NES=2</code>（不是<code>NES=4</code>）；<code>S_3</code>只被一个<strong>失败</strong>测试覆盖 ⇒<code>NEF=1,\ NES=0</code>，这是全题最容易出错、也最关键的格。</p>
+<p>易错核对：<span class="math-inline">\(S_2\)</span> 覆盖 4 个测试 <span class="math-inline">\(=T_3,T_5\)</span>（通过）<span class="math-inline">\(+T_9,T_{10}\)</span>（失败）⇒ <span class="math-inline">\(NEF=2,\ NES=2\)</span>（不是 <span class="math-inline">\(NES=4\)</span>）；<span class="math-inline">\(S_3\)</span> 只被一个<strong>失败</strong>测试覆盖 ⇒ <span class="math-inline">\(NEF=1,\ NES=0\)</span>，这是全题最容易出错、也最关键的格。</p>
 </blockquote>
-<p><strong>(b) Tarantula</strong>（<code>X=NEF/2</code>，<code>Y=NES/8</code>）</p>
+<p><strong>(b) Tarantula</strong>（<span class="math-inline">\(X=NEF/2\)</span>，<span class="math-inline">\(Y=NES/8\)</span>）</p>
 <table>
 <thead>
 <tr>
 <th>语句</th>
-<th><code>X</code></th>
-<th><code>Y</code></th>
+<th><span class="math-inline">\(X\)</span></th>
+<th><span class="math-inline">\(Y\)</span></th>
 <th>计算</th>
 <th>Tarantula</th>
 </tr>
@@ -1900,42 +1894,42 @@ int square(int x)
 <td>S1</td>
 <td>1.000</td>
 <td>1.000</td>
-<td><code>1/(1+1)</code></td>
+<td><span class="math-inline">\(1/(1+1)\)</span></td>
 <td><strong>0.500</strong></td>
 </tr>
 <tr>
 <td>S2</td>
 <td>1.000</td>
 <td>0.250</td>
-<td><code>1/(1+0.25)=1/1.25</code></td>
+<td><span class="math-inline">\(1/(1+0.25)=1/1.25\)</span></td>
 <td><strong>0.800</strong></td>
 </tr>
 <tr>
 <td>S3</td>
 <td>0.500</td>
 <td>0.000</td>
-<td><code>0.5/(0.5+0)</code></td>
+<td><span class="math-inline">\(0.5/(0.5+0)\)</span></td>
 <td><strong>1.000</strong></td>
 </tr>
 <tr>
 <td>S4</td>
 <td>1.000</td>
 <td>0.375</td>
-<td><code>1/(1+0.375)=1/1.375</code></td>
+<td><span class="math-inline">\(1/(1+0.375)=1/1.375\)</span></td>
 <td><strong>0.727</strong></td>
 </tr>
 <tr>
 <td>S5</td>
 <td>0.000</td>
 <td>0.250</td>
-<td><code>0/(0+0.25)</code></td>
+<td><span class="math-inline">\(0/(0+0.25)\)</span></td>
 <td><strong>0.000</strong></td>
 </tr>
 <tr>
 <td>S6</td>
 <td>1.000</td>
 <td>0.375</td>
-<td><code>1/1.375</code></td>
+<td><span class="math-inline">\(1/1.375\)</span></td>
 <td><strong>0.727</strong></td>
 </tr>
 </tbody>
@@ -1977,12 +1971,12 @@ int square(int x)
 </tbody>
 </table>
 <p>并列处理：S4/S6 分数相同 ⇒ 报“并列第 3”；下一条从第 5 名开始（competition ranking）。无法从分数区分的，可按语句编号/行号给出确定顺序，并在答案中说明规则。</p>
-<p><strong>(c) Ochiai</strong>（<span class="math">O=(NEF)/(√(NF(NEF+NES)))</span>，<code>NF=2</code>）</p>
+<p><strong>(c) Ochiai</strong>（<span class="math-inline">\(O=\frac{NEF}{\sqrt{NF(NEF+NES)}}\)</span>，<span class="math-inline">\(NF=2\)</span>）</p>
 <table>
 <thead>
 <tr>
 <th>语句</th>
-<th><code>NEF+NES</code></th>
+<th><span class="math-inline">\(NEF+NES\)</span></th>
 <th>计算</th>
 <th>Ochiai</th>
 </tr>
@@ -1991,37 +1985,37 @@ int square(int x)
 <tr>
 <td>S1</td>
 <td>10</td>
-<td><span class="math">2/√(2·10)=2/4.472</span></td>
+<td><span class="math-inline">\(2/\sqrt{2\cdot10}=2/4.472\)</span></td>
 <td><strong>0.447</strong></td>
 </tr>
 <tr>
 <td>S2</td>
 <td>4</td>
-<td><span class="math">2/√(2·4)=2/2.828</span></td>
+<td><span class="math-inline">\(2/\sqrt{2\cdot4}=2/2.828\)</span></td>
 <td><strong>0.707</strong></td>
 </tr>
 <tr>
 <td>S3</td>
 <td>1</td>
-<td><span class="math">1/√(2·1)=1/1.414</span></td>
+<td><span class="math-inline">\(1/\sqrt{2\cdot1}=1/1.414\)</span></td>
 <td><strong>0.707</strong></td>
 </tr>
 <tr>
 <td>S4</td>
 <td>5</td>
-<td><span class="math">2/√(2·5)=2/3.162</span></td>
+<td><span class="math-inline">\(2/\sqrt{2\cdot5}=2/3.162\)</span></td>
 <td><strong>0.632</strong></td>
 </tr>
 <tr>
 <td>S5</td>
 <td>2</td>
-<td><span class="math">0/√(4)</span></td>
+<td><span class="math-inline">\(0/\sqrt{4}\)</span></td>
 <td><strong>0.000</strong></td>
 </tr>
 <tr>
 <td>S6</td>
 <td>5</td>
-<td><code>2/3.162</code></td>
+<td><span class="math-inline">\(2/3.162\)</span></td>
 <td><strong>0.632</strong></td>
 </tr>
 </tbody>
@@ -2059,30 +2053,30 @@ int square(int x)
 </table>
 <ul>
 <li><strong>不一致</strong>：Tarantula 把 <strong>S3 单独排第一</strong>（1.000），Ochiai 让 <strong>S2 与 S3 并列第一</strong>（0.707 vs 0.707）。</li>
-<li><strong>原因</strong>：S3 只被 <strong>一个</strong> 测试（<code>T_9</code>）执行、且<strong>没有任何 passing 测试</strong>执行它 ⇒ Tarantula 的<code>Y=NES/NS=0</code>，分数直接<strong>饱和到 1.0</strong>，与“它是唯一失败测试的特有路径”这个弱证据无关；Ochiai 的分母<span class="math">√(NF· k)</span>里<code>k=1</code>，对“覆盖极窄”的语句并不过度奖励，反而 S2 被<strong>两个</strong>失败测试都覆盖，<code>NEF/NF</code>同样满分而证据更强。</li>
+<li><strong>原因</strong>：S3 只被 <strong>一个</strong> 测试（<span class="math-inline">\(T_9\)</span>）执行、且<strong>没有任何 passing 测试</strong>执行它 ⇒ Tarantula 的 <span class="math-inline">\(Y=NES/NS=0\)</span>，分数直接<strong>饱和到 1.0</strong>，与“它是唯一失败测试的特有路径”这个弱证据无关；Ochiai 的分母 <span class="math-inline">\(\sqrt{NF\cdot k}\)</span> 里 <span class="math-inline">\(k=1\)</span>，对“覆盖极窄”的语句并不过度奖励，反而 S2 被<strong>两个</strong>失败测试都覆盖，<span class="math-inline">\(NEF/NF\)</span> 同样满分而证据更强。</li>
 <li><strong>我会优先检查 S2</strong>（两个失败测试都执行、只有 2 个通过测试执行、覆盖不过窄）；S3 作为次优先。这也说明“分数高 ≠ 一定是 bug，必须结合覆盖结构读分数”。</li>
 </ul>
 <p><strong>(d)</strong> Tarantula：S2 排第 2 ⇒ 检查 <strong>2</strong> 个语句（1 条在它前面）；Ochiai：S2 并列第 1 ⇒ 检查 <strong>1–2</strong> 个。</p>
-<p><strong>评分点</strong>：<code>NF/NS</code>正确 (1)；六个<code>NEF/NES</code>全对 (3)；Tarantula 六个分数+代入式 (4)；排名表含并列说明 (2)；Ochiai 六个分数 (4)；对比与解释 (3)；top-1 是否一致的判断 + 优先检查哪一个 (3)；(<code>d</code>) (2)。<strong>只给排名不给中间值最多得一半。</strong></p>
+<p><strong>评分点</strong>：<span class="math-inline">\(NF/NS\)</span> 正确 (1)；六个 <span class="math-inline">\(NEF/NES\)</span> 全对 (3)；Tarantula 六个分数+代入式 (4)；排名表含并列说明 (2)；Ochiai 六个分数 (4)；对比与解释 (3)；top-1 是否一致的判断 + 优先检查哪一个 (3)；(<span class="math-inline">\(d\)</span>) (2)。<strong>只给排名不给中间值最多得一半。</strong></p>
 <hr />
 <h3>Q2（计算，20 分）mutation score：Min 程序的 6 个 mutant</h3>
 <p>原程序与 6 个 mutant（19 讲 p4）：</p>
-<pre><code class="language-java">int Min (int A, int B) 
- int minVal;
- minVal = A; // ∆1: minVal = B;
- if (B &lt; A) // ∆2: if (B &gt; A) ∆3: if (B &lt; minVal)
- minVal = B; // ∆4: 前置 Bomb(); ∆5: minVal = A; ∆6: minVal = failOnZero(B);
-
- return (minVal);
-
+<pre><code class="language-java">int Min (int A, int B) {
+    int minVal;
+    minVal = A;          // ∆1: minVal = B;
+    if (B &lt; A) {         // ∆2: if (B &gt; A)      ∆3: if (B &lt; minVal)
+        minVal = B;      // ∆4: 前置 Bomb();    ∆5: minVal = A;   ∆6: minVal = failOnZero(B);
+    }
+    return (minVal);
+}
 </code></pre>
-<p>测试集<code>T</code>（全部测试在<strong>原程序</strong>上都通过）：</p>
+<p>测试集 <span class="math-inline">\(T\)</span>（全部测试在<strong>原程序</strong>上都通过）：</p>
 <table>
 <thead>
 <tr>
 <th>Test</th>
-<th><code>A</code></th>
-<th><code>B</code></th>
+<th><span class="math-inline">\(A\)</span></th>
+<th><span class="math-inline">\(B\)</span></th>
 <th>期望输出</th>
 </tr>
 </thead>
@@ -2107,12 +2101,12 @@ int square(int x)
 </tr>
 </tbody>
 </table>
-<p><strong>(a)</strong> 填 kill 矩阵（每格写“杀/活”，并写出该 mutant 在<code>t</code>上的实际输出）。(8)
+<p><strong>(a)</strong> 填 kill 矩阵（每格写“杀/活”，并写出该 mutant 在 <span class="math-inline">\(t\)</span> 上的实际输出）。(8)
 <strong>(b)</strong> 指出哪些 mutant 是 equivalent，并<strong>证明</strong>它。(3)
 <strong>(c)</strong> 计算 mutation score（写出分子分母）。(4)
-<strong>(d)</strong> 为 surviving 的 non-equivalent mutant 设计一个能杀死它的测试，并重新计算<code>MS</code>。(5)</p>
+<strong>(d)</strong> 为 surviving 的 non-equivalent mutant 设计一个能杀死它的测试，并重新计算 <span class="math-inline">\(MS\)</span>。(5)</p>
 <p><strong>参考答案</strong></p>
-<p><strong>(a) kill 矩阵</strong>（记原程序输出<span class="math">= min(A,B)</span>）</p>
+<p><strong>(a) kill 矩阵</strong>（记原程序输出 <span class="math-inline">\(= \min(A,B)\)</span>）</p>
 <table>
 <thead>
 <tr>
@@ -2161,7 +2155,7 @@ int square(int x)
 </tr>
 <tr>
 <td><strong>∆6</strong> <code>failOnZero(B)</code></td>
-<td><span class="math">B=1≠0</span>⇒ <code>minVal=1</code> ⇒ 输出 1 = 1 → 活</td>
+<td><span class="math-inline">\(B=1\neq0\)</span> ⇒ <code>minVal=1</code> ⇒ 输出 1 = 1 → 活</td>
 <td>条件假 ⇒ 输出 0 = 0 → 活</td>
 <td>条件假 ⇒ 输出 3 = 3 → 活</td>
 <td><strong>surviving</strong></td>
@@ -2169,23 +2163,22 @@ int square(int x)
 </tbody>
 </table>
 <p><strong>(b) 等价性证明（∆3）</strong>
-- 要杀 ∆3，需 Infection：<span class="math">(B&lt;A)≠(B&lt;minVal)</span>。
-- 但执行到该行时 <code>minVal = A</code> 刚执行过（∆3 没有改这一句）⇒ 代入得<span class="math">(B&lt;A)≠(B&lt;A)</span>，<strong>恒假</strong>。
+- 要杀 ∆3，需 Infection：<span class="math-inline">\((B&lt;A)\neq(B&lt;\texttt{minVal})\)</span>。
+- 但执行到该行时 <code>minVal = A</code> 刚执行过（∆3 没有改这一句）⇒ 代入得 <span class="math-inline">\((B&lt;A)\neq(B&lt;A)\)</span>，<strong>恒假</strong>。
 - ⇒ 任何输入都无法让两者状态不同 ⇒ 语义等价 ⇒ 从分母剔除。
 - （这正是幻灯片 p11 的论证；注意 ∆1 不是等价的：它改了 <code>minVal</code> 的初值，t1 恰好掩盖、t2 就暴露。）</p>
 <p><strong>(c)</strong></p>
-<pre><code>MS=(#killed)/(#total-#equivalent)=(4)/(6-1)=(4)/(5)=0.80=80%
-</code></pre>
+<p><div class="math-display">\[MS=\frac{\#\text{killed}}{\#\text{total}-\#\text{equivalent}}=\frac{4}{6-1}=\frac{4}{5}=0.80=80\%\]</div></p>
 <p>（killed = ∆1、∆2、∆4、∆5；surviving non-equivalent = ∆6；equivalent = ∆3）
-<strong>常见错答案</strong>：<span class="math">(4)/(6)=66.7%</span>（分母没减等价）；<span class="math">(5)/(6)=83.3%</span>（误以为 ∆6 被 t1 杀掉；实际上 ∆6 只在<code>B=0</code>时才崩，而 t1 的<code>B=1</code>）。</p>
-<p><strong>(d) 补一个测试杀 ∆6</strong>：<span class="math">t_4:(A=5, B=0)→</span>期望<code>0</code>。
-- 原程序：<code>minVal=5</code>；<code>0&lt;5</code>真 ⇒ <code>minVal = B = 0</code> ⇒ 返回 0 ✅
-- ∆6：<code>0&lt;5</code>真 ⇒ <code>minVal = failOnZero(0)</code> ⇒ <strong>运行时崩溃</strong> ⇒ killed ✅
-- 此时<span class="math">MS=(5)/(6-1)=(5)/(5)=100%</span>。</p>
+<strong>常见错答案</strong>：<span class="math-inline">\(\frac{4}{6}=66.7\%\)</span>（分母没减等价）；<span class="math-inline">\(\frac{5}{6}=83.3\%\)</span>（误以为 ∆6 被 t1 杀掉；实际上 ∆6 只在 <span class="math-inline">\(B=0\)</span> 时才崩，而 t1 的 <span class="math-inline">\(B=1\)</span>）。</p>
+<p><strong>(d) 补一个测试杀 ∆6</strong>：<span class="math-inline">\(t_4:(A=5,\ B=0)\to\)</span> 期望 <span class="math-inline">\(0\)</span>。
+- 原程序：<code>minVal=5</code>；<span class="math-inline">\(0&lt;5\)</span> 真 ⇒ <code>minVal = B = 0</code> ⇒ 返回 0 ✅
+- ∆6：<span class="math-inline">\(0&lt;5\)</span> 真 ⇒ <code>minVal = failOnZero(0)</code> ⇒ <strong>运行时崩溃</strong> ⇒ killed ✅
+- 此时 <span class="math-inline">\(MS=\frac{5}{6-1}=\frac{5}{5}=100\%\)</span>。</p>
 <blockquote>
-<p><strong>加分点</strong>：还可指出 <strong>∆1 只能由“<code>B&gt;A</code>”的测试杀死</strong>（t2/t4 都属于此类），而 <strong>∆4、∆5 只需<code>B&lt;A</code></strong>；要杀 ∆2 需要<code>B&gt;A</code>且<code>A</code>是较小值（t1）。⇒ 一个测试可同时杀多个 mutant（t1 杀了 3 个），所以<strong>不要按列数相加</strong>。</p>
+<p><strong>加分点</strong>：还可指出 <strong>∆1 只能由“<span class="math-inline">\(B&gt;A\)</span>”的测试杀死</strong>（t2/t4 都属于此类），而 <strong>∆4、∆5 只需 <span class="math-inline">\(B&lt;A\)</span></strong>；要杀 ∆2 需要 <span class="math-inline">\(B&gt;A\)</span> 且 <span class="math-inline">\(A\)</span> 是较小值（t1）。⇒ 一个测试可同时杀多个 mutant（t1 杀了 3 个），所以<strong>不要按列数相加</strong>。</p>
 </blockquote>
-<p><strong>评分点</strong>：矩阵六个 mutant × 三个测试的判断 (6)；写出 mutant 实际输出 (2)；∆3 等价性论证 (3)；<code>MS</code>公式 + 分子分母 + 结果 (4)；∆6 的新测试输入 + 预期 (3)；说明 killed 计数是行内 OR 而非列加 (2)。</p>
+<p><strong>评分点</strong>：矩阵六个 mutant × 三个测试的判断 (6)；写出 mutant 实际输出 (2)；∆3 等价性论证 (3)；<span class="math-inline">\(MS\)</span> 公式 + 分子分母 + 结果 (4)；∆6 的新测试输入 + 预期 (3)；说明 killed 计数是行内 OR 而非列加 (2)。</p>
 <hr />
 <h3>Q3（论述，15 分）SBFL 的假设与局限</h3>
 <p><strong>(a)</strong> SBFL 成立依赖什么前提？用 RIP 模型解释为什么 bug 语句通常排名靠前。(5)
@@ -2193,20 +2186,20 @@ int square(int x)
 <strong>(c)</strong> 有人主张“多写测试就能提高定位准确度”。结合本课内容评价这句话。(4)</p>
 <p><strong>参考答案要点</strong></p>
 <p><strong>(a)</strong>
-- 前提（18 讲 p13）：<em>bugs participate more often in failing tests than in passing tests</em>；只做统计（<code>NEF</code>对比<code>NES</code>），不需要规格。
-- RIP：faulty statement 必须被 <strong>Reach</strong>（⇒ 落在 failing run 覆盖集，<span class="math">NEF≥1</span>）、产生 <strong>Infection</strong>、并 <strong>Propagate</strong> 到输出才导致 failure ⇒ 它必然出现在 failing run 中；而正确语句进入 failing run 只是“搭便车”。
-- 所以<span class="math">(NEF)/(NF)</span>高、<span class="math">(NES)/(NS)</span>相对低的语句更可疑；排名函数就是把这两个比率的对比形式化。</p>
+- 前提（18 讲 p13）：<em>bugs participate more often in failing tests than in passing tests</em>；只做统计（<span class="math-inline">\(NEF\)</span> 对比 <span class="math-inline">\(NES\)</span>），不需要规格。
+- RIP：faulty statement 必须被 <strong>Reach</strong>（⇒ 落在 failing run 覆盖集，<span class="math-inline">\(NEF\ge1\)</span>）、产生 <strong>Infection</strong>、并 <strong>Propagate</strong> 到输出才导致 failure ⇒ 它必然出现在 failing run 中；而正确语句进入 failing run 只是“搭便车”。
+- 所以 <span class="math-inline">\(\frac{NEF}{NF}\)</span> 高、<span class="math-inline">\(\frac{NES}{NS}\)</span> 相对低的语句更可疑；排名函数就是把这两个比率的对比形式化。</p>
 <p><strong>(b)</strong>（任答三条，机制必须落到公式/矩阵）
-1. <strong>Coincidental correctness</strong>：faulty 语句被执行但没导致失败（p17）⇒ 该 run 被算作<code>NES</code>⇒<code>Y</code>升高、分数被压低。本课数值例子：bug 行只得 0.833（<code>NES=1</code>），并有一整片 0.5 平台。
-2. <strong>多缺陷 / 缺陷交互</strong>：<code>NF</code>是所有失败的总数，不同 bug 的失败混在一起，一条语句在“别人的失败”里也贡献<code>NEF</code>；且不同 bug 的失败路径互相干扰 ⇒ 排名整体下降。
-3. <strong>Flaky tests</strong>：同测试时通时不通 ⇒ 矩阵的 pass/fail 标签本身有噪声，<code>NF/NS</code>与<code>NEF/NES</code>都不稳（p70 instructor 注：5% flaky 就显著降低 FL 准确度）。
-4. <strong>弱 oracle（测试集弱）</strong>：passing 测试没真正验证行为 ⇒<code>NES</code>语义被稀释；更极端地，<strong>只用 failing tests</strong> 做 FL 时所有新覆盖代码都被标为高可疑（21-APR p71）。
+1. <strong>Coincidental correctness</strong>：faulty 语句被执行但没导致失败（p17）⇒ 该 run 被算作 <span class="math-inline">\(NES\)</span> ⇒ <span class="math-inline">\(Y\)</span> 升高、分数被压低。本课数值例子：bug 行只得 0.833（<span class="math-inline">\(NES=1\)</span>），并有一整片 0.5 平台。
+2. <strong>多缺陷 / 缺陷交互</strong>：<span class="math-inline">\(NF\)</span> 是所有失败的总数，不同 bug 的失败混在一起，一条语句在“别人的失败”里也贡献 <span class="math-inline">\(NEF\)</span>；且不同 bug 的失败路径互相干扰 ⇒ 排名整体下降。
+3. <strong>Flaky tests</strong>：同测试时通时不通 ⇒ 矩阵的 pass/fail 标签本身有噪声，<span class="math-inline">\(NF/NS\)</span> 与 <span class="math-inline">\(NEF/NES\)</span> 都不稳（p70 instructor 注：5% flaky 就显著降低 FL 准确度）。
+4. <strong>弱 oracle（测试集弱）</strong>：passing 测试没真正验证行为 ⇒ <span class="math-inline">\(NES\)</span> 语义被稀释；更极端地，<strong>只用 failing tests</strong> 做 FL 时所有新覆盖代码都被标为高可疑（21-APR p71）。
 5. <strong>只给排名、不给原因</strong>：SBFL 输出 ranked list，无因果解释，也不保证 top-1 是 bug（本例 Tarantula 的第一名在 Q1 里就未必是 bug）。
-6. <strong>并列/平台</strong>：<span class="math">NEF=NF∧ NES=0</span>直接饱和到 1.0，容易把“只有失败测试走到”的语句误报为第一（Q1 的 S3）。
+6. <strong>并列/平台</strong>：<span class="math-inline">\(NEF=NF\wedge NES=0\)</span> 直接饱和到 1.0，容易把“只有失败测试走到”的语句误报为第一（Q1 的 S3）。
 7. <strong>粒度（omission bug）</strong>：按语句统计，对“漏写了一句”无能为力——缺失语句不在矩阵里。</p>
 <p><strong>(c)</strong> 评价（结合 21-APR p64/p70）：
 - <strong>对</strong>：更多、更强的测试能让矩阵更细，减少偶然一致，提升区分度（mutation score 与 fault detection 在高分区强相关）。
-- <strong>但不够</strong>：① 若新增测试的 oracle 弱（只跑不断言），passing 测试不提供有效对照，<code>NES</code>反而污染排名；② 实证 RQ3 发现 APR 效果与 test coverage <strong>无显著相关</strong>；③ 提高覆盖率而不加强 oracle 不提升有效性（instructor 注）；④ 相关性研究本身有 threat to validity —— 高 MS 往往只是“测试集更大”的副产品（19 讲 p26）。
+- <strong>但不够</strong>：① 若新增测试的 oracle 弱（只跑不断言），passing 测试不提供有效对照，<span class="math-inline">\(NES\)</span> 反而污染排名；② 实证 RQ3 发现 APR 效果与 test coverage <strong>无显著相关</strong>；③ 提高覆盖率而不加强 oracle 不提升有效性（instructor 注）；④ 相关性研究本身有 threat to validity —— 高 MS 往往只是“测试集更大”的副产品（19 讲 p26）。
 - <strong>结论</strong>：应提高 <strong>oracle 强度</strong>（断言质量）与<strong>多样性</strong>（边界、flaky 清理、多缺陷分离），而不是单纯堆数量。</p>
 <hr />
 <h3>Q4（论述，15 分）plausible vs correct、overfitting 与补丁优先级</h3>
@@ -2220,9 +2213,9 @@ int square(int x)
 - correct ⇒ plausible；反之不成立。plausible 集合比 correct <strong>大几个数量级</strong>（p40, Mechtaev ICSE16）。
 - 原因：测试集是<strong>有限的、弱的</strong>，它只约束“这些输入上的输出”；任何在这些输入上碰巧对的补丁都 plausible。加上搜索空间 ≈ 可疑语句数 × 算子数 × 参数组合，且 correct fix “sparse”，所以候选里绝大多数是 plausible-not-correct。</p>
 <p><strong>(b)</strong>
-- 例子（p52）：<code>square</code> 的 <code>product = x+x</code>，测试只有<code>x=2,3</code>⇒ 修复 <code>if (x==3) return 9;</code> 通过全部测试但显然错。
-- 机制：测试集等价于一个<strong>欠约束</strong>的规格；<code>|T|</code>越小，满足<span class="math">∀ t∈ T: P'(t)=P_spec(t)$ 的程序集合越大。弱测试 ⇔ oracle 弱 + 输入少 ⇒ 无法区分 correct 与 overfit。
-- 本课另一个例子：Repairnator 产出的</span>this.equals(this)<code>、</code>this instanceof Object<code>；GenProg 大量“删功能”式补丁（</code>if (condition) return;`，p39）。</p>
+- 例子（p52）：<code>square</code> 的 <code>product = x+x</code>，测试只有 <span class="math-inline">\(x=2,3\)</span> ⇒ 修复 <code>if (x==3) return 9;</code> 通过全部测试但显然错。
+- 机制：测试集等价于一个<strong>欠约束</strong>的规格；<span class="math-inline">\(|T|\)</span> 越小，满足 <span class="math-inline">\(\forall t\in T: P'(t)=P_{spec}(t)\)</span> 的程序集合越大。弱测试 ⇔ oracle 弱 + 输入少 ⇒ 无法区分 correct 与 overfit。
+- 本课另一个例子：Repairnator 产出的 <code>this.equals(this)</code>、<code>this instanceof Object</code>；GenProg 大量“删功能”式补丁（<code>if (condition) return;</code>，p39）。</p>
 <p><strong>(c)</strong>（任答三条，p54 / 30-Review p70）
 1. <strong>偏好条件类补丁</strong>（SPR）：真实 bug 大量源于 if 条件错误（EmSE 2009），且条件改动局部、可控。
 2. <strong>passing tests 的 coverage 前后相似</strong>：正确修复应“最小影响”通过测试；错误补丁会改变通过测试的执行路径，只是 oracle 太弱没拒绝。
@@ -2320,8 +2313,11 @@ int square(int x)
 <td>21-APR p56</td>
 </tr>
 </tbody>
-</table>
+</table>%
   </article>
 </main>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/math-render.js"></script>
 </body>
 </html>

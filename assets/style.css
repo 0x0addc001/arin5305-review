@@ -258,6 +258,16 @@ pre code { background: none; padding: 0; }
 .menu button.on { color: var(--accent); font-weight: 600; }
 .menu button.on::after { content: '✓'; margin-left: auto; }
 
+/* math (KaTeX) */
+.katex { font-size: 1em; }
+.sheet p, .sheet li { line-height: 2.25; }
+.sheet td, .sheet th { line-height: 1.75; }
+.katex-display {
+  margin: .55em 0; padding: 2px 0; overflow-x: auto; overflow-y: hidden;
+}
+.math-display { overflow-x: auto; }
+table .katex { font-size: .98em; }
+
 /* inline maths converted from LaTeX */
 .math { font-family: var(--mono); font-size: .95em; }
 

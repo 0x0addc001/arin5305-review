@@ -6,13 +6,14 @@
 <title>ARIN5305</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317627f'/%3E%3Ctext x='16' y='22' font-size='16' font-family='monospace' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
 </head>
 <body>
 <main class="container">
-  <p class="small"><a href="../tests.html#mock">← 测试</a> <span class="muted">· 源文件 content/mock/模拟卷A-题目.md</span></p>
-  <div class="page-head"><div><h1>ARIN5305 Artificial Intelligence in Software Engineering</h1><p>2. 可携带一台非编程计算器（无通信、无存储、不可编程）。</p></div></div>
+  <p class="small"><a href="../%tests.html#mock%">← %测试%</a> <span class="muted">· %源文件 content/mock/模拟卷A-题目.md%</span></p>
+  <div class="page-head"><div><h1>%ARIN5305 Artificial Intelligence in Software Engineering%</h1><p>%2. 可携带一台非编程计算器（无通信、无存储、不可编程）。%</p></div></div>
   <article class="sheet">
-<h1>ARIN5305 Artificial Intelligence in Software Engineering</h1>
+%<h1>ARIN5305 Artificial Intelligence in Software Engineering</h1>
 <h2>期末考试 · 模拟卷 A</h2>
 <p><strong>考试日期（模拟）</strong>：2026-12-10 19:00–21:00　　<strong>时长</strong>：120 分钟　　<strong>满分</strong>：100 分</p>
 <hr />
@@ -20,7 +21,7 @@
 <ol>
 <li><strong>Open hard-copy notes</strong>：可携带任意<strong>纸质</strong>笔记、打印讲义、教材、手写小抄；<strong>不得</strong>使用电脑、手机、平板、智能手表，不得联网。</li>
 <li>可携带<strong>一台非编程计算器</strong>（无通信、无存储、不可编程）。</li>
-<li>全部<strong>手写</strong>作答，请写清题号。<strong>计算题必须写出中间值</strong>（<code>X</code>、<code>Y</code>、<code>d</code>、<code>v</code>、<code>NEF</code> 等），只写最终数值不给分；只写公式不代数也不给分。</li>
+<li>全部<strong>手写</strong>作答，请写清题号。<strong>计算题必须写出中间值</strong>（<span class="math-inline">\(X\)</span>、<span class="math-inline">\(Y\)</span>、<span class="math-inline">\(d\)</span>、<span class="math-inline">\(v\)</span>、<span class="math-inline">\(\mathrm{NEF}\)</span> 等），只写最终数值不给分；只写公式不代数也不给分。</li>
 <li>矩阵/图中 <strong>● 表示覆盖（执行）</strong>，空白表示未覆盖。</li>
 <li>若某问在逻辑上不可满足（不存在这样的测试/路径），写 <strong>"不存在，理由：…"</strong>，不要硬凑答案。</li>
 <li>数值一律保留 <strong>3 位小数</strong>（百分比保留 1 位小数）；并列名次请<strong>写明并列规则</strong>。</li>
@@ -150,7 +151,7 @@
 <h1>Q2（18 分，建议 22 分钟）</h1>
 <p><strong>主题</strong>：图覆盖（NC/EC/EPC/PPC、prime path、subsumption、infeasible TR）+ 数据流覆盖（DU pair / du-path、ADC/AUC/ADUP）</p>
 <h2>Q2(a) 图覆盖（10 分）</h2>
-<p>下面的程序被切成 8 个结点（每条语句一个结点），并给出了其控制流图 <code>G</code>。</p>
+<p>下面的程序被切成 8 个结点（每条语句一个结点），并给出了其控制流图 <span class="math-inline">\(G\)</span>。</p>
 <pre><code class="language-java">public static int score(int[] a) {
     int s = 0;                       // 0
     int i = 0;                       // 1
@@ -164,10 +165,8 @@
     return 0;                        // 7
 }
 </code></pre>
-<pre><code>N=0,1,2,3,4,5,6,7, N_0=0, N_f=6,7
-</code></pre>
-<pre><code>E=(0,1),(1,2),(2,3),(2,5),(3,4),(4,2),(5,6),(5,7)
-</code></pre>
+<p><div class="math-display">\[N=\{0,1,2,3,4,5,6,7\},\quad N_0=\{0\},\quad N_f=\{6,7\}\]</div></p>
+<p><div class="math-display">\[E=\{(0,1),(1,2),(2,3),(2,5),(3,4),(4,2),(5,6),(5,7)\}\]</div></p>
 <pre><code>          0: s = 0
              |
           1: i = 0
@@ -202,8 +201,7 @@
     return r;                         // 6      use(r)
 }
 </code></pre>
-<pre><code>E=(0,1),(1,2),(2,3),(2,6),(3,6),(3,4),(4,5),(5,2)
-</code></pre>
+<p><div class="math-display">\[E=\{(0,1),(1,2),(2,3),(2,6),(3,6),(3,4),(4,5),(5,2)\}\]</div></p>
 <pre><code>0: r = 0            def(r)
      |
 1: i = 0
@@ -222,7 +220,7 @@
      |
      +------&gt; back to 2
 </code></pre>
-<p><strong>(i)（1.5 分）</strong> 列出变量 <code>r</code> 的 <strong>def 集合</strong>、<strong>use 集合</strong>，以及全部 <strong>DU pairs</strong>（格式 <code>(l_i, l_j)</code>）。</p>
+<p><strong>(i)（1.5 分）</strong> 列出变量 <code>r</code> 的 <strong>def 集合</strong>、<strong>use 集合</strong>，以及全部 <strong>DU pairs</strong>（格式 <span class="math-inline">\((l_i, l_j)\)</span>）。</p>
 <p><strong>(ii)（2.5 分）</strong> 列出变量 <code>r</code> 的<strong>全部 du-paths</strong>（对每个 DU pair，列出全部 du-path；注意 du-path 必须既是 <strong>simple path</strong> 又对 <code>r</code> <strong>def-clear</strong>）。</p>
 <p><strong>(iii)（3 分）</strong> 分别为 <strong>ADC（All-Defs）</strong>、<strong>AUC（All-Uses）</strong>、<strong>ADUP（All-DU-Paths）</strong> 构造满足该准则的<strong>测试路径集合</strong>（给出结点序列 + 具体输入数组 + 期望返回值），并注明各需要几条测试路径。</p>
 <p><strong>(iv)（1 分）</strong> 写出 ADC、AUC、ADUP 三者的 <strong>subsumption</strong> 关系（谁蕴含谁），并说明你 (iii) 中得到的测试路径条数是否与之一致。</p>
@@ -236,20 +234,20 @@
     return false;                             // s3
 }
 </code></pre>
-<p>现有 JUnit 5 测试集 <code>T=t_1,t_2,t_3</code>：</p>
+<p>现有 JUnit 5 测试集 <span class="math-inline">\(T=\{t_1,t_2,t_3\}\)</span>：</p>
 <pre><code class="language-java">@Test void t1() { assertTrue(canBorrow(20, true, 2));  }
 @Test void t2() { assertFalse(canBorrow(15, true, 4)); }
 @Test void t3() { assertNotNull(canBorrow(20, true, 1)); }
 </code></pre>
-<p>计算 coverage 时约定：把复合谓词 <code>age &gt;= 18 &amp;&amp; member &amp;&amp; books &lt; 3</code> 的 3 个原子子句 <code>c_1,c_2,c_3</code> <strong>都按输入的真值各计一次（忽略短路求值顺序）</strong>；<code>c_1</code> = <code>age &gt;= 18</code>，<code>c_2</code> = <code>member</code>，<code>c_3</code> = <code>books &lt; 3</code>。</p>
-<p><strong>(a)（5 分）</strong> 分别计算测试集 <code>T</code> 的：</p>
+<p>计算 coverage 时约定：把复合谓词 <code>age &gt;= 18 &amp;&amp; member &amp;&amp; books &lt; 3</code> 的 3 个原子子句 <span class="math-inline">\(c_1,c_2,c_3\)</span> <strong>都按输入的真值各计一次（忽略短路求值顺序）</strong>；<span class="math-inline">\(c_1\)</span> = <code>age &gt;= 18</code>，<span class="math-inline">\(c_2\)</span> = <code>member</code>，<span class="math-inline">\(c_3\)</span> = <code>books &lt; 3</code>。</p>
+<p><strong>(a)（5 分）</strong> 分别计算测试集 <span class="math-inline">\(T\)</span> 的：</p>
 <ol>
 <li><strong>statement coverage</strong>（列出被覆盖 / 未被覆盖的语句，给出分数与百分比）；</li>
 <li><strong>branch (decision) coverage</strong>（列出每个判定的两个分支是否都被取到）；</li>
-<li><strong>condition coverage</strong>（对 <code>c_1,c_2,c_3</code> 逐个列出在 <code>t_1,t_2,t_3</code> 上的取值，给出覆盖的子句-取值对数量与百分比）。</li>
+<li><strong>condition coverage</strong>（对 <span class="math-inline">\(c_1,c_2,c_3\)</span> 逐个列出在 <span class="math-inline">\(t_1,t_2,t_3\)</span> 上的取值，给出覆盖的子句-取值对数量与百分比）。</li>
 </ol>
 <p><strong>(b)（1 分）</strong> 你的结果中 statement 与 branch 都是 100%，但 condition 不是。请说明 <strong>branch coverage 为什么不蕴含 condition coverage</strong>，并指出本程序里<strong>缺的是哪个子句的哪个取值</strong>。</p>
-<p><strong>(c)（1 分）</strong> 测试 <code>t_3</code> 中的断言 <code>assertNotNull(canBorrow(20, true, 1))</code> 是一个<strong>弱断言</strong>。请说明它为什么几乎恒真，并把它改写成一条<strong>强断言</strong>。</p>
+<p><strong>(c)（1 分）</strong> 测试 <span class="math-inline">\(t_3\)</span> 中的断言 <code>assertNotNull(canBorrow(20, true, 1))</code> 是一个<strong>弱断言</strong>。请说明它为什么几乎恒真，并把它改写成一条<strong>强断言</strong>。</p>
 <hr />
 <h1>Q4（8 分，建议 8 分钟）</h1>
 <p><strong>主题</strong>：Randoop 与反馈导向随机测试生成、contract、illegal / redundant 输入、回归测试</p>
@@ -270,7 +268,7 @@
     @Override public String toString()        { return &quot;[&quot; + lo + &quot;,&quot; + hi + &quot;]&quot;; }
 }
 </code></pre>
-<p>Randoop 从对象仓库 <code>C</code> 增量生成了下面 5 条方法调用序列（<code>i1</code> 等为返回的对象）：</p>
+<p>Randoop 从对象仓库 <span class="math-inline">\(C\)</span> 增量生成了下面 5 条方法调用序列（<code>i1</code> 等为返回的对象）：</p>
 <table>
 <thead>
 <tr>
@@ -281,35 +279,35 @@
 </thead>
 <tbody>
 <tr>
-<td><code>s_1</code></td>
+<td><span class="math-inline">\(s_1\)</span></td>
 <td><code>Interval i1 = new Interval(0, 10);</code></td>
 <td></td>
 </tr>
 <tr>
-<td><code>s_2</code></td>
+<td><span class="math-inline">\(s_2\)</span></td>
 <td><code>Interval i2 = new Interval(7, 3);</code></td>
 <td></td>
 </tr>
 <tr>
-<td><code>s_3</code></td>
+<td><span class="math-inline">\(s_3\)</span></td>
 <td><code>Interval i3 = i1.shift(4);</code></td>
 <td>得 <code>[4,14]</code></td>
 </tr>
 <tr>
-<td><code>s_4</code></td>
+<td><span class="math-inline">\(s_4\)</span></td>
 <td><code>Interval i4 = i3.shift(-4);</code></td>
 <td></td>
 </tr>
 <tr>
-<td><code>s_5</code></td>
+<td><span class="math-inline">\(s_5\)</span></td>
 <td><code>Interval i5 = i1.intersect(new Interval(2, 6));</code></td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<p><strong>(a)（3 分）</strong> 把 <code>s_1</code>–<code>s_5</code> 分类为 <strong>legal / illegal / redundant</strong>（每条给出结论 + 一句理由），并说明 Randoop 分别用什么机制处理这三类（哪一类进入仓库 <code>C</code>、哪一类被丢弃、丢弃的依据是什么）。</p>
+<p><strong>(a)（3 分）</strong> 把 <span class="math-inline">\(s_1\)</span>–<span class="math-inline">\(s_5\)</span> 分类为 <strong>legal / illegal / redundant</strong>（每条给出结论 + 一句理由），并说明 Randoop 分别用什么机制处理这三类（哪一类进入仓库 <span class="math-inline">\(C\)</span>、哪一类被丢弃、丢弃的依据是什么）。</p>
 <p><strong>(b)（2 分）</strong> Randoop 能自动附上哪些 <strong>oracle</strong>（按课程给的分类回答：隐式 / 显式，通用契约 / 回归）？并解释一个容易混淆的点：<strong><code>equals</code> 在本工具里同时扮演了什么两个不同角色</strong>？</p>
-<p><strong>(c)（2 分）</strong> 设 Randoop 为 <code>s_5</code> 生成了回归断言
+<p><strong>(c)（2 分）</strong> 设 Randoop 为 <span class="math-inline">\(s_5\)</span> 生成了回归断言
 <code>assertEquals("[2,6]", i5.toString());</code>
 请说明：这条断言对<strong>本次运行</strong>有什么价值；对<strong>未来回归测试</strong>又有什么风险（结合"oracle 从哪来"回答）。</p>
 <p><strong>(d)（1 分）</strong> 针对 <code>intersect</code>，写出<strong>一条比内建契约更强、且不依赖当前实现</strong>的功能性断言（functional oracle），并说明它为什么更强。</p>
@@ -328,12 +326,12 @@
 }
 </code></pre>
 <p>初始（seed）输入为 <code>bar(5, 2)</code>。</p>
-<p><strong>(a)（3 分）</strong> 写出该次<strong>具体执行</strong>的轨迹（<code>w</code> 的值、每个谓词的真值、返回值），以及<strong>符号路径条件</strong> <code>PC</code>（要求写成<strong>原子式的合取</strong>，不要写成整条 <code>!(...)</code>）。</p>
-<p><strong>(b)（3 分）</strong> 为了覆盖到 <code>assert false</code>，应取反 <code>PC</code> 中的<strong>哪一个</strong>原子条件？说明理由。然后列出<strong>求解</strong>过程：为什么 <code>x</code> 可以保持 5 不变？剩下的约束是什么？解出的 <code>y</code> 最小整数值是多少？</p>
+<p><strong>(a)（3 分）</strong> 写出该次<strong>具体执行</strong>的轨迹（<code>w</code> 的值、每个谓词的真值、返回值），以及<strong>符号路径条件</strong> <span class="math-inline">\(PC\)</span>（要求写成<strong>原子式的合取</strong>，不要写成整条 <code>!(...)</code>）。</p>
+<p><strong>(b)（3 分）</strong> 为了覆盖到 <code>assert false</code>，应取反 <span class="math-inline">\(PC\)</span> 中的<strong>哪一个</strong>原子条件？说明理由。然后列出<strong>求解</strong>过程：为什么 <span class="math-inline">\(x\)</span> 可以保持 5 不变？剩下的约束是什么？解出的 <span class="math-inline">\(y\)</span> 最小整数值是多少？</p>
 <p><strong>(c)（2 分）</strong> 写出新输入，并对新输入<strong>逐步回放</strong>（每行谓词的真值），确认断言确实失败。</p>
 <p><strong>(d)（4 分）</strong> 回答下面两个与局限有关的问题：</p>
 <ol>
-<li>若改为取反 <code>PC</code> 的第一个原子条件（即要求 <code>f(x) ≤ 0</code>），能得到什么新输入？这个新输入<strong>能</strong>触发断言吗？这说明了 concolic 的什么性质？</li>
+<li>若改为取反 <span class="math-inline">\(PC\)</span> 的第一个原子条件（即要求 <span class="math-inline">\(f(x) \le 0\)</span>），能得到什么新输入？这个新输入<strong>能</strong>触发断言吗？这说明了 concolic 的什么性质？</li>
 <li>列出 concolic / 符号执行的 <strong>4 条</strong>主要局限（每条一句，其中至少一条要结合本例说明）。</li>
 </ol>
 <hr />
@@ -350,29 +348,27 @@
 </thead>
 <tbody>
 <tr>
-<td><code>b_1</code></td>
+<td><span class="math-inline">\(b_1\)</span></td>
 <td><code>a &gt; 10</code></td>
 <td>使 <code>a &gt; 10</code> 成立</td>
 </tr>
 <tr>
-<td><code>b_2</code></td>
+<td><span class="math-inline">\(b_2\)</span></td>
 <td><code>b &gt;= 5</code></td>
 <td>使 <code>b &gt;= 5</code> 成立</td>
 </tr>
 <tr>
-<td><code>b_3</code></td>
+<td><span class="math-inline">\(b_3\)</span></td>
 <td><code>c &lt; 0</code></td>
 <td>使 <code>c &lt; 0</code> 成立</td>
 </tr>
 </tbody>
 </table>
 <p>EvoSuite 的适应度（<strong>越小越 fitter</strong>）：</p>
-<pre><code>f_B(T)=|F|-|F_T|+Σ_b_k∈ Bd(b_k,T), d(b_k,T)=v(min_t∈ T d(b_k,t)), v(z)=(z)/(z+1)
-</code></pre>
-<p>距离约定（<code>c_0=0.1</code>，且<strong>若该分支已被某个测试覆盖则 <code>d=0</code></strong>，不再加 <code>c_0</code>）：</p>
-<pre><code>d(a&gt;10)=max(0,10-a)+c_0, d(b≥ 5)=max(0,5-b)+c_0, d(c&lt;0)=max(0,c-0)+c_0
-</code></pre>
-<p>被测类共有 <code>|F|=5</code> 个方法。两个候选 suite 各含 1 个测试，且<strong>都只覆盖了 2 个方法</strong>（即 <code>|F_T|=2</code>）：</p>
+<p><div class="math-display">\[f_B(T)=|F|-|F_T|+\sum_{b_k\in B}d(b_k,T),\qquad d(b_k,T)=v\!\left(\min_{t\in T} d(b_k,t)\right),\qquad v(z)=\frac{z}{z+1}\]</div></p>
+<p>距离约定（<span class="math-inline">\(c_0=0.1\)</span>，且<strong>若该分支已被某个测试覆盖则 <span class="math-inline">\(d=0\)</span></strong>，不再加 <span class="math-inline">\(c_0\)</span>）：</p>
+<p><div class="math-display">\[d(a&gt;10)=\max(0,\,10-a)+c_0,\qquad d(b\ge 5)=\max(0,\,5-b)+c_0,\qquad d(c&lt;0)=\max(0,\,c-0)+c_0\]</div></p>
+<p>被测类共有 <span class="math-inline">\(|F|=5\)</span> 个方法。两个候选 suite 各含 1 个测试，且<strong>都只覆盖了 2 个方法</strong>（即 <span class="math-inline">\(|F_T|=2\)</span>）：</p>
 <table>
 <thead>
 <tr>
@@ -383,24 +379,24 @@
 </thead>
 <tbody>
 <tr>
-<td><code>T</code></td>
-<td><code>t_1</code></td>
-<td><code>a=12, b=1, c=40</code></td>
+<td><span class="math-inline">\(T\)</span></td>
+<td><span class="math-inline">\(t_1\)</span></td>
+<td><span class="math-inline">\(a=12,\ b=1,\ c=40\)</span></td>
 </tr>
 <tr>
-<td><code>S</code></td>
-<td><code>s_1</code></td>
-<td><code>a=9, b=4, c=1</code></td>
+<td><span class="math-inline">\(S\)</span></td>
+<td><span class="math-inline">\(s_1\)</span></td>
+<td><span class="math-inline">\(a=9,\ b=4,\ c=1\)</span></td>
 </tr>
 </tbody>
 </table>
-<p><strong>(a)（3 分）</strong> 计算 <code>f_B(T)</code> 与 <code>f_B(S)</code>。要求<strong>逐个分支</strong>写出 <code>d(b_k,t)</code>、<code>v(·)</code> 的中间值（保留 3 位小数）。</p>
+<p><strong>(a)（3 分）</strong> 计算 <span class="math-inline">\(f_B(T)\)</span> 与 <span class="math-inline">\(f_B(S)\)</span>。要求<strong>逐个分支</strong>写出 <span class="math-inline">\(d(b_k,t)\)</span>、<span class="math-inline">\(v(\cdot)\)</span> 的中间值（保留 3 位小数）。</p>
 <p><strong>(b)（1.5 分）</strong> 哪个 suite 更 fitter？它覆盖的分支数是<strong>更少</strong>还是更多？这与"<strong>全都差一点点</strong>优于一个满分、其余遥不可及"的直觉是否一致？请指出 fitness 公式中哪一部分造成了这个结果。</p>
 <p><strong>(c)（1.5 分）</strong> 演化过程结束时，EvoSuite 交付的是<strong>哪个</strong> suite（覆盖率最高的，还是 fitness 最小的）？为什么这样设计？（再用一句话说明 EvoSuite 的 <strong>mutation-based oracle</strong> 解决什么问题。）</p>
 <hr />
 <h1>Q7（8 分，建议 11 分钟）</h1>
 <p><strong>主题</strong>：基于频谱的故障定位（Tarantula 手算与排名）</p>
-<p>某程序被切成 8 条语句 <code>S_1,…,S_8</code>，在 10 个测试 <code>T_1,…,T_10</code> 上执行。<strong><code>T_1,T_2,T_3</code> 失败，其余通过</strong>。覆盖矩阵如下（● = 该测试执行了该语句）：</p>
+<p>某程序被切成 8 条语句 <span class="math-inline">\(S_1,\dots,S_8\)</span>，在 10 个测试 <span class="math-inline">\(T_1,\dots,T_{10}\)</span> 上执行。<strong><span class="math-inline">\(T_1,T_2,T_3\)</span> 失败，其余通过</strong>。覆盖矩阵如下（● = 该测试执行了该语句）：</p>
 <table>
 <thead>
 <tr>
@@ -525,12 +521,11 @@
 </tbody>
 </table>
 <p>Tarantula 的排名函数：</p>
-<pre><code>X=(NEF)/(NF), Y=(NES)/(NS), Tarantula=(X)/(X+Y)
-</code></pre>
-<p><strong>(a)（2 分）</strong> 写出 <code>NF</code>、<code>NS</code> 的值，并为 8 条语句各填出 <code>NEF</code> 与 <code>NES</code>（列成表）。</p>
-<p><strong>(b)（3 分）</strong> 为 8 条语句计算 Tarantula 分数：<strong>必须写出每条的 <code>X</code>、<code>Y</code> 与最终值</strong>（保留 3 位小数）。若有 <code>0/0</code> 的情形，请说明你如何处理。</p>
+<p><div class="math-display">\[X=\frac{NEF}{NF},\qquad Y=\frac{NES}{NS},\qquad \text{Tarantula}=\frac{X}{X+Y}\]</div></p>
+<p><strong>(a)（2 分）</strong> 写出 <span class="math-inline">\(NF\)</span>、<span class="math-inline">\(NS\)</span> 的值，并为 8 条语句各填出 <span class="math-inline">\(NEF\)</span> 与 <span class="math-inline">\(NES\)</span>（列成表）。</p>
+<p><strong>(b)（3 分）</strong> 为 8 条语句计算 Tarantula 分数：<strong>必须写出每条的 <span class="math-inline">\(X\)</span>、<span class="math-inline">\(Y\)</span> 与最终值</strong>（保留 3 位小数）。若有 <span class="math-inline">\(0/0\)</span> 的情形，请说明你如何处理。</p>
 <p><strong>(c)（1.5 分）</strong> 给出<strong>排名表</strong>（第 1 名到第 8 名），并写明你打破并列的规则。</p>
-<p><strong>(d)（0.5 分）</strong> 指出最可疑的语句（rank 1），一句话说明它为什么排第一（用 <code>X</code>、<code>Y</code> 的数值解释）。</p>
+<p><strong>(d)（0.5 分）</strong> 指出最可疑的语句（rank 1），一句话说明它为什么排第一（用 <span class="math-inline">\(X\)</span>、<span class="math-inline">\(Y\)</span> 的数值解释）。</p>
 <p><strong>(e)（1 分）</strong> 矩阵中有一个<strong>通过</strong>测试与失败测试走了<strong>同一条路径</strong>（覆盖谱完全相同），这正是 <strong>coincidental correctness</strong>。指出是哪个测试；并说明：若把这个测试从统计中删掉，rank 1 的语句的分数会变成多少？</p>
 <hr />
 <h1>Q8（8 分，建议 10 分钟）</h1>
@@ -558,38 +553,38 @@
 </thead>
 <tbody>
 <tr>
-<td><code>M_1</code></td>
+<td><span class="math-inline">\(M_1\)</span></td>
 <td><code>if (v &lt; 0)</code> → <code>if (v &lt;= 0)</code></td>
 <td>a</td>
 </tr>
 <tr>
-<td><code>M_2</code></td>
+<td><span class="math-inline">\(M_2\)</span></td>
 <td><code>r = 0;</code> → <code>r = -1;</code></td>
 <td>b</td>
 </tr>
 <tr>
-<td><code>M_3</code></td>
+<td><span class="math-inline">\(M_3\)</span></td>
 <td><code>if (v &gt; 10)</code> → <code>if (v &gt; 11)</code></td>
 <td>c</td>
 </tr>
 <tr>
-<td><code>M_4</code></td>
+<td><span class="math-inline">\(M_4\)</span></td>
 <td><code>r = 10;</code> → <code>r = 9;</code></td>
 <td>d</td>
 </tr>
 <tr>
-<td><code>M_5</code></td>
+<td><span class="math-inline">\(M_5\)</span></td>
 <td><code>r = v;</code> → <code>r = v - 1;</code></td>
 <td>e</td>
 </tr>
 <tr>
-<td><code>M_6</code></td>
+<td><span class="math-inline">\(M_6\)</span></td>
 <td><code>if (v &gt; 10)</code> → <code>if (v &gt; 10 &amp;&amp; v &lt; 15)</code></td>
 <td>c</td>
 </tr>
 </tbody>
 </table>
-<p>测试集 <code>T=T_1,T_2,T_3,T_4</code>：</p>
+<p>测试集 <span class="math-inline">\(T=\{T_1,T_2,T_3,T_4\}\)</span>：</p>
 <table>
 <thead>
 <tr>
@@ -600,22 +595,22 @@
 </thead>
 <tbody>
 <tr>
-<td><code>T_1</code></td>
+<td><span class="math-inline">\(T_1\)</span></td>
 <td><code>clamp10(-3)</code></td>
 <td>0</td>
 </tr>
 <tr>
-<td><code>T_2</code></td>
+<td><span class="math-inline">\(T_2\)</span></td>
 <td><code>clamp10(0)</code></td>
 <td>0</td>
 </tr>
 <tr>
-<td><code>T_3</code></td>
+<td><span class="math-inline">\(T_3\)</span></td>
 <td><code>clamp10(6)</code></td>
 <td>6</td>
 </tr>
 <tr>
-<td><code>T_4</code></td>
+<td><span class="math-inline">\(T_4\)</span></td>
 <td><code>clamp10(20)</code></td>
 <td>10</td>
 </tr>
@@ -623,8 +618,8 @@
 </table>
 <p><strong>(a)（2 分）</strong> 填写 <strong>kill 矩阵</strong>（6 行 × 4 列，格内写"杀"或留空；"杀"= <strong>strongly kill</strong>）。写出原程序与每个 mutant 在这 4 个输入下的<strong>实际输出</strong>（建议列成一张表，便于核对）。并说明"killed"的判定规则（是"每个测试都不同"还是"至少一个测试不同"）。</p>
 <p><strong>(b)（2 分）</strong> 哪个 mutant 是 <strong>equivalent mutant</strong>？请给出<strong>证明</strong>（不能只说"跑测试杀不死它"；要论证对所有输入都等价）。</p>
-<p><strong>(c)（2 分）</strong> 计算 <strong>mutation score</strong> <code>MS</code>，写出分子、分母与理由。再回答：若再施加一个 Deletion 算子得到 <code>M_7</code>（把行 e 整句 <code>r = v;</code> 删掉，<code>javac</code> 报 <em>"variable r might not have been initialized"</em>），<code>M_7</code> 应如何计入 <code>MS</code> 的<strong>分子</strong>与<strong>分母</strong>？此时 <code>MS</code> 是多少？</p>
-<p><strong>(d)（2 分）</strong> (i) 为 <code>M_3</code> 设计一个能杀死它的测试输入，并<strong>验证</strong>（写出原程序与 mutant 的输出）。(ii) 指出 <code>M_1</code>、<code>M_3</code>、<code>M_6</code> 各自属于哪一类 mutation operator（用课程里的 <strong>AST 级 5 类算子</strong>：Deletion / Insertion / Replacement / Adding If-Guard / Tightening Condition 之一命名，并尽量给出对应的传统算子缩写）。</p>
+<p><strong>(c)（2 分）</strong> 计算 <strong>mutation score</strong> <span class="math-inline">\(MS\)</span>，写出分子、分母与理由。再回答：若再施加一个 Deletion 算子得到 <span class="math-inline">\(M_7\)</span>（把行 e 整句 <code>r = v;</code> 删掉，<code>javac</code> 报 <em>"variable r might not have been initialized"</em>），<span class="math-inline">\(M_7\)</span> 应如何计入 <span class="math-inline">\(MS\)</span> 的<strong>分子</strong>与<strong>分母</strong>？此时 <span class="math-inline">\(MS\)</span> 是多少？</p>
+<p><strong>(d)（2 分）</strong> (i) 为 <span class="math-inline">\(M_3\)</span> 设计一个能杀死它的测试输入，并<strong>验证</strong>（写出原程序与 mutant 的输出）。(ii) 指出 <span class="math-inline">\(M_1\)</span>、<span class="math-inline">\(M_3\)</span>、<span class="math-inline">\(M_6\)</span> 各自属于哪一类 mutation operator（用课程里的 <strong>AST 级 5 类算子</strong>：Deletion / Insertion / Replacement / Adding If-Guard / Tightening Condition 之一命名，并尽量给出对应的传统算子缩写）。</p>
 <hr />
 <h1>Q9（8 分，建议 10 分钟）</h1>
 <p><strong>主题</strong>：自动程序修复 — plausible vs correct、overfitting、修复排序</p>
@@ -653,27 +648,27 @@ public static double avg(int[] a) {
 </thead>
 <tbody>
 <tr>
-<td><code>P_1</code></td>
+<td><span class="math-inline">\(P_1\)</span></td>
 <td><code>return (double) s / a.length;</code></td>
 </tr>
 <tr>
-<td><code>P_2</code></td>
+<td><span class="math-inline">\(P_2\)</span></td>
 <td><code>return s / 2.0;</code></td>
 </tr>
 <tr>
-<td><code>P_3</code></td>
+<td><span class="math-inline">\(P_3\)</span></td>
 <td><code>if (a.length == 2) return s / 2.0; return s / a.length;</code></td>
 </tr>
 <tr>
-<td><code>P_4</code></td>
+<td><span class="math-inline">\(P_4\)</span></td>
 <td><code>if (a.length == 0) return 0.0; return (double) s / a.length;</code></td>
 </tr>
 </tbody>
 </table>
-<p><strong>(a)（2 分）</strong> 对 <code>P_1</code>–<code>P_4</code> 逐个判定 <strong>plausible</strong>（通过全部现有测试）与 <strong>correct</strong>（与真实修复语义等价），写成一张 4 行的表并各给一句理由。</p>
-<p><strong>(b)（2 分）</strong> 设计<strong>一个</strong>新测试输入，使得它<strong>同时</strong>杀死 <code>P_2</code> 与 <code>P_3</code>（即 <code>P_1,P_4</code> 通过而 <code>P_2,P_3</code> 失败）。写出该输入的期望输出，以及 <code>P_2</code>、<code>P_3</code> 在该输入下的实际输出，并解释两者<strong>各自</strong>错在哪里。</p>
-<p><strong>(c)（2 分）</strong> <code>P_1</code> 与 <code>P_2</code> 都是 plausible 但都不是 correct，但它们的<strong>错误性质不同</strong>。请分别命名并解释这两种错误（一个是"不完整"，一个是"overfitting"），并说明 overfitting 成立的<strong>前提假设</strong>是什么。</p>
-<p><strong>(d)（2 分）</strong> 课程给出两条 <strong>fix selection</strong> 启发式。请写出其中两条，并说明如何用它们把 <code>P_4</code> 排在 <code>P_2</code> <strong>之前</strong>（要具体到本程序的测试与改动点）。</p>
+<p><strong>(a)（2 分）</strong> 对 <span class="math-inline">\(P_1\)</span>–<span class="math-inline">\(P_4\)</span> 逐个判定 <strong>plausible</strong>（通过全部现有测试）与 <strong>correct</strong>（与真实修复语义等价），写成一张 4 行的表并各给一句理由。</p>
+<p><strong>(b)（2 分）</strong> 设计<strong>一个</strong>新测试输入，使得它<strong>同时</strong>杀死 <span class="math-inline">\(P_2\)</span> 与 <span class="math-inline">\(P_3\)</span>（即 <span class="math-inline">\(P_1,P_4\)</span> 通过而 <span class="math-inline">\(P_2,P_3\)</span> 失败）。写出该输入的期望输出，以及 <span class="math-inline">\(P_2\)</span>、<span class="math-inline">\(P_3\)</span> 在该输入下的实际输出，并解释两者<strong>各自</strong>错在哪里。</p>
+<p><strong>(c)（2 分）</strong> <span class="math-inline">\(P_1\)</span> 与 <span class="math-inline">\(P_2\)</span> 都是 plausible 但都不是 correct，但它们的<strong>错误性质不同</strong>。请分别命名并解释这两种错误（一个是"不完整"，一个是"overfitting"），并说明 overfitting 成立的<strong>前提假设</strong>是什么。</p>
+<p><strong>(d)（2 分）</strong> 课程给出两条 <strong>fix selection</strong> 启发式。请写出其中两条，并说明如何用它们把 <span class="math-inline">\(P_4\)</span> 排在 <span class="math-inline">\(P_2\)</span> <strong>之前</strong>（要具体到本程序的测试与改动点）。</p>
 <hr />
 <h1>Q10（7 分，建议 8 分钟）</h1>
 <p><strong>主题</strong>：LLM for SE — long tail、两大策略、局限、validation</p>
@@ -733,8 +728,11 @@ public static double avg(int[] a) {
 <p>并写出 <strong><code>AGENTS.md</code> 与 <code>SKILL.md</code> 的两点关键区别</strong>（加载时机 + 所属记忆类别）。</p>
 <p><strong>(d)（2 分）</strong> 用一张表对比 <strong>Harness Engineering / Loop Engineering / Graph Engineering</strong> 三层（4 行：Objective、Scope、What it does NOT mandate、Typical failure）。然后用 2–3 句回答：<strong>只把工作流画成一张图（graph）</strong>，为什么<strong>不足以</strong>保证 agent 可靠？请举一个本任务（强化弱断言）中的具体反例。</p>
 <hr />
-<p><strong>— 试卷结束 · 共 11 题 / 100 分 —</strong></p>
+<p><strong>— 试卷结束 · 共 11 题 / 100 分 —</strong></p>%
   </article>
 </main>
+<script src="../assets/vendor/katex/katex.min.js"></script>
+<script src="../assets/vendor/katex/auto-render.min.js"></script>
+<script src="../assets/math-render.js"></script>
 </body>
 </html>
