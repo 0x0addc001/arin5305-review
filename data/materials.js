@@ -233,8 +233,8 @@ window.MATERIALS = {
    "titleEn": "Mock paper A · Answers & marking",
    "desc": "逐题标答 + 评分点拆解 + 常见错误清单",
    "descEn": "Model answers, marking points and common mistakes",
-   "meta": "~892 行",
-   "metaEn": "~892 lines",
+   "meta": "892 行 · 约 49 分钟",
+   "metaEn": "~892 lines · ~59 min read",
    "file": "模拟卷A-答案与评分.md"
   },
   {
@@ -244,8 +244,8 @@ window.MATERIALS = {
    "titleEn": "Mock paper A · Questions",
    "desc": "100 分 / 120 分钟，11 题覆盖全部模块，适合 D9 全真模拟",
    "descEn": "100 marks / 120 minutes, 11 questions across all modules",
-   "meta": "~515 行",
-   "metaEn": "~515 lines",
+   "meta": "515 行 · 约 19 分钟",
+   "metaEn": "~515 lines · ~23 min read",
    "file": "模拟卷A-题目.md"
   }
  ],
@@ -257,8 +257,8 @@ window.MATERIALS = {
    "titleEn": "01 · Testing basics & coverage",
    "desc": "fault/error/failure 六小问、图覆盖五准则与 prime path、数据流 ADC/AUC/ADUP、插桩",
    "descEn": "fault/error/failure drills, graph coverage and prime paths, data-flow criteria, instrumentation",
-   "meta": "~1386 行",
-   "metaEn": "~1386 lines"
+   "meta": "1386 行 · 约 75 分钟",
+   "metaEn": "~1386 lines · ~80 min read"
   },
   {
    "href": "notes/02-自动化测试生成.html",
@@ -267,8 +267,8 @@ window.MATERIALS = {
    "titleEn": "02 · Automated test generation",
    "desc": "JUnit 与断言强弱、oracle、Randoop、符号执行树、concolic 手算、EvoSuite fitness",
    "descEn": "JUnit and assertion strength, oracle, Randoop, symbolic execution, concolic, EvoSuite fitness",
-   "meta": "~814 行",
-   "metaEn": "~814 lines"
+   "meta": "814 行 · 约 47 分钟",
+   "metaEn": "~814 lines · ~54 min read"
   },
   {
    "href": "notes/03-定位-变异-修复.html",
@@ -277,8 +277,8 @@ window.MATERIALS = {
    "titleEn": "03 · Localisation, mutation, repair",
    "desc": "Tarantula / Ochiai 逐行手算、变异算子与 mutation score、GenProg/SPR/SemFix/Prophet",
    "descEn": "Tarantula / Ochiai row by row, mutation operators and scores, GenProg/SPR/SemFix/Prophet",
-   "meta": "~1056 行",
-   "metaEn": "~1056 lines"
+   "meta": "1056 行 · 约 58 分钟",
+   "metaEn": "~1056 lines · ~66 min read"
   },
   {
    "href": "notes/04-LLM与Harness.html",
@@ -287,8 +287,8 @@ window.MATERIALS = {
    "titleEn": "04 · LLM & Harness",
    "desc": "LLM 的局限与两大策略、harness 四要素与六组件、CoALA 四类记忆、三层对比",
    "descEn": "LLM limits and the two strategies, harness elements and components, CoALA memory, three layers",
-   "meta": "~819 行",
-   "metaEn": "~819 lines"
+   "meta": "819 行 · 约 59 分钟",
+   "metaEn": "~819 lines · ~69 min read"
   }
  ]
 };

@@ -17,7 +17,7 @@
       return '<a class="card" href="' + href + '" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">' +
         '<h3 style="margin:0 0 6px">' + pick(n.title, n.titleEn) + '</h3>' +
         '<p class="small muted" style="margin:0 0 8px">' + pick(n.desc, n.descEn) + '</p>' +
-        '<span class="tiny muted">' + pick(n.meta, n.metaEn) + (zh() ? ' · ' : ' · ') + n.file + '</span></a>';
+        '<span class="tiny muted">' + pick(n.meta, n.metaEn) + '</span></a>';
     }).join('');
   }
 

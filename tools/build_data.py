@@ -283,6 +283,13 @@ def build_doc_pages(folder, tab):
 
         meta_map = NOTE_META if folder == "notes" else MOCK_META
         short_title, desc = meta_map.get(f.stem, (title, first_para(md)))
+        lines = len(md.splitlines())
+        # reading time: 1 Chinese char ≈ 1/1.6 of a word, ~200 words/min
+        cjk = len(re.findall(r"[\u4e00-\u9fff]", md))
+        ascii_words = len(re.findall(r"[A-Za-z0-9_]+", md))
+        mins_zh = max(2, round(cjk / 1.6 / 200 + ascii_words / 200))
+        md_en_text = md_en if en_file.exists() else ""
+        mins_en = max(2, round(len(md_en_text.split()) / 200)) if md_en_text else mins_zh
         cards.append({
             "href": folder + "/" + f.stem + ".html",
             "hrefEn": href_en,
@@ -290,8 +297,8 @@ def build_doc_pages(folder, tab):
             "titleEn": (NOTE_META_EN if folder == "notes" else MOCK_META_EN).get(f.stem, (short_title, desc_en))[0],
             "desc": desc,
             "descEn": (NOTE_META_EN if folder == "notes" else MOCK_META_EN).get(f.stem, (short_title, desc_en))[1],
-            "meta": "~%d 行" % len(md.splitlines()),
-            "metaEn": "~%d lines" % len(md.splitlines()),
+            "meta": "%d 行 · 约 %d 分钟" % (lines, mins_zh),
+            "metaEn": "~%d lines · ~%d min read" % (lines, mins_en),
             "file": f.name,
         })
     return cards
