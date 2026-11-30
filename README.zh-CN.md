@@ -18,7 +18,7 @@
 
 | 标签 | 内容 |
 |---|---|
-| **字典** | 全文速查表（与 PDF 同源），关键词搜索高亮、可打印 |
+| **速查** | 全文速查（与 PDF 同源），关键词搜索高亮、可打印 |
 | **笔记** | 4 份整理笔记（每份 800–1400 行），点开是独立阅读页 |
 | **课件** | 22 份原版 slide，标注“考试范围 / 附加阅读”、周次与大小 |
 
@@ -59,12 +59,12 @@ python3 -m http.server 8000
 .
 ├── index.html                 # → spec.html
 ├── spec.html                  # 规格：总览 / 计划 / 进度
-├── docs.html                  # 研发：字典 / 笔记 / 课件（构建生成）
+├── docs.html                  # 研发：速查 / 笔记 / 课件（构建生成）
 ├── tests.html                 # 测试：快测 / 单测 / 集测 / 模考 / 自测
 ├── plan.html stats.html …     # 旧地址，全部跳转到上面的新结构
 ├── assets/                    # style.css、app.js、spec.js、docs.js、tests.js、三个工具模块、i18n.js
 ├── data/                      # topics/plan/materials + 题库源 JSON + 生成的 questions.js、cards.js
-├── content/                   # 笔记、模拟卷、速查表、复习计划的 Markdown 源
+├── content/                   # 笔记、模拟卷、速查、计划的 Markdown 源
 ├── notes/ mock/               # 由 content/ 生成的阅读页
 ├── materials/                 # 原版 slide 与自测题（gitignore，本地使用）
 ├── templates/                 # docs.tpl.html

@@ -1,7 +1,7 @@
-/* 文档 section: 字典 / 笔记 / 课件 (bilingual) */
+/* 文档 section: 速查 / 笔记 / 课件 (bilingual) */
 (function () {
   const names = ['sheet', 'notes', 'slides'];
-  const labels = { sheet: '字典', notes: '笔记', slides: '课件' };
+  const labels = { sheet: '速查', notes: '笔记', slides: '课件' };
   const panels = {};
   names.forEach((n) => { panels[n] = document.getElementById('panel-' + n); });
 

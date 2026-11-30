@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""把 速查表.md 渲染成可打印的 A4 PDF（Chrome headless）。
+"""把 Markdown 渲染成可打印的 A4 PDF（Chrome headless）。
 
 用法：
-    python3 tools/build_pdf.py 速查表.md 速查表.pdf
+    python3 tools/build_pdf.py content/速查.md content/速查.pdf
 
 依赖：python3 + markdown（pip install markdown）、Google Chrome。
 """

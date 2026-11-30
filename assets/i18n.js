@@ -7,7 +7,7 @@
     /* --- nav / sections --- */
     '规格': 'Spec', '研发': 'Docs', '测试': 'Tests',
     '总览': 'Overview', '计划': 'Plan', '进度': 'Progress',
-    '字典': 'Cheat sheet', '笔记': 'Notes', '课件': 'Slides',
+    '速查': 'Cheat sheet', '笔记': 'Notes', '课件': 'Slides',
     '快测': 'Flashcards', '单测': 'Practice', '集测': 'Timed exam',
     '模考': 'Mock paper', '自测': 'Self-assessment',
     '切换主题': 'Toggle theme', '切换语言': 'Switch language',

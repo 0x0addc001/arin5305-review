@@ -5,7 +5,7 @@
     data/cards.json        ->  data/cards.js
     content/notes/*.md     ->  notes/*.html      (+ cards on docs.html)
     content/mock/*.md      ->  mock/*.html       (+ cards on docs.html)
-    content/速查表.md       ->  docs.html#sheet
+    content/速查.md         ->  docs.html#sheet
     materials/**.pdf       ->  docs.html#slides / #self
 
 Usage:  python3 tools/build_data.py
@@ -378,8 +378,8 @@ def sheet_sections(path):
 def build_docs():
     tpl = (BASE / "templates" / "docs.tpl.html").read_text(encoding="utf-8")
     html = (tpl
-            .replace("{{SHEET}}", sheet_sections("速查表.md"))
-            .replace("{{SHEET_EN}}", sheet_sections("速查表.en.md")))
+            .replace("{{SHEET}}", sheet_sections("速查.md"))
+            .replace("{{SHEET_EN}}", sheet_sections("速查.en.md")))
     (BASE / "docs.html").write_text(html, encoding="utf-8")
     return len(html)
 
