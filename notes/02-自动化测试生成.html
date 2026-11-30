@@ -317,7 +317,7 @@ void testGetArea(double width, double height, double expectedArea, String msg) {
 }
 </code></pre>
 <ul>
-<li><strong>theory = 对大范围（可能无限）输入都成立的“测试意图”</strong>，例如 <code>forall e: pop(push(e)) = e</code>；传统 <code>@Test</code> 只覆盖<strong>一个</strong>场景。</li>
+<li><strong>theory = 对大范围（可能无限）输入都成立的“测试意图”</strong>，例如 <code>∀ e: pop(push(e)) = e</code>；传统 <code>@Test</code> 只覆盖<strong>一个</strong>场景。</li>
 <li>结构是 <strong>Assume（前置条件）→ Act → Assert（后置条件）</strong> 的契约模型；<code>@DataPoints</code> 的笛卡尔积自动实例化出成百上千个测试（幻灯片例：6 个样本点 → 39 个实例化测试）。</li>
 </ul>
 <p><strong>JUnit 设计目标</strong>：简单、极简、TestCase/TestResult 皆为对象、模式密度高（成熟框架）；JUnit 5 向后兼容 JUnit 4（课上：学 5、作业用 4 以兼容工具）。</p>
@@ -383,7 +383,7 @@ assertEquals(0, int0);        // 因为 y=0，乘积恒为 0 —— 与 z 是否
 <pre><code class="language-java">Poly poly1 = …; String str3 = poly1.toString();
 assertEquals(str3, &quot;(0/1)x^0 + (0/1)x^1 + …&quot;);
 </code></pre>
-<p>用途（<code>16-p45</code>）：在版本 <code>P</code> 上生成测试集 <code>\t_1,t_2,dots\</code>，改动得 <code>P'</code> 后再跑；<strong>若 <code>P'</code> 与 <code>P</code> 不 backward compatible，测试就失败</strong>。</p>
+<p>用途（<code>16-p45</code>）：在版本 <code>P</code> 上生成测试集 <code>t_1,t_2,…</code>，改动得 <code>P'</code> 后再跑；<strong>若 <code>P'</code> 与 <code>P</code> 不 backward compatible，测试就失败</strong>。</p>
 <blockquote>
 <p>⚠️ 关键风险（高频考点）：回归断言<strong>只固化行为、不判断对错</strong>。若 <code>P</code> 本身有 bug，断言会把 bug <strong>一起固化</strong>（“把错误变成规格”）。所以它擅长抓<strong>回归</strong>，不擅长抓<strong>存量缺陷</strong>——必须靠人工判读（这正是 Randoop “需要人工 inspect 生成测试”的原因）。</p>
 </blockquote>
@@ -426,7 +426,7 @@ assertEquals(str3, &quot;(0/1)x^0 + (0/1)x^1 + …&quot;);
 <tr>
 <td>② 冗余测试</td>
 <td><strong>用前置条件 + 等价性剪枝输入空间</strong></td>
-<td>执行每个输入，<strong>丢弃 illegal / redundant</strong> 的：违反前置条件（如 <code>Mono(num,den,exp)</code> 要求 <code>den ne 0 ∧ exp ge 0</code>）就丢；用 <code>t.equals(t')</code> 判等价（如 <code>Mono(1,2,1)</code> ≡ <code>Mono(2,4,1)</code>）就丢</td>
+<td>执行每个输入，<strong>丢弃 illegal / redundant</strong> 的：违反前置条件（如 <code>Mono(num,den,exp)</code> 要求 <code>den ≠ 0 ∧ exp ≥ 0</code>）就丢；用 <code>t.equals(t')</code> 判等价（如 <code>Mono(1,2,1)</code> ≡ <code>Mono(2,4,1)</code>）就丢</td>
 </tr>
 <tr>
 <td>③ oracle</td>
@@ -501,7 +501,7 @@ assertEquals(str3, &quot;(0/1)x^0 + (0/1)x^1 + …&quot;);
 </tr>
 <tr>
 <td><code>compareTo</code> / <code>compare</code></td>
-<td>自反 <code>o.compareTo(o)=0</code>；反对称 <code>sgn(o_1too_2)=-sgn(o_2too_1)</code>；传递；与 equals 可替代性 <code>compareTo=0 ⇒</code> 对任意 <code>z</code> 的 <code>sgn</code> 相同；与 equals 一致 <code>x.compareTo(y)=0 ⇒ x.equals(y)</code>；不抛异常</td>
+<td>自反 <code>o.compareTo(o)=0</code>；反对称 <code>sgn(o_1→o_2)=-sgn(o_2→o_1)</code>；传递；与 equals 可替代性 <code>compareTo=0 ⇒</code> 对任意 <code>z</code> 的 <code>sgn</code> 相同；与 equals 一致 <code>x.compareTo(y)=0 ⇒ x.equals(y)</code>；不抛异常</td>
 </tr>
 </tbody>
 </table>
@@ -546,9 +546,9 @@ assertEquals(str3, &quot;(0/1)x^0 + (0/1)x^1 + …&quot;);
 <li><strong>思想</strong>：用<strong>符号值</strong>（而非具体值）执行程序；变量绑定到<strong>符号表达式</strong>。</li>
 <li><strong>符号状态（symbolic state）</strong>：</li>
 </ul>
-<pre><code>sigma: Var harpoonup SymbolicExpr, PC: Path Condition（一阶无量词公式）
+<pre><code>σ: Var harpoonup SymbolicExpr, PC: Path Condition（一阶无量词公式）
 </code></pre>
-<p>即幻灯片里的 <code>langle sigma, PCrangle</code>；一条执行路径 = 一个 <code>sigma</code> + 一个 <code>PC</code>（<code>PC</code> 是该路径上所有分支判定的合取）。
+<p>即幻灯片里的 <code>⟨ σ, PC⟩</code>；一条执行路径 = 一个 <code>σ</code> + 一个 <code>PC</code>（<code>PC</code> 是该路径上所有分支判定的合取）。
 - <strong>具体执行 vs 符号执行</strong>：具体 <code>x=0,y=1</code> 只走一条路；符号 <code>x=a,y=b</code> 一次走<strong>所有</strong>路（分支即分叉）。
 - <strong>三条流水线</strong>：① 符号化执行、收集 <code>PC</code> → ② 用<strong>约束求解器</strong>判定 <code>PC</code> 可满足性 → ③ 可满足则模型（model）就是<strong>新的具体测试输入</strong>。
 - 幻灯片用了<strong>线性</strong>约束求解器（<code>17-p25</code>：“Efficient linear constraint solvers are available”）；一般可用 SMT（幻灯片未展开具体求解器名字）。</p>
@@ -564,13 +564,13 @@ assertEquals(str3, &quot;(0/1)x^0 + (0/1)x^1 + …&quot;);
 }
 </code></pre>
 <h3>5.3 完整符号执行树（⚠️ 逐步代数已核对）</h3>
-<p><strong>Step 1</strong> 初始化：<code>sigma=\xmapsto a, ymapsto b\</code>，<code>PC=langlerangle</code>。</p>
+<p><strong>Step 1</strong> 初始化：<code>σ=x↦ a, y↦ b</code>，<code>PC=⟨⟩</code>。</p>
 <table>
 <thead>
 <tr>
 <th>步</th>
 <th>语句</th>
-<th>符号状态 <code>sigma</code></th>
+<th>符号状态 <code>σ</code></th>
 <th><code>PC</code></th>
 <th>说明</th>
 </tr>
@@ -579,57 +579,57 @@ assertEquals(str3, &quot;(0/1)x^0 + (0/1)x^1 + …&quot;);
 <tr>
 <td>0</td>
 <td>—</td>
-<td><code>xmapsto a, ymapsto b</code></td>
-<td><code>langlerangle</code></td>
+<td><code>x↦ a, y↦ b</code></td>
+<td><code>⟨⟩</code></td>
 <td>入口</td>
 </tr>
 <tr>
 <td>1</td>
 <td><code>if (x&gt;y)</code></td>
 <td>不变</td>
-<td>true: <code>langle a&gt;brangle</code> / false: <code>langle ale brangle</code></td>
+<td>true: <code>⟨ a&gt;b⟩</code> / false: <code>⟨ a≤ b⟩</code></td>
 <td>分叉</td>
 </tr>
 <tr>
 <td>2</td>
 <td><code>x = x+y</code></td>
-<td><code>xmapsto a+b</code></td>
-<td><code>langle a&gt;brangle</code></td>
+<td><code>x↦ a+b</code></td>
+<td><code>⟨ a&gt;b⟩</code></td>
 <td></td>
 </tr>
 <tr>
 <td>3</td>
 <td><code>y = x-y</code></td>
-<td><code>ymapsto (a+b)-b=a</code></td>
-<td><code>langle a&gt;brangle</code></td>
+<td><code>y↦ (a+b)-b=a</code></td>
+<td><code>⟨ a&gt;b⟩</code></td>
 <td>用<strong>新</strong> <code>x</code></td>
 </tr>
 <tr>
 <td>4</td>
 <td><code>x = x-y</code></td>
-<td><code>xmapsto (a+b)-a=b</code></td>
-<td><code>langle a&gt;brangle</code></td>
+<td><code>x↦ (a+b)-a=b</code></td>
+<td><code>⟨ a&gt;b⟩</code></td>
 <td>用新 <code>x</code>、新 <code>y</code></td>
 </tr>
 <tr>
 <td>5</td>
 <td><code>if (x-y&gt;0)</code></td>
 <td><code>x-y = b-a</code></td>
-<td>true: <code>langle a&gt;b, b-a&gt;0rangle</code> / false: <code>langle a&gt;b, b-ale 0rangle</code></td>
+<td>true: <code>⟨ a&gt;b, b-a&gt;0⟩</code> / false: <code>⟨ a&gt;b, b-a≤ 0⟩</code></td>
 <td>分叉</td>
 </tr>
 <tr>
 <td>6</td>
 <td><code>assert(false)</code>（true 支）</td>
 <td>—</td>
-<td><code>langle a&gt;b, b-a&gt;0rangle</code></td>
+<td><code>⟨ a&gt;b, b-a&gt;0⟩</code></td>
 <td><strong>FAIL</strong></td>
 </tr>
 <tr>
 <td>6'</td>
 <td>退出（false 支 / 外层 false 支）</td>
 <td>—</td>
-<td><code>langle a&gt;b, b-ale 0rangle</code>、<code>langle ale brangle</code></td>
+<td><code>⟨ a&gt;b, b-a≤ 0⟩</code>、<code>⟨ a≤ b⟩</code></td>
 <td><strong>END</strong></td>
 </tr>
 </tbody>
@@ -671,15 +671,15 @@ PC=&lt;a&gt;b, b-a&gt;0&gt;      PC=&lt;a&gt;b, b-a ≤ 0&gt;
 <td>无</td>
 </tr>
 <tr>
-<td>END（<code>b-ale0</code>）</td>
-<td><code>a&gt;b ∧ b-ale 0</code></td>
+<td>END（<code>b-a≤0</code>）</td>
+<td><code>a&gt;b ∧ b-a≤ 0</code></td>
 <td><code>a&gt;b ⇒ b-a&lt;0</code> 恒真</td>
 <td><strong>SAT</strong>（等价于 <code>a&gt;b</code>）</td>
 <td><code>a=5,b=3</code></td>
 </tr>
 <tr>
 <td>END（外层 false）</td>
-<td><code>ale b</code></td>
+<td><code>a≤ b</code></td>
 <td>—</td>
 <td><strong>SAT</strong></td>
 <td><code>a=0,b=1</code></td>
@@ -801,12 +801,12 @@ PC=&lt;a&gt;b, b-a&gt;0&gt;      PC=&lt;a&gt;b, b-a ≤ 0&gt;
 </tbody>
 </table>
 <p><strong>收集符号路径条件</strong>（短路求值：第一个合取为真，第二个为假）</p>
-<pre><code>PC=biglangle underbracesquare(X)&gt;100_取真, underbrace¬(Y&gt;20)_取假 bigrangle
-equiv ¬big(square(X)&gt;100 ∧ Y&gt;20big)
+<pre><code>PC=⟨ underbracesquare(X)&gt;100_取真, underbrace¬(Y&gt;20)_取假 ⟩
+≡ ¬(square(X)&gt;100 ∧ Y&gt;20)
 </code></pre>
 <p>（幻灯片把它整体写成 <code>[!(square(X) &gt; 100 &amp;&amp; Y &gt; 20)]</code>，与上面的原子式在“<code>c_1</code> 为真”的前提下等价；答题写<strong>原子式</strong>更规范。）</p>
 <p><strong>取反哪个条件？</strong> —— 取反<strong>最后一个</strong>分支判定 <code>¬(Y&gt;20) arrow (Y&gt;20)</code>，<strong>保留前缀</strong> <code>square(X)&gt;100</code>：</p>
-<pre><code>Target=biglangle square(X)&gt;100, Y&gt;20 bigrangle
+<pre><code>Target=⟨ square(X)&gt;100, Y&gt;20 ⟩
 </code></pre>
 <p>（等价说法：把整个 <code>PC</code> 取反，得 <code>square(X)&gt;100 ∧ Y&gt;20</code>。）</p>
 <p><strong>求解（关键技巧：具体值代入）</strong>
@@ -815,7 +815,7 @@ equiv ¬big(square(X)&gt;100 ∧ Y&gt;20big)
 - 只剩<strong>线性</strong>约束 <code>Y&gt;20</code> ⇒ 取最小可行整数 <code>Y=21</code>。</p>
 <p><strong>新输入：<code>foo(15, 21)</code></strong></p>
 <p><strong>验证（手算题必须写这一步）</strong>：<code>z=square(15)=225&gt;100</code> ✔；<code>21&gt;20</code> ✔ ⇒ 进入 <code>assert(false)</code> ⇒ <strong>断言失败，2 个测试就抓到了 bug</strong>。幻灯片原文即 <code>Test: foo(15, 10)</code> → <code>Test: foo(15, 21)</code>。</p>
-<p><strong>评分点提醒</strong>：必须写清 ① 取反的是<strong>哪一个</strong>条件（<code>¬(Y&gt;20)to Y&gt;20</code>，不是 <code>z&gt;100</code>）；② <strong>为什么 <code>X</code> 可以保留 15</strong>（非线性部分用具体值代入，且前缀已被满足）；③ 新输入 (15, 21) 及验证。</p>
+<p><strong>评分点提醒</strong>：必须写清 ① 取反的是<strong>哪一个</strong>条件（<code>¬(Y&gt;20)→ Y&gt;20</code>，不是 <code>z&gt;100</code>）；② <strong>为什么 <code>X</code> 可以保留 15</strong>（非线性部分用具体值代入，且前缀已被满足）；③ 新输入 (15, 21) 及验证。</p>
 <h3>6.4 concolic 如何缓解三类难题</h3>
 <table>
 <thead>
@@ -829,7 +829,7 @@ equiv ¬big(square(X)&gt;100 ∧ Y&gt;20big)
 <tr>
 <td><strong>非线性</strong>（<code>square</code>、乘法、浮点）</td>
 <td>求解器直接放弃/超时</td>
-<td>用<strong>本次具体执行的返回值</strong>替换该子表达式（<code>square(X)to 225</code>），把它降级为<strong>常量</strong>，剩下线性部分可解</td>
+<td>用<strong>本次具体执行的返回值</strong>替换该子表达式（<code>square(X)→ 225</code>），把它降级为<strong>常量</strong>，剩下线性部分可解</td>
 </tr>
 <tr>
 <td><strong>外部调用 / 环境 API</strong></td>
@@ -924,14 +924,14 @@ equiv ¬big(square(X)&gt;100 ∧ Y&gt;20big)
 <pre><code>f_B(T)=|F|-|F_T|+Σ_b_k∈ Bd(b_k,T)
 </code></pre>
 <ul>
-<li><code>T</code>：给定 test suite；<code>F</code>：<strong>所有方法的集合</strong>；<code>F_T</code>：<code>T</code> 覆盖的方法集合；<code>B</code>：<strong>分支集合</strong>；<code>d(b_k,T)ge 0</code>：<code>T</code> 距分支 <code>b_k</code> 的距离。</li>
+<li><code>T</code>：给定 test suite；<code>F</code>：<strong>所有方法的集合</strong>；<code>F_T</code>：<code>T</code> 覆盖的方法集合；<code>B</code>：<strong>分支集合</strong>；<code>d(b_k,T)≥ 0</code>：<code>T</code> 距分支 <code>b_k</code> 的距离。</li>
 <li><strong><code>f_B</code> 越小越 fitter</strong>（⚠️ 别记反）。</li>
 <li>结构解读：<code>|F|-|F_T|</code> 奖励“多覆盖方法”，<code>Σ d</code> 奖励“逼近未覆盖分支”。</li>
 </ul>
 <p><strong>距离函数</strong>（<code>20-p22</code>）：</p>
-<pre><code>v(z)=(z)/(z+1)∈(0,1) （归一化）, d(b,T)=vbig(d_min(b,T)big), d_min=min_t∈ Td(b,t)
+<pre><code>v(z)=(z)/(z+1)∈(0,1) （归一化）, d(b,T)=v(d_min(b,T)), d_min=min_t∈ Td(b,t)
 </code></pre>
-<pre><code>d(b,T)=begincases0, &amp; 分支 b 已被 T 覆盖\\[2pt] vbig(d_min(b,T)big), &amp; 该分支的谓词已被求值（但未走出该分支）\\[2pt] 1, &amp; 谓词从未被执行到（otherwise）endcases
+<pre><code>d(b,T)=begincases0, &amp; 分支 b 已被 T 覆盖; [2pt] v(d_min(b,T)), &amp; 该分支的谓词已被求值（但未走出该分支）; [2pt] 1, &amp; 谓词从未被执行到（otherwise）endcases
 </code></pre>
 <blockquote>
 <p>幻灯片原文第三条写作 “if the predicate for b has been covered twice by T”，措辞有损；按上式计算可复现幻灯片示例数值（见下），故按“谓词已被求值”理解。<strong>幻灯片未进一步展开</strong>。</p>
@@ -952,14 +952,14 @@ equiv ¬big(square(X)&gt;100 ∧ Y&gt;20big)
 <tr>
 <td><code>T</code></td>
 <td><code>t_1(i=11), t_2(j=0), t_3(k=0)</code></td>
-<td><code>b_1</code> 覆盖（<code>d=0</code>）；<code>j=0</code> ⇒ <code>d=10-0+0.1=10.1</code> ⇒ <code>v=10.1/11.1approx0.91</code>；<code>k</code> 同</td>
+<td><code>b_1</code> 覆盖（<code>d=0</code>）；<code>j=0</code> ⇒ <code>d=10-0+0.1=10.1</code> ⇒ <code>v=10.1/11.1≈0.91</code>；<code>k</code> 同</td>
 <td><code>0+0.91+0.91</code></td>
 <td><strong><code>1.82</code></strong></td>
 </tr>
 <tr>
 <td><code>S</code></td>
 <td><code>s_1(i=10), s_2(j=10), s_3(k=10)</code></td>
-<td>一个分支都没覆盖，但都“差一点”：<code>d=10-10+0.1=0.1</code> ⇒ <code>v=0.1/1.1approx0.091</code></td>
+<td>一个分支都没覆盖，但都“差一点”：<code>d=10-10+0.1=0.1</code> ⇒ <code>v=0.1/1.1≈0.091</code></td>
 <td><code>0.091×3</code></td>
 <td><strong><code>0.273</code></strong></td>
 </tr>
@@ -1110,7 +1110,7 @@ equiv ¬big(square(X)&gt;100 ∧ Y&gt;20big)
 <li><strong>把最后的分支条件写成 <code>a-b&gt;0</code></strong>。<code>x-y</code> 在交换后是 <code>b-a</code>，<strong>不是</strong> <code>a-b</code>。这是“<code>a&gt;b</code> 且 <code>b-a&gt;0</code>”能否被判 unsat 的关键。</li>
 <li><strong>给 <code>a&gt;b ∧ b-a&gt;0</code> 硬凑一个“见证输入”</strong>（典型错答：<code>a=0,b=1</code>）。注意 <code>a=0,b=1</code> 只满足 <code>b-a&gt;0</code>，<strong>违反 <code>a&gt;b</code></strong>；幻灯片 <code>17-p26</code> 那个 <code>a=0,b=1</code> 是<strong>局部 what-if 求解</strong>，不是可触发 bug 的输入。正确答案是 <strong>UNSAT、死代码</strong>。</li>
 <li><strong>把整条 <code>PC</code> 全部取反</strong>。concolic 只取反<strong>一个</strong>分支判定，<strong>保留前缀</strong>；否则新路径几乎必然不可达（前缀都不成立）。</li>
-<li><strong>取反了错的条件</strong>。<code>foo(15,10)</code> 里要取反的是 <strong><code>¬(Y&gt;20)to(Y&gt;20)</code></strong>（因为第一个合取已经为真），而不是 <code>¬(z&gt;100)</code>。取反第一个会走向“回绕/更小 <code>z</code>”的无关路径。</li>
+<li><strong>取反了错的条件</strong>。<code>foo(15,10)</code> 里要取反的是 <strong><code>¬(Y&gt;20)→(Y&gt;20)</code></strong>（因为第一个合取已经为真），而不是 <code>¬(z&gt;100)</code>。取反第一个会走向“回绕/更小 <code>z</code>”的无关路径。</li>
 <li><strong>忘了说明为什么 <code>X</code> 还能用 15</strong>。必须写出“非线性/外部函数用<strong>具体执行返回值</strong>代入（<code>square(15)=225&gt;100</code> 已成立），只解剩余的线性约束 <code>Y&gt;20</code>”这一句——这是 concolic 的<strong>全部卖点</strong>，漏了等于没答。</li>
 <li><strong>算出新输入却不代回验证</strong>。手算题最后一步必须 <code>foo(15,21)</code> 走一遍：<code>225&gt;100 ∧ 21&gt;20</code> ⇒ 断言失败。同理，任何“新输入”都要验证一遍代数。</li>
 <li><strong>EvoSuite 收尾选错</strong>：结束时选<strong>覆盖率最高</strong>的 test suite，<strong>不是</strong> fitness 最小的。fitness 只是搜索期的引导信号。</li>
@@ -1144,7 +1144,7 @@ equiv ¬big(square(X)&gt;100 ∧ Y&gt;20big)
 (2) 判断每条路径的可满足性（给出化简与见证输入），并回答 L6 的 <code>assert(false)</code> 能否被触发。（5 分）
 (3) 若把 L5 改成 <code>if (x - y &lt; 0)</code>，重新给出触发 <code>assert</code> 的路径条件与一个具体输入。（3 分）</p>
 <p><strong>参考答案</strong></p>
-<p>(1) 符号状态递推（每步一行，见 §5.3 表）：入口 <code>sigma=\xmapsto a,ymapsto b\</code>；L2 后 <code>xmapsto a+b</code>；L3 后 <code>ymapsto (a+b)-b=a</code>；L4 后 <code>xmapsto (a+b)-a=b</code>；L5 的谓词符号化为 <code>b-a&gt;0</code>。树：</p>
+<p>(1) 符号状态递推（每步一行，见 §5.3 表）：入口 <code>σ=x↦ a,y↦ b</code>；L2 后 <code>x↦ a+b</code>；L3 后 <code>y↦ (a+b)-b=a</code>；L4 后 <code>x↦ (a+b)-a=b</code>；L5 的谓词符号化为 <code>b-a&gt;0</code>。树：</p>
 <pre><code>                  x=a, y=b   PC=⟨⟩
                         |
                    [a &gt; b] ?
@@ -1160,10 +1160,10 @@ assert(false)        → END
 </code></pre>
 <p>(2) 可满足性：
 - Fail 路径：<code>a&gt;b ∧ b-a&gt;0</code>。因 <code>b-a&gt;0⇔ a&lt;b</code>，与 <code>a&gt;b</code> 矛盾 ⇒ <strong>UNSAT</strong>。
-- <code>b-ale0</code> 路径：<code>a&gt;b⇒ b-a&lt;0</code>，故 <code>PCequiv a&gt;b</code> ⇒ <strong>SAT</strong>，见证 <code>a=5,b=3</code>（交换后 <code>x=3,y=5</code>，<code>x-y=-2</code>）。
-- 外层 false：<code>ale b</code> ⇒ <strong>SAT</strong>，见证 <code>a=0,b=1</code>。
+- <code>b-a≤0</code> 路径：<code>a&gt;b⇒ b-a&lt;0</code>，故 <code>PC≡ a&gt;b</code> ⇒ <strong>SAT</strong>，见证 <code>a=5,b=3</code>（交换后 <code>x=3,y=5</code>，<code>x-y=-2</code>）。
+- 外层 false：<code>a≤ b</code> ⇒ <strong>SAT</strong>，见证 <code>a=0,b=1</code>。
 结论：<strong>L6 不可达（dead code）</strong>，该"bug"不存在（前提：无整数溢出）。符号执行可在不运行的情况下<strong>证明</strong>这一点，而随机测试只能反复试而试不出来（<code>16-p9</code> 的 1321/456、-2908/89 都不会失败）。</p>
-<p>(3) 改后谓词为 <code>b-a&lt;0</code>，Fail 路径 <code>PC=langle a&gt;b, b-a&lt;0rangle</code>；因 <code>a&gt;b ⇔ b-a&lt;0</code>，故 <code>PCequiv a&gt;b</code> ⇒ <strong>SAT</strong>。取 <code>a=5,b=3</code>：<code>xarrow 8</code>，<code>yarrow 5</code>，<code>xarrow 3</code> ⇒ <code>x-y=3-5=-2&lt;0</code> ✔ ⇒ <code>assert</code> 触发。</p>
+<p>(3) 改后谓词为 <code>b-a&lt;0</code>，Fail 路径 <code>PC=⟨ a&gt;b, b-a&lt;0⟩</code>；因 <code>a&gt;b ⇔ b-a&lt;0</code>，故 <code>PC≡ a&gt;b</code> ⇒ <strong>SAT</strong>。取 <code>a=5,b=3</code>：<code>xarrow 8</code>，<code>yarrow 5</code>，<code>xarrow 3</code> ⇒ <code>x-y=3-5=-2&lt;0</code> ✔ ⇒ <code>assert</code> 触发。</p>
 <p><strong>评分点</strong>：符号状态每行正确（3 分，错 1 行扣 1）；树结构完整 3 条叶子（2 分）；三条 <code>PC</code> 正确（2 分）；判 unsat 并说明 <code>b-a&gt;0</code> 与 <code>a&gt;b</code> 矛盾（2 分）；两条 END 的 SAT 见证（1 分）；(3) 中 <code>PC</code> 化简为 <code>a&gt;b</code>（2 分）+ 输入与验证（1 分）。<strong>只写 "fail" 支不看其他支扣 2 分。</strong></p>
 <hr />
 <h3>模拟题 2（concolic 手算，12 分）</h3>
@@ -1183,18 +1183,18 @@ assert(false)        → END
 <p><strong>参考答案</strong></p>
 <p>(1) 具体执行：<code>z=sq(3)=9</code>；<code>C_1</code>：<code>9&gt;50</code> = <strong>false</strong> ⇒ <strong>短路</strong>，<code>C_2</code> 根本未被求值 ⇒ 整个条件 false，跳过 <code>assert</code>，返回 <code>9+4=13</code>。
 符号 <code>PC</code>（原子式，只含一个约束）：</p>
-<pre><code>PC=biglangle ¬(sq(X)&gt;50) bigrangle （即 sq(X)le 50）
+<pre><code>PC=⟨ ¬(sq(X)&gt;50) ⟩ （即 sq(X)≤ 50）
 </code></pre>
 <p>（注意：<code>Y&lt;10</code> <strong>不在</strong> <code>PC</code> 里，因为短路没执行到它。幻灯片把 <code>foo(15,10)</code> 的 <code>PC</code> 整体写成 <code>[!(…) ]</code>，这里若整体写就是 <code>¬(sq(X)&gt;50∧ Y&lt;10)</code>；由于 <code>C_1</code> 为假，两式等价。）</p>
-<p>(2) 取反<strong>唯一</strong>的分支判定 <code>¬(sq(X)&gt;50)to(sq(X)&gt;50)</code>，前缀为空。目标约束：</p>
-<pre><code>Target=biglangle sq(X)&gt;50 bigrangle
+<p>(2) 取反<strong>唯一</strong>的分支判定 <code>¬(sq(X)&gt;50)→(sq(X)&gt;50)</code>，前缀为空。目标约束：</p>
+<pre><code>Target=⟨ sq(X)&gt;50 ⟩
 </code></pre>
-<p>(3) 求解：<code>sq(X)&gt;50</code> 是<strong>非线性</strong>，需手工选值；取 <code>X=8</code>（<code>64&gt;50</code> ✔；<code>Xge 8</code> 或 <code>Xle -8</code> 均可）。<code>Y</code> 不出现在目标约束中 ⇒ <strong>保留具体值</strong> <code>Y=4</code>。
+<p>(3) 求解：<code>sq(X)&gt;50</code> 是<strong>非线性</strong>，需手工选值；取 <code>X=8</code>（<code>64&gt;50</code> ✔；<code>X≥ 8</code> 或 <code>X≤ -8</code> 均可）。<code>Y</code> 不出现在目标约束中 ⇒ <strong>保留具体值</strong> <code>Y=4</code>。
 <strong>新输入：<code>h(8, 4)</code></strong>
 验证：<code>z=64&gt;50</code> = true；短路后求值 <code>C_2</code>：<code>4&lt;10</code> = true ⇒ 合取 true ⇒ <strong><code>assert(false)</code> 触发</strong>。
-（注：这里 <code>Y=4</code> 恰好满足 <code>C_2</code>；若原始 <code>Yge 10</code>，则本轮不会触发，需再迭代——见 (4)。这正是“具体化会遗留其他合取项”的体现。）</p>
-<p>(4) <code>h(3,20)</code>：<code>z=9</code>，<code>C_1</code> false ⇒ 同样的 <code>PC=langle¬(sq(X)&gt;50)rangle</code>，第一轮取反得 <code>sq(X)&gt;50</code>，保留 <code>Y=20</code> ⇒ 新输入 <code>h(8,20)</code>：<code>64&gt;50</code> ✔ 但 <code>20&lt;10</code> ✘ ⇒ <strong>不触发</strong>，但这轮执行的 <code>PC</code> 变成 <code>langle sq(X)&gt;50, ¬(Y&lt;10)rangle</code>。
-<strong>第二轮</strong>取反第二个合取：<code>¬(Y&lt;10)to(Y&lt;10)</code>，前缀 <code>sq(X)&gt;50</code> 已由 <code>X=8</code> 满足 ⇒ 只解线性约束 <code>Y&lt;10</code> ⇒ <code>Y=9</code>（或 <code>4</code>）。新输入 <strong><code>h(8, 9)</code></strong> ⇒ <code>64&gt;50 ∧ 9&lt;10</code> ⇒ 触发。
+（注：这里 <code>Y=4</code> 恰好满足 <code>C_2</code>；若原始 <code>Y≥ 10</code>，则本轮不会触发，需再迭代——见 (4)。这正是“具体化会遗留其他合取项”的体现。）</p>
+<p>(4) <code>h(3,20)</code>：<code>z=9</code>，<code>C_1</code> false ⇒ 同样的 <code>PC=⟨¬(sq(X)&gt;50)⟩</code>，第一轮取反得 <code>sq(X)&gt;50</code>，保留 <code>Y=20</code> ⇒ 新输入 <code>h(8,20)</code>：<code>64&gt;50</code> ✔ 但 <code>20&lt;10</code> ✘ ⇒ <strong>不触发</strong>，但这轮执行的 <code>PC</code> 变成 <code>⟨ sq(X)&gt;50, ¬(Y&lt;10)⟩</code>。
+<strong>第二轮</strong>取反第二个合取：<code>¬(Y&lt;10)→(Y&lt;10)</code>，前缀 <code>sq(X)&gt;50</code> 已由 <code>X=8</code> 满足 ⇒ 只解线性约束 <code>Y&lt;10</code> ⇒ <code>Y=9</code>（或 <code>4</code>）。新输入 <strong><code>h(8, 9)</code></strong> ⇒ <code>64&gt;50 ∧ 9&lt;10</code> ⇒ 触发。
 ⇒ <strong>共 2 轮迭代（3 个测试）</strong>。</p>
 <p><strong>评分点</strong>：(1) <code>z=9</code>、短路导致 <code>C_2</code> 未求值（各 1 分）+ <code>PC</code> 正确（1 分）；(2) 明确指出取反 <code>C_1</code> 而非 <code>C_2</code>（2 分）+ 目标约束（1 分）；(3) 用 <code>8</code> 解非线性（2 分）+ 保留 <code>Y=4</code> 的理由（1 分）+ 代回验证（1 分）；(4) 两轮且第二轮取反 <code>C_2</code>、输入 <code>h(8,9)</code>（2 分）。</p>
 <hr />
@@ -1230,10 +1230,10 @@ assert(false)        → END
 (2) 为什么“<code>t6</code> 走到了 buggy 行并抛异常”比“断言失败”更容易被误判？给出断言数与异常数的经验数据。（3 分）
 (3) 用 mutation 的观点解释：如何自动得到一个能 kill “<code>x*x</code> → <code>x+x</code>” 这个 mutant 的断言？（3 分）</p>
 <p><strong>参考答案</strong></p>
-<p>(1) <strong>弱（weak）</strong>。<code>sq(-1158)=1340964</code>，但 <code>y=0</code> ⇒ 返回值 <code>ycdot z=0cdot 1340964=0</code>，与 <code>z</code> 是否为 <code>1158^2</code> <strong>无关</strong>。因此即使把 <code>sq</code> 改成 <code>return 0;</code> 或 <code>return x+x;</code>，<code>assertEquals(0, r)</code> 仍通过 ⇒ 该断言<strong>观测不到</strong>被测计算的错误（reachability ≠ observability）。强断言应选 <code>yne 0</code> 的输入并断言具体乘积，如 <code>assertEquals(12*12*51, C.foo(12,51))</code>（<code>=7344</code>）。</p>
+<p>(1) <strong>弱（weak）</strong>。<code>sq(-1158)=1340964</code>，但 <code>y=0</code> ⇒ 返回值 <code>y· z=0· 1340964=0</code>，与 <code>z</code> 是否为 <code>1158^2</code> <strong>无关</strong>。因此即使把 <code>sq</code> 改成 <code>return 0;</code> 或 <code>return x+x;</code>，<code>assertEquals(0, r)</code> 仍通过 ⇒ 该断言<strong>观测不到</strong>被测计算的错误（reachability ≠ observability）。强断言应选 <code>y≠ 0</code> 的输入并断言具体乘积，如 <code>assertEquals(12*12*51, C.foo(12,51))</code>（<code>=7344</code>）。</p>
 <p>(2) 因为“走到 buggy 行”只保证 <strong>reachability</strong>，不保证 <strong>observability</strong>：异常/断言是否抛出取决于<strong>路径上的具体变量值</strong>。经验数据（<code>20-p43</code>）：<strong>buggy code 被生成测试覆盖时，只有 40% 的 bug 被检出</strong>；且 <strong>146 个 bug 靠断言发现、109 个靠异常发现、56 个两者皆可</strong> ⇒ 断言类 oracle 的贡献大于异常类，不能只靠“抛没抛异常”。（<code>t6</code> 这种 <code>foo(12,51)</code> 里 <code>z=144</code> 且 <code>y=51&gt;20</code>，是<strong>极特定</strong>的离散输入，随机几乎不可能凑到——这也是 EvoSuite 需 concolic 的原因。）</p>
-<p>(3) 变异分析：生成 mutant <code>M</code>（<code>sq</code> 返回 <code>x+x</code>）；找一条测试 <code>t</code> 使 <code>P(t)ne M(t)</code>，即 <code>z_P=x^2 ne 2x = z_M</code>（取 <code>xnotin\0,2\</code>，如 <code>x=12</code>：<code>144ne 24</code>）；再用<strong>能区分两者</strong>的输出位置写断言。由于 <code>foo</code> 返回 <code>ycdot z</code>，取 <code>y=1</code>：<code>P</code> 返回 <code>144</code>，<code>M</code> 返回 <code>24</code> ⇒ <code>assertEquals(144, C.foo(12,1))</code> <strong>kill</strong> 该 mutant（<code>P</code> 通过、<code>M</code> 失败）。一般流程：<strong>生成 mutants → 生成 test suite（以 kill 为目标优化）→ 生成 assertions → 选择并最小化</strong>（<code>20-p28</code>）。</p>
-<p><strong>评分点</strong>：(1) 判“弱”1 分 + 算出 <code>1340964</code> 与 <code>0cdot z=0</code> 指出“与 <code>z</code> 无关”2 分 + 给强断言示例 1 分；(2) reachability≠observability 1 分 + 40% 数据 1 分 + 146/109/56 数据 1 分；(3) 找到区分输入 <code>x=12,y=1</code>（<code>144ne24</code>）2 分 + 写出断言 1 分。</p>
+<p>(3) 变异分析：生成 mutant <code>M</code>（<code>sq</code> 返回 <code>x+x</code>）；找一条测试 <code>t</code> 使 <code>P(t)≠ M(t)</code>，即 <code>z_P=x^2 ≠ 2x = z_M</code>（取 <code>x∉0,2</code>，如 <code>x=12</code>：<code>144≠ 24</code>）；再用<strong>能区分两者</strong>的输出位置写断言。由于 <code>foo</code> 返回 <code>y· z</code>，取 <code>y=1</code>：<code>P</code> 返回 <code>144</code>，<code>M</code> 返回 <code>24</code> ⇒ <code>assertEquals(144, C.foo(12,1))</code> <strong>kill</strong> 该 mutant（<code>P</code> 通过、<code>M</code> 失败）。一般流程：<strong>生成 mutants → 生成 test suite（以 kill 为目标优化）→ 生成 assertions → 选择并最小化</strong>（<code>20-p28</code>）。</p>
+<p><strong>评分点</strong>：(1) 判“弱”1 分 + 算出 <code>1340964</code> 与 <code>0· z=0</code> 指出“与 <code>z</code> 无关”2 分 + 给强断言示例 1 分；(2) reachability≠observability 1 分 + 40% 数据 1 分 + 146/109/56 数据 1 分；(3) 找到区分输入 <code>x=12,y=1</code>（<code>144≠24</code>）2 分 + 写出断言 1 分。</p>
 <hr />
 <h2>附录 A：必背数字清单</h2>
 <table>
@@ -1329,7 +1329,7 @@ assert(false)        → END
 </tr>
 <tr>
 <td>符号状态 / 路径条件</td>
-<td>symbolic state <code>langlesigma, PCrangle</code> / path condition</td>
+<td>symbolic state <code>⟨σ, PC⟩</code> / path condition</td>
 </tr>
 <tr>
 <td>路径爆炸</td>

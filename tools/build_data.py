@@ -21,7 +21,7 @@ BASE = Path(__file__).resolve().parent.parent   # project root (contains index.h
 DATA = BASE / "data"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from mdmath import replace_math  # noqa: E402
+from mdmath import replace_math, tex_to_text  # noqa: E402
 
 TOPICS = {
     "concepts", "graph", "dataflow", "instrumentation", "junit", "randoop",
@@ -117,11 +117,26 @@ def err(msg):
     problems.append(msg)
 
 
+def _fix_inline_math(html):
+    """作者把公式写成了行内代码（`\\frac{a}{b}`），这里把它们转成可读文本。"""
+    def convert(seg):
+        def repl(m):
+            inner = m.group(1)
+            if re.search(r"\\[A-Za-z]{2,}", inner):
+                return '<span class="math">%s</span>' % tex_to_text(inner)
+            return m.group(0)
+        return re.sub(r"<code>(.*?)</code>", repl, seg, flags=re.S)
+
+    parts = re.split(r"(<pre>.*?</pre>)", html, flags=re.S)
+    return "".join(p if p.startswith("<pre>") else convert(p) for p in parts)
+
+
 def md_to_html(md_text):
-    return markdown.markdown(
+    html = markdown.markdown(
         replace_math(md_text),
         extensions=["tables", "fenced_code", "sane_lists", "md_in_html"],
     )
+    return _fix_inline_math(html)
 
 
 def first_heading(md_text, fallback):

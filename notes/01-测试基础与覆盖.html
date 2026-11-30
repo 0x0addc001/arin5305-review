@@ -88,7 +88,7 @@
               ADUP  ⊒  AUC  ⊒  ADC
 </code></pre>
 <p><strong>覆盖率</strong></p>
-<pre><code>coverage(T, C)=(bigl|\tr∈ TR_C : exists t∈ T, t satisfies tr\bigr|)/(|TR_C|)
+<pre><code>coverage(T, C)=(l|tr∈ TR_C : ∃ t∈ T, t satisfies trr|)/(|TR_C|)
 </code></pre>
 <p><strong>fault/error/failure 三步模板（(d)(e) 两问的分全在这）</strong></p>
 <table>
@@ -108,7 +108,7 @@
 <tr>
 <td><strong>I</strong>nfection</td>
 <td>某点的<strong>完整 state</strong> 与 golden 不同</td>
-<td>必须写 <code>(x, count, i, mathbfPC)</code> 四元组，<strong>PC 不能漏</strong></td>
+<td>必须写 <code>(x, count, i, PC)</code> 四元组，<strong>PC 不能漏</strong></td>
 </tr>
 <tr>
 <td><strong>P</strong>ropagation</td>
@@ -326,8 +326,8 @@
 <blockquote>
 <p><strong>答题模板（(e) 必须这样写）</strong>：
 第一个 error state 出现在<strong>第一次进入循环体、PC 位于 <code>if</code> 时</strong>：
-faulty state <code>=(x=[2,7,0], count=0, i=1, PC=textttif)</code>；
-golden state <code>=(x=[2,7,0], count=0, i=0, PC=textttif)</code>。
+faulty state <code>=(x=[2,7,0], count=0, i=1, PC=if)</code>；
+golden state <code>=(x=[2,7,0], count=0, i=0, PC=if)</code>。
 两者只有 <code>i</code> 不同 ⇒ infection；此后 <code>count</code> 仍被正确累加 ⇒ 无 propagation。
 ⚠ 只写 "<code>i=1</code> 而不是 0" 会被扣分——题目明确提示 "Don't forget about the program counter"，<strong>state 必须是完整的四元组</strong>。</p>
 </blockquote>
@@ -403,10 +403,10 @@ golden state <code>=(x=[2,7,0], count=0, i=0, PC=textttif)</code>。
    —— 是"生成 TR 集合的规则"。给定 criterion <code>C</code> 就得到集合 <code>TR_C</code>。</li>
 <li><strong>Coverage</strong>：<code>T</code> <strong>satisfies</strong> <code>C</code> <strong>iff</strong> 对每个 <code>tr∈ TR_C</code>，都存在 <code>t∈ T</code> 使 <code>t</code> satisfies <code>tr</code>：</li>
 </ol>
-<pre><code>forall tr∈ TR_C, exists t∈ T: t satisfies tr .
+<pre><code>∀ tr∈ TR_C, ∃ t∈ T: t satisfies tr .
 </code></pre>
 <p><strong>覆盖率（分数）</strong> ⚠ 幻灯片只用 p68–p69 的 <code>%coverage</code> 图表示，下面是常规写法：</p>
-<pre><code>coverage(T, C)=(bigl|\tr∈ TR_C: exists t∈ T, t satisfies tr\bigr|)/(|TR_C|)× 100\%
+<pre><code>coverage(T, C)=(l|tr∈ TR_C: ∃ t∈ T, t satisfies trr|)/(|TR_C|)× 100%
 </code></pre>
 <p><strong>四条必须记住的补充</strong></p>
 <table>
@@ -440,7 +440,7 @@ golden state <code>=(x=[2,7,0], count=0, i=0, PC=textttif)</code>。
 </tr>
 <tr>
 <td><strong>Saturation policy</strong></td>
-<td>用覆盖率的<strong>增长速度</strong>当停止规则：当 <code>cov(2n)-cov(n)&lt;lambda</code> 时停止（<code>n</code> 为测试数，<code>lambda</code> 为阈值）</td>
+<td>用覆盖率的<strong>增长速度</strong>当停止规则：当 <code>cov(2n)-cov(n)&lt;λ</code> 时停止（<code>n</code> 为测试数，<code>λ</code> 为阈值）</td>
 <td>13-p68/p69</td>
 </tr>
 </tbody>
@@ -462,7 +462,7 @@ golden state <code>=(x=[2,7,0], count=0, i=0, PC=textttif)</code>。
 <tbody>
 <tr>
 <td><strong>Path</strong></td>
-<td>节点序列 <code>[n_1,n_2,dots,n_M]</code>，每对相邻节点是一条边</td>
+<td>节点序列 <code>[n_1,n_2,…,n_M]</code>，每对相邻节点是一条边</td>
 <td>用方括号写</td>
 </tr>
 <tr>
@@ -541,13 +541,13 @@ golden state <code>=(x=[2,7,0], count=0, i=0, PC=textttif)</code>。
 <h2>3. 图覆盖全谱系（Graph Coverage）</h2>
 <h3>3.1 图的定义与"合法图"</h3>
 <p><strong>Graph（13-p36）</strong>：<code>N</code>（非空，nodes）、<code>N_0</code>（非空，initial nodes）、<code>N_f</code>（非空，final nodes）、<code>E</code>（edges，每条从一个 node 到另一个 node；<code>(n_i,n_j)</code> 中 <code>n_i</code> 是 predecessor，<code>n_j</code> 是 successor）。</p>
-<p><strong>合法图判据</strong>：<code>Nnevarnothing</code>、<code>N_0nevarnothing</code>、<code>N_fnevarnothing</code>。
-→ 13-p37 的第二个图因 <code>N_0=\\</code> 而 <strong>not a valid graph</strong>；第三个图的 <code>N_0=\0,1,2\</code>、<code>N_f=\7,8,9\</code> 是多入口多出口（非 SESE）。</p>
+<p><strong>合法图判据</strong>：<code>N≠∅</code>、<code>N_0≠∅</code>、<code>N_f≠∅</code>。
+→ 13-p37 的第二个图因 <code>N_0=</code> 而 <strong>not a valid graph</strong>；第三个图的 <code>N_0=0,1,2</code>、<code>N_f=7,8,9</code> 是多入口多出口（非 SESE）。</p>
 <p><strong>图可以表示（13-p9/p35）</strong>：statements &amp; branches（CFG）、methods &amp; calls（call graph）、components &amp; signals、states &amp; transitions（FSM）、design structure、use cases。
 <strong>例：CFG 的构造（14-p4–p8）</strong>：<code>if</code> 产生分叉；<code>if-return</code> 中 return 节点必须<strong>各自独立</strong>（node 2 到 node 3 <strong>没有</strong>边）；loop 需要<strong>dummy node</strong>；<code>switch</code> 每个 case 一条分支。</p>
 <h3>3.2 六种结构覆盖准则（定义 + 手算规则）</h3>
 <blockquote>
-<p>记 <code>G</code> 的 TR 里"path of length up to <code>k</code>"= 长度 <code>le k</code> 的 path。<strong>为什么是 "up to"</strong>：见 §3.5 的边界情形。</p>
+<p>记 <code>G</code> 的 TR 里"path of length up to <code>k</code>"= 长度 <code>≤ k</code> 的 path。<strong>为什么是 "up to"</strong>：见 §3.5 的边界情形。</p>
 </blockquote>
 <table>
 <thead>
@@ -568,7 +568,7 @@ golden state <code>=(x=[2,7,0], count=0, i=0, PC=textttif)</code>。
 <tr>
 <td><strong>EC</strong></td>
 <td>TR contains each reachable <strong>path of length up to 1</strong>, inclusive</td>
-<td>数边；若图只有 1 个节点，则 TR <code>=\[n]\</code></td>
+<td>数边；若图只有 1 个节点，则 TR <code>=[n]</code></td>
 <td>9</td>
 </tr>
 <tr>
@@ -774,7 +774,7 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 <p><strong>为什么这 9 条"够用"（13-p51 的那句话）</strong>：<em>Any path can be created by <strong>composing</strong> simple paths</em>，而每条 simple path 都是某条 prime path 的 subpath ⇒ tour 完所有 prime path 就等于 tour 了所有长度 0/1/2/… 的 path。</p>
 <h3>3.5 subsumption 关系（方向必须写对）</h3>
 <p><strong>定义（13-p25）</strong>：<code>C_1</code> <strong>subsumes</strong> <code>C_2</code> <strong>iff</strong> every test set that satisfies <code>C_1</code> also satisfies <code>C_2</code>；<strong>must be true for every set of test cases</strong>。
-记号：<code>C_1sqsupseteq C_2</code> 读作 "<code>C_1</code> subsumes <code>C_2</code>"，即 <strong><code>C_1</code> 更强</strong>。</p>
+记号：<code>C_1⊒ C_2</code> 读作 "<code>C_1</code> subsumes <code>C_2</code>"，即 <strong><code>C_1</code> 更强</strong>。</p>
 <p><strong>幻灯片 p67 / Review-p24 的关系（两组链）</strong></p>
 <pre><code class="language-text">        CPC  ⊒  PPC  ⊒  EPC  ⊒  EC  ⊒  NC
 
@@ -791,15 +791,15 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 <tbody>
 <tr>
 <td>EC ⊒ NC</td>
-<td>每条 edge 的两个端点都是 node；<strong>唯一例外</strong>是"只有一个 node、没有 edge"的图 ⇒ 所以 EC 用 "length <strong>up to</strong> 1"，使 <code>TR=\[n]\</code> 时退化为 NC（13-p47）</td>
+<td>每条 edge 的两个端点都是 node；<strong>唯一例外</strong>是"只有一个 node、没有 edge"的图 ⇒ 所以 EC 用 "length <strong>up to</strong> 1"，使 <code>TR=[n]</code> 时退化为 NC（13-p47）</td>
 </tr>
 <tr>
 <td>EPC ⊒ EC</td>
-<td>每条 edge <code>(u,v)</code> 都是某个长度 <code>le2</code> 的 path 的 subpath：<code>v</code> 有后继 <code>w</code> 时用 <code>[u,v,w]</code>，否则 <code>(u,v)</code> 自己就是长度 1 的 path；<strong>只有 1 条 edge 的图</strong>要用 "up to 2" 才不会失效（13-p47 最后一行）</td>
+<td>每条 edge <code>(u,v)</code> 都是某个长度 <code>≤2</code> 的 path 的 subpath：<code>v</code> 有后继 <code>w</code> 时用 <code>[u,v,w]</code>，否则 <code>(u,v)</code> 自己就是长度 1 的 path；<strong>只有 1 条 edge 的图</strong>要用 "up to 2" 才不会失效（13-p47 最后一行）</td>
 </tr>
 <tr>
 <td>PPC ⊒ EPC（⇒ ⊒ EC ⊒ NC）</td>
-<td>每条长度 <code>le2</code> 的 path 都是 simple path，而每条 simple path 都可（左/右）扩展成某条 prime path（13-p51 "composing simple paths"）；tour 一条 prime path 就 tour 了它的所有 subpath（13-p54 明文：PPC subsumes node, edge, edge-pair）</td>
+<td>每条长度 <code>≤2</code> 的 path 都是 simple path，而每条 simple path 都可（左/右）扩展成某条 prime path（13-p51 "composing simple paths"）；tour 一条 prime path 就 tour 了它的所有 subpath（13-p54 明文：PPC subsumes node, edge, edge-pair）</td>
 </tr>
 <tr>
 <td>CPC ⊒ PPC</td>
@@ -817,7 +817,7 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 </table>
 <p><strong>反方向都不成立（要有反例意识）</strong></p>
 <ul>
-<li><strong>EC 不 subsumes EPC</strong>：13-p49 的图上，<code>T=\[0,1,2,3,6],[0,2,4,5,4,6]\</code> 满足 EC（9/9），但只覆盖 7/11 的 EPC（详见 §6 例 3）—— 这就是"100% EC 却漏掉 <code>[5,4,5]</code>"的具体反例。</li>
+<li><strong>EC 不 subsumes EPC</strong>：13-p49 的图上，<code>T=[0,1,2,3,6],[0,2,4,5,4,6]</code> 满足 EC（9/9），但只覆盖 7/11 的 EPC（详见 §6 例 3）—— 这就是"100% EC 却漏掉 <code>[5,4,5]</code>"的具体反例。</li>
 <li><strong>EPC 不 subsumes PPC</strong>：Review-p15 的 4 节点图，EPC 的 TR 最长只到长度 2，而 <code>[0,1,3,0]</code> 需要长度 3 的 path。</li>
 <li><strong>NC 不 subsumes EC</strong>：13-p46 的图，<code>[0,1,2]</code> 覆盖所有 node（NC 100%），但漏掉 <code>(0,2)</code> 这条边。</li>
 <li><strong>结构性 criterion 与数据流 criterion 之间</strong>：⚠ 幻灯片 p67 把两条链<strong>并列</strong>画出，但文本抽取后看不到任何<strong>跨组</strong>箭头 ⇒ <strong>考试只写同组内的方向</strong>。</li>
@@ -926,7 +926,7 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 </tbody>
 </table>
 <p><strong>⚠ 术语对照（幻灯片未展开 c-use/p-use 这两个词）</strong>：本课用 <code>use(n)</code> 与 <code>use(e)</code> 两种写法。对应到经典术语：
-<code>use(n)</code> = <strong>c-use</strong>（computation use，在语句里取值）；<code>use(e)</code> = <strong>p-use</strong>（predicate use，在判断边上取值，如 14-p17 的 <code>use(3,4)=\i,length\</code>、<code>use(3,5)=\i,length\</code>）。考试若要求分 c-use/p-use，就按这个对应关系写，并说明本课记法。</p>
+<code>use(n)</code> = <strong>c-use</strong>（computation use，在语句里取值）；<code>use(e)</code> = <strong>p-use</strong>（predicate use，在判断边上取值，如 14-p17 的 <code>use(3,4)=i,length</code>、<code>use(3,5)=i,length</code>）。考试若要求分 c-use/p-use，就按这个对应关系写，并说明本课记法。</p>
 <p><strong>同一节点上 def 与 use 的关系（14-p14 / 14-p19，极易错）</strong></p>
 <blockquote>
 <p><em>If a def and a use appear on the same node, then it is only a DU-pair if the <strong>def occurs after the use</strong> and the node is in a <strong>loop</strong>.</em></p>
@@ -1016,7 +1016,7 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 </tr>
 </tbody>
 </table>
-<pre><code>ADUP sqsupseteq AUC sqsupseteq ADC （TR 数也满足 ADUP ge AUC ge ADC）
+<pre><code>ADUP ⊒ AUC ⊒ ADC（TR 数也满足 ADUP ≥ AUC ≥ ADC）
 </code></pre>
 <p><strong>两个常考的区别</strong></p>
 <ol>
@@ -1049,7 +1049,7 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 <p><strong>边表</strong>（避免画交叉线，直接看表）：
 <code>(0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6)</code>，<strong>外加关键边 <code>(4,5)</code></strong>。
 因为 node 4 <strong>只 use 不 def</strong> <code>X</code>，所以走 <code>(4,5)</code> 的 <code>[2,3,4,5]</code> 仍然是 def-clear 的 du-path。</p>
-<p><code>N_0=\0\</code>，<code>N_f=\6\</code>。</p>
+<p><code>N_0=0</code>，<code>N_f=6</code>。</p>
 <blockquote>
 <p>⚠ 该图若<strong>没有</strong> <code>(4,5)</code> 边，则 <code>du(2,5,X)</code> 只有 <code>[2,3,5]</code> 一条，p23 的 <code>[2,3,4,5]</code> 就无法出现。因此 p20–p23 的图<strong>必然有</strong> <code>(4,5)</code>。这一点考试时按题目给的图为准，不要背图、要背<strong>方法</strong>。</p>
 </blockquote>
@@ -1063,11 +1063,11 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 </thead>
 <tbody>
 <tr>
-<td><code>def(2)=\X\</code></td>
+<td><code>def(2)=X</code></td>
 <td>其余节点（0,1,3,6）对 <code>X</code> 既无 def 也无 use</td>
 </tr>
 <tr>
-<td><code>use(4)=\X\</code>、<code>use(5)=\X\</code></td>
+<td><code>use(4)=X</code>、<code>use(5)=X</code></td>
 <td>—</td>
 </tr>
 <tr>
@@ -1088,12 +1088,12 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 <tbody>
 <tr>
 <td><code>(2,4)</code></td>
-<td><code>\[2,3,4]\</code></td>
+<td><code>[2,3,4]</code></td>
 <td>到 4 只有一条 simple path；<code>[2,3,4]</code> 中无 <code>X</code> 的重定义 ⇒ def-clear</td>
 </tr>
 <tr>
 <td><code>(2,5)</code></td>
-<td><code>\[2,3,5], [2,3,4,5]\</code></td>
+<td><code>[2,3,5], [2,3,4,5]</code></td>
 <td><strong>两条</strong>：直接 <code>3→5</code>，或绕 <code>3→4→5</code>（4 只 use 不 def <code>X</code>，所以仍是 def-clear）</td>
 </tr>
 </tbody>
@@ -1111,17 +1111,17 @@ Len 4   [0,1,2,3,6]! [0,1,2,4,6]! [0,1,2,4,5]!
 <tbody>
 <tr>
 <td><strong>ADC</strong></td>
-<td>对 def 节点 2 的 <code>du(2,X)</code> 取<strong>一条</strong>：<code>\[2,3,4]\</code> 或 <code>\[2,3,5]\</code> 或 <code>\[2,3,4,5]\</code>（三选一）</td>
+<td>对 def 节点 2 的 <code>du(2,X)</code> 取<strong>一条</strong>：<code>[2,3,4]</code> 或 <code>[2,3,5]</code> 或 <code>[2,3,4,5]</code>（三选一）</td>
 <td><strong>1</strong></td>
 </tr>
 <tr>
 <td><strong>AUC</strong></td>
-<td>每个 pair 取一条：<code>\[2,3,4], [2,3,5]\</code>（<code>du(2,5)</code> 也可换成 <code>[2,3,4,5]</code>）</td>
+<td>每个 pair 取一条：<code>[2,3,4], [2,3,5]</code>（<code>du(2,5)</code> 也可换成 <code>[2,3,4,5]</code>）</td>
 <td><strong>2</strong></td>
 </tr>
 <tr>
 <td><strong>ADUP</strong></td>
-<td>全取：<code>\[2,3,4], [2,3,5], [2,3,4,5]\</code></td>
+<td>全取：<code>[2,3,4], [2,3,5], [2,3,4,5]</code></td>
 <td><strong>3</strong></td>
 </tr>
 </tbody>
@@ -1180,11 +1180,11 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6) }   ← 注意：�
 <tbody>
 <tr>
 <td>def</td>
-<td><code>def(0)=\X\</code>，<code>def(2)=\X\</code></td>
+<td><code>def(0)=X</code>，<code>def(2)=X</code></td>
 </tr>
 <tr>
 <td>use</td>
-<td><code>use(4)=\X\</code>，<code>use(5)=\X\</code></td>
+<td><code>use(4)=X</code>，<code>use(5)=X</code></td>
 </tr>
 <tr>
 <td>DU pairs</td>
@@ -1192,11 +1192,11 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6) }   ← 注意：�
 </tr>
 <tr>
 <td>du-paths</td>
-<td><code>du(0,4)=\[0,1,3,4]\</code>；<code>du(0,5)=\[0,1,3,5]\</code>；<code>du(2,4)=\[2,3,4]\</code>；<code>du(2,5)=\[2,3,5]\</code> ⇒ <strong>4 条</strong></td>
+<td><code>du(0,4)=[0,1,3,4]</code>；<code>du(0,5)=[0,1,3,5]</code>；<code>du(2,4)=[2,3,4]</code>；<code>du(2,5)=[2,3,5]</code> ⇒ <strong>4 条</strong></td>
 </tr>
 <tr>
 <td><strong>ADC</strong></td>
-<td>2 个 TR（def 0 一条 + def 2 一条），例如 <code>\[0,1,3,4], [2,3,4]\</code></td>
+<td>2 个 TR（def 0 一条 + def 2 一条），例如 <code>[0,1,3,4], [2,3,4]</code></td>
 </tr>
 <tr>
 <td><strong>AUC</strong></td>
@@ -1253,12 +1253,12 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6) }   ← 注意：�
 <tbody>
 <tr>
 <td>1</td>
-<td><code>\</code> numbers, sum, length <code>\</code></td>
+<td><code>numbers, sum, length</code></td>
 <td>—</td>
 </tr>
 <tr>
 <td>2</td>
-<td><code>\i\</code></td>
+<td><code>i</code></td>
 <td>—</td>
 </tr>
 <tr>
@@ -1268,13 +1268,13 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6) }   ← 注意：�
 </tr>
 <tr>
 <td>4</td>
-<td><code>\</code> sum, <code>i\</code></td>
-<td><code>\</code> numbers, <code>i</code>, sum <code>\</code></td>
+<td><code>sum, `i` |</code> numbers, <code>i</code>, sum ``</td>
+<td></td>
 </tr>
 <tr>
 <td>5</td>
-<td><code>\</code> med, mean, varsum, <code>i\</code></td>
-<td><code>\</code> numbers, length, sum <code>\</code></td>
+<td><code>med, mean, varsum, `i` |</code> numbers, length, sum ``</td>
+<td></td>
 </tr>
 <tr>
 <td>6</td>
@@ -1283,13 +1283,13 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6) }   ← 注意：�
 </tr>
 <tr>
 <td>7</td>
-<td><code>\</code> varsum, <code>i\</code></td>
-<td><code>\</code> varsum, numbers, <code>i</code>, mean <code>\</code></td>
+<td><code>varsum, `i` |</code> varsum, numbers, <code>i</code>, mean ``</td>
+<td></td>
 </tr>
 <tr>
 <td>8</td>
-<td><code>\</code> var, sd <code>\</code></td>
-<td><code>\</code> varsum, length, var, mean, med, sd <code>\</code></td>
+<td><code>var, sd</code></td>
+<td><code>varsum, length, var, mean, med, sd</code></td>
 </tr>
 </tbody>
 </table>
@@ -1303,7 +1303,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,4), (3,5), (4,6), (5,6) }   ← 注意：�
 <tbody>
 <tr>
 <td><code>(3,4)</code>、<code>(3,5)</code>、<code>(6,7)</code>、<code>(6,8)</code></td>
-<td><code>\i,length\</code></td>
+<td><code>i,length</code></td>
 </tr>
 <tr>
 <td>其余</td>
@@ -1380,12 +1380,12 @@ read(edgeCover);
 // 判定：edgeCover[e] == 0 ⇒ 边 e 未覆盖
 </code></pre>
 <blockquote>
-<p>幻灯片提醒：<strong>"Note that the arrays could be boolean"</strong> —— 我们只关心"是否 <code>ge 1</code>"，所以用 boolean 数组即可（这也说明覆盖率只记录"覆盖过没有"，不记录次数；若要 record 循环次数则必须用 int）。</p>
+<p>幻灯片提醒：<strong>"Note that the arrays could be boolean"</strong> —— 我们只关心"是否 <code>≥ 1</code>"，所以用 boolean 数组即可（这也说明覆盖率只记录"覆盖过没有"，不记录次数；若要 record 循环次数则必须用 int）。</p>
 </blockquote>
 <h3>5.4 all-uses coverage 的插桩（14-p28，Review-p27，最难的一题）</h3>
 <p><strong>核心思想</strong>：<em>For each variable, keep track of its <strong>current def location</strong>. At each <strong>use</strong>, increment a counter for <strong>the def that reached it</strong>.</em>
 —— 关键：每个变量记录"当前生效的 def 是哪个节点"，在一个 use 处按 (use 位置, 变量, 那个 def 位置) 三元组计数。</p>
-<p><strong>幻灯片原例</strong>：<code>def(1)=\x,y\</code>、<code>def(2)=\y\</code>、<code>use(4)=\x\</code>、<code>use(5)=\x\</code>、<code>use(6)=\y\</code></p>
+<p><strong>幻灯片原例</strong>：<code>def(1)=x,y</code>、<code>def(2)=y</code>、<code>use(4)=x</code>、<code>use(5)=x</code>、<code>use(6)=y</code></p>
 <pre><code class="language-java">int[] defCover = new int[NUM_VARS];        // 每个变量“当前 def 的 location id”
 int[][][] useCover = new int[N+1][NUM_VARS][N+1];   // [use位置][变量][def位置]
 
@@ -1465,7 +1465,7 @@ useCover[6][id(y)][defCover[id(y)]]++;
 <hr />
 <h2>6. 工作例题（用 review deck 的图，手算一遍）</h2>
 <h3>例 1（Review-p14 / 13-p49）：0..6 图，NC / EC / EPC / PPC 全套</h3>
-<p><strong>图</strong>（<code>N_0=\0\</code>，<code>N_f=\6\</code>）</p>
+<p><strong>图</strong>（<code>N_0=0</code>，<code>N_f=6</code>）</p>
 <pre><code class="language-text">   (0) ──► (1) ──► (2) ──► (3) ──► (6)
     │               │               ▲
     └──────────────►│               │
@@ -1479,14 +1479,14 @@ useCover[6][id(y)][defCover[id(y)]]++;
 <p>手算前先写清：<code>|N|=7</code>，<code>|E|=9</code>，simple path 共 <strong>38</strong> 条，prime path 共 <strong>9</strong> 条（可用来校验）。</p>
 </blockquote>
 <h4>(1) NC</h4>
-<pre><code>TR=\0,1,2,3,4,5,6\ |TR|=7
+<pre><code>TR=0,1,2,3,4,5,6|TR|=7
 </code></pre>
-<p><strong>测试集（2 条，最小）</strong>：<code>T=\[0,1,2,3,6], [0,1,2,4,5,4,6]\</code> —— 与幻灯片一致。</p>
-<p><strong>最小性</strong>：node 3 只有出边 <code>(3,6)</code>，而 node 6 是 final node（无出边）⇒ 任何 test path 一旦经过 3 就<strong>立即结束</strong>，不可能再访问 4、5；反之要覆盖 5 就必须走 <code>4to5to4</code> 这条路（也到不了 3）⇒ <strong>至少 2 条</strong>。</p>
+<p><strong>测试集（2 条，最小）</strong>：<code>T=[0,1,2,3,6], [0,1,2,4,5,4,6]</code> —— 与幻灯片一致。</p>
+<p><strong>最小性</strong>：node 3 只有出边 <code>(3,6)</code>，而 node 6 是 final node（无出边）⇒ 任何 test path 一旦经过 3 就<strong>立即结束</strong>，不可能再访问 4、5；反之要覆盖 5 就必须走 <code>4→5→4</code> 这条路（也到不了 3）⇒ <strong>至少 2 条</strong>。</p>
 <h4>(2) EC</h4>
-<pre><code>TR=\(0,1),(0,2),(1,2),(2,3),(2,4),(3,6),(4,5),(4,6),(5,4)\ |TR|=9
+<pre><code>TR=(0,1),(0,2),(1,2),(2,3),(2,4),(3,6),(4,5),(4,6),(5,4)|TR|=9
 </code></pre>
-<p><strong>测试集（2 条，最小）</strong>：<code>T=\[0,1,2,3,6], [0,2,4,5,4,6]\</code> —— 与幻灯片一致。</p>
+<p><strong>测试集（2 条，最小）</strong>：<code>T=[0,1,2,3,6], [0,2,4,5,4,6]</code> —— 与幻灯片一致。</p>
 <p>核对：第 1 条覆盖 <code>(0,1),(1,2),(2,3),(3,6)</code>；第 2 条覆盖 <code>(0,2),(2,4),(4,5),(5,4),(4,6)</code> ⇒ 9/9。
 最小性同 (1)（3 是 dead-end）。</p>
 <h4>(3) EPC</h4>
@@ -1502,54 +1502,54 @@ useCover[6][id(y)][defCover[id(y)]]++;
 <tbody>
 <tr>
 <td><code>(0,1)</code></td>
-<td><code>\2\</code></td>
+<td><code>2</code></td>
 <td><code>[0,1,2]</code></td>
 </tr>
 <tr>
 <td><code>(0,2)</code></td>
-<td><code>\3,4\</code></td>
+<td><code>3,4</code></td>
 <td><code>[0,2,3]</code>、<code>[0,2,4]</code></td>
 </tr>
 <tr>
 <td><code>(1,2)</code></td>
-<td><code>\3,4\</code></td>
+<td><code>3,4</code></td>
 <td><code>[1,2,3]</code>、<code>[1,2,4]</code></td>
 </tr>
 <tr>
 <td><code>(2,3)</code></td>
-<td><code>\6\</code></td>
+<td><code>6</code></td>
 <td><code>[2,3,6]</code></td>
 </tr>
 <tr>
 <td><code>(2,4)</code></td>
-<td><code>\5,6\</code></td>
+<td><code>5,6</code></td>
 <td><code>[2,4,5]</code>、<code>[2,4,6]</code></td>
 </tr>
 <tr>
 <td><code>(3,6)</code></td>
-<td><code>varnothing</code></td>
+<td><code>∅</code></td>
 <td>（无）</td>
 </tr>
 <tr>
 <td><code>(4,5)</code></td>
-<td><code>\4\</code></td>
+<td><code>4</code></td>
 <td><code>[4,5,4]</code></td>
 </tr>
 <tr>
 <td><code>(4,6)</code></td>
-<td><code>varnothing</code></td>
+<td><code>∅</code></td>
 <td>（无）</td>
 </tr>
 <tr>
 <td><code>(5,4)</code></td>
-<td><code>\5,6\</code></td>
+<td><code>5,6</code></td>
 <td><code>[5,4,5]</code>、<code>[5,4,6]</code></td>
 </tr>
 </tbody>
 </table>
-<pre><code>TR=\[0,1,2],[0,2,3],[0,2,4],[1,2,3],[1,2,4],[2,3,6],[2,4,5],[2,4,6],[4,5,4],[5,4,5],[5,4,6]\ |TR|=11
+<pre><code>TR=[0,1,2],[0,2,3],[0,2,4],[1,2,3],[1,2,4],[2,3,6],[2,4,5],[2,4,6],[4,5,4],[5,4,5],[5,4,6]|TR|=11
 </code></pre>
-<p><strong>测试集（4 条，最小，与幻灯片一致）</strong>：<code>T=\[0,1,2,3,6], [0,1,2,4,6], [0,2,3,6], [0,2,4,5,4,5,4,6]\</code></p>
+<p><strong>测试集（4 条，最小，与幻灯片一致）</strong>：<code>T=[0,1,2,3,6], [0,1,2,4,6], [0,2,3,6], [0,2,4,5,4,5,4,6]</code></p>
 <table>
 <thead>
 <tr>
@@ -1647,10 +1647,10 @@ useCover[6][id(y)][defCover[id(y)]]++;
 ⇒ 至少 4 条；上面这 4 条正好够 ⇒ <strong>最小 = 4</strong>。</p>
 <h4>(4) PPC</h4>
 <p>prime paths 共 9 条（推导见 §3.4）：</p>
-<pre><code>TR=\[0,1,2,3,6],[0,1,2,4,5],[0,1,2,4,6],[0,2,3,6],[0,2,4,5],[0,2,4,6],[5,4,6],[4,5,4],[5,4,5]\ |TR|=9
+<pre><code>TR=[0,1,2,3,6],[0,1,2,4,5],[0,1,2,4,6],[0,2,3,6],[0,2,4,5],[0,2,4,6],[5,4,6],[4,5,4],[5,4,5]|TR|=9
 </code></pre>
 <p><strong>幻灯片给的测试集（7 条，注意它自己注明"not necessarily unique"）</strong></p>
-<pre><code>T_slide=\[0,1,2,3,6], [0,1,2,4,6], [0,1,2,4,5,4,6], [0,2,3,6], [0,2,4,6], [0,2,4,5,4,6], [0,2,4,5,4,5,4,6]\
+<pre><code>T_slide=[0,1,2,3,6], [0,1,2,4,6], [0,1,2,4,5,4,6], [0,2,3,6], [0,2,4,6], [0,2,4,5,4,6], [0,2,4,5,4,5,4,6]
 </code></pre>
 <table>
 <thead>
@@ -1759,19 +1759,19 @@ useCover[6][id(y)][defCover[id(y)]]++;
 </tbody>
 </table>
 <p><strong>我校对出的更小测试集（6 条）</strong>：把 <code>[0,1,2,4,5,4,6]</code> 换成多绕一圈的 <code>[0,1,2,4,5,4,5,4,6]</code>，它一次覆盖 <code>[0,1,2,4,5]</code>、<code>[4,5,4]</code>、<code>[5,4,5]</code>、<code>[5,4,6]</code>：</p>
-<pre><code>T_6=\[0,1,2,3,6], [0,1,2,4,6], [0,2,3,6], [0,2,4,6], [0,1,2,4,5,4,5,4,6], [0,2,4,5,4,6]\
+<pre><code>T_6=[0,1,2,3,6], [0,1,2,4,6], [0,2,3,6], [0,2,4,6], [0,1,2,4,5,4,5,4,6], [0,2,4,5,4,6]
 </code></pre>
 <p><strong>最小性 = 6 的下界</strong>：node 6 无出边 ⇒ 以 6 结尾的 4 条 prime path <code>[0,1,2,3,6]</code>、<code>[0,1,2,4,6]</code>、<code>[0,2,3,6]</code>、<code>[0,2,4,6]</code> 各自需要<strong>独立的</strong> test（互不为 subpath）；<code>[0,1,2,4,5]</code> 需要一个以 <code>0,1,2,4,5</code> 开头的 test（前 4 条都不满足）⇒ 第 5 条；<code>[0,2,4,5]</code> 需要以 <code>0,2,4,5</code> 开头 ⇒ 第 6 条；剩下 <code>[5,4,5]</code> 由第 5 条顺带覆盖 ⇒ <strong>最小 6 条</strong>，幻灯片那 7 条只是"不唯一"的其中一组。</p>
 <blockquote>
 <p><strong>结论</strong>：考试的采分点是 <strong>TR 列表 + 覆盖矩阵 + 最小性论证</strong>；测试集条数只要给出可行的一组并说明不唯一即可。</p>
 </blockquote>
 <h4>(5) CPC</h4>
-<pre><code>CPC: TR=\all paths in G\ ⇒ 无限
+<pre><code>CPC: TR=all paths in G ⇒ 无限
 </code></pre>
-<p>因为 <code>4to5to4</code> 的环可以绕任意次，test path <code>[0,1,2,4,6]</code>、<code>[0,1,2,4,5,4,6]</code>、<code>[0,1,2,4,5,4,5,4,6]</code>、… 无穷多 ⇒ <strong>CPC 不可行</strong>（13-p50：<em>if a graph contains a loop, it has an infinite number of paths</em>）。</p>
+<p>因为 <code>4→5→4</code> 的环可以绕任意次，test path <code>[0,1,2,4,6]</code>、<code>[0,1,2,4,5,4,6]</code>、<code>[0,1,2,4,5,4,5,4,6]</code>、… 无穷多 ⇒ <strong>CPC 不可行</strong>（13-p50：<em>if a graph contains a loop, it has an infinite number of paths</em>）。</p>
 <hr />
 <h3>例 2（Review-p15）：4 节点图，prime path 推导 + PPC</h3>
-<p><strong>图</strong>（⚠ 幻灯片<strong>未给</strong> <code>N_0/N_f</code>，只为定义 simple/prime path；下面构造测试集时我<strong>假设</strong> <code>N_0=\0\</code>、<code>N_f=\3\</code>，考试若给了就按题目给）</p>
+<p><strong>图</strong>（⚠ 幻灯片<strong>未给</strong> <code>N_0/N_f</code>，只为定义 simple/prime path；下面构造测试集时我<strong>假设</strong> <code>N_0=0</code>、<code>N_f=3</code>，考试若给了就按题目给）</p>
 <pre><code class="language-text"> (0) ──► (1) ──► (3) ──► (0)   ← 回边 (3,0)，形成环
   │              ▲
   └──► (2) ──────┘
@@ -1811,7 +1811,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tbody>
 </table>
 <p>合计 <code>4+5+6+8=23</code> 条 simple path ✓（与"23 条"校验一致）。每条 Len 3 的 path 都无法再扩展 ⇒ 8 条都是 prime（Len 2 的都能左/右扩展，故都不是 prime）。</p>
-<pre><code>PPC: |TR|=8 (8 条 prime path，见 Len 3 的 8 条)
+<pre><code>PPC: |TR|=8(8 条 prime path，见 Len 3 的 8 条)
 </code></pre>
 <p><strong>各准则的 TR 对比（同一张图，四种 criterion 差多少）</strong></p>
 <table>
@@ -1825,17 +1825,17 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <tbody>
 <tr>
 <td>NC</td>
-<td><code>\0,1,2,3\</code></td>
+<td><code>0,1,2,3</code></td>
 <td>4</td>
 </tr>
 <tr>
 <td>EC</td>
-<td><code>\(0,1),(0,2),(1,3),(2,3),(3,0)\</code></td>
+<td><code>(0,1),(0,2),(1,3),(2,3),(3,0)</code></td>
 <td>5</td>
 </tr>
 <tr>
 <td>EPC</td>
-<td><code>\[0,1,3],[0,2,3],[1,3,0],[2,3,0],[3,0,1],[3,0,2]\</code></td>
+<td><code>[0,1,3],[0,2,3],[1,3,0],[2,3,0],[3,0,1],[3,0,2]</code></td>
 <td>6</td>
 </tr>
 <tr>
@@ -1845,7 +1845,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tr>
 </tbody>
 </table>
-<p><strong>测试集（假设 <code>N_0=\0\,N_f=\3\</code>）</strong></p>
+<p><strong>测试集（假设 <code>N_0=0,N_f=3</code>）</strong></p>
 <table>
 <thead>
 <tr>
@@ -1858,25 +1858,25 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <tbody>
 <tr>
 <td>NC</td>
-<td><code>\[0,1,3,0,2,3]\</code></td>
+<td><code>[0,1,3,0,2,3]</code></td>
 <td><strong>1</strong></td>
 <td>访问 0,1,3,2 全部 4 个 node ✓</td>
 </tr>
 <tr>
 <td>EC</td>
-<td>同上 <code>\[0,1,3,0,2,3]\</code></td>
+<td>同上 <code>[0,1,3,0,2,3]</code></td>
 <td><strong>1</strong></td>
 <td>覆盖 <code>(0,1),(1,3),(3,0),(0,2),(2,3)</code> 全部 5 条 ✓</td>
 </tr>
 <tr>
 <td>EPC</td>
-<td><code>\[0,1,3,0,2,3,0,1,3]\</code>（或两条短的 <code>\[0,1,3,0,2,3],[0,2,3,0,1,3]\</code>）</td>
+<td><code>[0,1,3,0,2,3,0,1,3]</code>（或两条短的 <code>[0,1,3,0,2,3],[0,2,3,0,1,3]</code>）</td>
 <td><strong>1</strong>（或 2）</td>
 <td>长的这条含 <code>[0,1,3],[1,3,0],[3,0,2],[0,2,3],[2,3,0],[3,0,1]</code> 全部 6 个 ✓</td>
 </tr>
 <tr>
 <td>PPC</td>
-<td><code>\[0,1,3,0,1,3], [0,2,3,0,2,3], [0,1,3,0,2,3], [0,2,3,0,1,3]\</code></td>
+<td><code>[0,1,3,0,1,3], [0,2,3,0,2,3], [0,1,3,0,2,3], [0,2,3,0,1,3]</code></td>
 <td><strong>4</strong>（自然解）</td>
 <td>见下表；若允许超长 walk，<strong>1 条</strong>也能全覆盖（见图下 ⚠）</td>
 </tr>
@@ -1957,7 +1957,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </blockquote>
 <hr />
 <h3>例 3：覆盖率计算（同一张 0..6 图，<code>T</code> 只有 2 条 test path）</h3>
-<p>设 <code>T=\[0,1,2,3,6], [0,2,4,5,4,6]\</code>（即例 1 的 EC 测试集）。求四种 coverage。</p>
+<p>设 <code>T=[0,1,2,3,6], [0,2,4,5,4,6]</code>（即例 1 的 EC 测试集）。求四种 coverage。</p>
 <table>
 <thead>
 <tr>
@@ -1987,14 +1987,14 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <td>EPC</td>
 <td style="text-align: center;">11</td>
 <td style="text-align: center;">7</td>
-<td style="text-align: center;"><code>7/11approx</code> <strong>63.6%</strong></td>
+<td style="text-align: center;"><code>7/11≈</code> <strong>63.6%</strong></td>
 <td><code>[1,2,3]</code>、<code>[1,2,4]</code>、<code>[2,4,5]</code>、<code>[5,4,5]</code></td>
 </tr>
 <tr>
 <td>PPC</td>
 <td style="text-align: center;">9</td>
 <td style="text-align: center;">4</td>
-<td style="text-align: center;"><code>4/9approx</code> <strong>44.4%</strong></td>
+<td style="text-align: center;"><code>4/9≈</code> <strong>44.4%</strong></td>
 <td><code>[0,1,2,4,5]</code>、<code>[0,1,2,4,6]</code>、<code>[0,2,3,6]</code>、<code>[0,2,4,6]</code>、<code>[5,4,5]</code></td>
 </tr>
 </tbody>
@@ -2008,14 +2008,14 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <ol>
 <li><strong>simple path 的首尾可以相同</strong>（loop 本身是 simple path，如 <code>[4,5,4]</code>、<code>[0,1,3,0]</code>），但<strong>中间任何节点不能重复</strong>。<code>[0,1,0,2]</code> 不是 simple（0 出现在首和中间，而尾是 2）。</li>
 <li><strong>prime path 不能是任何其它 simple path 的 proper subpath</strong>（左扩展也算！）。所以"右端接不上"（<code>!</code>）<strong>不等于</strong> prime：<code>[2,4,5]</code> 右边接不上，但它是 <code>[0,2,4,5]</code> 的 subpath ⇒ 不是 prime。手算完必须做这一步<strong>过滤</strong>。</li>
-<li><strong>EPC 的 TR 是长度为 2 的 path（3 个节点）</strong> <code>[u,v,w]</code>，不是"两条边"或"一个 edge pair 集合 <code>\(u,v),(v,w)\</code>"的写法；同时 "up to 2" 意味着退化图里也包含长度 0、1 的 path。</li>
-<li><strong>NC / EC 的 "up to 1"</strong>：只有一个 node 的图，EC 的 TR 必须退化为 <code>\[n]\</code>，否则 EC 不 subsumes NC（13-p47 明确解释）。同理只有一条边的图要用 EPC 的 "up to 2"。</li>
+<li><strong>EPC 的 TR 是长度为 2 的 path（3 个节点）</strong> <code>[u,v,w]</code>，不是"两条边"或"一个 edge pair 集合 <code>(u,v),(v,w)</code>"的写法；同时 "up to 2" 意味着退化图里也包含长度 0、1 的 path。</li>
+<li><strong>NC / EC 的 "up to 1"</strong>：只有一个 node 的图，EC 的 TR 必须退化为 <code>[n]</code>，否则 EC 不 subsumes NC（13-p47 明确解释）。同理只有一条边的图要用 EPC 的 "up to 2"。</li>
 <li><strong>CPC 不可行</strong>：图里有 loop ⇒ path 无限 ⇒ CPC 的 TR 是无限集；<strong>SPC 不可靠</strong>（结果主观、随 tester 变）。这是"为什么发明 prime path"的标准答案。</li>
 <li><strong>PPC 的测试集不唯一</strong>：例 1 中幻灯片给 7 条，实际 6 条就够（见 §6 例 1(4)）。答题时写"一组可行解 + 覆盖矩阵 + 不唯一"最安全，别把条数当唯一标准答案。</li>
 <li><strong>test path 三检查点</strong>：起点 <code>∈ N_0</code>、<strong>终点 <code>∈ N_f</code></strong>、<strong>每条边存在</strong>。<code>[0,1,2,0]</code> 错在终点（0 不是 final node）；<code>[1,2,0,2]</code> 错在起点；<code>[0,1,2,1,2]</code> 错在边 <code>(2,1)</code> 不存在（Ex-Test2 (a) 的三个反例正好各一个）。</li>
 <li><strong>du-path 必须是 simple 且 def-clear，且从 def 节点出发</strong>。幻灯片 13-p64 写的 <code>[0,2,3,4]</code> 是<strong>补了初始节点的 test path</strong>（真正 du-path 是 <code>[2,3,4]</code>）；答题两者都写，避免口径不一致被扣分。</li>
 <li><strong>同一节点上 def 与 use</strong>：只有"def 在 use <strong>之后</strong>且在 <strong>loop</strong> 中"才算 DU pair（如 <code>sum += numbers[i]</code>：先<strong>读</strong> <code>sum</code> 再<strong>写</strong> <code>sum</code>，所以 <code>(4,4)</code> 成立）；若同一节点里 <strong>def 在 use 之前</strong>（如 <code>x = 3; y = x;</code> 合成一个 basic block），则<strong>不算</strong> DU pair（14-p19 原话 "defs come before uses, do not count as DU pairs"）。</li>
-<li><strong>error 的 state 必须完整</strong>：<code>(x, count, i, mathbfPC)</code>。numZero 一题如果只写"<code>i=1</code> 而不是 <code>0</code>"，拿不到全分；必须写出 faulty 与 golden 两个完整 state 并指出<strong>只差在哪一项</strong>。</li>
+<li><strong>error 的 state 必须完整</strong>：<code>(x, count, i, PC)</code>。numZero 一题如果只写"<code>i=1</code> 而不是 <code>0</code>"，拿不到全分；必须写出 faulty 与 golden 两个完整 state 并指出<strong>只差在哪一项</strong>。</li>
 <li><strong>别把"coincidental correctness"和"error but no failure"混为一谈</strong>：<code>square(2)</code> 是 <strong>I 都不成立</strong>（state 完全相同）；<code>numZero([2,7,0])</code> 是 <strong>I 成立、P 不成立</strong>。答题时用 R/I/P 表格逐项打勾最清楚。</li>
 <li><strong>coverage 是分数，不是布林值</strong>：<code>|covered TR|/|TR|</code>；而且因为 <strong>infeasible TR</strong> 的存在（dead code、矛盾条件），100% 常常不可达，"没到 100%"不等于"测试没做好"。</li>
 <li><strong>subsumption 方向</strong>：<code>C_1</code> subsumes <code>C_2</code> 表示<strong>满足 <code>C_1</code> 的每个 test set 都满足 <code>C_2</code></strong>，所以 <code>C_1</code> 更强、TR 更多（一般）。所以 <code>T_1</code>（满足强 criterion）必然满足弱的；<strong>反过来不成立</strong>；而且<strong>更强的 criterion 不保证发现 <code>T_2</code> 发现的 bug</strong>（13-p27 第三问答案 No）。</li>
@@ -2028,12 +2028,12 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <p>建议先遮住答案自己做；每题标注了<strong>我设的</strong>评分点（不是官方评分标准）。</p>
 </blockquote>
 <h3>模拟题 1（14 分）：Ex-Test2 Q7 型（graph coverage + test path 判定 + sidetrip）</h3>
-<p><strong>题</strong>：考虑图 <code>N=\0,1,2\</code>，<code>N_0=\0\</code>，<code>N_f=\2\</code>，<code>E=\(0,1),(0,2),(1,0),(1,2),(2,0)\</code>。候选 path：</p>
+<p><strong>题</strong>：考虑图 <code>N=0,1,2</code>，<code>N_0=0</code>，<code>N_f=2</code>，<code>E=(0,1),(0,2),(1,0),(1,2),(2,0)</code>。候选 path：</p>
 <pre><code>p_0=[0,1,2,0] p_1=[0,2,0,1,2] p_2=[0,1,2,0,1,0,2] p_3=[1,2,0,2] p_4=[0,1,2,1,2]
 </code></pre>
 <p>(a) 哪些是 test path？其余各自的问题是什么？
 (b) 列出 EPC 的 8 个 TR（只写长度 2 的 subpath）。
-(c) <code>\p_1,p_2\</code> 是否满足 EPC？若不满足，缺哪些？
+(c) <code>p_1,p_2</code> 是否满足 EPC？若不满足，缺哪些？
 (d) 对 prime path <code>[2,0,2]</code> 与 <code>p_2</code>：<code>p_2</code> 是否 <strong>directly tour</strong>？是否 tour with a sidetrip？
 (e) 列出全部 prime path，并给出一组满足 PPC 的测试集。</p>
 <hr />
@@ -2082,7 +2082,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <p><strong>(b)（3 分）</strong> 对每条边把后继拼上（共 8 个）：</p>
 <pre><code>[0,1,0], [0,1,2], [0,2,0], [1,0,1], [1,0,2], [1,2,0], [2,0,1], [2,0,2]
 </code></pre>
-<p>推导：<code>(0,1)</code> 的后继 <code>\0,2\</code> → 2 条；<code>(0,2)</code> 的后继 <code>\0\</code> → 1 条；<code>(1,0)</code> 的后继 <code>\1,2\</code> → 2 条；<code>(1,2)</code> 的后继 <code>\0\</code> → 1 条；<code>(2,0)</code> 的后继 <code>\1,2\</code> → 2 条。合计 <code>2+1+2+1+2=8</code> ✓。</p>
+<p>推导：<code>(0,1)</code> 的后继 <code>0,2</code> → 2 条；<code>(0,2)</code> 的后继 <code>0</code> → 1 条；<code>(1,0)</code> 的后继 <code>1,2</code> → 2 条；<code>(1,2)</code> 的后继 <code>0</code> → 1 条；<code>(2,0)</code> 的后继 <code>1,2</code> → 2 条。合计 <code>2+1+2+1+2=8</code> ✓。</p>
 <blockquote>
 <p>评分点：每条 0.375 分；漏一条扣 0.4。</p>
 </blockquote>
@@ -2096,16 +2096,16 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <p>评分点：判定 1 分 + 指名缺的 2 个 edge pair 1 分（只写"缺两个"不点名得 0.5）。</p>
 </blockquote>
 <p><strong>(d)（2 分）</strong> <strong>不是 directly tour</strong>：<code>p_2=[0,1,2,0,1,0,2]</code> 中找不到连续的 <code>[2,0,2]</code>（2 之后是 0，0 之后是 1）。
-<strong>但 tour with a sidetrip</strong>：<code>p_2</code> 中从 2 到 2 的走法是 <code>2to 0to 1to 0to 2</code>，即在 <code>[2,0,2]</code> 的中间插入了一个<strong>环</strong> <code>[0,1,0]</code> ⇒ <code>p_2</code> tours <code>[2,0,2]</code> <strong>with the sidetrip <code>[0,1,0]</code></strong>。</p>
+<strong>但 tour with a sidetrip</strong>：<code>p_2</code> 中从 2 到 2 的走法是 <code>2→ 0→ 1→ 0→ 2</code>，即在 <code>[2,0,2]</code> 的中间插入了一个<strong>环</strong> <code>[0,1,0]</code> ⇒ <code>p_2</code> tours <code>[2,0,2]</code> <strong>with the sidetrip <code>[0,1,0]</code></strong>。</p>
 <blockquote>
 <p>评分点：directly 判定 0.5；sidetrip 判定 0.5；<strong>写出 sidetrip 的具体内容 <code>[0,1,0]</code> 1 分</strong>（这是采分核心）。⚠ sidetrip = 插入一个"从某节点回到同一节点"的完整环；若插入的是任意绕行（不闭合）那叫 detour（幻灯片未展开 detour）。</p>
 </blockquote>
 <p><strong>(e)（4 分）</strong></p>
 <p>prime path（按 §3.4 的表格法：Len 0–2 的全部能扩展，只有右极大的留下，再做"proper subpath"过滤）：</p>
-<pre><code>[0,1,0], [0,2,0], [1,0,1], [1,0,2], [2,0,2], [0,1,2,0], [1,2,0,1], [2,0,1,2] (8 条)
+<pre><code>[0,1,0], [0,2,0], [1,0,1], [1,0,2], [2,0,2], [0,1,2,0], [1,2,0,1], [2,0,1,2](8 条)
 </code></pre>
 <p>一组 PPC 测试集（2 条，可行且不唯一）：</p>
-<pre><code>T=\[0,1,0,1,2], [0,1,2,0,2,0,1,2]\
+<pre><code>T=[0,1,0,1,2], [0,1,2,0,2,0,1,2]
 </code></pre>
 <table>
 <thead>
@@ -2164,7 +2164,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </blockquote>
 <hr />
 <h3>模拟题 2（12 分）：CFG → NC/EC/EPC/PPC + 覆盖率 + infeasible</h3>
-<p><strong>题</strong>：下面是方法 <code>sumPos</code> 的 CFG（<code>N_0=\1\</code>，<code>N_f=\6\</code>）：</p>
+<p><strong>题</strong>：下面是方法 <code>sumPos</code> 的 CFG（<code>N_0=1</code>，<code>N_f=6</code>）：</p>
 <pre><code class="language-text">(1) read(n)
      │
 (2) i = 0; sum = 0
@@ -2180,8 +2180,8 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <p>边：<code>(1,2),(2,3),(3,4),(4,5),(5,3),(3,6)</code>。</p>
 <p>(a) 列出 NC、EC、EPC、PPC 的 TR（PPC 要写 prime path 列表）。
 (b) 给出一条满足 EC 的 test path，并给出 PPC 的测试集。
-(c) 设 <code>T=\[1,2,3,4,5,3,6]\</code>，计算 NC/EC/EPC/PPC 的 coverage 百分比。
-(d) 若该方法的契约规定 <code>nge 1</code>（数组非空），哪些 TR 变成 infeasible？此时 PPC 的最高 coverage 是多少？</p>
+(c) 设 <code>T=[1,2,3,4,5,3,6]</code>，计算 NC/EC/EPC/PPC 的 coverage 百分比。
+(d) 若该方法的契约规定 <code>n≥ 1</code>（数组非空），哪些 TR 变成 infeasible？此时 PPC 的最高 coverage 是多少？</p>
 <hr />
 <p><strong>答案与评分点</strong></p>
 <p><strong>(a)（4 分）</strong></p>
@@ -2196,27 +2196,27 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <tbody>
 <tr>
 <td>NC</td>
-<td><code>\1,2,3,4,5,6\</code></td>
+<td><code>1,2,3,4,5,6</code></td>
 <td>6</td>
 </tr>
 <tr>
 <td>EC</td>
-<td><code>\(1,2),(2,3),(3,4),(4,5),(5,3),(3,6)\</code></td>
+<td><code>(1,2),(2,3),(3,4),(4,5),(5,3),(3,6)</code></td>
 <td>6</td>
 </tr>
 <tr>
 <td>EPC</td>
-<td><code>\[1,2,3],[2,3,4],[2,3,6],[3,4,5],[4,5,3],[5,3,4],[5,3,6]\</code></td>
+<td><code>[1,2,3],[2,3,4],[2,3,6],[3,4,5],[4,5,3],[5,3,4],[5,3,6]</code></td>
 <td>7</td>
 </tr>
 <tr>
 <td>PPC</td>
-<td><code>\[1,2,3,6],[1,2,3,4,5],[3,4,5,3],[4,5,3,4],[4,5,3,6],[5,3,4,5]\</code></td>
+<td><code>[1,2,3,6],[1,2,3,4,5],[3,4,5,3],[4,5,3,4],[4,5,3,6],[5,3,4,5]</code></td>
 <td>6</td>
 </tr>
 </tbody>
 </table>
-<p><strong>EPC 推导</strong>：<code>(1,2)to[1,2,3]</code>；<code>(2,3)to[2,3,4],[2,3,6]</code>；<code>(3,4)to[3,4,5]</code>；<code>(4,5)to[4,5,3]</code>；<code>(5,3)to[5,3,4],[5,3,6]</code>；<code>(3,6)</code> 无后继 ⇒ 7 条。</p>
+<p><strong>EPC 推导</strong>：<code>(1,2)→[1,2,3]</code>；<code>(2,3)→[2,3,4],[2,3,6]</code>；<code>(3,4)→[3,4,5]</code>；<code>(4,5)→[4,5,3]</code>；<code>(5,3)→[5,3,4],[5,3,6]</code>；<code>(3,6)</code> 无后继 ⇒ 7 条。</p>
 <p><strong>prime path 推导（Len 表）</strong></p>
 <table>
 <thead>
@@ -2257,7 +2257,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <li><strong>EC 的一条 test path</strong>：<code>[1,2,3,4,5,3,6]</code>（<code>n=1</code>；覆盖全部 6 条边 ✓）。</li>
 <li><strong>PPC 测试集（3 条）</strong>：</li>
 </ul>
-<pre><code>T=\[1,2,3,6], [1,2,3,4,5,3,6], [1,2,3,4,5,3,4,5,3,6]\
+<pre><code>T=[1,2,3,6], [1,2,3,4,5,3,6], [1,2,3,4,5,3,4,5,3,6]
 </code></pre>
 <table>
 <thead>
@@ -2310,11 +2310,11 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <p>三者分别对应"循环 0 次 / 1 次 / ≥2 次"，正是 13-p52 那句 <em>execute loop 0 times / at least once / more than once</em> 的具体化。</p>
 <blockquote>
 <p><strong>条数不是唯一标准</strong>：因为第 2、3 条都属于"循环进得去"的 test path，把它们合成一条多绕几圈的也可以：
-<code>\[1,2,3,6], [1,2,3,4,5,3,4,5,3,4,5,3,6]\</code> 就只有 <strong>2 条</strong>（第 2 条同时覆盖 <code>[1,2,3,4,5],[3,4,5,3],[4,5,3,4],[5,3,4,5],[4,5,3,6]</code>）。
+<code>[1,2,3,6], [1,2,3,4,5,3,4,5,3,4,5,3,6]</code> 就只有 <strong>2 条</strong>（第 2 条同时覆盖 <code>[1,2,3,4,5],[3,4,5,3],[4,5,3,4],[5,3,4,5],[4,5,3,6]</code>）。
 但 <strong><code>[1,2,3,6]</code> 必须独立一条</strong>（它要求"一次都不进循环"），所以下界是 2。考试写 3 条或 2 条都给分，<strong>关键是每条 prime path 都被某条 test 覆盖到</strong>。</p>
 <p>评分点：EC test path 1 分（要写 <code>n=1</code> 这类输入）；PPC 测试集 2 分（每条 0.7；漏掉"0 次"即 <code>[1,2,3,6]</code>、或漏掉"多圈"才出现的 <code>[4,5,3,4]</code>/<code>[5,3,4,5]</code> 各扣 0.6）。</p>
 </blockquote>
-<p><strong>(c)（3 分）</strong> <code>T=\[1,2,3,4,5,3,6]\</code>（<code>n=1</code>）</p>
+<p><strong>(c)（3 分）</strong> <code>T=[1,2,3,4,5,3,6]</code>（<code>n=1</code>）</p>
 <table>
 <thead>
 <tr>
@@ -2337,7 +2337,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <tr>
 <td>EPC</td>
 <td style="text-align: center;">覆盖 <code>[1,2,3],[2,3,4],[3,4,5],[4,5,3],[5,3,6]</code>，缺 <code>[2,3,6],[5,3,4]</code></td>
-<td style="text-align: center;"><code>5/7approx</code> <strong>71.4%</strong></td>
+<td style="text-align: center;"><code>5/7≈</code> <strong>71.4%</strong></td>
 </tr>
 <tr>
 <td>PPC</td>
@@ -2349,9 +2349,9 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <blockquote>
 <p>评分点：每个准则 0.75 分（0.5 计算 + 0.25 指出未覆盖项）。<strong>结论句</strong>："100% EC 只有 71% EPC、50% PPC ⇒ EC 不 subsumes EPC/PPC"（写到就有分）。</p>
 </blockquote>
-<p><strong>(d)（2 分）</strong> <code>nge1</code> ⇒ 循环<strong>至少进一次</strong> ⇒ 第一次到达 node 3 时条件必为 <strong>true</strong>（走 <code>(3,4)</code>）。于是：
-- <strong>EPC 的 <code>[2,3,6]</code> infeasible</strong>：<code>[2,3,6]</code> 要求"从 2 到 3 之后立刻走 <code>(3,6)</code>"，而"从 2 到 3"只发生在<strong>第一次</strong>判断，那时必为 true ⇒ 走不到 <code>(3,6)</code>。⇒ EPC 最高 <code>=6/7approx</code> <strong>85.7%</strong>。
-- <strong>PPC 的 <code>[1,2,3,6]</code> infeasible</strong>：同理，它要求循环 0 次。⇒ PPC 最高 <code>=5/6approx</code> <strong>83.3%</strong>。
+<p><strong>(d)（2 分）</strong> <code>n≥1</code> ⇒ 循环<strong>至少进一次</strong> ⇒ 第一次到达 node 3 时条件必为 <strong>true</strong>（走 <code>(3,4)</code>）。于是：
+- <strong>EPC 的 <code>[2,3,6]</code> infeasible</strong>：<code>[2,3,6]</code> 要求"从 2 到 3 之后立刻走 <code>(3,6)</code>"，而"从 2 到 3"只发生在<strong>第一次</strong>判断，那时必为 true ⇒ 走不到 <code>(3,6)</code>。⇒ EPC 最高 <code>=6/7≈</code> <strong>85.7%</strong>。
+- <strong>PPC 的 <code>[1,2,3,6]</code> infeasible</strong>：同理，它要求循环 0 次。⇒ PPC 最高 <code>=5/6≈</code> <strong>83.3%</strong>。
 - 注意反例对照：<code>[5,3,6]</code> <strong>是可行的</strong>（最后一次判断退出），所以不要把所有含 <code>(3,6)</code> 的 TR 都判成 infeasible。
 - NC、EC 仍可达 <strong>100%</strong>（<code>(3,6)</code> 这条边在退出时被走到）。</p>
 <blockquote>
@@ -2360,7 +2360,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </blockquote>
 <hr />
 <h3>模拟题 3（12 分）：数据流（def/use → DU pair → du-path → ADC/AUC/ADUP）</h3>
-<p><strong>题</strong>：方法 <code>mix</code> 的图如下（<code>N_0=\1\</code>，<code>N_f=\8\</code>），只讨论变量 <code>x</code>：</p>
+<p><strong>题</strong>：方法 <code>mix</code> 的图如下（<code>N_0=1</code>，<code>N_f=8</code>），只讨论变量 <code>x</code>：</p>
 <pre><code class="language-text">(1) x = 0; i = 0
      │
 (2) while (i &lt; n) ──false──► (8) print(s)
@@ -2381,12 +2381,12 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <p>(a) 写出 <code>def</code> / <code>use</code>（对 <code>x</code>）。
 (b) 列 DU pair 与全部 du-path。
 (c) ADC / AUC / ADUP 的 TR 数与 TR 内容。
-(d) 给出满足三个准则的测试集，并计算 <code>T=\[1,2,3,4,5,6,2,8]\</code> 时三者的 coverage。
+(d) 给出满足三个准则的测试集，并计算 <code>T=[1,2,3,4,5,6,2,8]</code> 时三者的 coverage。
 (e) 若 <code>a</code> 的所有元素都 <code>&gt;0</code>（即 <code>(3,4)</code> 分支恒真），哪个 du-path 变得 infeasible？ADUP 的最高 coverage 是多少？</p>
 <hr />
 <p><strong>答案与评分点</strong></p>
 <p><strong>(a)（1 分）</strong></p>
-<pre><code>def(1)=\x\, use(4)=\x\, use(5)=\x\
+<pre><code>def(1)=x, use(4)=x, use(5)=x
 </code></pre>
 <p>（<code>i</code> 的 def 在 1 和 6，use 在边 <code>(2,3),(2,8)</code> 与 node 3、6 —— 本题不讨论。）</p>
 <blockquote>
@@ -2403,11 +2403,11 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <tbody>
 <tr>
 <td><code>(1,4)</code></td>
-<td><code>\[1,2,3,4]\</code></td>
+<td><code>[1,2,3,4]</code></td>
 </tr>
 <tr>
 <td><code>(1,5)</code></td>
-<td><code>\[1,2,3,4,5], [1,2,3,5]\</code> ← <strong>两条</strong></td>
+<td><code>[1,2,3,4,5], [1,2,3,5]</code> ← <strong>两条</strong></td>
 </tr>
 </tbody>
 </table>
@@ -2432,17 +2432,17 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <tbody>
 <tr>
 <td><strong>ADC</strong></td>
-<td><code>\[1,2,3,4]\</code>（或换成到 5 的任一条）</td>
+<td><code>[1,2,3,4]</code>（或换成到 5 的任一条）</td>
 <td><strong>1</strong></td>
 </tr>
 <tr>
 <td><strong>AUC</strong></td>
-<td><code>\[1,2,3,4], [1,2,3,5]\</code>（第二条也可换成 <code>[1,2,3,4,5]</code>）</td>
+<td><code>[1,2,3,4], [1,2,3,5]</code>（第二条也可换成 <code>[1,2,3,4,5]</code>）</td>
 <td><strong>2</strong></td>
 </tr>
 <tr>
 <td><strong>ADUP</strong></td>
-<td><code>\[1,2,3,4], [1,2,3,5], [1,2,3,4,5]\</code></td>
+<td><code>[1,2,3,4], [1,2,3,5], [1,2,3,4,5]</code></td>
 <td><strong>3</strong></td>
 </tr>
 </tbody>
@@ -2462,7 +2462,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <tbody>
 <tr>
 <td>ADC</td>
-<td><code>\[1,2,3,4,5,6,2,8]\</code></td>
+<td><code>[1,2,3,4,5,6,2,8]</code></td>
 <td>1</td>
 </tr>
 <tr>
@@ -2472,13 +2472,13 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tr>
 <tr>
 <td>ADUP</td>
-<td><code>\[1,2,3,4,5,6,2,8], [1,2,3,5,6,2,8]\</code></td>
+<td><code>[1,2,3,4,5,6,2,8], [1,2,3,5,6,2,8]</code></td>
 <td>2</td>
 </tr>
 </tbody>
 </table>
-<p>对应输入：第一条 <code>nge1</code> 且 <code>a[0]&gt;0</code>；第二条 <code>nge1</code> 且 <code>a[0]le0</code>。</p>
-<p><code>T=\[1,2,3,4,5,6,2,8]\</code> 的覆盖率：</p>
+<p>对应输入：第一条 <code>n≥1</code> 且 <code>a[0]&gt;0</code>；第二条 <code>n≥1</code> 且 <code>a[0]≤0</code>。</p>
+<p><code>T=[1,2,3,4,5,6,2,8]</code> 的覆盖率：</p>
 <table>
 <thead>
 <tr>
@@ -2509,7 +2509,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <p>评分点：测试集 1.5（每条 0.75，须给输入约束）；coverage 1.5（ADC/AUC/ADUP 各 0.5）。<strong>关键结论</strong>："ADC = AUC = 100% 但 ADUP 只有 66.7%，因为 ADUP 要求 tour 每一条 du-path"。</p>
 </blockquote>
 <p><strong>(e)（2 分）</strong> <code>(3,4)</code> 恒真 ⇒ 永远走不到 <code>(3,5)</code> ⇒ <strong>du-path <code>[1,2,3,5]</code> infeasible</strong>（它只在图中存在，但没有任何输入能执行到）。
-⇒ <strong>ADUP 的最高 coverage <code>=2/3approx</code> 66.7%</strong>；ADC、AUC 仍可达 100%。</p>
+⇒ <strong>ADUP 的最高 coverage <code>=2/3≈</code> 66.7%</strong>；ADC、AUC 仍可达 100%。</p>
 <blockquote>
 <p>评分点：指出 <code>[1,2,3,5]</code> infeasible（1 分）+ 给出 2/3（1 分）。这也说明"100% 覆盖率做不到"并不总是测试者的错。</p>
 </blockquote>
@@ -2552,7 +2552,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <tr>
 <td><strong>(c) 执行 fault 但无 error state</strong></td>
 <td><code>x = [2,3,5], y = 3</code></td>
-<td>trace：<code>i=2</code>（5≠3，判断 <code>2&gt;0</code> 与 <code>2ge0</code> 同真）→ <code>i=1</code>（3==3，返回 1）。每次判断 faulty 与 golden 结果相同 ⇒ state 全程一致 ⇒ <strong>无 infection</strong>。返回 1 = 正确（最后一个 3 在 index 1）</td>
+<td>trace：<code>i=2</code>（5≠3，判断 <code>2&gt;0</code> 与 <code>2≥0</code> 同真）→ <code>i=1</code>（3==3，返回 1）。每次判断 faulty 与 golden 结果相同 ⇒ state 全程一致 ⇒ <strong>无 infection</strong>。返回 1 = 正确（最后一个 3 在 index 1）</td>
 </tr>
 <tr>
 <td><strong>(d) error 但 not failure</strong></td>
@@ -2561,7 +2561,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tr>
 <tr>
 <td><strong>(e) 给定 test 的第一个 error state</strong></td>
-<td>faulty: <code>(x=[2,3,5], y=2, i=0, PC=textttreturn -1)</code><br>golden: <code>(x=[2,3,5], y=2, i=0, PC=textttif(x[0]==y))</code></td>
+<td>faulty: <code>(x=[2,3,5], y=2, i=0, PC=return -1)</code><br>golden: <code>(x=[2,3,5], y=2, i=0, PC=if(x[0]==y))</code></td>
 <td>出现在<strong>循环变量递减到 0 的那一步</strong>；<code>i=2</code>、<code>i=1</code> 两次迭代 state 与 golden 完全相同。两者只差 <strong>PC</strong>（这是本题"完整 state"的采分核心）。之后 faulty 返回 −1，期望 0 ⇒ failure</td>
 </tr>
 <tr>
@@ -2616,7 +2616,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tr>
 <tr>
 <td><strong>(e) 给定 test 的第一个 error state</strong></td>
-<td>faulty: <code>(x=[0,1,0], i=0, PC=textttif(x[0]==0))</code><br>golden: <code>(x=[0,1,0], i=2, PC=textttif(x[2]==0))</code></td>
+<td>faulty: <code>(x=[0,1,0], i=0, PC=if(x[0]==0))</code><br>golden: <code>(x=[0,1,0], i=2, PC=if(x[2]==0))</code></td>
 <td>error 出现在<strong>第一次进入循环体时</strong>（<code>i</code> 的初值就错了）；紧接着 faulty 返回 0，期望 2 ⇒ failure</td>
 </tr>
 <tr>
@@ -2672,7 +2672,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tr>
 <tr>
 <td><strong>(e) 给定 test 的第一个 error state</strong></td>
-<td>faulty: <code>(x=[-4,2,0,2], count=1, i=2, PC=textttcount++)</code><br>golden: <code>(x=[-4,2,0,2], count=1, i=2, PC=texttti++)</code></td>
+<td>faulty: <code>(x=[-4,2,0,2], count=1, i=2, PC=count++)</code><br>golden: <code>(x=[-4,2,0,2], count=1, i=2, PC=i++)</code></td>
 <td>分歧在 <code>i=2</code>（元素 0）的判断：<code>0&gt;=0</code> 真 vs <code>0&gt;0</code> 假。<strong>两者 count 与 i 都相同、只有 PC 不同</strong>（这是 PC 必须写的又一例证）。之后 faulty 返回 3 ≠ 2 ⇒ failure</td>
 </tr>
 <tr>
@@ -2728,7 +2728,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tr>
 <tr>
 <td><strong>(e) 给定 test 的第一个 error state</strong></td>
-<td>faulty: <code>(x=[-3,-2,0,1,4], count=0, i=0, PC=texttti++)</code><br>golden: <code>(x=[-3,-2,0,1,4], count=0, i=0, PC=textttcount++)</code></td>
+<td>faulty: <code>(x=[-3,-2,0,1,4], count=0, i=0, PC=i++)</code><br>golden: <code>(x=[-3,-2,0,1,4], count=0, i=0, PC=count++)</code></td>
 <td>分歧在<strong>第一个元素 <code>i=0</code>（−3）</strong>：faulty 得 false（<code>-3%2=-1≠1</code>、<code>-3&gt;0</code> 假），golden 得 true（−3 是 odd）。<strong>PC 直接不同</strong>（跳过循环体 vs 进入体）。之后 faulty 只数到 1 和 4 ⇒ 返回 2，期望 3 ⇒ failure</td>
 </tr>
 <tr>
@@ -2829,7 +2829,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tr>
 <tr>
 <td>CPC</td>
-<td><code>∈fty</code>（有 loop）</td>
+<td><code>∞</code>（有 loop）</td>
 <td>不可行</td>
 </tr>
 <tr>
@@ -2897,11 +2897,11 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 </tbody>
 </table>
 <h3>9.3 一页纸公式</h3>
-<pre><code>coverage(T,C)=(|\tr∈TR_C:exists t∈ T, t satisfies tr\|)/(|TR_C|)
+<pre><code>coverage(T,C)=(|tr∈TR_C:∃ t∈ T, t satisfies tr|)/(|TR_C|)
 </code></pre>
-<pre><code>C_1 subsumes C_2 iff forall T: (T satisfies C_1 ⇒ T satisfies C_2)
+<pre><code>C_1 subsumes C_2 iff ∀ T: (T satisfies C_1 ⇒ T satisfies C_2)
 </code></pre>
-<pre><code>CPCsqsupseteqPPCsqsupseteqEPCsqsupseteqECsqsupseteqNC, ADUPsqsupseteqAUCsqsupseteqADC
+<pre><code>CPC⊒PPC⊒EPC⊒EC⊒NC, ADUP⊒AUC⊒ADC
 </code></pre>
 <pre><code>du-path= simple ∧ def-clear ∧ (start=def) ∧ (end=use)
 </code></pre>
@@ -2910,7 +2910,7 @@ E = { (0,1), (0,2), (1,3), (2,3), (3,0) }
 <h3>9.4 手写答案的排版建议（2 小时手写，卷面就是分数）</h3>
 <ol>
 <li><strong>每题先写一句 "TR definition"</strong>（如 "NC: TR contains each reachable node"），再列 TR —— 定义句通常有 0.5–1 分。</li>
-<li><strong>TR 用集合 <code>\ \</code> 写，path 用 <code>[ ]</code> 写，节点编号与题目一致</strong>；EPC/PPC 的 path 一定要写全 3 个/多个节点。</li>
+<li><strong>TR 用集合 <code>` 写，path 用</code>[ ]` 写，节点编号与题目一致</strong>；EPC/PPC 的 path 一定要写全 3 个/多个节点。</li>
 <li><strong>覆盖率写成 "7/11 ≈ 63.6%"</strong> 而不是只写 63.6%（分子分母同时给，便于核对）。</li>
 <li><strong>fault/error/failure 题固定用 R/I/P 三行表格 + 完整 state 四元组</strong>，PC 单独一列。</li>
 <li><strong>凡是"最小/最多/不可能"的结论，后面必须跟一句理由</strong>（dead-end、后继互斥、单一输出、输入约束）——这是区分 80 分和 95 分的地方。</li>

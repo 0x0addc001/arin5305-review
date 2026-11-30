@@ -164,9 +164,9 @@
     return 0;                        // 7
 }
 </code></pre>
-<pre><code>N=\0,1,2,3,4,5,6,7\, N_0=\0\, N_f=\6,7\
+<pre><code>N=0,1,2,3,4,5,6,7, N_0=0, N_f=6,7
 </code></pre>
-<pre><code>E=\(0,1),(1,2),(2,3),(2,5),(3,4),(4,2),(5,6),(5,7)\
+<pre><code>E=(0,1),(1,2),(2,3),(2,5),(3,4),(4,2),(5,6),(5,7)
 </code></pre>
 <pre><code>          0: s = 0
              |
@@ -202,7 +202,7 @@
     return r;                         // 6      use(r)
 }
 </code></pre>
-<pre><code>E=\(0,1),(1,2),(2,3),(2,6),(3,6),(3,4),(4,5),(5,2)\
+<pre><code>E=(0,1),(1,2),(2,3),(2,6),(3,6),(3,4),(4,5),(5,2)
 </code></pre>
 <pre><code>0: r = 0            def(r)
      |
@@ -236,7 +236,7 @@
     return false;                             // s3
 }
 </code></pre>
-<p>现有 JUnit 5 测试集 <code>T=\t_1,t_2,t_3\</code>：</p>
+<p>现有 JUnit 5 测试集 <code>T=t_1,t_2,t_3</code>：</p>
 <pre><code class="language-java">@Test void t1() { assertTrue(canBorrow(20, true, 2));  }
 @Test void t2() { assertFalse(canBorrow(15, true, 4)); }
 @Test void t3() { assertNotNull(canBorrow(20, true, 1)); }
@@ -333,7 +333,7 @@
 <p><strong>(c)（2 分）</strong> 写出新输入，并对新输入<strong>逐步回放</strong>（每行谓词的真值），确认断言确实失败。</p>
 <p><strong>(d)（4 分）</strong> 回答下面两个与局限有关的问题：</p>
 <ol>
-<li>若改为取反 <code>PC</code> 的第一个原子条件（即要求 <code>f(x) le 0</code>），能得到什么新输入？这个新输入<strong>能</strong>触发断言吗？这说明了 concolic 的什么性质？</li>
+<li>若改为取反 <code>PC</code> 的第一个原子条件（即要求 <code>f(x) ≤ 0</code>），能得到什么新输入？这个新输入<strong>能</strong>触发断言吗？这说明了 concolic 的什么性质？</li>
 <li>列出 concolic / 符号执行的 <strong>4 条</strong>主要局限（每条一句，其中至少一条要结合本例说明）。</li>
 </ol>
 <hr />
@@ -370,7 +370,7 @@
 <pre><code>f_B(T)=|F|-|F_T|+Σ_b_k∈ Bd(b_k,T), d(b_k,T)=v(min_t∈ T d(b_k,t)), v(z)=(z)/(z+1)
 </code></pre>
 <p>距离约定（<code>c_0=0.1</code>，且<strong>若该分支已被某个测试覆盖则 <code>d=0</code></strong>，不再加 <code>c_0</code>）：</p>
-<pre><code>d(a&gt;10)=max(0,10-a)+c_0, d(bge 5)=max(0,5-b)+c_0, d(c&lt;0)=max(0,c-0)+c_0
+<pre><code>d(a&gt;10)=max(0,10-a)+c_0, d(b≥ 5)=max(0,5-b)+c_0, d(c&lt;0)=max(0,c-0)+c_0
 </code></pre>
 <p>被测类共有 <code>|F|=5</code> 个方法。两个候选 suite 各含 1 个测试，且<strong>都只覆盖了 2 个方法</strong>（即 <code>|F_T|=2</code>）：</p>
 <table>
@@ -394,13 +394,13 @@
 </tr>
 </tbody>
 </table>
-<p><strong>(a)（3 分）</strong> 计算 <code>f_B(T)</code> 与 <code>f_B(S)</code>。要求<strong>逐个分支</strong>写出 <code>d(b_k,t)</code>、<code>v(cdot)</code> 的中间值（保留 3 位小数）。</p>
+<p><strong>(a)（3 分）</strong> 计算 <code>f_B(T)</code> 与 <code>f_B(S)</code>。要求<strong>逐个分支</strong>写出 <code>d(b_k,t)</code>、<code>v(·)</code> 的中间值（保留 3 位小数）。</p>
 <p><strong>(b)（1.5 分）</strong> 哪个 suite 更 fitter？它覆盖的分支数是<strong>更少</strong>还是更多？这与"<strong>全都差一点点</strong>优于一个满分、其余遥不可及"的直觉是否一致？请指出 fitness 公式中哪一部分造成了这个结果。</p>
 <p><strong>(c)（1.5 分）</strong> 演化过程结束时，EvoSuite 交付的是<strong>哪个</strong> suite（覆盖率最高的，还是 fitness 最小的）？为什么这样设计？（再用一句话说明 EvoSuite 的 <strong>mutation-based oracle</strong> 解决什么问题。）</p>
 <hr />
 <h1>Q7（8 分，建议 11 分钟）</h1>
 <p><strong>主题</strong>：基于频谱的故障定位（Tarantula 手算与排名）</p>
-<p>某程序被切成 8 条语句 <code>S_1,dots,S_8</code>，在 10 个测试 <code>T_1,dots,T_10</code> 上执行。<strong><code>T_1,T_2,T_3</code> 失败，其余通过</strong>。覆盖矩阵如下（● = 该测试执行了该语句）：</p>
+<p>某程序被切成 8 条语句 <code>S_1,…,S_8</code>，在 10 个测试 <code>T_1,…,T_10</code> 上执行。<strong><code>T_1,T_2,T_3</code> 失败，其余通过</strong>。覆盖矩阵如下（● = 该测试执行了该语句）：</p>
 <table>
 <thead>
 <tr>
@@ -589,7 +589,7 @@
 </tr>
 </tbody>
 </table>
-<p>测试集 <code>T=\T_1,T_2,T_3,T_4\</code>：</p>
+<p>测试集 <code>T=T_1,T_2,T_3,T_4</code>：</p>
 <table>
 <thead>
 <tr>

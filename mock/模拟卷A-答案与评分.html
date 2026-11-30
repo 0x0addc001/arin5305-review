@@ -83,12 +83,12 @@
 </tr>
 <tr>
 <td><strong>I</strong>nfection</td>
-<td><code>m=0</code>，正确应为 <code>m=-5</code>（<code>-5 ne 0</code>）⇒ 内部状态错误</td>
+<td><code>m=0</code>，正确应为 <code>m=-5</code>（<code>-5 ≠ 0</code>）⇒ 内部状态错误</td>
 <td>✅</td>
 </tr>
 <tr>
 <td><strong>P</strong>ropagation</td>
-<td>三个元素都 <code>le 0</code>，<code>x[i] &gt; m</code> 恒为假 ⇒ 错误的 <code>m=0</code> 一路传到 <code>return</code>，输出 0 ≠ −2</td>
+<td>三个元素都 <code>≤ 0</code>，<code>x[i] &gt; m</code> 恒为假 ⇒ 错误的 <code>m=0</code> 一路传到 <code>return</code>，输出 0 ≠ −2</td>
 <td>✅</td>
 </tr>
 </tbody>
@@ -144,8 +144,8 @@
 <h3>标答</h3>
 <p><strong>(i)（2 分）</strong></p>
 <ul>
-<li><strong>NC</strong>：<code>TR_NC=\0,1,2,3,4,5,6,7\</code>（8 条）。</li>
-<li><strong>EC</strong>：<code>TR_EC=\(0,1),(1,2),(2,3),(2,5),(3,4),(4,2),(5,6),(5,7)\</code>（8 条）。</li>
+<li><strong>NC</strong>：<code>TR_NC=0,1,2,3,4,5,6,7</code>（8 条）。</li>
+<li><strong>EC</strong>：<code>TR_EC=(0,1),(1,2),(2,3),(2,5),(3,4),(4,2),(5,6),(5,7)</code>（8 条）。</li>
 <li><strong>EC ⇒ NC 成立</strong>：touring 一条边必然访问它的两个端点；本图无孤立结点，故覆盖全部边 ⇒ 覆盖全部结点。</li>
 <li><strong>NC ⇒ EC 一般不成立</strong>：反例是"<code>if (c) S;</code> 无 else"的图——只走 false 支就能覆盖所有结点，但 true 支那条边从未被 tour。</li>
 <li><strong>但就本图而言</strong>：要覆盖结点 3 与 4，必须走 <code>(2,3),(3,4),(4,2)</code>；要覆盖 6 与 7，必须走 <code>(5,6),(5,7)</code>；而要到达 5 又必须走 <code>(2,5)</code>，到达 2 必须走 <code>(1,2)</code> 与 <code>(0,1)</code>。因此<strong>覆盖所有结点必然覆盖所有 8 条边</strong>，本图上 NC 与 EC <strong>等价</strong>（这是退化情形，不是一般规律）。</li>
@@ -235,7 +235,7 @@
 <tr>
 <td><code>t_2</code></td>
 <td><code>[0,1,2,3,4,2,3,4,2,5,7]</code></td>
-<td><code>[3,4]</code>（<code>s=7le 10</code>）</td>
+<td><code>[3,4]</code>（<code>s=7≤ 10</code>）</td>
 <td>0</td>
 <td>#1, #4, #5, #6, #8</td>
 </tr>
@@ -300,7 +300,7 @@
 <h2>Q2(b)（8 分）数据流覆盖</h2>
 <h3>标答</h3>
 <p><strong>(i)（1.5 分）</strong></p>
-<pre><code>def(r)=\0, 4\, use(r)=\4, 6\
+<pre><code>def(r)=0, 4, use(r)=4, 6
 </code></pre>
 <p>DU pairs（<code>r</code>）：<code>(0,4), (0,6), (4,4), (4,6)</code> —— 共 <strong>4</strong> 对。</p>
 <blockquote>
@@ -335,7 +335,7 @@
 </table>
 <blockquote>
 <p>为什么 <code>(0,6)</code> 有两条：从 0 到 6 有两条<strong>def-clear</strong>（不重定义 <code>r</code>）的 simple path —— 循环零次（2→6）与"第一轮就 break"（2→3→6，3 是 <code>x[i] &lt; 0</code> 的 true 支）。
-为什么 <code>(4,4)</code> 只有一条：从 4 出发、不经 6（6 是终结点，出去就回不来）、又要在回到 4 之前保持简单，唯一走法是 <code>4to5to2to3to4</code>；若从 4 经 5→2 直接退出（→6）就再也到不了 4。<code>[4,5,2,3,4]</code> 既 simple 又 def-clear。
+为什么 <code>(4,4)</code> 只有一条：从 4 出发、不经 6（6 是终结点，出去就回不来）、又要在回到 4 之前保持简单，唯一走法是 <code>4→5→2→3→4</code>；若从 4 经 5→2 直接退出（→6）就再也到不了 4。<code>[4,5,2,3,4]</code> 既 simple 又 def-clear。
 为什么 <code>[0,1,2,3,4]</code> 不能延伸到 6：再走 4→5→2 会重访 2，破坏 simple。</p>
 </blockquote>
 <p><strong>(iii)（3 分）</strong></p>
@@ -421,7 +421,7 @@
 </tbody>
 </table>
 <blockquote>
-<p><code>q_4</code> 的走法：<code>x[0]=2ge 0</code> → <code>r=2</code>，<code>i=1</code>；<code>x[1]=-5&lt;0</code> → <strong>break</strong> → 直接到 6。</p>
+<p><code>q_4</code> 的走法：<code>x[0]=2≥ 0</code> → <code>r=2</code>，<code>i=1</code>；<code>x[1]=-5&lt;0</code> → <strong>break</strong> → 直接到 6。</p>
 </blockquote>
 <p><strong>(iv)（1 分）</strong></p>
 <pre><code>ADUP Longrightarrow AUC Longrightarrow ADC
@@ -505,7 +505,7 @@
 </tr>
 </tbody>
 </table>
-<pre><code>statement coverage=(3)/(3)=100.0\%
+<pre><code>statement coverage=(3)/(3)=100.0%
 </code></pre>
 <p><strong>2. Branch (decision) coverage</strong>：只有 1 个判定（<code>if</code>）。</p>
 <table>
@@ -526,7 +526,7 @@
 </tr>
 </tbody>
 </table>
-<pre><code>branch coverage=(2)/(2)=100.0\%
+<pre><code>branch coverage=(2)/(2)=100.0%
 </code></pre>
 <p><strong>3. Condition coverage</strong>（三个原子子句，忽略短路，各按输入真值计一次）</p>
 <table>
@@ -567,13 +567,13 @@
 </tr>
 </tbody>
 </table>
-<pre><code>condition coverage=(5)/(6)=83.3\%
+<pre><code>condition coverage=(5)/(6)=83.3%
 </code></pre>
 <p><strong>(b)（1 分）</strong></p>
 <ul>
 <li><strong>branch coverage 只看整个谓词的真假</strong>：它只要求 <code>if</code> 一次为 true、一次为 false。<strong>复合谓词可以在"某个子句从不取某个值"的情况下整体仍取到 true 与 false</strong>，所以 branch <strong>不蕴含</strong> condition。</li>
 <li>本程序缺的是 <code>c_2</code> = <code>member</code> 的 <strong>false</strong>：<code>t_1</code>–<code>t_3</code> 中 <code>member</code> 全是 <code>true</code>。</li>
-<li>补法：加一条 <code>canBorrow(20, false, 2)</code>（<code>c_1</code>=T, <code>c_2</code>=F, <code>c_3</code>=T，谓词为 false ⇒ 仍走 <code>return false</code>，statement/branch 保持 100%），condition 即达 <code>6/6=100\%</code>。</li>
+<li>补法：加一条 <code>canBorrow(20, false, 2)</code>（<code>c_1</code>=T, <code>c_2</code>=F, <code>c_3</code>=T，谓词为 false ⇒ 仍走 <code>return false</code>，statement/branch 保持 100%），condition 即达 <code>6/6=100%</code>。</li>
 </ul>
 <p><strong>(c)（1 分）</strong></p>
 <ul>
@@ -603,7 +603,7 @@
 <tr>
 <td>(a)-3</td>
 <td>2</td>
-<td>三条子句的取值表 1.25（每行约 0.4）；<code>5/6</code>、<code>83.3\%</code> 0.75</td>
+<td>三条子句的取值表 1.25（每行约 0.4）；<code>5/6</code>、<code>83.3%</code> 0.75</td>
 </tr>
 <tr>
 <td>(b)</td>
@@ -640,19 +640,19 @@
 <tr>
 <td><code>s_1</code> <code>new Interval(0,10)</code></td>
 <td><strong>legal</strong></td>
-<td>满足隐式前置条件 <code>lole hi</code></td>
+<td>满足隐式前置条件 <code>lo≤ hi</code></td>
 <td>新对象进仓库 <code>C</code>；生成回归断言</td>
 </tr>
 <tr>
 <td><code>s_2</code> <code>new Interval(7,3)</code></td>
 <td><strong>illegal</strong></td>
-<td>违反隐式前置条件 <code>lole hi</code>（<code>7&gt;3</code>）</td>
+<td>违反隐式前置条件 <code>lo≤ hi</code>（<code>7&gt;3</code>）</td>
 <td><strong>丢弃</strong>（prune），否则会产生 <strong>spurious failure</strong>（假阳性：把"合法但未文档化"的调用当 bug）</td>
 </tr>
 <tr>
 <td><code>s_3</code> <code>i1.shift(4)</code> → <code>[4,14]</code></td>
 <td><strong>legal</strong></td>
-<td><code>4le 14</code>，且与新对象不等价</td>
+<td><code>4≤ 14</code>，且与新对象不等价</td>
 <td>进 <code>C</code>；序列可继续加长</td>
 </tr>
 <tr>
@@ -664,7 +664,7 @@
 <tr>
 <td><code>s_5</code> <code>i1.intersect(new Interval(2,6))</code> → <code>[2,6]</code></td>
 <td><strong>legal</strong></td>
-<td><code>max(0,2)=2le min(10,6)=6</code></td>
+<td><code>max(0,2)=2≤ min(10,6)=6</code></td>
 <td>进 <code>C</code></td>
 </tr>
 </tbody>
@@ -760,7 +760,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td><strong>true</strong>（<code>2≠ 3</code>）</td>
 </tr>
 <tr>
-<td><code>ycdot x = 2cdot 5=10&gt;100</code></td>
+<td><code>y· x = 2· 5=10&gt;100</code></td>
 <td><strong>false</strong></td>
 </tr>
 <tr>
@@ -774,17 +774,17 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </tbody>
 </table>
 <p><strong>符号路径条件</strong>（原子式合取，按实际走过的分支取真/取反）：</p>
-<pre><code>PC=biglangle f(X)&gt;0, Y≠ 3, ¬(Ycdot X&gt;100) bigrangle
+<pre><code>PC=⟨ f(X)&gt;0, Y≠ 3, ¬(Y· X&gt;100) ⟩
 </code></pre>
-<p>在 <code>(X,Y)=(5,2)</code> 下取值为 <code>langle T,T,Frangle</code>；等价于整条式 <code>¬big(f(X)&gt;0 ∧ Y≠3 ∧ Ycdot X&gt;100big)</code>。</p>
+<p>在 <code>(X,Y)=(5,2)</code> 下取值为 <code>⟨ T,T,F⟩</code>；等价于整条式 <code>¬(f(X)&gt;0 ∧ Y≠3 ∧ Y· X&gt;100)</code>。</p>
 <p><strong>(b)（3 分）</strong></p>
 <ul>
-<li><strong>取反哪一个</strong>：取反<strong>最后一个被求值的分支判定</strong>，即 <code>¬(Ycdot X&gt;100) longrightarrow (Ycdot X&gt;100)</code>，并<strong>保留前缀</strong> <code>f(X)&gt;0 ∧ Y≠ 3</code>。</li>
+<li><strong>取反哪一个</strong>：取反<strong>最后一个被求值的分支判定</strong>，即 <code>¬(Y· X&gt;100) longrightarrow (Y· X&gt;100)</code>，并<strong>保留前缀</strong> <code>f(X)&gt;0 ∧ Y≠ 3</code>。</li>
 <li>理由：① 前缀与种子执行的路径<strong>共享很长的前缀</strong>，因此前缀已被具体输入满足，新路径<strong>最可能可行</strong>；② 取反靠后的判定，改动只影响最后一个分支，搜索代价最小。（若取反靠前的判定，前缀之外的约束会全部作废，新路径常常不可达。）</li>
 <li><strong>为什么 <code>X</code> 可以保持 5</strong>：<code>f(X)</code> 是<strong>非线性/外部函数</strong>，线性求解器无法处理；但本次具体执行已经<strong>证明</strong> <code>f(5)=5&gt;0</code> 为真。concolic 的做法是 <strong>concretization</strong>：把这个子表达式用本次执行的<strong>实际返回值</strong>替换，<code>f(X)</code> 降级成常量 <code>5</code>，前缀约束自动满足。</li>
 <li><strong>剩余约束与解</strong>：</li>
 </ul>
-<pre><code>5cdot Y&gt;100 Longrightarrow Y&gt;20 Longrightarrow Y_min=21
+<pre><code>5· Y&gt;100 Longrightarrow Y&gt;20 Longrightarrow Y_min=21
 </code></pre>
 <p><strong>(c)（2 分）</strong> 新输入 <strong><code>bar(5, 21)</code></strong>，逐步回放：</p>
 <table>
@@ -812,7 +812,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <td>T</td>
 </tr>
 <tr>
-<td><code>ycdot x</code></td>
+<td><code>y· x</code></td>
 <td><code>21× 5=105</code></td>
 <td><code>105&gt;100</code> ⇒ <strong>T</strong></td>
 </tr>
@@ -825,10 +825,10 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </table>
 <p>⇒ <code>assert false</code> <strong>被执行 ⇒ 断言失败</strong>，两个测试（<code>(5,2)</code>、<code>(5,21)</code>）就抓到了这个 bug。</p>
 <p><strong>(d)（4 分）</strong></p>
-<p><strong>1. 取反第一个原子条件</strong>（要求 <code>f(X)le 0</code>）：</p>
-<pre><code>X^2-4Xle 0iff X(X-4)le 0iff 0le Xle 4
+<p><strong>1. 取反第一个原子条件</strong>（要求 <code>f(X)≤ 0</code>）：</p>
+<pre><code>X^2-4X≤ 0iff X(X-4)≤ 0iff 0≤ X≤ 4
 </code></pre>
-<p>取 <code>X=2</code>（<code>Y</code> 任意，如 2）：<code>w=f(2)=4-8=-4le 0</code> ⇒ 外层 <code>if</code> 为假 ⇒ 直接 <code>return -4+2=-2</code>，<strong>永远不可能触发断言</strong>。</p>
+<p>取 <code>X=2</code>（<code>Y</code> 任意，如 2）：<code>w=f(2)=4-8=-4≤ 0</code> ⇒ 外层 <code>if</code> 为假 ⇒ 直接 <code>return -4+2=-2</code>，<strong>永远不可能触发断言</strong>。</p>
 <p>说明的性质：
 - <strong>取反得到的路径"可行"≠"有用的路径"</strong>：新输入能执行，但它通不到目标点；concolic 只保证"覆盖新路径"，不保证"覆盖目标语句"。
 - 因此需要<strong>选择取反哪个分支</strong>的启发式（通常从最后一个判定往前逐个尝试），以及把"目标导向"的搜索（fitness / 覆盖率）与 concolic 结合。
@@ -898,7 +898,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>(d)</td>
 <td>4</td>
-<td>第 1 问 2（解出 <code>0le Xle4</code> <strong>1</strong>，验证不触发 <strong>0.5</strong>，说明性质 <strong>0.5</strong>）；第 2 问四条局限各 0.5</td>
+<td>第 1 问 2（解出 <code>0≤ X≤4</code> <strong>1</strong>，验证不触发 <strong>0.5</strong>，说明性质 <strong>0.5</strong>）；第 2 问四条局限各 0.5</td>
 </tr>
 </tbody>
 </table>
@@ -906,7 +906,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <ol>
 <li><strong>把三个原子条件整体取反</strong>（<code>¬(f(X)&gt;0∧ Y≠3∧ YX&gt;100)</code> 直接取反）——那得到的是"原路径的补"，几乎不可达。concolic 只取反<strong>一个</strong>判定，保留前缀。</li>
 <li><strong>取反错条件</strong>：取反 <code>f(X)&gt;0</code>（第一个），得到 <code>X∈[0,4]</code>，这条路根本到不了断言 —— 本题的正确答案是取反最后一个。</li>
-<li><strong>给一个违反前缀的解</strong>：例如只解 <code>Ycdot X&gt;100</code> 得 <code>X=1,Y=101</code>（<code>w=-3le0</code> 仍进不去）。<strong>必须把前缀一起满足</strong>。</li>
+<li><strong>给一个违反前缀的解</strong>：例如只解 <code>Y· X&gt;100</code> 得 <code>X=1,Y=101</code>（<code>w=-3≤0</code> 仍进不去）。<strong>必须把前缀一起满足</strong>。</li>
 <li><strong>漏写"为什么 <code>X</code> 还能是 5"</strong>：这是 concolic 的<strong>全部卖点</strong>（concretization），不写等于没答第 (b) 问的后半。</li>
 </ol>
 <hr />
@@ -944,7 +944,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </tr>
 </tbody>
 </table>
-<pre><code>f_B(T)=(5-2)+(0+0.80392+0.97567)=3+1.77959=mathbf4.77959approx 4.780
+<pre><code>f_B(T)=(5-2)+(0+0.80392+0.97567)=3+1.77959=4.77959≈ 4.780
 </code></pre>
 <p>对 <code>S</code>（<code>a=9, b=4, c=1</code>）：</p>
 <table>
@@ -973,12 +973,12 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </tr>
 </tbody>
 </table>
-<pre><code>f_B(S)=(5-2)+3×0.52381=3+1.57143=mathbf4.57143approx 4.571
+<pre><code>f_B(S)=(5-2)+3×0.52381=3+1.57143=4.57143≈ 4.571
 </code></pre>
 <p><strong>(b)（1.5 分）</strong></p>
 <ul>
 <li><strong><code>S</code> 更 fitter</strong>（<code>4.571&lt;4.780</code>）。</li>
-<li><strong><code>S</code> 覆盖 0 个分支，<code>T</code> 覆盖 1 个分支</strong> —— <code>S</code> 覆盖得更<strong>少</strong>，却更 fitter。这与"<strong>全都差一点点</strong>优于'一个满分、其余遥不可及'"的直觉<strong>完全一致</strong>：<code>T</code> 在 <code>b_3</code> 上距离 40（<code>v=0.976</code>），几乎不提供梯度；<code>S</code> 三条都只差 1（各 <code>vapprox0.524</code>）。</li>
+<li><strong><code>S</code> 覆盖 0 个分支，<code>T</code> 覆盖 1 个分支</strong> —— <code>S</code> 覆盖得更<strong>少</strong>，却更 fitter。这与"<strong>全都差一点点</strong>优于'一个满分、其余遥不可及'"的直觉<strong>完全一致</strong>：<code>T</code> 在 <code>b_3</code> 上距离 40（<code>v=0.976</code>），几乎不提供梯度；<code>S</code> 三条都只差 1（各 <code>v≈0.524</code>）。</li>
 <li>起作用的是 <strong><code>Σ_b_kd(b_k,T)</code> 距离项</strong>：<code>T</code> 的距离项和 <code>1.780</code> &gt; <code>S</code> 的 <code>1.571</code>。方法覆盖项 <code>|F|-|F_T|</code> 在这里<strong>两边相同（都 <code>=3</code>）</strong>，所以没有参与比较。</li>
 </ul>
 <p><strong>(c)（1.5 分）</strong></p>
@@ -1024,7 +1024,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <hr />
 <h2>Q7（8 分）Tarantula</h2>
 <h3>标答</h3>
-<p><strong>(a)（2 分）</strong> <code>NF=3</code>（<code>T_1,T_2,T_3</code>），<code>NS=7</code>（<code>T_4,dots,T_10</code>）。</p>
+<p><strong>(a)（2 分）</strong> <code>NF=3</code>（<code>T_1,T_2,T_3</code>），<code>NS=7</code>（<code>T_4,…,T_10</code>）。</p>
 <table>
 <thead>
 <tr>
@@ -1219,12 +1219,12 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <p><strong>(d)（0.5 分）</strong> rank 1 = <strong><code>S_5</code></strong>。因为它 <strong><code>X=1.000</code></strong>（<strong>全部</strong> 3 个失败测试都执行了它，参与率已到上限，没有扣分空间）而 <strong><code>Y=0.143</code></strong>（7 个通过测试里只有 <code>T_5</code> 执行过它，"陪跑"极少），于是分母 <code>X+Y=1.143</code> 很小 ⇒ 分数被推到 <code>0.875</code>。<strong>"只在失败里出现、很少在通过里出现"是最可疑的形状。</strong></p>
 <p><strong>(e)（1 分）</strong></p>
 <ul>
-<li><strong><code>T_5</code> 是 coincidental-correctness 的那个通过测试</strong>：它的覆盖谱是 <code>\S_1,S_2,S_3,S_4,S_5,S_6\</code>，与失败测试 <code>T_1</code>（同样覆盖 <code>\S_1,dots,S_6\</code>）<strong>完全相同</strong> —— 它执行了 <code>S_5</code> 却仍然通过。</li>
-<li>删掉 <code>T_5</code> 后：<code>NS:7to6</code>，<code>S_5</code> 的 <code>NES:1to0</code> ⇒ <code>Y=0</code>，</li>
+<li><strong><code>T_5</code> 是 coincidental-correctness 的那个通过测试</strong>：它的覆盖谱是 <code>S_1,S_2,S_3,S_4,S_5,S_6</code>，与失败测试 <code>T_1</code>（同样覆盖 <code>S_1,…,S_6</code>）<strong>完全相同</strong> —— 它执行了 <code>S_5</code> 却仍然通过。</li>
+<li>删掉 <code>T_5</code> 后：<code>NS:7→6</code>，<code>S_5</code> 的 <code>NES:1→0</code> ⇒ <code>Y=0</code>，</li>
 </ul>
-<pre><code>T(S_5)=(1/3)/(1/3+0)=mathbf1.000
+<pre><code>T(S_5)=(1/3)/(1/3+0)=1.000
 </code></pre>
-<p>（同时 <code>S_4to0.667</code>、<code>S_2to0.600</code>、<code>S_6to0.571</code> —— 真 bug 的相对优势被整体拉大，这就是幻灯片 <code>0.833to1.0</code> 的同一现象。）</p>
+<p>（同时 <code>S_4→0.667</code>、<code>S_2→0.600</code>、<code>S_6→0.571</code> —— 真 bug 的相对优势被整体拉大，这就是幻灯片 <code>0.833→1.0</code> 的同一现象。）</p>
 <h3>评分点拆解</h3>
 <table>
 <thead>
@@ -1406,17 +1406,17 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </blockquote>
 <p><strong>(c)（2 分）</strong></p>
 <ul>
-<li>killed = <code>\M_2,M_4,M_5,M_6\</code> = <strong>4</strong> 个。</li>
+<li>killed = <code>M_2,M_4,M_5,M_6</code> = <strong>4</strong> 个。</li>
 <li>有效 mutant 总数 = <code>6</code>；equivalent = <code>1</code>（<code>M_1</code>）。</li>
 </ul>
-<pre><code>MS=(#killed)/(#total-#equivalent)=(4)/(6-1)=(4)/(5)=mathbf0.800=80.0\%
+<pre><code>MS=(#killed)/(#total-#equivalent)=(4)/(6-1)=(4)/(5)=0.800=80.0%
 </code></pre>
 <ul>
 <li>理由：equivalent mutant 在数学上<strong>不可能被杀死</strong>，留在分母会使 100% 永远不可达。</li>
 <li><strong><code>M_7</code>（Deletion，<code>r = v;</code> 被删 ⇒ javac 报 "variable r might not have been initialized"）是 stillborn mutant</strong>：句法/语义上非法、<strong>编译不过</strong>，因此</li>
 <li><strong>不计入分子</strong>（它不是 killed）；</li>
 <li><strong>不计入分母</strong>（它不是合法 mutant，既非 killed 也非 alive）。</li>
-<li>此时 <code>MS</code> 仍为 <code>4/(6-1)=mathbf80.0\%</code>（<code>M_7</code> 完全不参与计算）。若错误地把 <code>M_7</code> 放进分母会得 <code>4/6=66.7\%</code>，<strong>低估</strong>测试集。</li>
+<li>此时 <code>MS</code> 仍为 <code>4/(6-1)=80.0%</code>（<code>M_7</code> 完全不参与计算）。若错误地把 <code>M_7</code> 放进分母会得 <code>4/6=66.7%</code>，<strong>低估</strong>测试集。</li>
 </ul>
 <p><strong>(d)（2 分）</strong></p>
 <p><strong>(i)</strong> 杀死 <code>M_3</code>（<code>v &gt; 11</code>）需要 <code>v=11</code>：</p>
@@ -1489,7 +1489,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tr>
 <td>(c)</td>
 <td>2</td>
-<td><code>MS=4/5=80\%</code> 且写出分子分母 <strong>1.5</strong>（不扣 equivalent 得 0.5）；<code>M_7</code> 属于 stillborn、<strong>分子分母都不计</strong> <strong>0.5</strong></td>
+<td><code>MS=4/5=80%</code> 且写出分子分母 <strong>1.5</strong>（不扣 equivalent 得 0.5）；<code>M_7</code> 属于 stillborn、<strong>分子分母都不计</strong> <strong>0.5</strong></td>
 </tr>
 <tr>
 <td>(d)</td>
@@ -1501,7 +1501,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <h3>常见错误</h3>
 <ol>
 <li><strong>把 <code>M_1</code> 标成 surviving 就完事</strong>：surviving 是"现有测试杀不死"，<strong>equivalent</strong> 是"任何测试都杀不死"，需要<strong>证明</strong>。反过来，把每个 surviving 都当成 equivalent 也是错的。</li>
-<li><strong><code>MS</code> 分母不减 equivalent</strong>：得 <code>4/6=66.7\%</code>，上限永远到不了 100%。</li>
+<li><strong><code>MS</code> 分母不减 equivalent</strong>：得 <code>4/6=66.7%</code>，上限永远到不了 100%。</li>
 <li><strong>把 stillborn 计入</strong>：<code>M_7</code> 编译不过，既不是 killed 也不是 alive，<strong>不进分母</strong>。</li>
 <li><strong><code>M_5</code> 只写被 <code>T_3</code> 杀</strong>：<code>T_2</code>（<code>v=0</code>）也会杀它（<code>r=v-1=-1</code>）。行内 OR，写漏不影响结论，但输出表若把 <code>M_5(0)</code> 算成 0 就错了。</li>
 </ol>
@@ -1549,7 +1549,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <p>逻辑关系必写一句：<strong>correct ⇒ plausible，反之不成立</strong>；plausible 集合通常比 correct 集合<strong>大几个数量级</strong>。</p>
 </blockquote>
 <p><strong>(b)（2 分）</strong> 取</p>
-<pre><code>textttavg(new int\1,2,4\texttt) 期望=7/3=2.333
+<pre><code>avg(new int1,2,4)期望=7/3=2.333
 </code></pre>
 <table>
 <thead>
@@ -1569,13 +1569,13 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </tr>
 <tr>
 <td><code>P_2</code></td>
-<td><code>7/2.0=mathbf3.500</code></td>
+<td><code>7/2.0=3.500</code></td>
 <td><strong>失败</strong></td>
 <td>分母用了常量 <code>2.0</code>（把长度当成 2）</td>
 </tr>
 <tr>
 <td><code>P_3</code></td>
-<td>长度 <code>3ne2</code> ⇒ 走 <code>s / a.length</code> = <code>7/3</code> = <code>2</code>（<strong>整数截断</strong>）⇒ <strong>2.000</strong></td>
+<td>长度 <code>3≠2</code> ⇒ 走 <code>s / a.length</code> = <code>7/3</code> = <code>2</code>（<strong>整数截断</strong>）⇒ <strong>2.000</strong></td>
 <td><strong>失败</strong></td>
 <td>只有长度 2 时才是浮点；其它长度仍被截断</td>
 </tr>
@@ -1684,7 +1684,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tbody>
 <tr>
 <td><code>[1,2,2,3]</code></td>
-<td><code>i=0</code>: <code>1ne2</code> ⇒ <code>c=1</code>；<code>i=1</code>: <code>2=2</code> ⇒ <code>c=1</code>；<code>i=2</code>: <code>2ne3</code> ⇒ <code>c=2</code> ⇒ <strong>2</strong></td>
+<td><code>i=0</code>: <code>1≠2</code> ⇒ <code>c=1</code>；<code>i=1</code>: <code>2=2</code> ⇒ <code>c=1</code>；<code>i=2</code>: <code>2≠3</code> ⇒ <code>c=2</code> ⇒ <strong>2</strong></td>
 <td><strong>3</strong></td>
 <td>少 1</td>
 </tr>
@@ -1702,7 +1702,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <li><strong>局限名称</strong>：<strong>weak logical reasoning</strong>（弱逻辑推理）。也可写 <em>insensitive to small perturbation / 模式匹配</em>（作为补充）。</li>
 <li><strong>机制</strong>：这段代码的<strong>形状</strong>是训练语料里极高频的"遍历 + 比较相邻元素 + 计数"模板，模型把它<strong>原样复现</strong>了；但正确解需要的不变式是</li>
 </ul>
-<pre><code>不同取值个数=1+#\i: nums[i]ne nums[i-1]\
+<pre><code>不同取值个数=1+#i: nums[i]≠ nums[i-1]
 </code></pre>
 <p>（第一个元素本身贡献一组），模型<strong>没有推导这个不变式</strong>，所以"形状对、语义差 1"。
 - <strong>为什么 <code>[]</code> 通过不算数</strong>：<code>[]</code> 命中的是 <code>if not nums: return 0</code> 这一句<strong>边界特判</strong>，与循环逻辑<strong>毫无关系</strong>。它只能证明"空列表处理对"，不能证明"计数对"。这正好说明 <strong>reachability ≠ correctness</strong>：代码能被执行到、结果看起来"合理"，都不等于正确；没有 oracle 就无法判定。</p>
@@ -1718,7 +1718,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 <tbody>
 <tr>
 <td><strong>Strategy 1</strong></td>
-<td><strong>任务变换</strong> <code>tto t_1,t_2,dots</code>：不改模型，改<strong>任务的表达形式</strong>，把 LLM 不擅长的事拆成它擅长的事，再用 SE 手段合成</td>
+<td><strong>任务变换</strong> <code>t→ t_1,t_2,…</code>：不改模型，改<strong>任务的表达形式</strong>，把 LLM 不擅长的事拆成它擅长的事，再用 SE 手段合成</td>
 <td>见下三步</td>
 </tr>
 <tr>
@@ -2231,7 +2231,7 @@ assertEquals(2, i1.intersect(new Interval(2, 6)).lo());  // lo = max(lo1, lo2)
 </tr>
 <tr>
 <td>Q8(c)</td>
-<td><code>MS=dfrackilledtotal-equivalent</code>；stillborn 双不计</td>
+<td><code>MS=(killed)/(total-equivalent)</code>；stillborn 双不计</td>
 </tr>
 <tr>
 <td>Q9</td>

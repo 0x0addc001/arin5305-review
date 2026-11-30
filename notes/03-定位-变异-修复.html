@@ -39,13 +39,13 @@
 <tr>
 <td><strong>(a) 覆盖矩阵 + 测试结果 → 手算 Tarantula/Ochiai 并排名</strong></td>
 <td>18 讲 p9–p22；30-Review p56–p62；21-APR p24–p26</td>
-<td><code>T=dfracNEF/NFNEF/NF+NES/NS</code>，<code>O=dfracNEF√(NF(NEF+NES))</code></td>
+<td><code>T=(NEF/NF)/(NEF/NF+NES/NS)</code>，<code>O=(NEF)/(√(NF(NEF+NES)))</code></td>
 <td>15–20 min</td>
 </tr>
 <tr>
 <td><strong>(b) 程序 + 测试集 + mutant kill 矩阵 → 手算 mutation score</strong></td>
 <td>19 讲 p4–p12、p31–p34；30-Review p64–p66</td>
-<td><code>MS=dfrac#killed#total-#equivalent</code></td>
+<td><code>MS=(#killed)/(#total-#equivalent)</code></td>
 <td>15–20 min</td>
 </tr>
 <tr>
@@ -133,7 +133,7 @@
 </blockquote>
 <h3>1.3 Tarantula 公式</h3>
 <p><strong>【幻灯片】</strong> 18 讲 p14 / 30-Review p61：</p>
-<pre><code>X=(NEF)/(NF), Y=(NES)/(NS), Tarantula=(X)/(X+Y)=(dfracNEFNF)/(dfracNEFNF+dfracNESNS)
+<pre><code>X=(NEF)/(NF), Y=(NES)/(NS), Tarantula=(X)/(X+Y)=((NEF)/(NF))/((NEF)/(NF)+(NES)/(NS))
 </code></pre>
 <ul>
 <li><code>X</code> = <em>participation in failing tests</em>（该语句在失败中被“参与”的程度）</li>
@@ -232,7 +232,7 @@
 <td>1.000</td>
 <td>1.000</td>
 <td>1/(1+1) = <strong>0.500</strong></td>
-<td><code>1/√(1cdot 6)=1/2.449</code> = <strong>0.408</strong></td>
+<td><code>1/√(1· 6)=1/2.449</code> = <strong>0.408</strong></td>
 </tr>
 <tr>
 <td>S2</td>
@@ -265,7 +265,7 @@
 <td>1.000</td>
 <td>0.600</td>
 <td>1/(1+0.6) = <strong>0.625</strong></td>
-<td><code>1/√(1cdot4)=1/2</code> = <strong>0.500</strong></td>
+<td><code>1/√(1·4)=1/2</code> = <strong>0.500</strong></td>
 </tr>
 <tr>
 <td>S5</td>
@@ -298,7 +298,7 @@
 <td><strong>1.000</strong></td>
 <td><strong>0.200</strong></td>
 <td><strong>1/(1+0.2) = 1/1.2 = 0.833</strong></td>
-<td><code>1/√(1cdot 2)=1/1.414</code> = <strong>0.707</strong></td>
+<td><code>1/√(1· 2)=1/1.414</code> = <strong>0.707</strong></td>
 </tr>
 <tr>
 <td>S8</td>
@@ -432,7 +432,7 @@
 1. <strong><code>NEF=1=NF</code></strong>：唯一的失败测试 R5 执行了它 ⇒ <code>X=1</code>，已经是 <code>X</code> 的上限，没有扣分空间。
 2. <strong><code>NES=1</code> 很小</strong>：5 个通过测试里只有 <strong>R1</strong> 执行它 ⇒ <code>Y=1/5=0.2</code> 很小。
    - R1 (1,1,2) 和 R5 (1,0,2) 走的是<strong>完全相同的路径</strong>（<code>y&lt;z</code> ✅ → <code>x&lt;y</code> ❌ → <code>x&lt;z</code> ✅ → 第 7 行），覆盖向量一模一样，只因为 <code>y=1</code> 恰好让 <code>m=y</code> 得到正确答案而 pass。这就是 <strong>coincidental correctness</strong>（p17）：<em>“a faulty statement is executed but does not lead to a failure”</em>。
-3. 于是 <code>T = (满分 X)/(满分 X+很小的 Y)to</code> 接近 1。对比 S6（<code>NES=2</code>，<code>T=0.714</code>）和 S4（<code>NES=3</code>，<code>T=0.625</code>）：<strong>同样是 <code>X=1</code>，谁“陪跑”的通过测试更少，谁分更高</strong>。</p>
+3. 于是 <code>T = (满分 X)/(满分 X+很小的 Y)→</code> 接近 1。对比 S6（<code>NES=2</code>，<code>T=0.714</code>）和 S4（<code>NES=3</code>，<code>T=0.625</code>）：<strong>同样是 <code>X=1</code>，谁“陪跑”的通过测试更少，谁分更高</strong>。</p>
 <p><strong>这张表还解释了 Tarantula 的两个结构性缺陷【我的补充】</strong>
 - 被所有测试执行的行（S1/S2/S3/S13）永远得 <code>(1)/(1+1)=0.5</code>，<strong>既不能升也不能降</strong>，构成一大片并列平台（这里 4 条并列）。
 - 只要 <code>NEF=NF</code> 且 <code>NES=0</code>，分数就是 1.0（上限）；所以“只有失败测试执行过”的语句最容易误报（见 §6 模拟题 Q1）。</p>
@@ -498,17 +498,17 @@
 </tr>
 <tr>
 <td><strong>Tarantula</strong></td>
-<td><code>dfracNFS/NFNFS/NF+NSS/NS</code></td>
+<td><code>(NFS/NF)/(NFS/NF+NSS/NS)</code></td>
 <td><strong>SemFix</strong> [ICSE13]、MutRepair、<strong>Prophet</strong>（继承 SPR 的 FL 设置）</td>
 </tr>
 <tr>
 <td><strong>Ochiai</strong></td>
-<td><code>dfracNFS√(NFcdot(NFS+NSS))</code></td>
+<td><code>(NFS)/(√(NF·(NFS+NSS)))</code></td>
 <td>SearchRepair、Relifix、ASTOR、Nopol</td>
 </tr>
 <tr>
 <td><strong>Jaccard</strong></td>
-<td><code>dfracNFSNF+NSS</code></td>
+<td><code>(NFS)/(NF+NSS)</code></td>
 <td>Angelix [ICSE16]</td>
 </tr>
 </tbody>
@@ -520,7 +520,7 @@
 </ul>
 <h3>1.8 Coincidental correctness：怎样把 0.833 推到 1.0（p17–p19）</h3>
 <p><strong>定义【幻灯片】</strong> p17：<em>“Occurs when a faulty statement is executed but does not lead to a failure.”</em> 本例中 R1 就是：执行了 S7，但 <code>y=1</code> 恰好等于中间值。</p>
-<p><strong>p18 的修法：ignore successful runs identical to the failing tests（<code>NS:5to4</code>）</strong></p>
+<p><strong>p18 的修法：ignore successful runs identical to the failing tests（<code>NS:5→4</code>）</strong></p>
 <ul>
 <li>删掉的是 <strong>R1</strong>，因为它的覆盖谱与失败 run R5 <strong>完全相同</strong>（两者都覆盖 S1,S2,S3,S4,S6,S7,S13）。</li>
 <li>重新计算（<code>NF=1,NS=4</code>）：</li>
@@ -572,7 +572,7 @@
 </tbody>
 </table>
 <p>⇒ <strong>p18 的两个箭头 0.8 与 1.0 完全可复现</strong>：0.714→0.8（S6）、0.833→1.0（S7）。同时注意 S4 从 0.625 变成 0.667（幻灯片省略了这个箭头），说明“删掉 coincidentally-correct 的 run”会<strong>整体抬高真 bug 的相对优势</strong>。</p>
-<p><strong>p19 的修法：use successful runs most similar to the failing tests（<code>NS:5to1</code>）</strong></p>
+<p><strong>p19 的修法：use successful runs most similar to the failing tests（<code>NS:5→1</code>）</strong></p>
 <ul>
 <li>原则【幻灯片】：<em>“Successful runs do not equally contribute to fault localization.”</em> 只保留<strong>与失败测试最相似</strong>的那 1 个通过测试。</li>
 <li>结果：<code>Y</code> 的分母变小、但 <code>NES</code> 也变小，分数向两个极端分化 —— 幻灯片给出 <strong>→0.5</strong>（只被 1 个通过测试覆盖的公共前缀行：<code>1/(1+1)=0.5</code>）与 <strong>→1.0</strong>（<code>NES=0</code> 的 bug 行）。</li>
@@ -636,7 +636,7 @@
 </tr>
 <tr>
 <td><strong>killed / dead mutant</strong></td>
-<td><code>exists t: output(P,t)≠output(m,t)</code></td>
+<td><code>∃ t: output(P,t)≠output(m,t)</code></td>
 </tr>
 <tr>
 <td><strong>alive (surviving) mutant</strong></td>
@@ -660,7 +660,7 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Mutation Coverage (MC)【幻灯片】</strong> 19 讲 p7：<code>forall m∈ M</code>，TR 恰好包含一个要求 —— <strong>kill <code>m</code></strong>。</p>
+<p><strong>Mutation Coverage (MC)【幻灯片】</strong> 19 讲 p7：<code>∀ m∈ M</code>，TR 恰好包含一个要求 —— <strong>kill <code>m</code></strong>。</p>
 <p><strong>Mutation Score（mutation adequacy）</strong></p>
 <pre><code>boxedMS=(#killed mutants)/(#total mutants-#equivalent mutants)
 </code></pre>
@@ -715,16 +715,16 @@
 </tr>
 <tr>
 <td>Propagation</td>
-<td><code>(B&lt;A)=false</code>，即 <code>Bge A</code>（跳过后面那句 <code>minVal = B</code>，否则被覆盖掉）</td>
+<td><code>(B&lt;A)=false</code>，即 <code>B≥ A</code>（跳过后面那句 <code>minVal = B</code>，否则被覆盖掉）</td>
 </tr>
 <tr>
 <td><strong>Full test spec</strong></td>
-<td><code>true∧(A≠ B)∧(Bge A)equiv (B&gt;A)</code></td>
+<td><code>true∧(A≠ B)∧(B≥ A)≡ (B&gt;A)</code></td>
 </tr>
 </tbody>
 </table>
 <p>⇒ <strong><code>(A=5,B=3)</code> weakly kills mutant 1，但不 strongly kill</strong>：mutant 先算 <code>minVal=3</code>（感染发生：<code>3≠5</code>），但随后 <code>if (3&lt;5)</code> 成立又把 <code>minVal</code> 赋成 <code>B=3</code>，原程序同样返回 3 ⇒ <strong>感染被“同一语句的后续赋值”抹平，无法传播</strong>。</p>
-<p><strong>例 2（p12，isEven 的 <code>Delta4</code>）</strong></p>
+<p><strong>例 2（p12，isEven 的 <code>Δ4</code>）</strong></p>
 <pre><code class="language-java">1  boolean isEven (int X) {
 3     if (X &lt; 0)  X = 0 - X;
 ∆4               X = 0;            // mutant：把 X = 0 - X 换成 X = 0
@@ -733,7 +733,7 @@
 </code></pre>
 <ul>
 <li>Reachability: <code>X&lt;0</code>；Infection: <code>X≠ 0</code>；Propagation: 奇偶性必须真的改变，即 <strong><code>X</code> 是奇数</strong></li>
-<li><code>X=-6</code>：weak kill ✅（执行完第 4 行，状态 <code>-6to0</code> 不同）；<strong>strong kill ❌</strong>（<code>-6</code> 与 <code>0</code> 都是偶数，返回值都是 <code>true</code>）</li>
+<li><code>X=-6</code>：weak kill ✅（执行完第 4 行，状态 <code>-6→0</code> 不同）；<strong>strong kill ❌</strong>（<code>-6</code> 与 <code>0</code> 都是偶数，返回值都是 <code>true</code>）</li>
 <li>想 strong kill：取 <code>X=-3</code>（mutant 返回 true，原程序返回 false）</li>
 </ul>
 <blockquote>
@@ -859,7 +859,7 @@
 </tbody>
 </table>
 <p><strong>∆3 为什么等价【幻灯片】p11</strong>：
-- Infection 条件：<code>(B&lt;A)≠(B&lt;textttminVal)</code>
+- Infection 条件：<code>(B&lt;A)≠(B&lt;minVal)</code>
 - 但前一句是 <code>minVal = A;</code>，代入 ⇒ <code>(B&lt;A)≠(B&lt;A)</code>，<strong>恒为假</strong>
 - ⇒ 不存在能杀死它的输入 ⇒ <strong>equivalent mutant</strong>，必须从 MS 的分母中剔除。</p>
 <h3>2.5 【核心】APR 视角的 5 类 AST 级算子（30-Review p64–p66 / 21-APR p30–p36）</h3>
@@ -982,7 +982,7 @@
 <td>删掉 <code>else return "Foo!";</code></td>
 <td><strong>Deletion</strong></td>
 <td>否（但<strong>编译不过</strong>）</td>
-<td><strong>stillborn mutant</strong>：<code>ile 0</code> 时无返回值 ⇒ 不计入 <code>M</code></td>
+<td><strong>stillborn mutant</strong>：<code>i≤ 0</code> 时无返回值 ⇒ 不计入 <code>M</code></td>
 </tr>
 <tr>
 <td><strong>M9</strong></td>
@@ -998,12 +998,12 @@
 - <strong>M2 必须用 <code>i=0</code> 才能杀</strong>：这是 mutation testing 逼出<strong>边界值测试</strong>的经典例子（condition boundary）。
 - <strong>M8/M9 是 stillborn</strong>：编译不过，<strong>不进统计</strong>；APR 里靠“validation by tests / 编译检查”过滤掉。</p>
 <h3>2.7 【核心】mutation score 计算题模板</h3>
-<p><strong>给定</strong>：程序 <code>P</code>、测试集 <code>T=\t_1..t_n\</code>、mutant 集 <code>M=\m_1..m_k\</code>。分四步：</p>
+<p><strong>给定</strong>：程序 <code>P</code>、测试集 <code>T=t_1..t_n</code>、mutant 集 <code>M=m_1..m_k</code>。分四步：</p>
 <ol>
 <li><strong>建 kill 矩阵</strong>：行 = mutant，列 = test，格 = 该 test 是否<strong>强杀</strong>该 mutant（输出不同 / 抛异常 / 超时）。</li>
 <li><strong>标等价</strong>：把能<strong>证明</strong>与原程序等价的 mutant 标为 <code>E</code>，从分母剔除（说不出证明的，只能标 <code>surviving</code>）。</li>
 <li><strong>逐行看 OR</strong>：只要<strong>至少一个</strong> test 杀死，该 mutant 就记 killed（不是所有 test 都要杀）。</li>
-<li><strong>算分</strong>：<code>MS=dfrac#killed#total-#equivalent</code>；若为 1.0 以下，指出<strong>哪个 surviving mutant 需要什么输入</strong>。</li>
+<li><strong>算分</strong>：<code>MS=(#killed)/(#total-#equivalent)</code>；若为 1.0 以下，指出<strong>哪个 surviving mutant 需要什么输入</strong>。</li>
 </ol>
 <p><strong>【我的补充】完整算例</strong>（与 §6 Q2 的 Min 例题互补，这里用另一个程序演示“如何改进测试集”）</p>
 <pre><code class="language-java">1  public static int maxOf(int[] a) {
@@ -1113,10 +1113,10 @@
 </tr>
 </tbody>
 </table>
-<pre><code>MS=(7)/(9-1)=(7)/(8)=0.875=87.5\%
+<pre><code>MS=(7)/(9-1)=(7)/(8)=0.875=87.5%
 </code></pre>
-<p><strong>（错答案对照）</strong> <code>7/9=77.8\%</code>（把等价 M4 算进分母）；<code>8/9=88.9\%</code>（把等价 M4 算成 killed）。</p>
-<p><strong>M5 为什么活？</strong> 初值取最后一个元素：<code>t1</code> 得 3（恰好最大值）、<code>t2</code> 得 <code>-9</code> 但循环把 <code>-2</code> 修回来、<code>t3</code> 单元素。⇒ <strong>要杀 M5，需要“最大值在第 0 位、末位很小”的数组</strong>：<code>[9,5,1]to 9</code>：mutant 取 <code>m=1</code>，<code>5&gt;1⇒ m=5</code>，<code>1&gt;5</code> 假 ⇒ 返回 5 ≠ 9 ⇒ <strong>killed</strong>。补上 <code>t4</code> 后 <code>MS=8/8=100\%</code>。
+<p><strong>（错答案对照）</strong> <code>7/9=77.8%</code>（把等价 M4 算进分母）；<code>8/9=88.9%</code>（把等价 M4 算成 killed）。</p>
+<p><strong>M5 为什么活？</strong> 初值取最后一个元素：<code>t1</code> 得 3（恰好最大值）、<code>t2</code> 得 <code>-9</code> 但循环把 <code>-2</code> 修回来、<code>t3</code> 单元素。⇒ <strong>要杀 M5，需要“最大值在第 0 位、末位很小”的数组</strong>：<code>[9,5,1]→ 9</code>：mutant 取 <code>m=1</code>，<code>5&gt;1⇒ m=5</code>，<code>1&gt;5</code> 假 ⇒ 返回 5 ≠ 9 ⇒ <strong>killed</strong>。补上 <code>t4</code> 后 <code>MS=8/8=100%</code>。
 <strong>（评分点：必须点明“加什么输入、为什么它能杀”——只说“多加测试”不得分。）</strong></p>
 <h3>2.8 mutation testing 的用途（四条）</h3>
 <ol>
@@ -1145,7 +1145,7 @@
 </tr>
 <tr>
 <td><strong>selective mutation（选择性算子）</strong></td>
-<td>只保留“有效算子集”<code>O=\o_1,o_2,…\</code>：为它设计的测试能以极高概率杀掉其余算子产生的 mutant</td>
+<td>只保留“有效算子集”<code>O=o_1,o_2,…</code>：为它设计的测试能以极高概率杀掉其余算子产生的 mutant</td>
 <td>19 讲 p19</td>
 </tr>
 <tr>
@@ -1213,11 +1213,11 @@
 - <strong>Crossover operator</strong>：两个 candidate 交叉产生<code>C_1,C_2</code>⇒ 本质是<strong>遗传编程 (Genetic Programming)</strong>
 - 流程：<em>“Generate and select a large set of fix candidates by applying mutation and crossover operators. Select fixes using the fitness function.”</em>
 - <strong>Fitness【幻灯片】</strong>：</p>
-<pre><code>Fitness(P)=W_negTcdotNum_negT+W_posTcdotNum_posT
+<pre><code>Fitness(P)=W_negT·Num_negT+W_posT·Num_posT
 </code></pre>
-<p>读法：<code>\text{Num}_{posT}</code>= <strong>通过的测试数</strong>，<code>\text{Num}_{negT}</code>= <strong>失败的测试数</strong>；<strong>通过越多、失败越少 ⇒ fitness 越高</strong>（预期<code>W_{negT}</code>为负权重，幻灯片未展开符号）。
+<p>读法：<span class="math">Num_posT</span>= <strong>通过的测试数</strong>，<span class="math">Num_negT</span>= <strong>失败的测试数</strong>；<strong>通过越多、失败越少 ⇒ fitness 越高</strong>（预期<code>W_{negT}</code>为负权重，幻灯片未展开符号）。
 - <strong>性能</strong>：号称 55/105 → 实际<strong>只有 2 个正确</strong>；原因：<em>“Documented test suites of open-source projects are often weak.”</em>（→ overfitting）
-- <strong>FaultLoc FL 函数</strong>（p25）：<code>NSS=0\wedge NFS&gt;0</code>时给 1，否则 0.1 —— 极粗，正是 GenProg 系列的默认。</p>
+- <strong>FaultLoc FL 函数</strong>（p25）：<span class="math">NSS=0∧ NFS&gt;0</span>时给 1，否则 0.1 —— 极粗，正是 GenProg 系列的默认。</p>
 <h3>3.4 SPR（条件修复 + 搜索空间）[Long et al., ESEC/FSE15]</h3>
 <p><strong>三个修复模板【幻灯片】</strong> 21-APR p44：</p>
 <table>
@@ -1232,7 +1232,7 @@
 <tr>
 <td>1</td>
 <td>Tighten / Loosen a condition</td>
-<td><code>if (cond)</code> → <code>if (cond &amp;&amp; abstract_cond())</code> / <code>if (cond \|\| abstract_cond())</code></td>
+<td><code>if (cond)</code> → <code>if (cond &amp;&amp; abstract_cond())</code> / <code>if (cond ‖‖ abstract_cond())</code></td>
 </tr>
 <tr>
 <td>2</td>
@@ -1249,7 +1249,7 @@
 <p><strong>工作原理【幻灯片】</strong> p45–p46：
 1. 造一个带<strong>抽象条件</strong> <code>_abst_cond()</code> 的模板补丁；
 2. 符号执行时把 <code>_abst_cond()</code> <strong>初值设为 0</strong>，并在每次调用时<strong>记录当时的变量值</strong>；
-3. 若执行 fail ⇒ <strong>翻转</strong>该次取值（<code>0\to1</code>）再跑（幻灯片表格中的 <code>0→1</code> 与 <code>F→P</code>）；
+3. 若执行 fail ⇒ <strong>翻转</strong>该次取值（<span class="math">0→1</span>）再跑（幻灯片表格中的 <code>0→1</code> 与 <code>F→P</code>）；
 4. 用记录下来的变量取值<strong>合成具体条件</strong>。</p>
 <p><strong>例题（p46，<code>memcpy</code> 的 null/尺寸 bug）</strong></p>
 <pre><code class="language-c">void foo(...) 
@@ -1312,7 +1312,7 @@
 </blockquote>
 <h3>3.5 SemFix：符号执行 + 约束求解合成 RHS [Nguyen et al., ICSE13]</h3>
 <p><strong>核心思想【幻灯片】</strong> p47：把一个表达式<strong>当作函数</strong>来处理，修复只有两种形态：
--<code>x = F_{buggy}(\dots) \Rightarrow x = F_{fixed}(\dots)</code>-<code>if(F_{buggy}\dots) \Rightarrow if(F_{fixed}\dots)</code>-<code>F</code>的<strong>参数 = 所有可访问变量</strong>（本例即<code>a,b,c</code>）</p>
+-<span class="math">x = F_buggy(…) ⇒ x = F_fixed(…)</span>-<span class="math">if(F_buggy…) ⇒ if(F_fixed…)</span>-<code>F</code>的<strong>参数 = 所有可访问变量</strong>（本例即<code>a,b,c</code>）</p>
 <p><strong>合成模板的层级（p49，按偏好降序，先试简单再试复杂）</strong></p>
 <table>
 <thead>
@@ -1430,7 +1430,7 @@
 </table>
 <p><strong>Step 2：在可疑语句处做符号执行，沿路径收集约束</strong></p>
 <p>第 7 行的分支是 <code>bias &gt; c</code>，而修好之后 <code>bias = F(a,b,c)</code>，因此：</p>
-<pre><code>输出=1 iff F(a,b,c)&gt;c, 输出=0 iff F(a,b,c)le c
+<pre><code>输出=1 iff F(a,b,c)&gt;c, 输出=0 iff F(a,b,c)≤ c
 </code></pre>
 <p>逐测试把<strong>具体输入</strong>代进去（这就是 “symbolic execution of suspicious statement” 的含义：路径条件 + 具体输入）：</p>
 <table>
@@ -1445,7 +1445,7 @@
 <tr>
 <td>1</td>
 <td>0</td>
-<td><code>F(1,0,100)\le 100</code></td>
+<td><span class="math">F(1,0,100)≤ 100</span></td>
 </tr>
 <tr>
 <td>2</td>
@@ -1465,26 +1465,26 @@
 <tr>
 <td>5</td>
 <td>0</td>
-<td><code>F(0,0,10)\le 10</code></td>
+<td><span class="math">F(0,0,10)≤ 10</span></td>
 </tr>
 </tbody>
 </table>
 <p>幻灯片上把前三条连写为（p48）：</p>
-<pre><code>F(1,0,100)le 100 ∧ F(1,11,110)&gt;110 ∧ F(1,-20,60)&gt;60
+<pre><code>F(1,0,100)≤ 100 ∧ F(1,11,110)&gt;110 ∧ F(1,-20,60)&gt;60
 </code></pre>
-<p>（30-Review p69 又补上<code>\wedge\ F(0,100,50)&gt;50\ \wedge\ F(0,0,10)\le 10</code>）</p>
+<p>（30-Review p69 又补上<span class="math">∧ F(0,100,50)&gt;50 ∧ F(0,0,10)≤ 10</span>）</p>
 <p><strong>Step 3：按模板层级求解</strong></p>
 <ul>
-<li><strong>Level 1（常量）</strong>：<code>F=k</code>⇒<code>k\le100\wedge k&gt;110</code>⇒ <strong>UNSAT</strong>，升级模板。</li>
+<li><strong>Level 1（常量）</strong>：<code>F=k</code>⇒<span class="math">k≤100∧ k&gt;110</span>⇒ <strong>UNSAT</strong>，升级模板。</li>
 <li><strong>Level 2（<code>b</code> 的线性式）</strong>：设<code>F=b+k</code>，逐条代入（先只用前四条，即幻灯片 p48 实际列出的那几条）：
- -<code>0+k\le100 \Rightarrow k\le100</code>（Test 1）
- -<code>11+k&gt;110 \Rightarrow k&gt;99</code>（Test 2）
- -<code>-20+k&gt;60 \Rightarrow k&gt;80</code>（Test 4）
- -<code>100+k&gt;50 \Rightarrow</code>恒成立（Test 3）
- ⇒<code>99&lt;k\le100</code>，<code>k</code>取整数 ⇒<code>\boxed{k=100}</code>- （<strong>若把 Test 5 也纳入</strong>：<code>0+k\le10\Rightarrow k\le10</code>，与<code>k&gt;99</code><strong>冲突 ⇒ UNSAT</strong>，见 Step 4）</li>
+ -<span class="math">0+k≤100 ⇒ k≤100</span>（Test 1）
+ -<span class="math">11+k&gt;110 ⇒ k&gt;99</span>（Test 2）
+ -<span class="math">-20+k&gt;60 ⇒ k&gt;80</span>（Test 4）
+ -<span class="math">100+k&gt;50 ⇒</span>恒成立（Test 3）
+ ⇒<span class="math">99&lt;k≤100</span>，<code>k</code>取整数 ⇒<span class="math">boxedk=100</span>- （<strong>若把 Test 5 也纳入</strong>：<span class="math">0+k≤10⇒ k≤10</span>，与<code>k&gt;99</code><strong>冲突 ⇒ UNSAT</strong>，见 Step 4）</li>
 <li><strong>得到修复</strong>：</li>
 </ul>
-<pre><code>boxedF(a,b,c)=b+100 即 bias = b + 100;
+<pre><code>boxedF(a,b,c)=b+100即 bias = b + 100;
 </code></pre>
 <p><strong>Step 4：验证——这里有一处必须讲清楚的张力</strong></p>
 <table>
@@ -1500,8 +1500,8 @@
 <tr>
 <td>1</td>
 <td><code>0+100=100</code></td>
-<td>✅<code>100\le100</code></td>
-<td><code>\le100</code></td>
+<td>✅<span class="math">100≤100</span></td>
+<td><span class="math">≤100</span></td>
 </tr>
 <tr>
 <td>2</td>
@@ -1525,12 +1525,12 @@
 <td><strong>5</strong></td>
 <td><code>0+100=100</code></td>
 <td>❌<code>100&gt;10</code></td>
-<td><code>\le 10</code></td>
+<td><span class="math">≤ 10</span></td>
 </tr>
 </tbody>
 </table>
 <p>⇒ <strong><code>b+100</code>在第 5 个测试上会返回 1（期望 0）</strong>，即它<strong>不是</strong>一个“通过全部测试”的修复。
-- 若把测试 5 的约束也放进方程组，则<code>k&gt;99\wedge k\le10</code><strong>UNSAT</strong>，Solver 应当<strong>升到更高层模板</strong>继续搜索。
+- 若把测试 5 的约束也放进方程组，则<span class="math">k&gt;99∧ k≤10</span><strong>UNSAT</strong>，Solver 应当<strong>升到更高层模板</strong>继续搜索。
 - 因此【我的补充】：幻灯片给出的<code>b+100</code>实际上只用了前 4 条约束（p48 正文确实只列了三条 + “…”）；<strong>这也是“约束收集不全 / 测试集弱 ⇒ 合成出 plausible 但未必 correct 的修复”的活教材</strong>。考试若被追问，就写：“按幻灯片列出的第 5 条约束，<code>b+100</code>会被测试 5 杀掉，故最终修复需在更高层模板或加入测试 5 后重新求解。”〔幻灯片未展开这处矛盾〕</p>
 <p><strong>SemFix 的定位</strong>：属于 <strong>semantics-driven</strong>，<strong>不需要 test validation</strong>（p42），但需要 symbolic execution + constraint solving ⇒ 效率高、可扩展性差（p56 对比表）。</p>
 <h3>3.6 其它 semantics-driven 技术（一句话级别）</h3>
@@ -1689,9 +1689,9 @@ int square(int x)
 <h2>4. 一句话记忆卡（开考前 5 分钟扫这一页）</h2>
 <ul>
 <li><strong>SBFL 前提</strong>：bug 更多出现在 failing runs 里；RIP 解释。</li>
-<li><strong>Tarantula</strong> =<code>\frac{NEF/NF}{NEF/NF+NES/NS}</code>；分母含<code>NS</code>。</li>
-<li><strong>Ochiai</strong> =<code>\frac{NEF}{\sqrt{NF(NEF+NES)}}</code>；<strong>不含<code>NS</code></strong>；本例<code>=\frac{1}{\sqrt{k}}</code>。</li>
-<li><strong>0.833</strong> =<code>\frac{1/1}{1/1+1/5}=\frac{5}{6}</code>（<code>NES</code>只有 1 ⇒ "陪跑"少）。</li>
+<li><strong>Tarantula</strong> =<span class="math">(NEF/NF)/(NEF/NF+NES/NS)</span>；分母含<code>NS</code>。</li>
+<li><strong>Ochiai</strong> =<span class="math">(NEF)/(√(NF(NEF+NES)))</span>；<strong>不含<code>NS</code></strong>；本例<span class="math">=(1)/(√(k))</span>。</li>
+<li><strong>0.833</strong> =<span class="math">(1/1)/(1/1+1/5)=(5)/(6)</span>（<code>NES</code>只有 1 ⇒ "陪跑"少）。</li>
 <li><strong>coincidental correctness</strong> ⇒ R1 与 R5 覆盖谱相同却 pass ⇒ 删掉它，0.833→1.0。</li>
 <li><strong>MS</strong> = killed / (total − equivalent)；stillborn 不计；killed 是“至少一个测试”。</li>
 <li><strong>RIP</strong>：strong = RIP，weak = RI；<code>(A=5,B=3)</code>弱杀 ∆1、不强杀。</li>
@@ -1706,15 +1706,15 @@ int square(int x)
 <hr />
 <h2>5. 易错点（12 条，逐条都是失分点）</h2>
 <ol>
-<li><strong><code>NES</code>vs<code>NS</code>混用</strong>。<code>Y=\frac{NES}{NS}</code>：分子是“执行了该语句的通过测试数”，分母是“<strong>全部</strong>通过测试数”。表里若把<code>Y</code>写成<code>NES/NEF</code>或<code>NES/(NEF+NES)</code>，全题皆错。</li>
+<li><strong><code>NES</code>vs<code>NS</code>混用</strong>。<span class="math">Y=(NES)/(NS)</span>：分子是“执行了该语句的通过测试数”，分母是“<strong>全部</strong>通过测试数”。表里若把<code>Y</code>写成<code>NES/NEF</code>或<code>NES/(NEF+NES)</code>，全题皆错。</li>
 <li><strong>把<code>NF/NS</code>逐行重算</strong>。<code>NF,NS</code>是<strong>全矩阵常量</strong>（本例 1 和 5），只有<code>NEF,NES</code>随语句变化。</li>
 <li><strong><code>0/0</code>不会处理</strong>。未被执行过的语句<code>NEF=NES=0</code>，Tarantula 出现<code>0/0</code>⇒ 幻灯片记 <strong>0.0</strong>（p15 的 <code>m = x</code>、<code>`）。答题时写一句“</code>0/0`按惯例记 0”即得分。</li>
 <li><strong>忘记排名表 / 不处理 ties</strong>。本例 4 条语句并列 0.5、7 条并列 0.0；必须写明“并列第 4”“并列第 8”或“按行号升序打破并列”。</li>
-<li><strong>Ochiai 漏平方根</strong>。是<code>\sqrt{NF\cdot(NEF+NES)}</code>，不是<code>NF\cdot(NEF+NES)</code>。若把<code>NF</code>放到根号外，p22 的 0.408/0.5/0.577/0.707 全部对不上（这些数正是<code>1/\sqrt{6},1/\sqrt4,1/\sqrt3,1/\sqrt2</code>）。</li>
-<li><strong>mutation score 分母不减 equivalent</strong>。必须<code>MS=\frac{k}{n-e}</code>；并说明“等价 mutant 永远杀不死，留在分母会使满分不可达”。</li>
+<li><strong>Ochiai 漏平方根</strong>。是<span class="math">√(NF·(NEF+NES))</span>，不是<span class="math">NF·(NEF+NES)</span>。若把<code>NF</code>放到根号外，p22 的 0.408/0.5/0.577/0.707 全部对不上（这些数正是<span class="math">1/√(6),1/√()4,1/√()3,1/√()2</span>）。</li>
+<li><strong>mutation score 分母不减 equivalent</strong>。必须<span class="math">MS=(k)/(n-e)</span>；并说明“等价 mutant 永远杀不死，留在分母会使满分不可达”。</li>
 <li><strong>把 stillborn mutant 计入</strong>。编译不过的 mutant（如删除 <code>else return</code> 后无返回值）<strong>不是</strong> killed，也不进分母。</li>
 <li><strong>误判 killed 的条件</strong>。killed = <strong>至少一个</strong>测试的输出不同（行内 OR）；不是“每个测试都不同”，也不是“覆盖到就算”。</li>
-<li><strong>把 surviving 当 equivalent</strong>。跑测试杀不死 ≠ 等价；等价需要<strong>证明</strong>（如 ∆3：<code>B&lt;A</code>与<code>B&lt;\text{minVal}</code>代入 <code>minVal=A</code> 后恒同）。答题写“surviving，可能等价，等价性需人工/形式化判定”。</li>
+<li><strong>把 surviving 当 equivalent</strong>。跑测试杀不死 ≠ 等价；等价需要<strong>证明</strong>（如 ∆3：<code>B&lt;A</code>与<span class="math">B&lt;minVal</span>代入 <code>minVal=A</code> 后恒同）。答题写“surviving，可能等价，等价性需人工/形式化判定”。</li>
 <li><strong>strong/weak 混淆</strong>。weak 只要求 RI（改动点之后状态不同）；<code>(A=5,B=3)</code>弱杀 ∆1 但不能强杀；<code>X=-6</code>弱杀 isEven 的 ∆4 但不能强杀（<code>-6</code>与<code>0</code>同为偶数）。<strong>传播(p)被后续赋值覆盖</strong>是最常见考点。</li>
 <li><strong>一次改多处</strong>。mutation 必须<strong>单点</strong>改动；多变异会相互干扰（p22：“几乎肯定不行”）。</li>
 <li><strong>把 plausible 当 correct</strong>。GenProg 的 55/105 中只有 2 个 correct；答题一律用“plausible ≠ correct，需要更强 oracle / 人工审查 / 形式化验证”。另外 GenProg 的 fitness 是<strong>越大越好</strong>（通过多、失败少），别写反。</li>
@@ -1977,7 +1977,7 @@ int square(int x)
 </tbody>
 </table>
 <p>并列处理：S4/S6 分数相同 ⇒ 报“并列第 3”；下一条从第 5 名开始（competition ranking）。无法从分数区分的，可按语句编号/行号给出确定顺序，并在答案中说明规则。</p>
-<p><strong>(c) Ochiai</strong>（<code>O=\frac{NEF}{\sqrt{NF(NEF+NES)}}</code>，<code>NF=2</code>）</p>
+<p><strong>(c) Ochiai</strong>（<span class="math">O=(NEF)/(√(NF(NEF+NES)))</span>，<code>NF=2</code>）</p>
 <table>
 <thead>
 <tr>
@@ -1991,31 +1991,31 @@ int square(int x)
 <tr>
 <td>S1</td>
 <td>10</td>
-<td><code>2/\sqrt{2\cdot10}=2/4.472</code></td>
+<td><span class="math">2/√(2·10)=2/4.472</span></td>
 <td><strong>0.447</strong></td>
 </tr>
 <tr>
 <td>S2</td>
 <td>4</td>
-<td><code>2/\sqrt{2\cdot4}=2/2.828</code></td>
+<td><span class="math">2/√(2·4)=2/2.828</span></td>
 <td><strong>0.707</strong></td>
 </tr>
 <tr>
 <td>S3</td>
 <td>1</td>
-<td><code>1/\sqrt{2\cdot1}=1/1.414</code></td>
+<td><span class="math">1/√(2·1)=1/1.414</span></td>
 <td><strong>0.707</strong></td>
 </tr>
 <tr>
 <td>S4</td>
 <td>5</td>
-<td><code>2/\sqrt{2\cdot5}=2/3.162</code></td>
+<td><span class="math">2/√(2·5)=2/3.162</span></td>
 <td><strong>0.632</strong></td>
 </tr>
 <tr>
 <td>S5</td>
 <td>2</td>
-<td><code>0/\sqrt{4}</code></td>
+<td><span class="math">0/√(4)</span></td>
 <td><strong>0.000</strong></td>
 </tr>
 <tr>
@@ -2059,7 +2059,7 @@ int square(int x)
 </table>
 <ul>
 <li><strong>不一致</strong>：Tarantula 把 <strong>S3 单独排第一</strong>（1.000），Ochiai 让 <strong>S2 与 S3 并列第一</strong>（0.707 vs 0.707）。</li>
-<li><strong>原因</strong>：S3 只被 <strong>一个</strong> 测试（<code>T_9</code>）执行、且<strong>没有任何 passing 测试</strong>执行它 ⇒ Tarantula 的<code>Y=NES/NS=0</code>，分数直接<strong>饱和到 1.0</strong>，与“它是唯一失败测试的特有路径”这个弱证据无关；Ochiai 的分母<code>\sqrt{NF\cdot k}</code>里<code>k=1</code>，对“覆盖极窄”的语句并不过度奖励，反而 S2 被<strong>两个</strong>失败测试都覆盖，<code>NEF/NF</code>同样满分而证据更强。</li>
+<li><strong>原因</strong>：S3 只被 <strong>一个</strong> 测试（<code>T_9</code>）执行、且<strong>没有任何 passing 测试</strong>执行它 ⇒ Tarantula 的<code>Y=NES/NS=0</code>，分数直接<strong>饱和到 1.0</strong>，与“它是唯一失败测试的特有路径”这个弱证据无关；Ochiai 的分母<span class="math">√(NF· k)</span>里<code>k=1</code>，对“覆盖极窄”的语句并不过度奖励，反而 S2 被<strong>两个</strong>失败测试都覆盖，<code>NEF/NF</code>同样满分而证据更强。</li>
 <li><strong>我会优先检查 S2</strong>（两个失败测试都执行、只有 2 个通过测试执行、覆盖不过窄）；S3 作为次优先。这也说明“分数高 ≠ 一定是 bug，必须结合覆盖结构读分数”。</li>
 </ul>
 <p><strong>(d)</strong> Tarantula：S2 排第 2 ⇒ 检查 <strong>2</strong> 个语句（1 条在它前面）；Ochiai：S2 并列第 1 ⇒ 检查 <strong>1–2</strong> 个。</p>
@@ -2112,7 +2112,7 @@ int square(int x)
 <strong>(c)</strong> 计算 mutation score（写出分子分母）。(4)
 <strong>(d)</strong> 为 surviving 的 non-equivalent mutant 设计一个能杀死它的测试，并重新计算<code>MS</code>。(5)</p>
 <p><strong>参考答案</strong></p>
-<p><strong>(a) kill 矩阵</strong>（记原程序输出<code>= \min(A,B)</code>）</p>
+<p><strong>(a) kill 矩阵</strong>（记原程序输出<span class="math">= min(A,B)</span>）</p>
 <table>
 <thead>
 <tr>
@@ -2161,7 +2161,7 @@ int square(int x)
 </tr>
 <tr>
 <td><strong>∆6</strong> <code>failOnZero(B)</code></td>
-<td><code>B=1\neq0</code>⇒ <code>minVal=1</code> ⇒ 输出 1 = 1 → 活</td>
+<td><span class="math">B=1≠0</span>⇒ <code>minVal=1</code> ⇒ 输出 1 = 1 → 活</td>
 <td>条件假 ⇒ 输出 0 = 0 → 活</td>
 <td>条件假 ⇒ 输出 3 = 3 → 活</td>
 <td><strong>surviving</strong></td>
@@ -2169,19 +2169,19 @@ int square(int x)
 </tbody>
 </table>
 <p><strong>(b) 等价性证明（∆3）</strong>
-- 要杀 ∆3，需 Infection：<code>(B&lt;A)\neq(B&lt;\texttt{minVal})</code>。
-- 但执行到该行时 <code>minVal = A</code> 刚执行过（∆3 没有改这一句）⇒ 代入得<code>(B&lt;A)\neq(B&lt;A)</code>，<strong>恒假</strong>。
+- 要杀 ∆3，需 Infection：<span class="math">(B&lt;A)≠(B&lt;minVal)</span>。
+- 但执行到该行时 <code>minVal = A</code> 刚执行过（∆3 没有改这一句）⇒ 代入得<span class="math">(B&lt;A)≠(B&lt;A)</span>，<strong>恒假</strong>。
 - ⇒ 任何输入都无法让两者状态不同 ⇒ 语义等价 ⇒ 从分母剔除。
 - （这正是幻灯片 p11 的论证；注意 ∆1 不是等价的：它改了 <code>minVal</code> 的初值，t1 恰好掩盖、t2 就暴露。）</p>
 <p><strong>(c)</strong></p>
-<pre><code>MS=(#killed)/(#total-#equivalent)=(4)/(6-1)=(4)/(5)=0.80=80\%
+<pre><code>MS=(#killed)/(#total-#equivalent)=(4)/(6-1)=(4)/(5)=0.80=80%
 </code></pre>
 <p>（killed = ∆1、∆2、∆4、∆5；surviving non-equivalent = ∆6；equivalent = ∆3）
-<strong>常见错答案</strong>：<code>\frac{4}{6}=66.7\%</code>（分母没减等价）；<code>\frac{5}{6}=83.3\%</code>（误以为 ∆6 被 t1 杀掉；实际上 ∆6 只在<code>B=0</code>时才崩，而 t1 的<code>B=1</code>）。</p>
-<p><strong>(d) 补一个测试杀 ∆6</strong>：<code>t_4:(A=5,\ B=0)\to</code>期望<code>0</code>。
+<strong>常见错答案</strong>：<span class="math">(4)/(6)=66.7%</span>（分母没减等价）；<span class="math">(5)/(6)=83.3%</span>（误以为 ∆6 被 t1 杀掉；实际上 ∆6 只在<code>B=0</code>时才崩，而 t1 的<code>B=1</code>）。</p>
+<p><strong>(d) 补一个测试杀 ∆6</strong>：<span class="math">t_4:(A=5, B=0)→</span>期望<code>0</code>。
 - 原程序：<code>minVal=5</code>；<code>0&lt;5</code>真 ⇒ <code>minVal = B = 0</code> ⇒ 返回 0 ✅
 - ∆6：<code>0&lt;5</code>真 ⇒ <code>minVal = failOnZero(0)</code> ⇒ <strong>运行时崩溃</strong> ⇒ killed ✅
-- 此时<code>MS=\dfrac{5}{6-1}=\dfrac{5}{5}=100\%</code>。</p>
+- 此时<span class="math">MS=(5)/(6-1)=(5)/(5)=100%</span>。</p>
 <blockquote>
 <p><strong>加分点</strong>：还可指出 <strong>∆1 只能由“<code>B&gt;A</code>”的测试杀死</strong>（t2/t4 都属于此类），而 <strong>∆4、∆5 只需<code>B&lt;A</code></strong>；要杀 ∆2 需要<code>B&gt;A</code>且<code>A</code>是较小值（t1）。⇒ 一个测试可同时杀多个 mutant（t1 杀了 3 个），所以<strong>不要按列数相加</strong>。</p>
 </blockquote>
@@ -2194,15 +2194,15 @@ int square(int x)
 <p><strong>参考答案要点</strong></p>
 <p><strong>(a)</strong>
 - 前提（18 讲 p13）：<em>bugs participate more often in failing tests than in passing tests</em>；只做统计（<code>NEF</code>对比<code>NES</code>），不需要规格。
-- RIP：faulty statement 必须被 <strong>Reach</strong>（⇒ 落在 failing run 覆盖集，<code>NEF\ge1</code>）、产生 <strong>Infection</strong>、并 <strong>Propagate</strong> 到输出才导致 failure ⇒ 它必然出现在 failing run 中；而正确语句进入 failing run 只是“搭便车”。
-- 所以<code>\frac{NEF}{NF}</code>高、<code>\frac{NES}{NS}</code>相对低的语句更可疑；排名函数就是把这两个比率的对比形式化。</p>
+- RIP：faulty statement 必须被 <strong>Reach</strong>（⇒ 落在 failing run 覆盖集，<span class="math">NEF≥1</span>）、产生 <strong>Infection</strong>、并 <strong>Propagate</strong> 到输出才导致 failure ⇒ 它必然出现在 failing run 中；而正确语句进入 failing run 只是“搭便车”。
+- 所以<span class="math">(NEF)/(NF)</span>高、<span class="math">(NES)/(NS)</span>相对低的语句更可疑；排名函数就是把这两个比率的对比形式化。</p>
 <p><strong>(b)</strong>（任答三条，机制必须落到公式/矩阵）
 1. <strong>Coincidental correctness</strong>：faulty 语句被执行但没导致失败（p17）⇒ 该 run 被算作<code>NES</code>⇒<code>Y</code>升高、分数被压低。本课数值例子：bug 行只得 0.833（<code>NES=1</code>），并有一整片 0.5 平台。
 2. <strong>多缺陷 / 缺陷交互</strong>：<code>NF</code>是所有失败的总数，不同 bug 的失败混在一起，一条语句在“别人的失败”里也贡献<code>NEF</code>；且不同 bug 的失败路径互相干扰 ⇒ 排名整体下降。
 3. <strong>Flaky tests</strong>：同测试时通时不通 ⇒ 矩阵的 pass/fail 标签本身有噪声，<code>NF/NS</code>与<code>NEF/NES</code>都不稳（p70 instructor 注：5% flaky 就显著降低 FL 准确度）。
 4. <strong>弱 oracle（测试集弱）</strong>：passing 测试没真正验证行为 ⇒<code>NES</code>语义被稀释；更极端地，<strong>只用 failing tests</strong> 做 FL 时所有新覆盖代码都被标为高可疑（21-APR p71）。
 5. <strong>只给排名、不给原因</strong>：SBFL 输出 ranked list，无因果解释，也不保证 top-1 是 bug（本例 Tarantula 的第一名在 Q1 里就未必是 bug）。
-6. <strong>并列/平台</strong>：<code>NEF=NF\wedge NES=0</code>直接饱和到 1.0，容易把“只有失败测试走到”的语句误报为第一（Q1 的 S3）。
+6. <strong>并列/平台</strong>：<span class="math">NEF=NF∧ NES=0</span>直接饱和到 1.0，容易把“只有失败测试走到”的语句误报为第一（Q1 的 S3）。
 7. <strong>粒度（omission bug）</strong>：按语句统计，对“漏写了一句”无能为力——缺失语句不在矩阵里。</p>
 <p><strong>(c)</strong> 评价（结合 21-APR p64/p70）：
 - <strong>对</strong>：更多、更强的测试能让矩阵更细，减少偶然一致，提升区分度（mutation score 与 fault detection 在高分区强相关）。
@@ -2221,8 +2221,8 @@ int square(int x)
 - 原因：测试集是<strong>有限的、弱的</strong>，它只约束“这些输入上的输出”；任何在这些输入上碰巧对的补丁都 plausible。加上搜索空间 ≈ 可疑语句数 × 算子数 × 参数组合，且 correct fix “sparse”，所以候选里绝大多数是 plausible-not-correct。</p>
 <p><strong>(b)</strong>
 - 例子（p52）：<code>square</code> 的 <code>product = x+x</code>，测试只有<code>x=2,3</code>⇒ 修复 <code>if (x==3) return 9;</code> 通过全部测试但显然错。
-- 机制：测试集等价于一个<strong>欠约束</strong>的规格；<code>|T|</code>越小，满足<code>\forall t\in T: P'(t)=P_{spec}(t)$ 的程序集合越大。弱测试 ⇔ oracle 弱 + 输入少 ⇒ 无法区分 correct 与 overfit。
-- 本课另一个例子：Repairnator 产出的</code>this.equals(this)<code>、</code>this instanceof Object<code>；GenProg 大量“删功能”式补丁（</code>if (condition) return;`，p39）。</p>
+- 机制：测试集等价于一个<strong>欠约束</strong>的规格；<code>|T|</code>越小，满足<span class="math">∀ t∈ T: P'(t)=P_spec(t)$ 的程序集合越大。弱测试 ⇔ oracle 弱 + 输入少 ⇒ 无法区分 correct 与 overfit。
+- 本课另一个例子：Repairnator 产出的</span>this.equals(this)<code>、</code>this instanceof Object<code>；GenProg 大量“删功能”式补丁（</code>if (condition) return;`，p39）。</p>
 <p><strong>(c)</strong>（任答三条，p54 / 30-Review p70）
 1. <strong>偏好条件类补丁</strong>（SPR）：真实 bug 大量源于 if 条件错误（EmSE 2009），且条件改动局部、可控。
 2. <strong>passing tests 的 coverage 前后相似</strong>：正确修复应“最小影响”通过测试；错误补丁会改变通过测试的执行路径，只是 oracle 太弱没拒绝。
