@@ -100,6 +100,67 @@ MOCK_META = {
     "模拟卷A-答案与评分": ("模拟卷 A · 答案与评分", "逐题标答 + 评分点拆解 + 常见错误清单"),
 }
 
+# 自测题：按老师 Self Assessment Center 的 testing 部分逐条列（file, page）
+SELF_ROWS = [
+    ("测试基础", "Testing basics", "fault / error / failure 六小问 × 4 个程序",
+     "fault / error / failure, six parts x 4 programs", "Ex-Test1Q.pdf", "",
+     "D0 摸底", "D0 baseline"),
+    ("测试基础", "Testing basics", "上题的参考答案（含完整 state 写法）",
+     "Answer key for the above (full-state wording)", "Ex-Test1A.pdf", "",
+     "批改", "marking"),
+    ("图覆盖", "Graph coverage", "图覆盖练习与解答（四张图，求 TR 与测试路径）",
+     "Graph coverage exercises and solutions", "Ex-Test2.pdf", "",
+     "D1–D2", "D1–D2"),
+    ("图覆盖", "Graph coverage", "Q1：四个图的 def/use、du-path 与覆盖准则",
+     "Q1: def/use, du-paths and criteria on four graphs", "exer-student.pdf", "p16",
+     "D2 手算", "D2 hand-work"),
+    ("代码覆盖", "Code coverage", "Q6：statement / branch / condition 覆盖",
+     "Q6: statement / branch / condition coverage", "exer-student.pdf", "p25",
+     "D2 手算", "D2 hand-work"),
+    ("变异测试", "Mutation testing", "Q1：给 mutant 写 reachability / infection / propagation 条件",
+     "Q1: reachability / infection / propagation conditions", "exer-student.pdf", "p79",
+     "D5 手算", "D5 hand-work"),
+    ("变异测试", "Mutation testing", "Q2：为 mutant 2/4/5/6 设计 killing test",
+     "Q2: design killing tests for mutants 2/4/5/6", "exer-student.pdf", "p79",
+     "D5 手算", "D5 hand-work"),
+    ("变异测试", "Mutation testing", "Q1–Q2 的解答（含 RIP 条件与测试值）",
+     "Solutions to Q1-Q2 (RIP conditions and test values)", "mutationTesting.pdf", "",
+     "D5 对照", "D5 check"),
+    ("延伸阅读", "Further reading", "Ammann & Offutt 第 1 章：测试基础",
+     "Ammann & Offutt Ch.1: testing foundations", "chapter1.pdf", "",
+     "按需", "as needed"),
+]
+
+NOTE_META_EN = {
+    "01-测试基础与覆盖": ("01 · Testing basics & coverage",
+                      "fault/error/failure drills, graph coverage and prime paths, data-flow criteria, instrumentation"),
+    "02-自动化测试生成": ("02 · Automated test generation",
+                      "JUnit and assertion strength, oracle, Randoop, symbolic execution, concolic, EvoSuite fitness"),
+    "03-定位-变异-修复": ("03 · Localisation, mutation, repair",
+                      "Tarantula / Ochiai row by row, mutation operators and scores, GenProg/SPR/SemFix/Prophet"),
+    "04-LLM与Harness": ("04 · LLM & Harness",
+                     "LLM limits and the two strategies, harness elements and components, CoALA memory, three layers"),
+}
+MOCK_META_EN = {
+    "模拟卷A-题目": ("Mock paper A · Questions", "100 marks / 120 minutes, 11 questions across all modules"),
+    "模拟卷A-答案与评分": ("Mock paper A · Answers & marking", "Model answers, marking points and common mistakes"),
+}
+
+NOTE_META = {
+    "01-测试基础与覆盖": ("01 · 测试基础与覆盖",
+                      "fault/error/failure 六小问、图覆盖五准则与 prime path、数据流 ADC/AUC/ADUP、插桩"),
+    "02-自动化测试生成": ("02 · 自动化测试生成",
+                      "JUnit 与断言强弱、oracle、Randoop、符号执行树、concolic 手算、EvoSuite fitness"),
+    "03-定位-变异-修复": ("03 · 定位 · 变异 · 修复",
+                      "Tarantula / Ochiai 逐行手算、变异算子与 mutation score、GenProg/SPR/SemFix/Prophet"),
+    "04-LLM与Harness": ("04 · LLM 与 Harness",
+                     "LLM 的局限与两大策略、harness 四要素与六组件、CoALA 四类记忆、三层对比"),
+}
+MOCK_META = {
+    "模拟卷A-题目": ("模拟卷 A · 题目", "100 分 / 120 分钟，11 题覆盖全部模块，适合 D9 全真模拟"),
+    "模拟卷A-答案与评分": ("模拟卷 A · 答案与评分", "逐题标答 + 评分点拆解 + 常见错误清单"),
+}
+
 SELF = {
     "Ex-Test1Q": ("fault / error / failure 六小问 × 4 个程序（课程自测）",
                   "fault / error / failure, six parts × 4 programs", "D0 摸底", "D0 baseline"),
@@ -356,19 +417,21 @@ def slide_entries():
 
 
 def self_entries():
-    out = []
+    """自测题列表：只收录本地确实存在的文件"""
     d = BASE / "materials" / "self-assessment"
-    files = sorted(d.glob("*.pdf")) if d.exists() else []
-    if not files:
-        warnings.append("materials/self-assessment is empty")
-    for f in files:
-        meta = SELF.get(f.stem)
-        if meta:
-            zh, en, use_zh, use_en = meta
-        else:
-            zh, en, use_zh, use_en = f.stem, f.stem, "—", "—"
-        out.append({"code": f.stem, "title": zh, "titleEn": en, "use": use_zh, "useEn": use_en,
-                    "href": "materials/self-assessment/" + f.name})
+    out = []
+    for topic_zh, topic_en, item_zh, item_en, file, page, use_zh, use_en in SELF_ROWS:
+        if not (d / file).exists():
+            warnings.append("self-assessment missing: %s" % file)
+            continue
+        out.append({
+            "topic": topic_zh, "topicEn": topic_en,
+            "title": item_zh, "titleEn": item_en,
+            "page": page,
+            "use": use_zh, "useEn": use_en,
+            "code": file.replace(".pdf", ""),
+            "href": "materials/self-assessment/" + file,
+        })
     return out
 
 

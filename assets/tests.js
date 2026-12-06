@@ -60,8 +60,9 @@
     const rows = document.getElementById('selfRows');
     if (rows) {
       rows.innerHTML = M.self.map((x) =>
-        '<tr><td class="mono tiny">' + x.code + '</td>' +
-        '<td><a href="' + x.href + '" target="_blank" rel="noopener">' + pick(x.title, x.titleEn) + '</a></td>' +
+        '<tr><td>' + pick(x.topic, x.topicEn) + '</td>' +
+        '<td><a href="' + x.href + '" target="_blank" rel="noopener">' + pick(x.title, x.titleEn) + '</a>' +
+        '<div class="tiny muted mono">' + x.code + (x.page ? ' · ' + x.page : '') + '</div></td>' +
         '<td>' + pick(x.use, x.useEn) + '</td></tr>').join('');
     }
   }

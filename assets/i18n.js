@@ -122,6 +122,8 @@
     '100 分 / 120 分钟全真卷，题目与答案分开，用于手写练习。想练手写速度就用这里的纸质卷。': 'A 100-mark / 120-minute paper with questions and answers kept separate, for handwriting practice.',
     '同源题目在集测可自动判分 →': 'Same questions, auto-graded in Timed exam →',
     '课程 Self Assessment Center 的 testing 部分，含参考答案。与笔记、单测重叠的题目，以单测的自动判分版为准。': 'The testing part of the course Self Assessment Center, with answers. Where it overlaps with the notes or Practice, the auto-graded version wins.',
+    '课程 Self Assessment Center 里 testing 的四部分全部收录：测试基础 / 图覆盖 / 代码覆盖 / 变异测试，含参考答案。与笔记、单测重叠的题目，以单测的自动判分版为准。': 'All four testing topics from the course Self Assessment Center: testing basics, graph coverage, code coverage and mutation testing, with answers. Where they overlap with the notes or Practice, the auto-graded version wins.',
+    '主题': 'Topic', '内容': 'Contents', '用途': 'Purpose',
     '课程原版幻灯片，为本地文件，不随仓库发布。标注“考试范围”的是复习课覆盖的模块，其余可跳过。': 'Original lecture slides, kept locally and not published with the repo. Decks marked “In scope” are covered by the review lecture; the rest can be skipped.',
 
     /* --- misc --- */

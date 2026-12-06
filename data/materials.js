@@ -201,28 +201,103 @@ window.MATERIALS = {
  ],
  "self": [
   {
-   "code": "Ex-Test1A",
-   "title": "上面那份的参考答案（含完整 state 写法）",
-   "titleEn": "Answer key for the above (including full-state wording)",
-   "use": "批改",
-   "useEn": "marking",
-   "href": "materials/self-assessment/Ex-Test1A.pdf"
-  },
-  {
-   "code": "Ex-Test1Q",
-   "title": "fault / error / failure 六小问 × 4 个程序（课程自测）",
-   "titleEn": "fault / error / failure, six parts × 4 programs",
+   "topic": "测试基础",
+   "topicEn": "Testing basics",
+   "title": "fault / error / failure 六小问 × 4 个程序",
+   "titleEn": "fault / error / failure, six parts x 4 programs",
+   "page": "",
    "use": "D0 摸底",
    "useEn": "D0 baseline",
+   "code": "Ex-Test1Q",
    "href": "materials/self-assessment/Ex-Test1Q.pdf"
   },
   {
-   "code": "Ex-Test2",
-   "title": "Graph coverage 练习与解答（Ammann & Offutt Ch.1–2）",
+   "topic": "测试基础",
+   "topicEn": "Testing basics",
+   "title": "上题的参考答案（含完整 state 写法）",
+   "titleEn": "Answer key for the above (full-state wording)",
+   "page": "",
+   "use": "批改",
+   "useEn": "marking",
+   "code": "Ex-Test1A",
+   "href": "materials/self-assessment/Ex-Test1A.pdf"
+  },
+  {
+   "topic": "图覆盖",
+   "topicEn": "Graph coverage",
+   "title": "图覆盖练习与解答（四张图，求 TR 与测试路径）",
    "titleEn": "Graph coverage exercises and solutions",
+   "page": "",
    "use": "D1–D2",
    "useEn": "D1–D2",
+   "code": "Ex-Test2",
    "href": "materials/self-assessment/Ex-Test2.pdf"
+  },
+  {
+   "topic": "图覆盖",
+   "topicEn": "Graph coverage",
+   "title": "Q1：四个图的 def/use、du-path 与覆盖准则",
+   "titleEn": "Q1: def/use, du-paths and criteria on four graphs",
+   "page": "p16",
+   "use": "D2 手算",
+   "useEn": "D2 hand-work",
+   "code": "exer-student",
+   "href": "materials/self-assessment/exer-student.pdf"
+  },
+  {
+   "topic": "代码覆盖",
+   "topicEn": "Code coverage",
+   "title": "Q6：statement / branch / condition 覆盖",
+   "titleEn": "Q6: statement / branch / condition coverage",
+   "page": "p25",
+   "use": "D2 手算",
+   "useEn": "D2 hand-work",
+   "code": "exer-student",
+   "href": "materials/self-assessment/exer-student.pdf"
+  },
+  {
+   "topic": "变异测试",
+   "topicEn": "Mutation testing",
+   "title": "Q1：给 mutant 写 reachability / infection / propagation 条件",
+   "titleEn": "Q1: reachability / infection / propagation conditions",
+   "page": "p79",
+   "use": "D5 手算",
+   "useEn": "D5 hand-work",
+   "code": "exer-student",
+   "href": "materials/self-assessment/exer-student.pdf"
+  },
+  {
+   "topic": "变异测试",
+   "topicEn": "Mutation testing",
+   "title": "Q2：为 mutant 2/4/5/6 设计 killing test",
+   "titleEn": "Q2: design killing tests for mutants 2/4/5/6",
+   "page": "p79",
+   "use": "D5 手算",
+   "useEn": "D5 hand-work",
+   "code": "exer-student",
+   "href": "materials/self-assessment/exer-student.pdf"
+  },
+  {
+   "topic": "变异测试",
+   "topicEn": "Mutation testing",
+   "title": "Q1–Q2 的解答（含 RIP 条件与测试值）",
+   "titleEn": "Solutions to Q1-Q2 (RIP conditions and test values)",
+   "page": "",
+   "use": "D5 对照",
+   "useEn": "D5 check",
+   "code": "mutationTesting",
+   "href": "materials/self-assessment/mutationTesting.pdf"
+  },
+  {
+   "topic": "延伸阅读",
+   "topicEn": "Further reading",
+   "title": "Ammann & Offutt 第 1 章：测试基础",
+   "titleEn": "Ammann & Offutt Ch.1: testing foundations",
+   "page": "",
+   "use": "按需",
+   "useEn": "as needed",
+   "code": "chapter1",
+   "href": "materials/self-assessment/chapter1.pdf"
   }
  ],
  "mock": [
