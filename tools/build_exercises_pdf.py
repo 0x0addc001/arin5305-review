@@ -24,6 +24,7 @@ SRC = BASE / "materials" / "self-assessment"
 OUT = SRC / "自测.pdf"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
+WITH_COVER = False                   # 是否插入封面 + 目录页（默认不要，直接上内容）
 A4_W, A4_H = 841.89, 595.28          # A4 横向
 GAP = 10                             # 两页之间留白
 MARGIN = 8
@@ -124,24 +125,26 @@ def main():
             if f not in srcdocs:
                 srcdocs[f] = pymupdf.open(str(SRC / f))
 
-    # 目录页码：2-up，内容从第 2 页开始
+    # 目录页码：有封面时内容从第 2 页开始，否则从第 1 页
+    base_page = 2 if WITH_COVER else 1
     placed, toc, bookmarks = 0, [], []
     for zh, en, items in SECTIONS:
         toc.append('<tr class="sec"><td colspan="2">%s</td></tr>' % zh)
         for label, f, pages in items:
-            out_page = 2 + placed // 2
+            out_page = base_page + placed // 2
             span = ("p." + ",".join(map(str, pages))) if len(pages) < 10 else ("p.%d–%d" % (pages[0], pages[-1]))
             toc.append('<tr><td>%s　<span style="color:#888;font-size:8.4pt">%s %s</span></td>'
                        '<td class="pg">%d</td></tr>' % (label, f.replace(".pdf", ""), span, out_page))
             bookmarks.append([1, label, out_page])
             placed += len(pages)
 
-    total = 1 + (placed + 1) // 2
-    cover_path = chrome_pdf(COVER.format(toc="\n".join(toc), pages=total))
+    total = (1 if WITH_COVER else 0) + (placed + 1) // 2
 
     out = pymupdf.open()
-    out.insert_pdf(pymupdf.open(cover_path))
-    os.unlink(cover_path)
+    if WITH_COVER:
+        cover_path = chrome_pdf(COVER.format(toc="\n".join(toc), pages=total))
+        out.insert_pdf(pymupdf.open(cover_path))
+        os.unlink(cover_path)
 
     half_w = (A4_W - 2 * MARGIN - GAP) / 2
     box_h = A4_H - 2 * MARGIN
@@ -167,7 +170,8 @@ def main():
     out.set_metadata({"title": "ARIN5305 自测",
                       "subject": "ARIN5305 self-assessment: exercises and solutions (testing part)",
                       "creator": "ARIN5305 review site"})
-    out.set_toc([[1, "封面 · Contents", 1]] + bookmarks)
+    toc_entries = ([[1, "封面 · Contents", 1]] if WITH_COVER else []) + bookmarks
+    out.set_toc(toc_entries)
     out.save(OUT, deflate=True, garbage=4)
     print("wrote", OUT, "| sheets:", len(out))
     print("scale range: text was cropped and re-fitted per page (no fixed scale)")
