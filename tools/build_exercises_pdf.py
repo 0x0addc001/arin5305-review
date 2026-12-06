@@ -8,7 +8,7 @@
 
     python3 tools/build_exercises_pdf.py
 
-输出：materials/self-assessment/exercises-and-solutions.pdf（仅本地，不入仓库）
+输出：materials/self-assessment/自测.pdf（仅本地，不入仓库）
 """
 import os
 import subprocess
@@ -21,7 +21,7 @@ from pypdf import PdfReader
 
 BASE = Path(__file__).resolve().parent.parent
 SRC = BASE / "materials" / "self-assessment"
-OUT = SRC / "exercises-and-solutions.pdf"
+OUT = SRC / "自测.pdf"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 A4_W, A4_H = 841.89, 595.28          # A4 横向
@@ -65,7 +65,7 @@ COVER = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
            border-left: 3px solid #17627f; font-size: 8.8pt; color: #333; }}
   .foot {{ margin-top: 8pt; font-size: 8.2pt; color: #777; }}
 </style></head><body>
-  <h1>ARIN5305 期末练习与解答</h1>
+  <h1>ARIN5305 自测</h1>
   <div class="sub">Artificial Intelligence in Software Engineering · 考试 2026-12-10 19:00–21:00 · Rm 1527, Lift 22<br>
   Exercises &amp; solutions for the testing part · 每张纸并排 2 页（A4 横向），共 {pages} 张</div>
 
@@ -164,8 +164,8 @@ def main():
                 sheet.show_pdf_page(dst, src, pno - 1, clip=r)
                 slot = (slot + 1) % 2
 
-    out.set_metadata({"title": "ARIN5305 期末练习与解答",
-                      "subject": "Self-assessment exercises and solutions (testing part)",
+    out.set_metadata({"title": "ARIN5305 自测",
+                      "subject": "ARIN5305 self-assessment: exercises and solutions (testing part)",
                       "creator": "ARIN5305 review site"})
     out.set_toc([[1, "封面 · Contents", 1]] + bookmarks)
     out.save(OUT, deflate=True, garbage=4)
