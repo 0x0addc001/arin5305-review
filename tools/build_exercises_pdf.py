@@ -28,7 +28,9 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 A4_W, A4_H = 841.89, 595.28          # A4 横向
 SRC_W, SRC_H = 612, 792              # 原稿 Letter
 GAP = 10
-MARGIN = 8
+MARGIN = 8                           # 左右留白
+MARGIN_TOP = 8
+MARGIN_BOTTOM = 20                   # 底部多留一点给页脚页码
 PAD = 8
 
 
@@ -359,7 +361,7 @@ def main():
             synths[item[1]] = doc
 
     half_w = (A4_W - 2 * MARGIN - GAP) / 2
-    box_h = A4_H - 2 * MARGIN
+    box_h = A4_H - MARGIN_TOP - MARGIN_BOTTOM
     out = pymupdf.open()
     sheet, slot = None, 0
     bookmarks = []
@@ -374,8 +376,8 @@ def main():
 
         if slot == 0:
             sheet = out.new_page(width=A4_W, height=A4_H)
-        area = pymupdf.Rect(MARGIN + slot * (half_w + GAP), MARGIN,
-                            MARGIN + slot * (half_w + GAP) + half_w, MARGIN + box_h)
+        area = pymupdf.Rect(MARGIN + slot * (half_w + GAP), MARGIN_TOP,
+                            MARGIN + slot * (half_w + GAP) + half_w, MARGIN_TOP + box_h)
         r = content_rect(page) if crop else page.rect
         s = min(area.width / r.width, area.height / r.height)
         w, h = r.width * s, r.height * s
@@ -385,6 +387,14 @@ def main():
         if item[0] == "syn":
             bookmarks.append([1, item[1], 1 + idx // 2])
         slot = (slot + 1) % 2
+
+    # 页脚居中页码  i/n
+    total = len(out)
+    for i, page in enumerate(out, 1):
+        label = "%d/%d" % (i, total)
+        w = pymupdf.get_text_length(label, fontname="helv", fontsize=8.5)
+        page.insert_text((A4_W / 2 - w / 2, A4_H - 10), label,
+                         fontname="helv", fontsize=8.5, color=(0.42, 0.42, 0.42))
 
     out.set_metadata({"title": "ARIN5305 自测",
                       "subject": "ARIN5305 self-assessment: exercises and solutions (testing part)",
