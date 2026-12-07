@@ -247,6 +247,65 @@ SOL_IV = SOL_HEAD + """
 </body></html>"""
 
 
+
+# ------------------------------------------------------------------ Figure 5.1
+FIG51 = """<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
+@page { size: __PAGE__; margin: 11mm 12mm; }
+html,body { margin:0; }
+body { font-family:-apple-system,"PingFang SC",Helvetica,Arial,sans-serif; font-size:9.6pt; color:#111; line-height:1.4; }
+h1 { font-size:13pt; color:#17627f; margin:0 0 2pt; }
+.sub { color:#555; font-size:8.8pt; margin-bottom:8pt; }
+table.fig { border-collapse:collapse; width:100%; }
+table.fig td { padding:1.2pt 4pt; vertical-align:top; }
+td.mk { width:30pt; text-align:right; color:#b5761f; font-weight:700; font-size:9.4pt; }
+td.code { font-family:"SF Mono",Menlo,monospace; font-size:9.8pt; white-space:pre; }
+td.note { color:#555; font-size:9pt; font-style:italic; }
+tr.orig td.code { color:#8a8a8a; font-style:italic; }
+tr.orig td.mk { color:#c0392b; font-size:8.6pt; }
+tr.mut td.code { background:#fdf6e9; }
+tr.mut td.code b { color:#17627f; }
+.gap td { height:5pt; }
+.legend { margin-top:10pt; border-top:1px solid #cfdde5; padding-top:6pt; font-size:8.8pt; }
+.legend b { color:#17627f; }
+.legend table { border-collapse:collapse; margin-top:4pt; }
+.legend td { padding:1.5pt 6pt 1.5pt 0; font-size:8.6pt; }
+</style></head><body>
+<h1>Figure 5.1　Min() 与内嵌的 6 个 mutants</h1>
+<div class="sub">§5.2 的题目问的是 “kill mutants 2, 4, 5, and 6 in Figure 5.1” —— 原书这一页没有图，下面是这门课 19-Mutation 讲义里的 Figure 5.1：原程序用灰色斜体 + 红字「原」标出被替换的行，橙色 Δk 是第 k 个 mutant。</div>
+
+<table class="fig">
+<tr><td class="mk"></td><td class="code">int Min (int A, int B)</td><td></td></tr>
+<tr><td class="mk"></td><td class="code">{</td><td></td></tr>
+<tr><td class="mk"></td><td class="code">    int minVal;</td><td></td></tr>
+<tr class="orig"><td class="mk">原</td><td class="code">    minVal = A;</td><td class="note">原语句</td></tr>
+<tr class="mut"><td class="mk">Δ1</td><td class="code">    minVal = <b>B</b>;</td><td class="note">换成另一个变量</td></tr>
+<tr class="orig"><td class="mk">原</td><td class="code">    if (B &lt; A)</td><td class="note">原语句</td></tr>
+<tr class="mut"><td class="mk">Δ2</td><td class="code">    if (B <b>&gt;</b> A)</td><td class="note">换关系运算符</td></tr>
+<tr class="mut"><td class="mk">Δ3</td><td class="code">    if (B &lt; <b>minVal</b>)</td><td class="note">换变量（与 Δ2 同一行的不同变异）</td></tr>
+<tr><td class="mk"></td><td class="code">    {</td><td></td></tr>
+<tr class="orig"><td class="mk">原</td><td class="code">        minVal = B;</td><td class="note">原语句（Δ4、Δ5、Δ6 都替换这一行）</td></tr>
+<tr class="mut"><td class="mk">Δ4</td><td class="code">        <b>Bomb ()</b>;</td><td class="note">被执行到就立即崩溃</td></tr>
+<tr class="mut"><td class="mk">Δ5</td><td class="code">        minVal = <b>A</b>;</td><td class="note">换成另一个变量（与 Δ1 同一想法）</td></tr>
+<tr class="mut"><td class="mk">Δ6</td><td class="code">        minVal = <b>failOnZero (B)</b>;</td><td class="note">B==0 时立即崩溃，否则什么都不做</td></tr>
+<tr><td class="mk"></td><td class="code">    }</td><td></td></tr>
+<tr><td class="mk"></td><td class="code">    return (minVal);</td><td></td></tr>
+<tr><td class="mk"></td><td class="code">} // end Min</td><td></td></tr>
+</table>
+
+<div class="legend">
+<b>六个 mutant 的语义</b>（和 mutationTesting.pdf 的解答对得上）：
+<table>
+<tr><td>Δ1</td><td>把 <code>minVal = A</code> 换成 <code>minVal = B</code> —— 两个变量不同值时才“感染”</td></tr>
+<tr><td>Δ2</td><td>把 <code>B &lt; A</code> 换成 <code>B &gt; A</code> —— 整个谓词结果变反，必然传播</td></tr>
+<tr><td>Δ3</td><td>把 <code>B &lt; A</code> 换成 <code>B &lt; minVal</code>，而上一句刚把 A 赋给 minVal ⇒ 与原文等价（杀不死）</td></tr>
+<tr><td>Δ4</td><td><code>Bomb()</code> —— 只要执行到就抛运行时异常（等价于“立刻失败”）</td></tr>
+<tr><td>Δ5</td><td>把 <code>minVal = B</code> 换成 <code>minVal = A</code> —— 依赖进入 if 体前 minVal 已经被改过</td></tr>
+<tr><td>Δ6</td><td><code>failOnZero(B)</code> —— B 为 0 才失败，否则返回 B（弱变异里要看它的返回值）</td></tr>
+</table>
+</div>
+</body></html>"""
+
+
 # ------------------------------------------------------------------ 页面计划
 # ("src", 文件, 页号) 或 ("syn", 标题, HTML)
 PAGES = [
@@ -266,6 +325,7 @@ PAGES = [
     ("src", "exer-student.pdf", 25), ("src", "exer-student.pdf", 26),
     ("src", "exer-student.pdf", 27), ("src", "exer-student.pdf", 28),
 
+    ("syn", "Figure 5.1：Min() 的 6 个 mutants", FIG51),
     ("src", "exer-student.pdf", 79),
     ("src", "mutationTesting.pdf", 1), ("src", "mutationTesting.pdf", 2),
 ]
