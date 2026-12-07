@@ -90,7 +90,7 @@ def replace_math(md: str) -> str:
 
 
 CSS = """
-@page { size: A4; margin: 8mm 7mm 7mm 7mm; }
+@page { size: A4; margin: 8mm 7mm 10mm 7mm; }
 * { box-sizing: border-box; }
 body {
   font-family: -apple-system, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
@@ -134,6 +134,26 @@ h2 + p strong { color: inherit; }
 """
 
 
+def add_page_numbers(pdf_path: str) -> None:
+    """页脚居中印 i/n（灰色小字）。"""
+    try:
+        import pymupdf
+    except ImportError:
+        print("pymupdf not installed - skipping page numbers")
+        return
+    doc = pymupdf.open(pdf_path)
+    total = len(doc)
+    for i, page in enumerate(doc, 1):
+        label = "%d/%d" % (i, total)
+        w = pymupdf.get_text_length(label, fontname="helv", fontsize=7.5)
+        x = page.rect.width / 2 - w / 2
+        y = page.rect.height - 17          # 距底边约 6mm
+        page.insert_text((x, y), label, fontname="helv", fontsize=7.5,
+                         color=(0.42, 0.42, 0.42))
+    doc.saveIncr()
+    doc.close()
+
+
 def build(md_path: str, pdf_path: str) -> None:
     md = open(md_path, encoding="utf-8").read()
     md = md.replace("<!--PAGEBREAK-->", '<div class="pagebreak"></div>')
@@ -169,6 +189,7 @@ def build(md_path: str, pdf_path: str) -> None:
         )
     finally:
         os.unlink(tmp.name)
+    add_page_numbers(pdf_path)
     print("wrote %s" % pdf_path)
 
 
