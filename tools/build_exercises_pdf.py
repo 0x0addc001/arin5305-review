@@ -31,20 +31,20 @@ MARGIN = 8
 PAD = 8                              # 裁掉原稿白边时保留的余量
 
 SECTIONS = [
+    # 只收课程 Self Assessment Center 明确指派的题：Q1 p16 / Q6 p25 / Q1–Q2 p79
     ("第一部分 · 测试基础：fault / error / failure", "Part 1 · Basics", [
         ("题目：4 个程序，六小问 a–f", "Ex-Test1Q.pdf", [1]),
         ("参考答案", "Ex-Test1A.pdf", [1, 2, 3, 4]),
     ]),
     ("第二部分 · 图覆盖", "Part 2 · Graph coverage", [
         ("Ex-Test2：Q7 图的测试路径与覆盖", "Ex-Test2.pdf", [1]),
-        ("A&O §2.2.3：四个图的 def/use、du-path（p.16–20，跳过 2 张仅 "
-         "“Instructor Solution Only” 的空白页）", "exer-student.pdf", [16, 17, 19]),
+        ("A&O §2.2.3 Q1：四个图的 def/use、du-path（p.16–19）", "exer-student.pdf", [16, 17, 19]),
     ]),
-    ("第三部分 · 数据流 / 代码覆盖", "Part 3 · Data-flow & code coverage", [
-        ("A&O §2.3：含 Q6（statement / branch / condition 覆盖）", "exer-student.pdf", list(range(21, 31))),
+    ("第三部分 · 代码覆盖", "Part 3 · Code coverage", [
+        ("A&O §2.3 Q6：fmtRewrap()（题干 p.25、代码 p.26、解答 p.27–28）", "exer-student.pdf", [25, 26, 27, 28]),
     ]),
     ("第四部分 · 变异测试", "Part 4 · Mutation testing", [
-        ("A&O §5.2：Q1（R/I/P 条件）、Q2（killing test）", "exer-student.pdf", [79, 80, 81]),
+        ("A&O §5.2 Q1（R/I/P 条件）、Q2（killing test）", "exer-student.pdf", [79]),
         ("Q1–Q2 参考答案", "mutationTesting.pdf", [1, 2]),
     ]),
 ]
