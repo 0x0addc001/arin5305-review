@@ -44,8 +44,9 @@ def main():
 
     src = pymupdf.open(a.src)
     out = pymupdf.open()
+    margin_bottom = 22 if a.footer else MARGIN      # 页脚需要底部留白
     half_w = (A4_W - 2 * MARGIN - GAP) / 2
-    box_h = A4_H - 2 * MARGIN
+    box_h = A4_H - MARGIN - margin_bottom
 
     sheet = None
     for i, page in enumerate(src):
@@ -66,7 +67,7 @@ def main():
         for i, page in enumerate(out, 1):
             label = "%d/%d" % (i, total)
             w = pymupdf.get_text_length(label, fontname="helv", fontsize=7.5)
-            page.insert_text((A4_W / 2 - w / 2, A4_H - 12), label,
+            page.insert_text((A4_W / 2 - w / 2, A4_H - 11), label,
                              fontname="helv", fontsize=7.5, color=(0.45, 0.45, 0.45))
 
     # 中间一条浅灰分隔线
